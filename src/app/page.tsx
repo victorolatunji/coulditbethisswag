@@ -3,7 +3,8 @@ import { WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductArt } from "@/components/ui/ProductArt";
-import { CATEGORIES, FEATURED, HEAT_CHART } from "@/lib/sample-data";
+import { ShopperCard } from "@/components/ui/ShopperCard";
+import { CATEGORIES, FEATURED, HEAT_CHART, SHOPPERS } from "@/lib/sample-data";
 
 export default function Home() {
   return (
@@ -71,6 +72,21 @@ export default function Home() {
             <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
               {FEATURED.map((p) => (
                 <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+
+          {/* vetted shoppers */}
+          <section className="pt-5 md:pt-6">
+            <div className="flex items-baseline justify-between px-4">
+              <h2 className="font-display text-[16px] text-heading md:text-[18px]">Vetted shoppers</h2>
+              <Link href="/shoppers" className="text-[11.5px] opacity-75 hover:opacity-100">
+                Meet them
+              </Link>
+            </div>
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
+              {SHOPPERS.map((s) => (
+                <ShopperCard key={s.handle} shopper={s} />
               ))}
             </div>
           </section>

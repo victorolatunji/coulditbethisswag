@@ -19,7 +19,7 @@ export function BottomNav() {
     >
       <SearchBar />
       <ul className="flex items-center justify-around pt-2 text-[11px] font-medium">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((i) => !i.webOnly).map((item) => {
           const active = pathname === item.href;
           if (item.isRequest) {
             return (

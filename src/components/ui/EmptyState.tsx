@@ -9,7 +9,7 @@ type Props = {
 };
 
 // Branded empty state: a "?" in a ring, short copy, one clear action.
-export function EmptyState({ title, body, actionLabel = "Name it", actionHref = "/request" }: Props) {
+export function EmptyState({ title, body, actionLabel = "Request a piece", actionHref = "/request" }: Props) {
   return (
     <div className="flex min-h-[60dvh] flex-col items-center justify-center px-8 text-center">
       <span className="grid size-16 place-items-center rounded-full border border-line text-icy">

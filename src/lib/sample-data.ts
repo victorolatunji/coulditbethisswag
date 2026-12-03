@@ -125,3 +125,74 @@ export const MY_REQUESTS = [
 
 // Home category pills: "For you", then this person's worlds, then the rest.
 export const CATEGORIES = ["For you", ...worldsFor(PROFILE.worlds).map((w) => w.label)];
+
+// Vetted shoppers (sample). Real profiles come from Supabase later.
+export type Shopper = {
+  handle: string;
+  name: string;
+  city: string;
+  worlds: World[];
+  rating: number;
+  finds: number;
+  replies: string;
+  since: string;
+  bio: string;
+  recent: string[]; // SEARCH_ITEMS ids
+};
+
+export const SHOPPERS: Shopper[] = [
+  {
+    handle: "ade",
+    name: "Ade O.",
+    city: "London",
+    worlds: ["sneakers", "streetwear", "y2k"],
+    rating: 4.9,
+    finds: 212,
+    replies: "under 1 hour",
+    since: "2024",
+    bio: "Raffles, back doors and boutique contacts across Europe. Grails are the fun part.",
+    recent: ["1", "5", "2", "17"],
+  },
+  {
+    handle: "mika",
+    name: "Mika T.",
+    city: "Tokyo",
+    worlds: ["anime", "collectibles", "cosplay", "archive"],
+    rating: 5.0,
+    finds: 148,
+    replies: "under 3 hours",
+    since: "2025",
+    bio: "Akihabara and Nakano most weekends. First prints, figures and sealed boxes.",
+    recent: ["14", "13", "15", "12"],
+  },
+  {
+    handle: "sofia",
+    name: "Sofia R.",
+    city: "Milan",
+    worlds: ["luxury", "vintage", "jewellery"],
+    rating: 4.8,
+    finds: 96,
+    replies: "same day",
+    since: "2024",
+    bio: "Boutique and consignment sourcing. Every piece authenticated before it ships.",
+    recent: ["3", "8", "19"],
+  },
+  {
+    handle: "jay",
+    name: "Jay M.",
+    city: "New York",
+    worlds: ["sports", "watches", "techwear", "goth"],
+    rating: 4.9,
+    finds: 173,
+    replies: "under 2 hours",
+    since: "2023",
+    bio: "Match worn, signed and player issue. Watches with full papers only.",
+    recent: ["9", "4", "18", "16"],
+  },
+];
+
+export const CONDITIONS = ["Brand new", "Like new", "Pre-loved is fine"];
+
+// What the client is comfortable spending. Item prices are never shown;
+// the shopper replies with a quote.
+export const BUDGETS = ["Flexible", "Under 250", "250 to 750", "750 to 2,000", "2,000 to 5,000", "5,000 plus"];
