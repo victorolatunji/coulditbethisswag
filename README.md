@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CouldItBeThisSWAG
 
-## Getting Started
+You name it, we find it. Mobile-first personal shopping and styling marketplace.
 
-First, run the development server:
+## Run it
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000 (on your phone: use your computer's local IP, same Wi-Fi).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What's here
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/globals.css` – brand tokens (colours, fonts) for light and dark mode
+- `src/components/brand/Wordmark.tsx` – the logo, from the brand kit SVGs
+- `src/components/ui/` – status pills, product card, floating nav with the "?" button, loading and empty states
+- `src/app/manifest.ts` + `src/app/icons/` – makes it installable as an app
+- `src/lib/` – Supabase, Stripe and Sanity clients (keys go in `.env.local`)
 
-## Learn More
+## Brand rules baked in
 
-To learn more about Next.js, take a look at the following resources:
+- One cobalt only: Midnight Cobalt `#0A1F5C`. No lighter cobalts. No bone.
+- Light mode: cobalt background, cool grey cards, white accents.
+- Dark mode: deep ink background, cobalt only in filled shapes.
+- Follows the phone's light/dark setting automatically.
+- Anton (always uppercase, small) for headings, Inter for everything else.
+- No prices anywhere. Items show Sourceable / Rare / Resale only.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Keys
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cp .env.example .env.local
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Fill in `.env.local` with your Supabase, Stripe (test keys) and Sanity values.

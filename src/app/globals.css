@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ------------------------------------------------------------------
+   CouldItBeThisSWAG brand tokens
+   One cobalt only: Midnight Cobalt #0A1F5C. No lighter cobalts. No bone.
+   Light mode = cobalt surface, cool grey cards, white accents.
+   Dark mode  = deep ink surface, cobalt only in filled shapes.
+   The app follows the device setting (prefers-color-scheme).
+   ------------------------------------------------------------------ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  /* fixed brand colours */
+  --cobalt: #0a1f5c;
+  --ink: #121212;
+  --deep-ink: #0e0f1a;
+  --white: #ffffff;
+  --icy: #c9d3e3;
+
+  /* light mode (default) */
+  --bg: var(--cobalt);
+  --heading: var(--white);
+  --text: #d3dceb;
+  --line: rgb(211 220 235 / 0.32);
+  --surface: #e9edf2;
+  --surface-text: var(--ink);
+  --surface-muted: #5b616b;
+  --plate: var(--white);
+  --accent: var(--white);
+  --accent-text: var(--cobalt);
+  --dock: var(--deep-ink);
+  --dock-field: rgb(255 255 255 / 0.08);
+  --card: var(--white);
+  --card-text: var(--ink);
+  --card-heading: var(--cobalt);
+  --card-muted: #5b616b;
+  --wm-letters: var(--white);
+  --wm-mark: var(--icy);
+
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: var(--deep-ink);
+    --heading: var(--white);
+    --text: #c5ccd8;
+    --line: rgb(197 204 216 / 0.24);
+    --surface: #1a1c26;
+    --surface-text: #f2f4f7;
+    --surface-muted: #9aa1ae;
+    --plate: #d9dee5;
+    --accent: var(--white);
+    --accent-text: var(--cobalt);
+    --dock: var(--cobalt);
+    --dock-field: rgb(0 0 0 / 0.38);
+    --card: #1a1c26;
+    --card-text: var(--white);
+    --card-heading: var(--white);
+    --card-muted: #9aa1ae;
+    --wm-letters: var(--white);
+    --wm-mark: var(--icy);
+
+    color-scheme: dark;
   }
 }
 
+/* Tailwind theme: use these as bg-bg, text-heading, bg-surface, font-display ... */
+@theme inline {
+  --color-cobalt: var(--cobalt);
+  --color-ink: var(--ink);
+  --color-deep-ink: var(--deep-ink);
+  --color-icy: var(--icy);
+
+  --color-bg: var(--bg);
+  --color-heading: var(--heading);
+  --color-text: var(--text);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-surface-text: var(--surface-text);
+  --color-surface-muted: var(--surface-muted);
+  --color-plate: var(--plate);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-dock: var(--dock);
+  --color-dock-field: var(--dock-field);
+  --color-card: var(--card);
+  --color-card-text: var(--card-text);
+  --color-card-heading: var(--card-heading);
+  --color-card-muted: var(--card-muted);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, sans-serif;
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Anton is always uppercase, and stays small in the app (16 to 24px). */
+.font-display {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+
+/* hide scrollbars on horizontal rails */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* branded loading pulse for the "?" */
+@keyframes swag-pulse {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.45; transform: translateY(-3px); }
+}
+.swag-pulse {
+  animation: swag-pulse 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swag-pulse { animation: none; }
 }
