@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { MY_REQUESTS, PROFILE, WISHLIST, WORLDS } from "@/lib/sample-data";
+import { MY_REQUESTS, PROFILE, WISHLIST, worldsFor } from "@/lib/sample-data";
 
 export const metadata: Metadata = { title: "Me" };
 
@@ -28,7 +28,7 @@ export default function Page() {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-  const favWorlds = WORLDS.filter((w) => PROFILE.worlds.includes(w.id));
+  const favWorlds = worldsFor(PROFILE.worlds).slice(0, PROFILE.worlds.length);
 
   return (
     <AppShell>

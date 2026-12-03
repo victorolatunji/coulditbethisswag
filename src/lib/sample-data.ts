@@ -22,25 +22,34 @@ export type World =
   | "jewellery"
   | "techwear";
 
+// Listed in popularity order (a starting guess). Later this order comes
+// from real searches and requests.
 export const WORLDS: { id: World; label: string; mood: string }[] = [
   { id: "sneakers", label: "Sneakers", mood: "Grails, retros and the pair you missed." },
   { id: "streetwear", label: "Streetwear", mood: "Drops, collabs and boxed logos." },
   { id: "luxury", label: "Luxury", mood: "Houses, runway and quiet pieces." },
-  { id: "vintage", label: "Vintage", mood: "Pre-loved, one of one, worn in." },
-  { id: "archive", label: "Archive", mood: "Designer seasons people still chase." },
   { id: "sports", label: "Sports", mood: "Player issue, match worn, signed." },
-  { id: "art", label: "Art", mood: "Prints, editions and gallery pieces." },
   { id: "collectibles", label: "Collectibles", mood: "Cards, toys and sealed boxes." },
   { id: "anime", label: "Anime & Manga", mood: "Figures, merch and first prints." },
-  { id: "cosplay", label: "Cosplay & Costume", mood: "Full fits, props and wigs." },
-  { id: "goth", label: "Goth & Alt", mood: "Dark labels, platforms and hardware." },
-  { id: "y2k", label: "Y2K", mood: "Low rise, logos and early 2000s." },
+  { id: "vintage", label: "Vintage", mood: "Pre-loved, one of one, worn in." },
   { id: "watches", label: "Watches", mood: "References, papers and box sets." },
   { id: "jewellery", label: "Jewellery", mood: "Silver, chains and signet rings." },
+  { id: "y2k", label: "Y2K", mood: "Low rise, logos and early 2000s." },
+  { id: "archive", label: "Archive", mood: "Designer seasons people still chase." },
+  { id: "art", label: "Art", mood: "Prints, editions and gallery pieces." },
+  { id: "goth", label: "Goth & Alt", mood: "Dark labels, platforms and hardware." },
   { id: "techwear", label: "Techwear", mood: "Shells, straps and utility." },
+  { id: "cosplay", label: "Cosplay & Costume", mood: "Full fits, props and wigs." },
 ];
 
-export const CATEGORIES = ["For you", ...WORLDS.map((w) => w.label)];
+// The person's own picks first (set at sign-up, editable in "My worlds"),
+// then everything else in popularity order.
+export function worldsFor(picks: World[]) {
+  return [
+    ...picks.map((id) => WORLDS.find((w) => w.id === id)!).filter(Boolean),
+    ...WORLDS.filter((w) => !picks.includes(w.id)),
+  ];
+}
 
 // Rotates through the empty search bar.
 export const SEARCH_SUGGESTIONS = [
@@ -113,3 +122,6 @@ export const MY_REQUESTS = [
   { id: "r2", name: "Scale figure, boxed", state: "Shopper searching" },
   { id: "r3", name: "Signet ring, sterling", state: "Delivered" },
 ];
+
+// Home category pills: "For you", then this person's worlds, then the rest.
+export const CATEGORIES = ["For you", ...worldsFor(PROFILE.worlds).map((w) => w.label)];

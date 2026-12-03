@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ProductCard } from "@/components/ui/ProductCard";
 import type { ItemStatus } from "@/components/ui/StatusPill";
-import { SEARCH_ITEMS, WORLDS, type World } from "@/lib/sample-data";
+import { PROFILE, SEARCH_ITEMS, WORLDS, worldsFor, type World } from "@/lib/sample-data";
 
 const STATUSES: { id: ItemStatus; label: string }[] = [
   { id: "sourceable", label: "Sourceable" },
@@ -53,7 +53,7 @@ export function SearchView() {
         <p className="hidden pb-2 text-[11px] font-medium uppercase text-text md:block">Worlds</p>
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 md:flex-col md:items-start md:px-0">
           <Chip on={world === null} onClick={() => setWorld(null)}>All</Chip>
-          {WORLDS.map((w) => (
+          {worldsFor(PROFILE.worlds).map((w) => (
             <Chip key={w.id} on={world === w.id} onClick={() => setWorld(world === w.id ? null : w.id)}>
               {w.label}
             </Chip>
