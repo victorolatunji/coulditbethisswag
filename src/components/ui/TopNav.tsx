@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { QuestionMark, WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { NAV_ITEMS } from "./nav-items";
+import { SearchBar } from "./SearchBar";
 
 // Web (768px and up): a cobalt bar across the top (deep ink in dark mode),
-// with search and the "?" request button: cobalt "?" on a white circle.
+// with the live search bar and the "?" request button: cobalt "?" on a white circle.
 export function TopNav() {
   const pathname = usePathname();
   const links = NAV_ITEMS.filter((i) => !i.isRequest);
@@ -26,7 +27,7 @@ export function TopNav() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded-full px-2.5 py-2 uppercase lg:px-3 ${active ? "text-white" : "text-white/50 hover:text-white"}`}
+                    className={`px-2.5 py-2 uppercase lg:px-3 ${active ? "text-white" : "text-white/50 hover:text-white"}`}
                   >
                     {item.label}
                   </Link>
@@ -35,19 +36,13 @@ export function TopNav() {
             })}
           </ul>
         </nav>
-        <Link
-          href="/search"
-          className="ml-auto flex h-10 min-w-0 max-w-[300px] flex-1 items-center gap-2 rounded-full bg-dock-field px-4 text-[13px] text-white/70"
-        >
-          <span aria-hidden="true">⌕</span> Search pieces, brands, collabs
-        </Link>
+        <SearchBar className="ml-auto min-w-0 max-w-[340px] flex-1" />
         <Link
           href="/request"
           aria-label="Request a piece"
-          className="flex h-10 min-w-10 flex-none items-center justify-center gap-2 rounded-full bg-white text-[13px] font-semibold text-cobalt lg:pl-4 lg:pr-5"
+          className="grid size-10 flex-none place-items-center rounded-full bg-white text-cobalt"
         >
           <QuestionMark size={18} />
-          <span className="hidden lg:inline">Request a piece</span>
         </Link>
       </div>
     </header>

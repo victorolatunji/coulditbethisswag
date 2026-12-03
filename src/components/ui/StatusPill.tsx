@@ -19,7 +19,7 @@ const STYLES: Record<ItemStatus, string> = {
 export function StatusPill({ status, className = "" }: { status: ItemStatus; className?: string }) {
   return (
     <span
-      className={`inline-flex h-[22px] items-center rounded-full px-2.5 text-[11px] font-bold ${STYLES[status]} ${className}`}
+      className={`inline-flex h-[22px] items-center px-2.5 text-[11px] font-bold ${STYLES[status]} ${className}`}
     >
       {LABELS[status]}
     </span>

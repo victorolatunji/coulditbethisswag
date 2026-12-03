@@ -128,6 +128,17 @@ body {
 .swag-pulse {
   animation: swag-pulse 1.4s ease-in-out infinite;
 }
+/* suggested searches scroll up through the empty search bar */
+@keyframes swag-ticker {
+  0% { opacity: 0; transform: translateY(100%); }
+  12%, 88% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-100%); }
+}
+.swag-ticker {
+  animation: swag-ticker 2.6s ease-in-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .swag-pulse { animation: none; }
+  .swag-pulse,
+  .swag-ticker { animation: none; }
 }

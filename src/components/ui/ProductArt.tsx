@@ -1,5 +1,5 @@
 // Placeholder drawings until real product photos arrive.
-export type ArtKind = "shoe" | "hoodie" | "bag" | "jersey" | "print";
+export type ArtKind = "shoe" | "hoodie" | "bag" | "jersey" | "print" | "figure" | "watch" | "ring";
 
 export function ProductArt({ kind, width = 92 }: { kind: ArtKind; width?: number }) {
   return (
@@ -39,6 +39,28 @@ export function ProductArt({ kind, width = 92 }: { kind: ArtKind; width?: number
           <rect x="23" y="11" width="42" height="50" fill="#fff" />
           <circle cx="38" cy="30" r="9" fill="#0a1f5c" />
           <path d="M23 61l16-18 10 10 6-6 10 14z" fill="#3a3f4a" />
+        </g>
+      )}
+      {kind === "figure" && (
+        <g>
+          <rect x="22" y="6" width="44" height="62" fill="#3a3f4a" />
+          <rect x="27" y="11" width="34" height="46" fill="#e9edf2" />
+          <circle cx="44" cy="23" r="6" fill="#2a2d33" />
+          <path d="M36 52l3-20h10l3 20z" fill="#2a2d33" />
+        </g>
+      )}
+      {kind === "watch" && (
+        <g>
+          <rect x="36" y="4" width="16" height="64" fill="#3a3f4a" />
+          <circle cx="44" cy="36" r="17" fill="#c9ccd2" />
+          <circle cx="44" cy="36" r="13" fill="#0a1f5c" />
+          <path d="M44 36V27M44 36l6 3" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+        </g>
+      )}
+      {kind === "ring" && (
+        <g>
+          <circle cx="44" cy="42" r="18" fill="none" stroke="#9aa0aa" strokeWidth="6" />
+          <rect x="34" y="14" width="20" height="14" fill="#c9ccd2" />
         </g>
       )}
     </svg>

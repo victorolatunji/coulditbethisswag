@@ -32,8 +32,8 @@ export default function Home() {
                 aria-pressed={i === 0}
                 className={
                   i === 0
-                    ? "h-8 flex-none rounded-full bg-accent px-3.5 text-[12px] font-bold text-accent-text"
-                    : "h-8 flex-none rounded-full border border-line px-3.5 text-[12px] font-medium text-text"
+                    ? "h-8 flex-none bg-accent px-3.5 text-[12px] font-bold text-accent-text"
+                    : "h-8 flex-none border border-line px-3.5 text-[12px] font-medium text-text"
                 }
               >
                 {c}
@@ -50,9 +50,9 @@ export default function Home() {
           {/* active request */}
           <Link
             href="/orders"
-            className="mx-4 mt-3 flex items-center gap-2.5 rounded-2xl bg-card p-2.5 text-card-text md:max-w-[460px]"
+            className="mx-4 mt-3 flex items-center gap-2.5 bg-card p-2.5 text-card-text md:max-w-[460px]"
           >
-            <span className="grid size-10 flex-none place-items-center rounded-[10px] bg-plate">
+            <span className="grid size-10 flex-none place-items-center bg-plate">
               <ProductArt kind="shoe" width={36} />
             </span>
             <span>
@@ -77,7 +77,7 @@ export default function Home() {
         </div>
 
         {/* Heat Chart: list on phone, outlined side card on desktop */}
-        <aside className="pt-4 md:mx-4 md:mt-1.5 md:self-start md:rounded-[20px] md:border md:border-line md:pb-3 md:pt-4">
+        <aside className="pt-4 md:mx-4 md:mt-1.5 md:self-start md:border md:border-line md:pb-3 md:pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-4">
             <h2 className="font-display text-[16px] text-heading md:text-[18px]">Heat Chart</h2>
             <span className="text-[11.5px] opacity-75">Sneakers · this week</span>

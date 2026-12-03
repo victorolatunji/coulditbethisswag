@@ -20,7 +20,7 @@ export function EmptyState({ title, body, actionLabel = "Name it", actionHref = 
       {actionHref && (
         <Link
           href={actionHref}
-          className="mt-5 inline-flex h-11 items-center rounded-full bg-accent px-6 text-[14px] font-semibold text-accent-text"
+          className="mt-5 inline-flex h-11 items-center bg-accent px-6 text-[14px] font-semibold text-accent-text"
         >
           {actionLabel}
         </Link>
