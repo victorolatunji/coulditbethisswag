@@ -34,7 +34,7 @@
   --card-heading: var(--cobalt);
   --card-muted: #5b616b;
   --wm-letters: var(--white);
-  --wm-mark: var(--icy);
+  --wm-mark: #a7aebb; /* cool grey for "SWAG?" */
 
   color-scheme: light;
 }
@@ -58,7 +58,7 @@
     --card-heading: var(--white);
     --card-muted: #9aa1ae;
     --wm-letters: var(--white);
-    --wm-mark: var(--icy);
+    --wm-mark: #a7aebb; /* cool grey for "SWAG?" */
 
     color-scheme: dark;
   }

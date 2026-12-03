@@ -6,21 +6,21 @@ import { QuestionMark } from "@/components/brand/Wordmark";
 import { NAV_ITEMS } from "./nav-items";
 
 // Phone and tablet: floating dock with a search field on top, nav below,
-// and the "?" request button in the middle. Hidden on desktop (see TopNav).
+// and the "?" request button in the middle. Hidden from 768px up (see TopNav).
 export function BottomNav() {
   const pathname = usePathname();
 
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-2.5 z-40 mx-auto max-w-[460px] rounded-[26px] bg-dock px-2 pb-2 pt-2 shadow-[0_10px_24px_rgba(0,0,0,0.35)] lg:hidden"
+      className="fixed inset-x-2.5 z-40 mx-auto max-w-[460px] rounded-[26px] bg-dock px-2 pb-2 pt-2 shadow-[0_10px_24px_rgba(0,0,0,0.35)] md:hidden"
       style={{ bottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}
     >
       <Link
-        href="/request"
+        href="/search"
         className="flex h-10 items-center gap-2 rounded-full bg-dock-field px-3.5 text-[13px] text-white/70"
       >
-        <span aria-hidden="true">⌕</span> Name it…
+        <span aria-hidden="true">⌕</span> Search pieces, brands, collabs
       </Link>
       <ul className="flex items-center justify-around pt-2 text-[11px] font-medium">
         {NAV_ITEMS.map((item) => {
@@ -31,7 +31,7 @@ export function BottomNav() {
                 <Link
                   href={item.href}
                   aria-label="Request a piece"
-                  className="-mt-0.5 grid size-[40px] place-items-center rounded-full bg-white text-cobalt shadow-[0_0_0_3px_var(--dock),0_0_0_4.5px_rgba(255,255,255,0.5)]"
+                  className="-mt-0.5 grid size-[40px] place-items-center rounded-full bg-white text-cobalt"
                 >
                   <QuestionMark size={20} />
                 </Link>

@@ -1,5 +1,5 @@
 // Placeholder drawings until real product photos arrive.
-export type ArtKind = "shoe" | "hoodie" | "bag" | "jersey";
+export type ArtKind = "shoe" | "hoodie" | "bag" | "jersey" | "print";
 
 export function ProductArt({ kind, width = 92 }: { kind: ArtKind; width?: number }) {
   return (
@@ -31,6 +31,14 @@ export function ProductArt({ kind, width = 92 }: { kind: ArtKind; width?: number
         <g>
           <path d="M28 6h32l18 13-8 12-8-5v42H26V26l-8 5-8-12z" fill="#3a3f4a" />
           <path d="M36 6c2 6 14 6 16 0" stroke="#fff" strokeWidth="2.5" fill="none" />
+        </g>
+      )}
+      {kind === "print" && (
+        <g>
+          <rect x="18" y="6" width="52" height="60" rx="2" fill="#2a2d33" />
+          <rect x="23" y="11" width="42" height="50" fill="#fff" />
+          <circle cx="38" cy="30" r="9" fill="#0a1f5c" />
+          <path d="M23 61l16-18 10 10 6-6 10 14z" fill="#3a3f4a" />
         </g>
       )}
     </svg>

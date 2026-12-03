@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <AppShell>
       {/* phone top bar (desktop uses TopNav instead) */}
-      <header className="flex items-center justify-between px-4 pb-1.5 pt-3 lg:hidden">
+      <header className="flex items-center justify-between px-4 pb-1.5 pt-3 md:hidden">
         <WordmarkHorizontal width={160} />
         <Link
           href="/me"
@@ -21,7 +21,7 @@ export default function Home() {
       </header>
 
       {/* desktop: main column + Heat Chart side column. Phone: one column. */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8 lg:pt-6">
+      <div className="md:grid md:grid-cols-[minmax(0,1fr)_260px] md:gap-6 md:pt-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
         <div>
           {/* category pills */}
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pt-1.5">
@@ -42,15 +42,15 @@ export default function Home() {
           </div>
 
           {/* greeting */}
-          <p className="px-4 pt-3 text-[14px] font-medium text-heading lg:pt-5">
+          <p className="px-4 pt-3 text-[14px] font-medium text-heading md:pt-5">
             Hey there
-            <span className="block text-[12px] font-normal text-text">You name it, we find it.</span>
+            <span className="block text-[12px] font-normal text-text">Here is what is moving today.</span>
           </p>
 
           {/* active request */}
           <Link
             href="/orders"
-            className="mx-4 mt-3 flex items-center gap-2.5 rounded-2xl bg-card p-2.5 text-card-text lg:max-w-[460px]"
+            className="mx-4 mt-3 flex items-center gap-2.5 rounded-2xl bg-card p-2.5 text-card-text md:max-w-[460px]"
           >
             <span className="grid size-10 flex-none place-items-center rounded-[10px] bg-plate">
               <ProductArt kind="shoe" width={36} />
@@ -62,13 +62,13 @@ export default function Home() {
             <span className="ml-auto font-bold text-card-heading" aria-hidden="true">›</span>
           </Link>
 
-          {/* Could it be this? swipe rail on phone, grid from tablet up */}
-          <section className="pt-4 lg:pt-6">
+          {/* On the radar: swipe rail on phone, grid from tablet up */}
+          <section className="pt-4 md:pt-6">
             <div className="flex items-baseline justify-between px-4">
-              <h2 className="font-display text-[16px] text-heading lg:text-[18px]">Could it be this?</h2>
+              <h2 className="font-display text-[16px] text-heading md:text-[18px]">On the radar</h2>
               <span className="text-[11.5px] opacity-75">See all</span>
             </div>
-            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible">
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
               {FEATURED.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -77,9 +77,9 @@ export default function Home() {
         </div>
 
         {/* Heat Chart: list on phone, outlined side card on desktop */}
-        <aside className="pt-4 lg:mx-4 lg:mt-1.5 lg:self-start lg:rounded-[20px] lg:border lg:border-line lg:pb-3 lg:pt-4">
-          <div className="flex items-baseline justify-between px-4">
-            <h2 className="font-display text-[16px] text-heading lg:text-[18px]">Heat Chart</h2>
+        <aside className="pt-4 md:mx-4 md:mt-1.5 md:self-start md:rounded-[20px] md:border md:border-line md:pb-3 md:pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-4">
+            <h2 className="font-display text-[16px] text-heading md:text-[18px]">Heat Chart</h2>
             <span className="text-[11.5px] opacity-75">Sneakers · this week</span>
           </div>
           <ol className="pt-1">

@@ -4,7 +4,7 @@ export type ItemStatus = "sourceable" | "rare" | "resale";
 const LABELS: Record<ItemStatus, string> = {
   sourceable: "Sourceable",
   rare: "Rare",
-  resale: "Resale only",
+  resale: "Resale",
 };
 
 const STYLES: Record<ItemStatus, string> = {
