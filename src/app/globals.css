@@ -142,3 +142,16 @@ body {
   .swag-pulse,
   .swag-ticker { animation: none; }
 }
+
+/* Phones zoom the page when a field's text is smaller than 16px.
+   Keep form text at 16px on phones so the page stays put while typing.
+   (In the base layer: an !important rule there beats the utility classes.) */
+@layer base {
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}

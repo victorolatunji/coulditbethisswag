@@ -102,7 +102,7 @@ export function RequestForm() {
             required
             value={piece}
             onChange={(e) => setPiece(e.target.value)}
-            placeholder='e.g. Jordan 4 "Black Cat", 2020 pair'
+            placeholder='e.g. Jordan 4 "Black Cat", 2020'
             className={input}
           />
         </Field>
@@ -119,10 +119,10 @@ export function RequestForm() {
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Brand">
-            <input placeholder="Optional" className={input} />
+            <input placeholder="If you know it" className={input} />
           </Field>
           <Field label="Size">
-            <input placeholder={PROFILE.sizes[0].value} className={input} />
+            <input placeholder="e.g. US 10, M, 32" className={input} />
           </Field>
         </div>
 
@@ -168,20 +168,20 @@ export function RequestForm() {
               className="sr-only"
               onChange={(e) => setPhotos(Array.from(e.target.files ?? []).map((f) => f.name))}
             />
-            {photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""} added` : "+ Add photos"}
+            {photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""} added` : "+ Add photos or screenshots"}
           </label>
-          <input type="url" placeholder="Paste a link (optional)" className={`${input} mt-2`} />
+          <input type="url" placeholder="Or paste a listing link" className={`${input} mt-2`} />
         </Field>
 
         <Field label="Anything else?">
           <textarea
             rows={3}
-            placeholder="Colourway, year, deadline, must have box..."
+            placeholder="Colourway, year, when you need it by, box or tags..."
             className={`${input} h-auto py-2`}
           />
         </Field>
 
-        <Field label="Deliver to">
+        <Field label="Where's it going?">
           <CityField className={input} />
         </Field>
       </div>

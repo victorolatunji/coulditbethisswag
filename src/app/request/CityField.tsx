@@ -1,76 +1,139 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { matchCities } from "@/lib/cities";
 
-// "Deliver to" with suggestions as you type: "tor" offers "Toronto, CA".
-// Arrow keys move through the list, Enter picks, Escape closes.
+type Place = { label: string; lat?: number; lon?: number };
+
+// Free worldwide city lookup (OpenStreetMap data via Photon). Fine while we
+// build; for launch, swap in Google Places or Mapbox with an API key.
+async function lookupCities(q: string, signal: AbortSignal): Promise<Place[]> {
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=en&layer=city&layer=locality`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error("lookup failed");
+  const data: {
+    features: { properties: { name: string; state?: string; countrycode?: string }; geometry: { coordinates: [number, number] } }[];
+  } = await res.json();
+  const seen = new Set<string>();
+  return data.features
+    .map((f) => {
+      const p = f.properties;
+      const label = [p.name, p.state, p.countrycode].filter(Boolean).join(", ");
+      return { label, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] };
+    })
+    .filter((p) => (seen.has(p.label) ? false : (seen.add(p.label), true)));
+}
+
+function mapUrl(lat: number, lon: number) {
+  const d = 0.08;
+  const bbox = [lon - d, lat - d * 0.6, lon + d, lat + d * 0.6].join(",");
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
+}
+
+// "Where's it going?" Type a city, pick from suggestions, see it on a map.
+// Only the city is asked here; the full address comes at checkout.
 export function CityField({ className }: { className: string }) {
   const listId = useId();
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const matches = open ? matchCities(value) : [];
+  const [remote, setRemote] = useState<Place[] | null>(null);
+  const [picked, setPicked] = useState<Place | null>(null);
 
-  function pick(city: string) {
-    setValue(city);
+  // look the city up as you type (after a short pause)
+  useEffect(() => {
+    const q = value.trim();
+    if (q.length < 2 || picked?.label === value) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      lookupCities(q, ctrl.signal)
+        .then(setRemote)
+        .catch(() => setRemote(null));
+    }, 250);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [value, picked]);
+
+  const local: Place[] = matchCities(value).map((label) => ({ label }));
+  const matches = open && value.trim().length >= 2 ? (remote?.length ? remote : local) : [];
+
+  function pick(place: Place) {
+    setValue(place.label);
+    setPicked(place);
     setOpen(false);
   }
 
   return (
-    <div className="relative">
-      <input
-        role="combobox"
-        aria-label="Deliver to"
-        aria-expanded={matches.length > 0}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        autoComplete="off"
-        value={value}
-        placeholder="Start typing a city"
-        onChange={(e) => {
-          setValue(e.target.value);
-          setOpen(true);
-          setActive(0);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 120)}
-        onKeyDown={(e) => {
-          if (!matches.length) return;
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            setActive((a) => (a + 1) % matches.length);
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            setActive((a) => (a - 1 + matches.length) % matches.length);
-          } else if (e.key === "Enter") {
-            e.preventDefault();
-            pick(matches[active]);
-          } else if (e.key === "Escape") {
-            setOpen(false);
-          }
-        }}
-        className={className}
-      />
-      {matches.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 border border-t-0 border-line bg-dock">
-          {matches.map((city, i) => (
-            <li
-              key={city}
-              role="option"
-              aria-selected={i === active}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                pick(city);
-              }}
-              onMouseEnter={() => setActive(i)}
-              className={`cursor-pointer px-3 py-2 text-[13px] ${i === active ? "bg-white text-cobalt" : "text-white"}`}
-            >
-              {city}
-            </li>
-          ))}
-        </ul>
+    <div>
+      <div className="relative">
+        <input
+          role="combobox"
+          aria-label="Where's it going?"
+          aria-expanded={matches.length > 0}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          autoComplete="address-level2"
+          value={value}
+          placeholder="Your city, e.g. Oshawa"
+          onChange={(e) => {
+            setValue(e.target.value);
+            setPicked(null);
+            setOpen(true);
+            setActive(0);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onKeyDown={(e) => {
+            if (!matches.length) return;
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActive((a) => (a + 1) % matches.length);
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((a) => (a - 1 + matches.length) % matches.length);
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              pick(matches[active]);
+            } else if (e.key === "Escape") {
+              setOpen(false);
+            }
+          }}
+          className={className}
+        />
+        {matches.length > 0 && (
+          <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 border border-t-0 border-line bg-dock">
+            {matches.map((place, i) => (
+              <li
+                key={place.label}
+                role="option"
+                aria-selected={i === active}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  pick(place);
+                }}
+                onMouseEnter={() => setActive(i)}
+                className={`cursor-pointer px-3 py-2.5 text-[13px] ${i === active ? "bg-white text-cobalt" : "text-white"}`}
+              >
+                {place.label}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {picked?.lat !== undefined && picked.lon !== undefined && (
+        <iframe
+          title={`Map of ${picked.label}`}
+          src={mapUrl(picked.lat, picked.lon)}
+          loading="lazy"
+          className="mt-2 h-40 w-full border border-line"
+        />
       )}
+      <p className="pt-1.5 text-[11.5px] text-text/80">
+        Just the city for now. Your full address is only asked once you accept a quote.
+      </p>
     </div>
   );
 }
