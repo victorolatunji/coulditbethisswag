@@ -3,23 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { QuestionMark } from "@/components/brand/Wordmark";
+import { NAV_ITEMS } from "./nav-items";
 
-const ITEMS = [
-  { href: "/", label: "Home" },
-  { href: "/heat", label: "Heat" },
-  { href: "/request", label: "Request", isRequest: true },
-  { href: "/orders", label: "Orders" },
-  { href: "/me", label: "Me" },
-];
-
-// Floating dock: search field on top, nav below, "?" request button in the middle.
+// Phone and tablet: floating dock with a search field on top, nav below,
+// and the "?" request button in the middle. Hidden on desktop (see TopNav).
 export function BottomNav() {
   const pathname = usePathname();
 
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-2.5 z-40 mx-auto max-w-[460px] rounded-[26px] bg-dock px-2 pb-2 pt-2 shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
+      className="fixed inset-x-2.5 z-40 mx-auto max-w-[460px] rounded-[26px] bg-dock px-2 pb-2 pt-2 shadow-[0_10px_24px_rgba(0,0,0,0.35)] lg:hidden"
       style={{ bottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}
     >
       <Link
@@ -29,7 +23,7 @@ export function BottomNav() {
         <span aria-hidden="true">⌕</span> Name it…
       </Link>
       <ul className="flex items-center justify-around pt-2 text-[11px] font-medium">
-        {ITEMS.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const active = pathname === item.href;
           if (item.isRequest) {
             return (
