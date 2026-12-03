@@ -3,12 +3,12 @@
 import { useEffect, useId, useState } from "react";
 import { matchCities } from "@/lib/cities";
 
-type Place = { label: string; lat?: number; lon?: number };
+type Place = { label: string; lat?: number; lon?: number; other?: boolean };
 
 // Free worldwide city lookup (OpenStreetMap data via Photon). Fine while we
 // build; for launch, swap in Google Places or Mapbox with an API key.
 async function lookupCities(q: string, signal: AbortSignal): Promise<Place[]> {
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=en&layer=city&layer=locality`;
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=en&layer=city&layer=locality&osm_tag=place`;
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error("lookup failed");
   const data: {
@@ -57,7 +57,10 @@ export function CityField({ className }: { className: string }) {
   }, [value, picked]);
 
   const local: Place[] = matchCities(value).map((label) => ({ label }));
-  const matches = open && value.trim().length >= 2 ? (remote?.length ? remote : local) : [];
+  const typed = value.trim();
+  const found = open && typed.length >= 2 ? (remote?.length ? remote : local) : [];
+  // Always offer "Other" so a town that isn't listed can be used as typed.
+  const matches: Place[] = open && typed.length >= 2 ? [...found, { label: typed, other: true }] : [];
 
   function pick(place: Place) {
     setValue(place.label);
@@ -76,7 +79,7 @@ export function CityField({ className }: { className: string }) {
           aria-autocomplete="list"
           autoComplete="address-level2"
           value={value}
-          placeholder="Your city, e.g. Oshawa"
+          placeholder="City, Country"
           onChange={(e) => {
             setValue(e.target.value);
             setPicked(null);
@@ -106,7 +109,7 @@ export function CityField({ className }: { className: string }) {
           <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 border border-t-0 border-line bg-dock">
             {matches.map((place, i) => (
               <li
-                key={place.label}
+                key={(place.other ? "other:" : "") + place.label}
                 role="option"
                 aria-selected={i === active}
                 onMouseDown={(e) => {
@@ -116,7 +119,7 @@ export function CityField({ className }: { className: string }) {
                 onMouseEnter={() => setActive(i)}
                 className={`cursor-pointer px-3 py-2.5 text-[13px] ${i === active ? "bg-white text-cobalt" : "text-white"}`}
               >
-                {place.label}
+                {place.other ? <>Other: use “{place.label}”</> : place.label}
               </li>
             ))}
           </ul>
@@ -132,7 +135,7 @@ export function CityField({ className }: { className: string }) {
         />
       )}
       <p className="pt-1.5 text-[11.5px] text-text/80">
-        Just the city for now. Your full address is only asked once you accept a quote.
+        Full address comes later, at checkout.
       </p>
     </div>
   );

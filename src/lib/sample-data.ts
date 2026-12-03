@@ -51,16 +51,14 @@ export function worldsFor(picks: World[]) {
   ];
 }
 
-// Rotates through the empty search bar.
+// Popular searches, listed in the phone search pop-up.
 export const SEARCH_SUGGESTIONS = [
-  'Try "Jordan 4 Black Cat"',
-  'Try "signed match jersey"',
-  'Try "vintage mini tote"',
-  'Try "first print manga"',
-  'Try "platform boots"',
-  'Try "cosplay cloak"',
-  'Try "silver signet ring"',
-  'Try "sealed booster box"',
+  "Jordan 4 Black Cat",
+  "Signed match jersey",
+  "Vintage mini tote",
+  "First print manga",
+  "Platform boots",
+  "Silver signet ring",
 ];
 
 export const FEATURED: Product[] = [

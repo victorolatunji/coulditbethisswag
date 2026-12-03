@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ProductCard } from "@/components/ui/ProductCard";
+import { SearchBar } from "@/components/ui/SearchBar";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { PROFILE, SEARCH_ITEMS, WORLDS, worldsFor, type World } from "@/lib/sample-data";
 
@@ -47,7 +48,9 @@ export function SearchView() {
   const current = WORLDS.find((w) => w.id === world);
 
   return (
-    <div className="pt-3 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-6 md:pt-6">
+    <div className="pt-1 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-6 md:pt-6">
+      {/* phone: the search field sits at the top of this page (web uses the top bar) */}
+      <SearchBar className="mx-4 mb-3 md:hidden" />
       {/* filters: swipe rows on phone, a side column on web */}
       <div className="md:px-4">
         <p className="hidden pb-2 text-[11px] font-medium uppercase text-text md:block">Worlds</p>

@@ -1,15 +1,13 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useId, useState } from "react";
-import { SEARCH_SUGGESTIONS } from "@/lib/sample-data";
+import { Suspense, useId, useState } from "react";
 
-type Props = { className?: string };
+type Props = { className?: string; autoFocus?: boolean; onDone?: () => void };
 
-// The live search bar, shared by the phone dock and the web top bar.
-// On the Search page it filters results as you type. Anywhere else,
-// pressing Enter opens the Search page with what you typed.
-// While empty, suggested searches scroll through it one at a time.
+// The live search field: web top bar, the phone search pop-up, and the
+// top of the Search page. On the Search page it filters as you type;
+// anywhere else, Enter opens the Search page with what you typed.
 export function SearchBar(props: Props) {
   return (
     <Suspense fallback={<Shell {...props} />}>
@@ -22,7 +20,7 @@ function Shell({ className = "" }: Props) {
   return <div className={`flex h-10 items-center gap-2 bg-dock-field px-3.5 ${className}`} />;
 }
 
-function LiveSearchBar({ className = "" }: Props) {
+function LiveSearchBar({ className = "", autoFocus, onDone }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -30,8 +28,6 @@ function LiveSearchBar({ className = "" }: Props) {
   const urlQuery = onSearchPage ? (params.get("q") ?? "") : "";
 
   const [value, setValue] = useState(urlQuery);
-  const [focused, setFocused] = useState(false);
-  const [tick, setTick] = useState(0);
   const inputId = useId();
 
   // keep the box in step when the URL changes (back button, new page)
@@ -40,15 +36,6 @@ function LiveSearchBar({ className = "" }: Props) {
     setLastUrlQuery(urlQuery);
     setValue(urlQuery);
   }
-
-  // rotate the suggested search every few seconds
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => setTick((t) => t + 1), 2600);
-    return () => clearInterval(id);
-  }, []);
-
-  const suggestion = SEARCH_SUGGESTIONS[tick % SEARCH_SUGGESTIONS.length];
 
   function go(next: string) {
     const url = next.trim() ? `/search?q=${encodeURIComponent(next.trim())}` : "/search";
@@ -61,9 +48,11 @@ function LiveSearchBar({ className = "" }: Props) {
       role="search"
       onSubmit={(e) => {
         e.preventDefault();
-        go(value || (focused ? "" : suggestion));
+        go(value);
+        onDone?.();
+        (document.activeElement as HTMLElement | null)?.blur();
       }}
-      className={`relative flex h-10 items-center gap-2 bg-dock-field px-3.5 text-[13px] text-white ${className}`}
+      className={`flex h-10 items-center gap-2 bg-dock-field px-3.5 text-[13px] text-white ${className}`}
     >
       <span aria-hidden="true" className="text-white/60">⌕</span>
       <label htmlFor={inputId} className="sr-only">
@@ -72,27 +61,17 @@ function LiveSearchBar({ className = "" }: Props) {
       <input
         id={inputId}
         type="search"
+        enterKeyHint="search"
         autoComplete="off"
-        autoFocus={onSearchPage}
+        autoFocus={autoFocus}
         value={value}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        placeholder="Search"
         onChange={(e) => {
           setValue(e.target.value);
           if (onSearchPage) go(e.target.value);
         }}
-        className="peer h-full w-full min-w-0 bg-transparent outline-none"
+        className="h-full w-full min-w-0 bg-transparent outline-none placeholder:text-white/55"
       />
-      {!value && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-9 right-3 flex items-center overflow-hidden text-white/55"
-        >
-          <span key={suggestion} className="swag-ticker truncate">
-            {suggestion}
-          </span>
-        </span>
-      )}
     </form>
   );
 }

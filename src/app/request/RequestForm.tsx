@@ -17,8 +17,8 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       onClick={onClick}
       className={
         on
-          ? "h-8 flex-none bg-accent px-3 text-[12px] font-bold text-accent-text"
-          : "h-8 flex-none border border-line px-3 text-[12px] font-medium text-text hover:text-heading"
+          ? "h-7 flex-none bg-accent px-2.5 text-[11px] font-bold text-accent-text md:h-8 md:px-3 md:text-[12px]"
+          : "h-7 flex-none border border-line px-2.5 text-[11px] font-medium text-text hover:text-heading md:h-8 md:px-3 md:text-[12px]"
       }
     >
       {children}
@@ -28,7 +28,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="pt-5">
+    <div className="pt-4 md:pt-5">
       <p className="text-[11px] font-medium uppercase text-text">{label}</p>
       {hint && <p className="text-[11.5px] text-text/80">{hint}</p>}
       <div className="pt-2">{children}</div>
@@ -102,7 +102,7 @@ export function RequestForm() {
             required
             value={piece}
             onChange={(e) => setPiece(e.target.value)}
-            placeholder='e.g. Jordan 4 "Black Cat", 2020'
+            placeholder="e.g. Jordan 4 Black Cat"
             className={input}
           />
         </Field>
@@ -119,10 +119,10 @@ export function RequestForm() {
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Brand">
-            <input placeholder="If you know it" className={input} />
+            <input placeholder="e.g. Nike" className={input} />
           </Field>
           <Field label="Size">
-            <input placeholder="e.g. US 10, M, 32" className={input} />
+            <input placeholder="e.g. US 10" className={input} />
           </Field>
         </div>
 
@@ -136,7 +136,7 @@ export function RequestForm() {
           </div>
         </Field>
 
-        <Field label="Budget" hint="Only your shopper sees this. It helps them find the right option.">
+        <Field label="Budget" hint="Only your shopper sees this.">
           <div className="flex flex-wrap items-center gap-1.5">
             <label htmlFor="currency" className="sr-only">
               Currency
@@ -159,8 +159,8 @@ export function RequestForm() {
           </div>
         </Field>
 
-        <Field label="Photos or links" hint="Screenshots, a listing, anything that shows the exact piece.">
-          <label className="flex h-20 cursor-pointer items-center justify-center border border-dashed border-line text-[12.5px] text-text hover:text-heading">
+        <Field label="Photos or links" hint="Anything that shows the exact piece.">
+          <label className="flex h-14 md:h-20 cursor-pointer items-center justify-center border border-dashed border-line text-[12.5px] text-text hover:text-heading">
             <input
               type="file"
               accept="image/*"
@@ -168,15 +168,15 @@ export function RequestForm() {
               className="sr-only"
               onChange={(e) => setPhotos(Array.from(e.target.files ?? []).map((f) => f.name))}
             />
-            {photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""} added` : "+ Add photos or screenshots"}
+            {photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""} added` : "+ Add photos"}
           </label>
-          <input type="url" placeholder="Or paste a listing link" className={`${input} mt-2`} />
+          <input type="url" placeholder="Listing link" className={`${input} mt-2`} />
         </Field>
 
         <Field label="Anything else?">
           <textarea
             rows={3}
-            placeholder="Colourway, year, when you need it by, box or tags..."
+            placeholder="Colour, year, deadline..."
             className={`${input} h-auto py-2`}
           />
         </Field>
@@ -230,7 +230,7 @@ export function RequestForm() {
 
         <button
           type="submit"
-          className="mt-6 flex h-11 w-full items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text"
+          className="mt-5 flex h-11 w-full items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text"
         >
           <QuestionMark size={16} /> Send request
         </button>
