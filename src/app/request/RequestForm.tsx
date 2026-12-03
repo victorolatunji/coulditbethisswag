@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { BUDGETS, CONDITIONS, PROFILE, SHOPPERS, worldsFor, type World } from "@/lib/sample-data";
+import { CityField } from "./CityField";
 
 const CURRENCIES = ["USD", "GBP", "EUR", "CAD", "JPY", "NGN"];
 
@@ -181,7 +182,7 @@ export function RequestForm() {
         </Field>
 
         <Field label="Deliver to">
-          <input placeholder="Country and city" className={input} />
+          <CityField className={input} />
         </Field>
       </div>
 

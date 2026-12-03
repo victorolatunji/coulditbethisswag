@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
@@ -18,7 +19,18 @@ export async function generateMetadata({ params }: PageProps<"/shoppers/[handle]
 }
 
 // Public shopper profile: who they are, what they shop, what they've found.
-export default async function Page({ params }: PageProps<"/shoppers/[handle]">) {
+export default function Page({ params }: PageProps<"/shoppers/[handle]">) {
+  return (
+    <AppShell>
+      <Suspense fallback={<div className="mx-4 mt-6 h-[60dvh] bg-white/5" />}>
+        <ShopperDetail params={params} />
+      </Suspense>
+    </AppShell>
+  );
+}
+
+// Reads the URL, so it streams in behind Suspense (keeps navigation instant).
+async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]">["params"] }) {
   const { handle } = await params;
   const shopper = SHOPPERS.find((s) => s.handle === handle);
   if (!shopper) notFound();
@@ -35,7 +47,7 @@ export default async function Page({ params }: PageProps<"/shoppers/[handle]">) 
   ];
 
   return (
-    <AppShell>
+    <>
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_320px] md:gap-8 md:pt-8">
         <div>
           {/* who they are */}
@@ -105,6 +117,6 @@ export default async function Page({ params }: PageProps<"/shoppers/[handle]">) 
           </Link>
         </aside>
       </div>
-    </AppShell>
+    </>
   );
 }

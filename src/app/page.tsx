@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductArt } from "@/components/ui/ProductArt";
@@ -9,18 +8,6 @@ import { CATEGORIES, FEATURED, HEAT_CHART, SHOPPERS } from "@/lib/sample-data";
 export default function Home() {
   return (
     <AppShell>
-      {/* phone top bar (desktop uses TopNav instead) */}
-      <header className="flex items-center justify-between px-4 pb-1.5 pt-3 md:hidden">
-        <WordmarkHorizontal width={160} />
-        <Link
-          href="/me"
-          aria-label="Your profile"
-          className="grid size-8 place-items-center rounded-full bg-surface text-[11px] font-bold text-surface-text"
-        >
-          ME
-        </Link>
-      </header>
-
       {/* desktop: main column + Heat Chart side column. Phone: one column. */}
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_260px] md:gap-6 md:pt-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
         <div>

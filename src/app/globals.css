@@ -130,9 +130,9 @@ body {
 }
 /* suggested searches scroll up through the empty search bar */
 @keyframes swag-ticker {
-  0% { opacity: 0; transform: translateY(100%); }
+  0% { opacity: 0; transform: translateY(140%); }
   12%, 88% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-100%); }
+  100% { opacity: 0; transform: translateY(-140%); }
 }
 .swag-ticker {
   animation: swag-ticker 2.6s ease-in-out both;
