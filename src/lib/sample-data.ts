@@ -195,4 +195,4 @@ export const CONDITIONS = ["Brand new", "Like new", "Pre-loved is fine"];
 
 // What the client is comfortable spending. Item prices are never shown;
 // the shopper replies with a quote.
-export const BUDGETS = ["Flexible", "Under 250", "250 to 750", "750 to 2,000", "2,000 to 5,000", "5,000 plus"];
+export const BUDGETS = ["Flexible", "Under 250", "250 to 750", "750 to 2,000", "2,000 to 5,000", "5,000+"];
