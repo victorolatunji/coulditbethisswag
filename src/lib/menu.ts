@@ -4,7 +4,13 @@
 // Page text is placeholder copy for now: the final policies need a proper
 // legal review before launch.
 
-export type InfoPage = { slug: string; title: string; intro: string; points: string[] };
+export type InfoPage = {
+  slug: string;
+  title: string;
+  intro: string;
+  points: string[];
+  emails?: { label: string; address: string }[];
+};
 
 export const INFO_PAGES: InfoPage[] = [
   {
@@ -83,7 +89,14 @@ export const INFO_PAGES: InfoPage[] = [
     slug: "contact",
     title: "Contact us",
     intro: "We usually reply within a day.",
-    points: ["Email and live chat open at launch.", "For press and partnerships, the same channels apply."],
+    points: ["Live chat opens at launch. Until then, email is the quickest way to reach us."],
+    // placeholder addresses until the company mailboxes are set up
+    emails: [
+      { label: "General", address: "hello@coulditbethisswag.com" },
+      { label: "Help with an order", address: "support@coulditbethisswag.com" },
+      { label: "Shoppers", address: "shoppers@coulditbethisswag.com" },
+      { label: "Press and partnerships", address: "press@coulditbethisswag.com" },
+    ],
   },
   {
     slug: "about",
@@ -125,7 +138,7 @@ export const MENU_FEATURED: MenuLink[] = [
 
 // Help, as a short list
 export const MENU_HELP: MenuLink[] = [
-  { href: "/info/help", label: "Help centre" },
+  { href: "/faq", label: "FAQ" },
   { href: "/info/shipping", label: "Shipping and delivery" },
   { href: "/info/returns", label: "Returns and refunds" },
   { href: "/info/fees", label: "Fees and payments" },
@@ -138,4 +151,13 @@ export const MENU_SMALL: MenuLink[] = [
   { href: "/info/terms", label: "Terms" },
   { href: "/info/privacy", label: "Privacy" },
   { href: "/info/cookies", label: "Cookies" },
+];
+
+// Social handles. Placeholders: swap in the real profile links once the
+// accounts are claimed.
+export const SOCIALS: { label: string; short: string; href: string }[] = [
+  { label: "Instagram", short: "IG", href: "https://instagram.com/coulditbethisswag" },
+  { label: "TikTok", short: "TT", href: "https://tiktok.com/@coulditbethisswag" },
+  { label: "X", short: "X", href: "https://x.com/coulditbethisswag" },
+  { label: "YouTube", short: "YT", href: "https://youtube.com/@coulditbethisswag" },
 ];

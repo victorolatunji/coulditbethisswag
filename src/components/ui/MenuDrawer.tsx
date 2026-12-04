@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { MENU_FEATURED, MENU_HELP, MENU_SMALL } from "@/lib/menu";
+import { MENU_FEATURED, MENU_HELP, MENU_SMALL, SOCIALS } from "@/lib/menu";
 
 // The hamburger: opens a panel from the left with everything that isn't
-// in the main menu (how it works, become a shopper, help, policies).
+// in the main menu (how it works, become a shopper, help, FAQ, socials,
+// policies).
 export function MenuDrawer({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -107,6 +108,26 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                     </li>
                   ))}
                 </ul>
+
+                {/* follow us */}
+                <p className="pb-2 pt-5 text-[11px] font-medium uppercase text-white/50">Follow us</p>
+                <ul className="grid grid-cols-4 gap-2">
+                  {SOCIALS.map((s) => (
+                    <li key={s.label}>
+                      <a
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${s.label} (opens in a new tab)`}
+                        className="flex h-14 flex-col items-center justify-center gap-0.5 bg-white/10 hover:bg-white/15"
+                      >
+                        <b className="text-[14px]">{s.short}</b>
+                        <small className="text-[9.5px] text-white/55">{s.label}</small>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="pt-2 text-[11px] text-white/45">@coulditbethisswag</p>
 
                 {/* the small print */}
                 <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-5 text-[12px] text-white/55">
