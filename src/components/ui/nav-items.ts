@@ -12,5 +12,11 @@ export const NAV_ITEMS: { href: string; label: string; isRequest?: boolean; webO
 // Pages where people browse, so search is offered there (phone and web).
 // Pages like Request, Orders and Me show only the menu.
 export function hasSearch(path: string) {
-  return path === "/" || path === "/heat" || path === "/search" || path === "/shoppers" || path.startsWith("/p/");
+  return path === "/" || path === "/search" || path === "/shoppers" || path.startsWith("/p/");
+}
+
+// Pages with fine lines and small numbers (the Heat Chart) get a plain
+// colour fade at the edges instead of a blur, so nothing looks smudged.
+export function plainFade(path: string) {
+  return path === "/heat";
 }

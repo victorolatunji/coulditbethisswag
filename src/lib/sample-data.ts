@@ -135,9 +135,11 @@ export const PROFILE = {
 
 export const WISHLIST = SEARCH_ITEMS.filter((i) => ["1", "14", "18", "16"].includes(i.id));
 
-export const MY_REQUESTS = [
+export const MY_REQUESTS: { id: string; name: string; state: string; shopper: string; date: string; chat?: string }[] = [
   { id: "r1", name: 'Jordan 4 "Black Cat", UK 9', state: "Quote ready", shopper: "ade", date: "2 Dec" },
   { id: "r2", name: "Scale figure, boxed", state: "Shopper searching", shopper: "mika", date: "1 Dec" },
+  { id: "r4", name: "Box logo hoodie, FW25, size M", state: "Sourcing", shopper: "ade", date: "1 Dec", chat: "c1" },
+  { id: "r5", name: "Steel diver, box and papers", state: "Shipped", shopper: "jay", date: "25 Nov", chat: "c2" },
   { id: "r3", name: "Signet ring, sterling", state: "Delivered", shopper: "sofia", date: "24 Nov" },
 ];
 

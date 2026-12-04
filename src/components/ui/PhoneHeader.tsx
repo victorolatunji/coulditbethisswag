@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { MenuDrawer } from "./MenuDrawer";
+import { plainFade } from "./nav-items";
 
 // The wordmark only shows where it matters: Home and Me.
 const WORDMARK_PAGES = ["/", "/me"];
@@ -15,6 +16,7 @@ const WORDMARK_PAGES = ["/", "/me"];
 export function PhoneHeader() {
   const pathname = usePathname();
   const showWordmark = WORDMARK_PAGES.includes(pathname);
+  const plain = plainFade(pathname);
 
   // the blur only shows once the page has moved, so nothing is blurred at rest
   const [scrolled, setScrolled] = useState(false);
@@ -34,7 +36,7 @@ export function PhoneHeader() {
           fades as it scrolls up into it, strongest at the very top. */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 -bottom-16 backdrop-blur-[6px] transition-opacity duration-200 ${scrolled ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 -bottom-16 transition-opacity duration-200 ${plain ? "hidden" : "backdrop-blur-[6px]"} ${scrolled ? "opacity-100" : "opacity-0"}`}
         style={{
           maskImage: "linear-gradient(to bottom, black 45%, transparent)",
           WebkitMaskImage: "linear-gradient(to bottom, black 45%, transparent)",
@@ -42,7 +44,7 @@ export function PhoneHeader() {
       />
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 -bottom-16 backdrop-blur-[14px] transition-opacity duration-200 ${scrolled ? "opacity-100" : "opacity-0"}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 -bottom-16 ${plain ? "" : "backdrop-blur-[14px]"} transition-opacity duration-200 ${scrolled ? "opacity-100" : "opacity-0"}`}
         style={{
           background: "linear-gradient(to bottom, var(--bg) 30%, color-mix(in srgb, var(--bg) 55%, transparent) 60%, transparent)",
           maskImage: "linear-gradient(to bottom, black 30%, transparent 70%)",

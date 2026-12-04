@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { hasSearch } from "./nav-items";
+import { hasSearch, plainFade } from "./nav-items";
 import { SearchPanel } from "./SearchPanel";
 
 const LINKS = [
@@ -23,6 +23,7 @@ const LINKS = [
 export function BottomNav() {
   const pathname = usePathname();
   const showSearch = hasSearch(pathname);
+  const plain = plainFade(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const [boxHidden, setBoxHidden] = useState(false);
   const panelInput = useRef<HTMLInputElement>(null);
@@ -35,15 +36,23 @@ export function BottomNav() {
     setBoxHidden(false);
   }
 
-  // scroll down: the search field folds away. scroll up: it comes back.
-  // (the menu itself never moves)
+  // reading on (swipe up, page moves down): the search field folds away.
+  // going back (swipe down, page moves up): it comes back. Phones bounce
+  // at the top and bottom of a page, so the bounce is ignored, and a
+  // small travel is needed before it changes, so it doesn't flicker.
   useEffect(() => {
     let last = window.scrollY;
+    let travel = 0;
     const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 6) return;
-      setBoxHidden(y > last && y > 40);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.min(Math.max(window.scrollY, 0), Math.max(max, 0));
+      const d = y - last;
       last = y;
+      if (d === 0) return;
+      travel = Math.sign(d) === Math.sign(travel) ? travel + d : d;
+      if (y < 40) setBoxHidden(false);
+      else if (travel > 12) setBoxHidden(true);
+      else if (travel < -12) setBoxHidden(false);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -54,6 +63,9 @@ export function BottomNav() {
     flushSync(() => setSearchOpen(true));
     panelInput.current?.focus();
   }
+
+  // chats have their own send box at the bottom, so the menu steps aside
+  if (pathname.startsWith("/chats/")) return null;
 
   const item = (href: string, label: string) => {
     const active = pathname === href;
@@ -79,7 +91,7 @@ export function BottomNav() {
           {/* the fade: words blur and disappear as they reach the menu */}
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-x-0 bottom-0 z-30 backdrop-blur-[3px]"
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 ${plain ? "" : "backdrop-blur-[3px]"}`}
             style={{
               height: `calc(${showSearch && !boxHidden ? 150 : 92}px + env(safe-area-inset-bottom, 0px))`,
               background: "linear-gradient(to bottom, transparent, var(--bg) 62%)",
