@@ -5,8 +5,8 @@ import { Suspense, useId, useState } from "react";
 
 type Props = { className?: string; autoFocus?: boolean; onDone?: () => void };
 
-// The live search field: web top bar, the phone search pop-up, and the
-// top of the Search page. On the Search page it filters as you type;
+// The live search field in the web top bar.
+// On the Search page it filters as you type;
 // anywhere else, Enter opens the Search page with what you typed.
 export function SearchBar(props: Props) {
   return (

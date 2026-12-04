@@ -2,40 +2,62 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { SEARCH_SUGGESTIONS } from "@/lib/sample-data";
-import { SearchBar } from "./SearchBar";
+import { SearchPanel } from "./SearchPanel";
 
 const LINKS = [
   { href: "/", label: "Home" },
   { href: "/heat", label: "Heat" },
   { href: "/orders", label: "Orders" },
+  { href: "/me", label: "Me" },
 ];
 
-// Phone: a slim floating square menu at the bottom (one row only, so it
-// covers very little). Search is a button in it that pops a search panel
-// up over the page; the profile lives in the top-right "ME" circle.
+// Pages where people browse, so the search box is offered there.
+// Pages like Request, Orders and Me only show the menu.
+function hasSearch(path: string) {
+  return path === "/" || path === "/heat" || path === "/search" || path === "/shoppers" || path.startsWith("/p/");
+}
+
+// Phone only: a slim floating square menu at the bottom, with a floating
+// search box above it on browsing pages. The search box slides away while
+// you scroll down and comes back when you scroll up. A soft fade sits
+// behind both, so words melt away as they reach the menu instead of
+// running underneath it.
 export function BottomNav() {
   const pathname = usePathname();
+  const showSearch = hasSearch(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [boxHidden, setBoxHidden] = useState(false);
+  const panelInput = useRef<HTMLInputElement>(null);
 
-  // close the panel when the page changes
+  // close the panel and show the box again when the page changes
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setSearchOpen(false);
+    setBoxHidden(false);
   }
 
-  // stop the page behind from scrolling while the panel is open
+  // scroll down: hide the search box. scroll up: bring it back.
   useEffect(() => {
-    if (!searchOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setBoxHidden(y > last && y > 40);
+      last = y;
     };
-  }, [searchOpen]);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  function openSearch() {
+    // open and focus in the same tap, so the phone keyboard comes up straight away
+    flushSync(() => setSearchOpen(true));
+    panelInput.current?.focus();
+  }
 
   const item = (href: string, label: string) => {
     const active = pathname === href;
@@ -52,64 +74,63 @@ export function BottomNav() {
     );
   };
 
+  const boxUp = showSearch && !boxHidden;
+
   return (
     <>
-      {searchOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Search" className="fixed inset-0 z-50 bg-bg md:hidden">
-          <div className="flex items-center gap-2 px-4" style={{ paddingTop: "calc(12px + env(safe-area-inset-top, 0px))" }}>
-            <SearchBar autoFocus className="flex-1" onDone={() => setSearchOpen(false)} />
-            <button
-              type="button"
-              onClick={() => setSearchOpen(false)}
-              className="h-10 px-1 text-[13px] font-medium text-heading"
-            >
-              Cancel
-            </button>
+      <SearchPanel open={searchOpen} inputRef={panelInput} onClose={() => setSearchOpen(false)} />
+
+      {!searchOpen && (
+        <div className="md:hidden">
+          {/* the fade: words blur and disappear as they reach the menu */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-30 backdrop-blur-[3px] transition-[height] duration-200"
+            style={{
+              height: `calc(${boxUp ? 140 : 92}px + env(safe-area-inset-bottom, 0px))`,
+              background: "linear-gradient(to bottom, transparent, var(--bg) 62%)",
+              maskImage: "linear-gradient(to bottom, transparent, black 45%)",
+              WebkitMaskImage: "linear-gradient(to bottom, transparent, black 45%)",
+            }}
+          />
+
+          <div
+            className="fixed inset-x-2.5 z-40 mx-auto max-w-[460px]"
+            style={{ bottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
+          >
+            {showSearch && (
+              <button
+                type="button"
+                onClick={openSearch}
+                aria-label="Search"
+                tabIndex={boxUp ? 0 : -1}
+                className={`mb-2 flex h-11 w-full items-center gap-2 bg-dock px-3.5 text-left text-[13px] text-white/60 shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-200 ${
+                  boxUp ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
+                }`}
+              >
+                <span aria-hidden="true">⌕</span> Search
+              </button>
+            )}
+            <nav aria-label="Main" className="bg-dock px-2 shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
+              <ul className="flex h-[52px] items-center justify-around text-[11px] font-medium">
+                {item(LINKS[0].href, LINKS[0].label)}
+                {item(LINKS[1].href, LINKS[1].label)}
+                <li>
+                  <Link
+                    href="/request"
+                    aria-label="Request a piece"
+                    className="grid size-[40px] place-items-center rounded-full bg-white text-cobalt"
+                  >
+                    <QuestionMark size={20} />
+                  </Link>
+                </li>
+                {item(LINKS[2].href, LINKS[2].label)}
+                {item(LINKS[3].href, LINKS[3].label)}
+              </ul>
+            </nav>
           </div>
-          <p className="px-4 pt-5 text-[11px] font-medium uppercase text-text">Popular</p>
-          <ul className="px-4 pt-1">
-            {SEARCH_SUGGESTIONS.map((s) => (
-              <li key={s} className="border-b border-line">
-                <Link href={`/search?q=${encodeURIComponent(s)}`} className="block py-2.5 text-[13px] text-heading">
-                  {s}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
-
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-2.5 z-40 mx-auto max-w-[460px] bg-dock px-2 shadow-[0_10px_24px_rgba(0,0,0,0.35)] md:hidden"
-        style={{ bottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
-      >
-        <ul className="flex h-[52px] items-center justify-around text-[11px] font-medium">
-          {item(LINKS[0].href, LINKS[0].label)}
-          {item(LINKS[1].href, LINKS[1].label)}
-          <li>
-            <Link
-              href="/request"
-              aria-label="Request a piece"
-              className="grid size-[40px] place-items-center rounded-full bg-white text-cobalt"
-            >
-              <QuestionMark size={20} />
-            </Link>
-          </li>
-          {item(LINKS[2].href, LINKS[2].label)}
-          <li>
-            <button
-              type="button"
-              aria-label="Search"
-              aria-expanded={searchOpen}
-              onClick={() => setSearchOpen(true)}
-              className={`grid h-11 min-w-11 place-items-center uppercase ${pathname === "/search" ? "text-white" : "text-white/50"}`}
-            >
-              Search
-            </button>
-          </li>
-        </ul>
-      </nav>
     </>
   );
 }

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { SearchBar } from "@/components/ui/SearchBar";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { PROFILE, SEARCH_ITEMS, WORLDS, worldsFor, type World } from "@/lib/sample-data";
 
@@ -31,8 +30,8 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-// Results and filters. The search bar itself lives in the top bar (web)
-// and the dock (phone), and writes what you type into the URL (?q=).
+// Results and filters. The search bar lives in the top bar (web);
+// phones search in the pop-up from the floating search box.
 // Sample items for now; real items come from Supabase later.
 export function SearchView() {
   const q = (useSearchParams().get("q") ?? "").trim().toLowerCase();
@@ -49,8 +48,6 @@ export function SearchView() {
 
   return (
     <div className="pt-1 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-6 md:pt-6">
-      {/* phone: the search field sits at the top of this page (web uses the top bar) */}
-      <SearchBar className="mx-4 mb-3 md:hidden" />
       {/* filters: swipe rows on phone, a side column on web */}
       <div className="md:px-4">
         <p className="hidden pb-2 text-[11px] font-medium uppercase text-text md:block">Worlds</p>
