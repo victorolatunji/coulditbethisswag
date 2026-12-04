@@ -20,8 +20,8 @@ function hasSearch(path: string) {
   return path === "/" || path === "/heat" || path === "/search" || path === "/shoppers" || path.startsWith("/p/");
 }
 
-// Phone only: a slim floating square menu at the bottom, with a floating
-// search box above it on browsing pages. The search box slides away while
+// Phone only: a slim floating square panel at the bottom: the menu, with
+// a search field on top of it on browsing pages. The search box slides away while
 // you scroll down and comes back when you scroll up. A soft fade sits
 // behind both, so words melt away as they reach the menu instead of
 // running underneath it.
@@ -87,7 +87,7 @@ export function BottomNav() {
             aria-hidden="true"
             className="pointer-events-none fixed inset-x-0 bottom-0 z-30 backdrop-blur-[3px] transition-[height] duration-200"
             style={{
-              height: `calc(${boxUp ? 140 : 92}px + env(safe-area-inset-bottom, 0px))`,
+              height: `calc(${boxUp ? 150 : 92}px + env(safe-area-inset-bottom, 0px))`,
               background: "linear-gradient(to bottom, transparent, var(--bg) 62%)",
               maskImage: "linear-gradient(to bottom, transparent, black 45%)",
               WebkitMaskImage: "linear-gradient(to bottom, transparent, black 45%)",
@@ -95,23 +95,25 @@ export function BottomNav() {
           />
 
           <div
-            className="fixed inset-x-2.5 z-40 mx-auto max-w-[460px]"
+            className="fixed inset-x-2.5 z-40 mx-auto max-w-[460px] bg-dock shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
             style={{ bottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
           >
+            {/* one floating panel: search field on top, menu below.
+                The field folds away while you scroll down. */}
             {showSearch && (
-              <button
-                type="button"
-                onClick={openSearch}
-                aria-label="Search"
-                tabIndex={boxUp ? 0 : -1}
-                className={`mb-2 flex h-11 w-full items-center gap-2 bg-dock px-3.5 text-left text-[13px] text-white/60 shadow-[0_10px_24px_rgba(0,0,0,0.35)] transition-all duration-200 ${
-                  boxUp ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
-                }`}
-              >
-                <span aria-hidden="true">⌕</span> Search
-              </button>
+              <div className={`overflow-hidden px-2.5 transition-all duration-200 ${boxUp ? "max-h-14 pt-2.5 opacity-100" : "max-h-0 pt-0 opacity-0"}`}>
+                <button
+                  type="button"
+                  onClick={openSearch}
+                  aria-label="Search"
+                  tabIndex={boxUp ? 0 : -1}
+                  className="flex h-11 w-full items-center gap-2 bg-dock-field px-3.5 text-left text-[13px] text-white/60"
+                >
+                  <span aria-hidden="true">⌕</span> Search
+                </button>
+              </div>
             )}
-            <nav aria-label="Main" className="bg-dock px-2 shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
+            <nav aria-label="Main" className="px-2">
               <ul className="flex h-[52px] items-center justify-around text-[11px] font-medium">
                 {item(LINKS[0].href, LINKS[0].label)}
                 {item(LINKS[1].href, LINKS[1].label)}

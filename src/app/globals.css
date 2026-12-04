@@ -150,3 +150,9 @@ body {
     }
   }
 }
+
+/* our search fields have their own Clear, so hide the browser's built-in one */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
