@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Inter } from "next/font/google";
+import { WordmarkHorizontal } from "@/components/brand/Wordmark";
 import "./globals.css";
 
 const anton = Anton({
@@ -41,10 +42,24 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Phone splash: the wordmark shows for a moment when the app or a tab is
+// freshly opened. sessionStorage lasts as long as the tab, so it doesn't
+// show again on reloads or moving between pages; only after the tab (or
+// the home-screen app) is closed and opened again.
+const SPLASH_CHECK = `try{if(sessionStorage.getItem("swag-splash"))document.documentElement.classList.add("splash-seen");else sessionStorage.setItem("swag-splash","1")}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${anton.variable} ${inter.variable} antialiased`}>
-      <body className="min-h-dvh bg-bg text-text">{children}</body>
+    <html lang="en" className={`${anton.variable} ${inter.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SPLASH_CHECK }} />
+      </head>
+      <body className="min-h-dvh bg-bg text-text">
+        <div aria-hidden="true" className="swag-splash">
+          <WordmarkHorizontal width={170} />
+        </div>
+        {children}
+      </body>
     </html>
   );
 }

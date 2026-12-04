@@ -15,26 +15,64 @@ export function worldLabels(shopper: Shopper) {
   return shopper.worlds.map((id) => WORLDS.find((w) => w.id === id)?.label ?? id);
 }
 
-// Compact shopper tile: used on the shoppers list and on Home.
+// Round profile picture; shows initials until the shopper adds a photo.
+export function ShopperAvatar({ shopper, size = 48, className = "" }: { shopper: Shopper; size?: number; className?: string }) {
+  return (
+    <span
+      className={`grid flex-none place-items-center overflow-hidden rounded-full font-bold ${className}`}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.3) }}
+    >
+      {shopper.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={shopper.photo} alt="" className="size-full object-cover" />
+      ) : (
+        initials(shopper.name)
+      )}
+    </span>
+  );
+}
+
+// Shopper card: used on the shoppers list and on Home.
+// Photo and name up top, three quick numbers, then the worlds they cover.
 export function ShopperCard({ shopper }: { shopper: Shopper }) {
+  const worlds = worldLabels(shopper);
   return (
     <Link
       href={`/shoppers/${shopper.handle}`}
-      className="flex w-[220px] flex-none flex-col bg-card p-3 text-card-text md:w-auto"
+      className="flex w-[232px] flex-none flex-col bg-card text-card-text md:w-auto"
     >
-      <span className="flex items-center gap-2.5">
-        <span className="grid size-10 flex-none place-items-center rounded-full bg-cobalt text-[13px] font-bold text-white">
-          {initials(shopper.name)}
+      <span className="flex items-start gap-3 p-3.5 pb-3">
+        <ShopperAvatar shopper={shopper} className="bg-cobalt text-white" />
+        <span className="min-w-0 flex-1">
+          <b className="block truncate text-[14px] leading-tight">{shopper.name}</b>
+          <small className="block text-[11.5px] text-card-muted">{shopper.city}</small>
+          <span className="mt-1 inline-block bg-cobalt px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-white">
+            Vetted
+          </span>
         </span>
-        <span className="min-w-0">
-          <b className="block text-[13px]">{shopper.name}</b>
-          <small className="block text-[11px] text-card-muted">
-            {shopper.city} · ★ {shopper.rating.toFixed(1)}
-          </small>
-        </span>
-        <span className="ml-auto bg-cobalt px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">Vetted</span>
       </span>
-      <span className="mt-2.5 line-clamp-2 text-[11.5px] text-card-muted">{worldLabels(shopper).join(" · ")}</span>
+      <span className="grid grid-cols-3 border-y border-card-muted/15 text-center">
+        <span className="py-2">
+          <b className="block text-[13px]">★ {shopper.rating.toFixed(1)}</b>
+          <small className="text-[10px] uppercase text-card-muted">Rating</small>
+        </span>
+        <span className="border-x border-card-muted/15 py-2">
+          <b className="block text-[13px]">{shopper.finds}</b>
+          <small className="text-[10px] uppercase text-card-muted">Finds</small>
+        </span>
+        <span className="py-2">
+          <b className="block text-[13px]">{shopper.replies.replace("under ", "<")}</b>
+          <small className="text-[10px] uppercase text-card-muted">Replies</small>
+        </span>
+      </span>
+      <span className="flex flex-wrap gap-1 p-3.5 pt-3">
+        {worlds.slice(0, 3).map((w) => (
+          <span key={w} className="bg-surface px-2 py-0.5 text-[11px] font-medium text-surface-text">
+            {w}
+          </span>
+        ))}
+        {worlds.length > 3 && <span className="px-1 py-0.5 text-[11px] text-card-muted">+{worlds.length - 3}</span>}
+      </span>
     </Link>
   );
 }

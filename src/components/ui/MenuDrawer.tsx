@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { MENU_SECTIONS } from "@/lib/menu";
+import { MENU_FEATURED, MENU_HELP, MENU_SMALL } from "@/lib/menu";
 
 // The hamburger: opens a panel from the left with everything that isn't
 // in the main menu (how it works, become a shopper, help, policies).
@@ -62,7 +62,7 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
             />
             <nav
               aria-label="More"
-              className="absolute inset-y-2 left-2 flex w-[min(320px,calc(100vw-48px))] flex-col overflow-hidden rounded-[22px] bg-dock text-white shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
+              className="absolute inset-y-2 left-2 flex w-[min(320px,calc(100vw-48px))] flex-col overflow-hidden bg-dock text-white shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
               style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
             >
               <div className="flex items-center justify-between px-5 pb-2 pt-4">
@@ -76,32 +76,48 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                   ×
                 </button>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
-                {MENU_SECTIONS.map((section) => (
-                  <div key={section.title} className="pt-4">
-                    <p className="pb-1 text-[11px] font-medium uppercase text-white/50">
-                      {section.title}
-                    </p>
-                    <ul>
-                      {section.links.map((l) => (
-                        <li key={l.href}>
-                          <Link
-                            href={l.href}
-                            aria-current={
-                              pathname === l.href ? "page" : undefined
-                            }
-                            className="flex items-center justify-between border-b border-white/10 py-2.5 text-[13.5px] hover:text-white/70"
-                          >
-                            {l.label}
-                            <span aria-hidden="true" className="text-white/40">
-                              ›
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-5">
+                {/* the big three, as tiles */}
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  {MENU_FEATURED.map((l, i) => (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      className={`flex justify-between bg-white p-3 text-cobalt ${i === 2 ? "col-span-2 h-14 flex-row items-center" : "min-h-[88px] flex-col"}`}
+                    >
+                      <b className="text-[13.5px] leading-tight">{l.label}</b>
+                      <small className="text-[11px] text-cobalt/70">{l.blurb}</small>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* help */}
+                <p className="pb-1 pt-5 text-[11px] font-medium uppercase text-white/50">Help</p>
+                <ul className="border-t border-white/10">
+                  {MENU_HELP.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        aria-current={pathname === l.href ? "page" : undefined}
+                        className="flex items-center justify-between border-b border-white/10 py-2.5 text-[13.5px] hover:text-white/70"
+                      >
+                        {l.label}
+                        <span aria-hidden="true" className="text-white/40">›</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* the small print */}
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-5 text-[12px] text-white/55">
+                  {MENU_SMALL.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="hover:text-white">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </nav>
           </div>,

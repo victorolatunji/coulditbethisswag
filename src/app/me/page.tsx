@@ -7,12 +7,12 @@ import { NotificationToggles } from "./NotificationToggles";
 
 export const metadata: Metadata = { title: "Profile" };
 
-// A rounded card with a small heading above it.
+// A plain white square card with a small heading above it.
 function Card({ title, children, className = "" }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`px-4 pt-6 ${className}`}>
       {title && <h2 className="pb-2 font-display text-[15px] text-heading md:text-[17px]">{title}</h2>}
-      <div className="overflow-hidden rounded-[18px] bg-card text-card-text">{children}</div>
+      <div className="overflow-hidden bg-card text-card-text">{children}</div>
     </section>
   );
 }
@@ -24,7 +24,7 @@ function Row({ label, value, tag, href }: { label: string; value?: string; tag?:
       <span className="text-[13px] font-medium">{label}</span>
       <span className="flex items-center gap-2 text-right text-[12px] text-card-muted">
         {value}
-        {tag && <span className="rounded-full bg-cobalt px-2 py-0.5 text-[10px] font-bold uppercase text-white">{tag}</span>}
+        {tag && <span className="bg-cobalt px-2 py-0.5 text-[10px] font-bold uppercase text-white">{tag}</span>}
         {href && <span aria-hidden="true" className="text-card-heading">›</span>}
       </span>
     </>
@@ -39,7 +39,7 @@ function Row({ label, value, tag, href }: { label: string; value?: string; tag?:
   );
 }
 
-// Profile: everything about you, as cards. Help, policies and contact
+// Profile: everything about you, as white square cards and grids. Help, policies and contact
 // live in the ☰ menu, so they aren't repeated here.
 // Sample data for now; sign-in and real data come with Supabase.
 export default function Page() {
@@ -57,7 +57,7 @@ export default function Page() {
         <div>
           {/* who you are */}
           <section className="px-4 pt-3">
-            <div className="rounded-[22px] bg-card p-4 text-card-text">
+            <div className="bg-card p-4 text-card-text">
               <div className="flex items-center gap-3">
                 <span className="grid size-14 flex-none place-items-center rounded-full bg-cobalt text-[16px] font-bold text-white">
                   {initials}
@@ -70,7 +70,7 @@ export default function Page() {
                 </div>
                 <button
                   type="button"
-                  className="ml-auto h-8 flex-none rounded-full border border-card-muted/30 px-3.5 text-[12px] font-medium"
+                  className="ml-auto h-8 flex-none border border-card-muted/30 px-3.5 text-[12px] font-medium"
                 >
                   Edit
                 </button>
@@ -81,7 +81,7 @@ export default function Page() {
                   { label: "Wishlist", value: WISHLIST.length },
                   { label: "Saved", value: PROFILE.savedSearches.length },
                 ].map((s) => (
-                  <div key={s.label} className="rounded-[14px] bg-surface py-2 text-surface-text">
+                  <div key={s.label} className="bg-surface py-2 text-surface-text">
                     <dd className="font-display text-[20px] leading-tight">{s.value}</dd>
                     <dt className="text-[10.5px] uppercase text-surface-muted">{s.label}</dt>
                   </div>
@@ -121,7 +121,7 @@ export default function Page() {
               <p className="pb-1.5 text-[10.5px] uppercase text-card-muted">Worlds</p>
               <ul className="flex flex-wrap gap-1.5">
                 {favWorlds.map((w) => (
-                  <li key={w.id} className="rounded-full bg-surface px-3 py-1 text-[12px] font-medium text-surface-text">
+                  <li key={w.id} className="bg-surface px-3 py-1 text-[12px] font-medium text-surface-text">
                     {w.label}
                   </li>
                 ))}
@@ -141,11 +141,24 @@ export default function Page() {
 
         <aside>
           <Card title="Account">
-            <Row label="Delivery addresses" value="Added at checkout" />
-            <Row label="Payment methods" value="Card, Apple Pay" />
-            <Row label="Crypto payments" tag="Coming soon" />
-            <Row label="Currency" value="USD" />
-            <Row label="Email and password" value="With sign-in" />
+            <div className="grid grid-cols-2 gap-px bg-card-muted/15">
+              {[
+                { label: "Delivery addresses", value: "Added at checkout" },
+                { label: "Payment methods", value: "Card, Apple Pay" },
+                { label: "Crypto payments", tag: "Coming soon" },
+                { label: "Currency", value: "USD" },
+                { label: "Email and password", value: "With sign-in" },
+                { label: "Language", value: "English" },
+              ].map((t) => (
+                <div key={t.label} className="bg-card px-3.5 py-3">
+                  <p className="text-[10.5px] uppercase text-card-muted">{t.label}</p>
+                  {t.value && <p className="pt-0.5 text-[13px] font-semibold">{t.value}</p>}
+                  {t.tag && (
+                    <span className="mt-1 inline-block bg-cobalt px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">{t.tag}</span>
+                  )}
+                </div>
+              ))}
+            </div>
           </Card>
 
           <Card title="Notifications">
@@ -155,7 +168,7 @@ export default function Page() {
           <section className="px-4 pt-6">
             <button
               type="button"
-              className="h-11 w-full rounded-[14px] border border-line text-[13px] font-medium text-heading"
+              className="h-11 w-full border border-line text-[13px] font-medium text-heading"
             >
               Sign out
             </button>

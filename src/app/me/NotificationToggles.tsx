@@ -14,12 +14,12 @@ export function NotificationToggles() {
   const [on, setOn] = useState<Record<string, boolean>>({ quotes: true, drops: true, messages: true, news: false });
 
   return (
-    <ul>
+    <ul className="grid grid-cols-2 gap-px bg-card-muted/15">
       {OPTIONS.map((o) => (
-        <li key={o.id} className="flex items-center justify-between gap-3 border-t border-card-muted/15 px-4 py-3 first:border-t-0">
+        <li key={o.id} className="flex flex-col justify-between gap-2 bg-card px-3.5 py-3">
           <span>
-            <span className="block text-[13px] font-medium">{o.label}</span>
-            {o.hint && <span className="text-[11px] text-card-muted">{o.hint}</span>}
+            <span className="block text-[12.5px] font-semibold leading-tight">{o.label}</span>
+            {o.hint && <span className="text-[11px] leading-tight text-card-muted">{o.hint}</span>}
           </span>
           <button
             type="button"
@@ -27,11 +27,9 @@ export function NotificationToggles() {
             aria-checked={on[o.id]}
             aria-label={o.label}
             onClick={() => setOn({ ...on, [o.id]: !on[o.id] })}
-            className={`relative h-6 w-10 flex-none rounded-full transition-colors ${on[o.id] ? "bg-cobalt" : "bg-card-muted/30"}`}
+            className={`h-7 w-[52px] border text-[10.5px] font-bold uppercase ${on[o.id] ? "border-cobalt bg-cobalt text-white" : "border-card-muted/40 text-card-muted"}`}
           >
-            <span
-              className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] ${on[o.id] ? "left-[18px]" : "left-0.5"}`}
-            />
+            {on[o.id] ? "On" : "Off"}
           </button>
         </li>
       ))}

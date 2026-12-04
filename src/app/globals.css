@@ -156,3 +156,35 @@ input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* Phone splash (see layout.tsx): wordmark fades in, holds, then the
+   whole screen fades away. Skipped once seen in this tab. */
+.swag-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  pointer-events: none;
+  animation: swag-splash-out 0.45s ease 1.3s forwards;
+}
+.swag-splash > svg {
+  animation: swag-splash-in 0.6s ease both;
+}
+@media (min-width: 768px) {
+  .swag-splash { display: none; }
+}
+.splash-seen .swag-splash {
+  display: none;
+}
+@keyframes swag-splash-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes swag-splash-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swag-splash, .swag-splash > svg { animation-duration: 0.01s; }
+}

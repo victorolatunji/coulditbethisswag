@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { hasSearch } from "./nav-items";
@@ -24,6 +24,7 @@ export function BottomNav() {
   const pathname = usePathname();
   const showSearch = hasSearch(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [boxHidden, setBoxHidden] = useState(false);
   const panelInput = useRef<HTMLInputElement>(null);
 
   // close the search when the page changes
@@ -31,7 +32,22 @@ export function BottomNav() {
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setSearchOpen(false);
+    setBoxHidden(false);
   }
+
+  // scroll down: the search field folds away. scroll up: it comes back.
+  // (the menu itself never moves)
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setBoxHidden(y > last && y > 40);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   function openSearch() {
     // open and focus in the same tap, so the phone keyboard comes up straight away
@@ -65,7 +81,7 @@ export function BottomNav() {
             aria-hidden="true"
             className="pointer-events-none fixed inset-x-0 bottom-0 z-30 backdrop-blur-[3px]"
             style={{
-              height: `calc(${showSearch ? 150 : 92}px + env(safe-area-inset-bottom, 0px))`,
+              height: `calc(${showSearch && !boxHidden ? 150 : 92}px + env(safe-area-inset-bottom, 0px))`,
               background: "linear-gradient(to bottom, transparent, var(--bg) 62%)",
               maskImage: "linear-gradient(to bottom, transparent, black 45%)",
               WebkitMaskImage: "linear-gradient(to bottom, transparent, black 45%)",
@@ -78,11 +94,14 @@ export function BottomNav() {
           >
             {/* one floating panel: search field on top, menu below */}
             {showSearch && (
-              <div className="px-2.5 pt-2.5">
+              <div
+                className={`overflow-hidden px-2.5 transition-all duration-200 ${boxHidden ? "max-h-0 pt-0 opacity-0" : "max-h-14 pt-2.5 opacity-100"}`}
+              >
                 <button
                   type="button"
                   onClick={openSearch}
                   aria-label="Search"
+                  tabIndex={boxHidden ? -1 : 0}
                   className="flex h-11 w-full items-center gap-2 rounded-[14px] bg-dock-field px-3.5 text-left text-[13px] text-white/60"
                 >
                   <span aria-hidden="true">⌕</span> Search

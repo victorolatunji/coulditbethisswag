@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { initials, worldLabels } from "@/components/ui/ShopperCard";
+import { ShopperAvatar, worldLabels } from "@/components/ui/ShopperCard";
 import { SEARCH_ITEMS, SHOPPERS } from "@/lib/sample-data";
 
 export function generateStaticParams() {
@@ -52,9 +52,7 @@ async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]
         <div>
           {/* who they are */}
           <header className="flex items-center gap-3 px-4 pt-4 md:pt-0">
-            <span className="grid size-16 flex-none place-items-center rounded-full bg-white text-[18px] font-bold text-cobalt">
-              {initials(shopper.name)}
-            </span>
+            <ShopperAvatar shopper={shopper} size={64} className="bg-white text-cobalt" />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="text-[18px] font-semibold text-heading">{shopper.name}</h1>

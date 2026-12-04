@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import { QuestionMark, WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { MenuDrawer } from "./MenuDrawer";
 import { hasSearch, NAV_ITEMS } from "./nav-items";
@@ -10,33 +9,13 @@ import { WebSearch } from "./WebSearch";
 
 // Web (768px and up): a cobalt bar across the top (deep ink in dark mode),
 // with the search (drop-down panel) and the "?" request button: cobalt "?" on a white circle.
-// Like the phone: search only on browsing pages, and the bar slides away
-// while you scroll down and comes back when you scroll up.
+// Search only on browsing pages. The bar stays fixed at the top.
 export function TopNav() {
   const pathname = usePathname();
   const links = NAV_ITEMS.filter((i) => !i.isRequest);
-  const headerRef = useRef<HTMLElement>(null);
-  const [hidden, setHidden] = useState(false);
-
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 6) return;
-      // stay put while someone is using the search in the bar
-      const busy = headerRef.current?.contains(document.activeElement);
-      setHidden(!busy && y > last && y > 80);
-      last = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
-    <header
-      ref={headerRef}
-      className={`sticky top-0 z-40 hidden border-b border-line bg-bg/80 backdrop-blur-md transition-transform duration-200 md:block ${hidden ? "-translate-y-full" : ""}`}
-    >
+    <header className="sticky top-0 z-40 hidden border-b border-line bg-bg/80 backdrop-blur-md md:block">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-6 lg:gap-8 lg:px-8">
         <MenuDrawer className="-ml-2" />
         <Link href="/" aria-label="Home" className="flex-none">

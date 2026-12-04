@@ -3,7 +3,8 @@ import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductArt } from "@/components/ui/ProductArt";
 import { ShopperCard } from "@/components/ui/ShopperCard";
-import { CATEGORIES, FEATURED, HEAT_CHART, SHOPPERS } from "@/lib/sample-data";
+import { HeatMini } from "@/components/ui/HeatChart";
+import { CATEGORIES, FEATURED, SHOPPERS } from "@/lib/sample-data";
 
 export default function Home() {
   return (
@@ -83,19 +84,9 @@ export default function Home() {
         <aside className="pt-4 md:mx-4 md:mt-1.5 md:self-start md:border md:border-line md:pb-3 md:pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-4">
             <h2 className="font-display text-[16px] text-heading md:text-[18px]">Heat Chart</h2>
-            <span className="text-[11.5px] opacity-75">Sneakers · this week</span>
+            <span className="text-[11.5px] opacity-75">All worlds · this week</span>
           </div>
-          <ol className="pt-1">
-            {HEAT_CHART.map((row) => (
-              <li key={row.rank} className="flex items-center gap-2.5 px-4 py-1.5">
-                <span className="font-display w-5 text-[18px] leading-none text-heading">{row.rank}</span>
-                <span className="text-[12.5px] font-semibold leading-tight text-heading">
-                  {row.name}
-                  <i className="block text-[11px] font-normal not-italic text-text">{row.note}</i>
-                </span>
-              </li>
-            ))}
-          </ol>
+          <HeatMini />
         </aside>
       </div>
     </AppShell>

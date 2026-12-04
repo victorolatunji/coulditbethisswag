@@ -114,35 +114,28 @@ export const INFO_PAGES: InfoPage[] = [
   },
 ];
 
-export const MENU_SECTIONS: { title: string; links: { href: string; label: string }[] }[] = [
-  {
-    title: "Using CouldItBeThisSWAG",
-    links: [
-      { href: "/info/how-it-works", label: "How it works" },
-      { href: "/info/authenticity", label: "Authenticity promise" },
-    ],
-  },
-  {
-    title: "Shoppers",
-    links: [{ href: "/info/become-a-shopper", label: "Become a shopper" }],
-  },
-  {
-    title: "Help",
-    links: [
-      { href: "/info/help", label: "Help" },
-      { href: "/info/shipping", label: "Shipping and delivery" },
-      { href: "/info/returns", label: "Returns and refunds" },
-      { href: "/info/fees", label: "Fees" },
-      { href: "/info/contact", label: "Contact us" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { href: "/info/about", label: "About us" },
-      { href: "/info/terms", label: "Terms of service" },
-      { href: "/info/privacy", label: "Privacy policy" },
-      { href: "/info/cookies", label: "Cookie policy" },
-    ],
-  },
+type MenuLink = { href: string; label: string; blurb?: string };
+
+// Big tiles at the top of the menu
+export const MENU_FEATURED: MenuLink[] = [
+  { href: "/info/how-it-works", label: "How it works", blurb: "Request, quote, delivered" },
+  { href: "/info/authenticity", label: "Authenticity", blurb: "Every piece checked" },
+  { href: "/info/become-a-shopper", label: "Become a shopper", blurb: "Source pieces, get paid" },
+];
+
+// Help, as a short list
+export const MENU_HELP: MenuLink[] = [
+  { href: "/info/help", label: "Help centre" },
+  { href: "/info/shipping", label: "Shipping and delivery" },
+  { href: "/info/returns", label: "Returns and refunds" },
+  { href: "/info/fees", label: "Fees and payments" },
+  { href: "/info/contact", label: "Contact us" },
+];
+
+// Small links at the bottom
+export const MENU_SMALL: MenuLink[] = [
+  { href: "/info/about", label: "About" },
+  { href: "/info/terms", label: "Terms" },
+  { href: "/info/privacy", label: "Privacy" },
+  { href: "/info/cookies", label: "Cookies" },
 ];

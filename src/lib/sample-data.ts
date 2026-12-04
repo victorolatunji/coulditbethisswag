@@ -91,11 +91,31 @@ export const SEARCH_ITEMS: SearchItem[] = [
   { id: "20", world: "techwear", brand: "Techwear", name: "Shell jacket, taped seams", status: "resale", art: "hoodie" },
 ];
 
-export const HEAT_CHART = [
-  { rank: 1, name: 'Jordan 4 "Black Cat"', note: "Up 3 places" },
-  { rank: 2, name: "Box logo hoodie, FW25", note: "New this week" },
-  { rank: 3, name: "Leather tote, mini", note: "Down 1 place" },
+// The weekly Heat Chart, ranked like a music chart: this week's position,
+// last week's (null = new entry), best position so far and weeks on chart.
+export const HEAT_WEEK = "Week of 30 Nov";
+export const HEAT_CHART: { id: string; lastWeek: number | null; peak: number; weeks: number }[] = [
+  { id: "1", lastWeek: 4, peak: 1, weeks: 6 },
+  { id: "2", lastWeek: null, peak: 2, weeks: 1 },
+  { id: "3", lastWeek: 2, peak: 1, weeks: 9 },
+  { id: "14", lastWeek: 3, peak: 3, weeks: 4 },
+  { id: "18", lastWeek: 7, peak: 5, weeks: 3 },
+  { id: "9", lastWeek: 6, peak: 6, weeks: 2 },
+  { id: "5", lastWeek: 5, peak: 1, weeks: 22 },
+  { id: "16", lastWeek: null, peak: 8, weeks: 1 },
+  { id: "12", lastWeek: 8, peak: 4, weeks: 11 },
+  { id: "13", lastWeek: 10, peak: 9, weeks: 5 },
 ];
+
+// How a piece moved: "up", "down", "same" or "new", with a short label.
+export function heatMove(rank: number, lastWeek: number | null) {
+  if (lastWeek === null) return { dir: "new" as const, label: "New" };
+  if (lastWeek === rank) return { dir: "same" as const, label: "No change" };
+  const n = Math.abs(lastWeek - rank);
+  return lastWeek > rank
+    ? { dir: "up" as const, label: `Up ${n} ${n === 1 ? "place" : "places"}` }
+    : { dir: "down" as const, label: `Down ${n} ${n === 1 ? "place" : "places"}` };
+}
 
 // Profile sample data
 export const PROFILE = {
@@ -116,9 +136,9 @@ export const PROFILE = {
 export const WISHLIST = SEARCH_ITEMS.filter((i) => ["1", "14", "18", "16"].includes(i.id));
 
 export const MY_REQUESTS = [
-  { id: "r1", name: 'Jordan 4 "Black Cat", UK 9', state: "Quote ready" },
-  { id: "r2", name: "Scale figure, boxed", state: "Shopper searching" },
-  { id: "r3", name: "Signet ring, sterling", state: "Delivered" },
+  { id: "r1", name: 'Jordan 4 "Black Cat", UK 9', state: "Quote ready", shopper: "ade", date: "2 Dec" },
+  { id: "r2", name: "Scale figure, boxed", state: "Shopper searching", shopper: "mika", date: "1 Dec" },
+  { id: "r3", name: "Signet ring, sterling", state: "Delivered", shopper: "sofia", date: "24 Nov" },
 ];
 
 // Home category pills: "For you", then this person's worlds, then the rest.
@@ -136,6 +156,7 @@ export type Shopper = {
   since: string;
   bio: string;
   recent: string[]; // SEARCH_ITEMS ids
+  photo?: string; // profile picture URL; initials show until there is one
 };
 
 export const SHOPPERS: Shopper[] = [
