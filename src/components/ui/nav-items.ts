@@ -15,8 +15,8 @@ export function hasSearch(path: string) {
   return path === "/" || path === "/search" || path === "/shoppers" || path.startsWith("/p/");
 }
 
-// Pages with fine lines and small numbers (the Heat Chart) get a plain
-// colour fade at the edges instead of a blur, so nothing looks smudged.
-export function plainFade(path: string) {
-  return path === "/heat";
+// The soft blur at the top and bottom edges only belongs on Home. Every
+// other page gets a plain, thin colour fade.
+export function softBlur(path: string) {
+  return path === "/";
 }

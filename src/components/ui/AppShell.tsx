@@ -6,14 +6,15 @@ import { TopNav } from "./TopNav";
 // bottom. The page ends with the dock's full height of space
 // (menu, search box, gaps + safe area), so the last
 // content always ends above it and is never covered.
+// `fill`: for screens that hold their own layout (a chat), no bottom space.
 // Web (768px and up): one top bar and pages can use two columns.
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, fill }: { children: React.ReactNode; fill?: boolean }) {
   return (
     <>
       <TopNav />
       <PhoneHeader />
       <main
-        className="mx-auto w-full max-w-[480px] pb-[calc(140px+env(safe-area-inset-bottom,0px))] md:max-w-[1200px] md:px-4 md:pb-16"
+        className={`mx-auto w-full max-w-[480px] md:max-w-[1200px] md:px-4 ${fill ? "" : "pb-[calc(140px+env(safe-area-inset-bottom,0px))] md:pb-16"}`}
       >
         {children}
       </main>

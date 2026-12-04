@@ -56,7 +56,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-dvh bg-bg text-text">
         <div aria-hidden="true" className="swag-splash">
-          <WordmarkHorizontal width={170} />
+          <WordmarkHorizontal width={200} />
+          <span className="swag-splash-line" />
         </div>
         {children}
       </body>

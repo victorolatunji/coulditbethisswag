@@ -157,20 +157,50 @@ input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
 }
 
-/* Phone splash (see layout.tsx): wordmark fades in, holds, then the
-   whole screen fades away. Skipped once seen in this tab. */
+/* Phone splash (see layout.tsx). "COULD IT BE THIS" rises in word by
+   word, "SWAG?" lands last, a thin line runs underneath like a loader,
+   then the whole screen fades away. Skipped once seen in this tab. */
 .swag-splash {
   position: fixed;
   inset: 0;
   z-index: 100;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 18px;
   background: var(--bg);
   pointer-events: none;
-  animation: swag-splash-out 0.45s ease 1.3s forwards;
+  animation: swag-splash-out 0.4s ease 1.55s forwards;
 }
-.swag-splash > svg {
-  animation: swag-splash-in 0.6s ease both;
+.swag-splash svg { overflow: visible; }
+.swag-splash svg path {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: swag-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.swag-splash svg path:nth-child(1) { animation-delay: 0.05s; }
+.swag-splash svg path:nth-child(2) { animation-delay: 0.15s; }
+.swag-splash svg path:nth-child(3) { animation-delay: 0.25s; }
+.swag-splash svg path:nth-child(4) { animation-delay: 0.35s; }
+.swag-splash svg path:nth-child(5),
+.swag-splash svg path:nth-child(6) {
+  animation: swag-land 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 0.6s forwards;
+}
+.swag-splash-line {
+  width: 200px;
+  height: 2px;
+  background: color-mix(in srgb, var(--wm-letters) 18%, transparent);
+  overflow: hidden;
+}
+.swag-splash-line::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--wm-letters);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: swag-load 1.2s ease-in-out 0.2s forwards;
 }
 @media (min-width: 768px) {
   .swag-splash { display: none; }
@@ -178,13 +208,21 @@ input[type="search"]::-webkit-search-cancel-button {
 .splash-seen .swag-splash {
   display: none;
 }
-@keyframes swag-splash-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes swag-rise {
+  from { opacity: 0; translate: 0 40px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes swag-land {
+  from { opacity: 0; scale: 0.85; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes swag-load {
+  to { transform: scaleX(1); }
 }
 @keyframes swag-splash-out {
   to { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .swag-splash, .swag-splash > svg { animation-duration: 0.01s; }
+  .swag-splash, .swag-splash svg path, .swag-splash-line::after { animation-duration: 0.01s; animation-delay: 0s; }
+  .swag-splash { animation-delay: 0.8s; }
 }

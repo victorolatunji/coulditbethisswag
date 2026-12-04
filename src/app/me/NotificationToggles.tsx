@@ -9,7 +9,7 @@ const OPTIONS = [
   { id: "news", label: "News and offers" },
 ];
 
-// Sliding on/off switches (square, to match Profile). Saved to the account once sign-in exists.
+// Sliding on/off switches, like a phone's settings. Saved to the account once sign-in exists.
 export function NotificationToggles() {
   const [on, setOn] = useState<Record<string, boolean>>({ quotes: true, drops: true, messages: true, news: false });
 
@@ -27,11 +27,11 @@ export function NotificationToggles() {
             aria-checked={on[o.id]}
             aria-label={o.label}
             onClick={() => setOn({ ...on, [o.id]: !on[o.id] })}
-            className={`relative h-7 w-12 flex-none self-start border-2 transition-colors ${on[o.id] ? "border-cobalt bg-cobalt" : "border-card-muted/40 bg-card-muted/15"}`}
+            className={`relative h-[30px] w-[50px] flex-none self-start rounded-full transition-colors duration-200 ${on[o.id] ? "bg-cobalt" : "bg-card-muted/30"}`}
           >
             <span
               aria-hidden="true"
-              className={`absolute top-0.5 left-0.5 size-5 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-transform duration-200 ${on[o.id] ? "translate-x-5" : ""}`}
+              className={`absolute top-[3px] left-[3px] size-6 rounded-full bg-white shadow-[0_2px_4px_rgba(0,0,0,0.25)] transition-transform duration-200 ease-out ${on[o.id] ? "translate-x-5" : ""}`}
             />
           </button>
         </li>

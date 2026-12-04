@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/chats/[id]">): Pr
 // One deal chat. Named after the deal, with the deal pinned on top.
 export default function Page({ params }: PageProps<"/chats/[id]">) {
   return (
-    <AppShell>
+    <AppShell fill>
       <Suspense fallback={<div className="mx-4 mt-4 h-[60dvh] bg-white/5" />}>
         <Chat params={params} />
       </Suspense>

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { hasSearch, plainFade } from "./nav-items";
+import { hasSearch, softBlur } from "./nav-items";
 import { SearchPanel } from "./SearchPanel";
 
 const LINKS = [
@@ -23,7 +23,7 @@ const LINKS = [
 export function BottomNav() {
   const pathname = usePathname();
   const showSearch = hasSearch(pathname);
-  const plain = plainFade(pathname);
+  const blur = softBlur(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const [boxHidden, setBoxHidden] = useState(false);
   const panelInput = useRef<HTMLInputElement>(null);
@@ -91,9 +91,9 @@ export function BottomNav() {
           {/* the fade: words blur and disappear as they reach the menu */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 ${plain ? "" : "backdrop-blur-[3px]"}`}
+            className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 ${blur ? "backdrop-blur-[2px]" : ""}`}
             style={{
-              height: `calc(${showSearch && !boxHidden ? 150 : 92}px + env(safe-area-inset-bottom, 0px))`,
+              height: `calc(${showSearch && !boxHidden ? 128 : 76}px + env(safe-area-inset-bottom, 0px))`,
               background: "linear-gradient(to bottom, transparent, var(--bg) 62%)",
               maskImage: "linear-gradient(to bottom, transparent, black 45%)",
               WebkitMaskImage: "linear-gradient(to bottom, transparent, black 45%)",

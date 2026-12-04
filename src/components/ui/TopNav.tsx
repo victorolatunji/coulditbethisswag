@@ -17,7 +17,7 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-40 hidden border-b border-line bg-bg/80 backdrop-blur-md md:block">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-6 lg:gap-8 lg:px-8">
-        <MenuDrawer className="-ml-2" />
+        {pathname === "/" && <MenuDrawer className="-ml-2" />}
         <Link href="/" aria-label="Home" className="flex-none">
           <WordmarkHorizontal width={170} />
         </Link>
