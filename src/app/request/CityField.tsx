@@ -106,7 +106,7 @@ export function CityField({ className }: { className: string }) {
           className={className}
         />
         {matches.length > 0 && (
-          <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 border border-t-0 border-line bg-dock">
+          <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-[12px] border border-line bg-dock shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
             {matches.map((place, i) => (
               <li
                 key={(place.other ? "other:" : "") + place.label}

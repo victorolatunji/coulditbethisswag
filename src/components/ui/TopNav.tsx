@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { QuestionMark, WordmarkHorizontal } from "@/components/brand/Wordmark";
+import { MenuDrawer } from "./MenuDrawer";
 import { hasSearch, NAV_ITEMS } from "./nav-items";
 import { WebSearch } from "./WebSearch";
 
@@ -34,9 +35,10 @@ export function TopNav() {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-40 hidden border-b border-line bg-bg transition-transform duration-200 md:block ${hidden ? "-translate-y-full" : ""}`}
+      className={`sticky top-0 z-40 hidden border-b border-line bg-bg/80 backdrop-blur-md transition-transform duration-200 md:block ${hidden ? "-translate-y-full" : ""}`}
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-6 lg:gap-8 lg:px-8">
+        <MenuDrawer className="-ml-2" />
         <Link href="/" aria-label="Home" className="flex-none">
           <WordmarkHorizontal width={170} />
         </Link>

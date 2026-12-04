@@ -189,8 +189,53 @@ export const SHOPPERS: Shopper[] = [
   },
 ];
 
-export const CONDITIONS = ["Brand new", "Like new", "Pre-loved is fine"];
+// Condition the client will accept, clearest first.
+export const CONDITIONS = ["Brand new", "Like new", "Gently used", "Used", "Any condition"];
 
-// What the client is comfortable spending. Item prices are never shown;
-// the shopper replies with a quote.
-export const BUDGETS = ["Flexible", "Under 250", "250 to 750", "750 to 2,000", "2,000 to 5,000", "5,000+"];
+// What the client is comfortable spending, in US dollars. Shown converted
+// into the client's currency. Item prices are never shown; the shopper
+// replies with a quote.
+export const BUDGETS: { id: string; min?: number; max?: number }[] = [
+  { id: "flexible" },
+  { id: "under-250", max: 250 },
+  { id: "250-750", min: 250, max: 750 },
+  { id: "750-2000", min: 750, max: 2000 },
+  { id: "2000-5000", min: 2000, max: 5000 },
+  { id: "5000-plus", min: 5000 },
+];
+
+// Rough rates per 1 US dollar (Dec 2026) so budgets read naturally in
+// each currency. Swap for live rates when payments are built.
+export const CURRENCIES: { code: string; perUsd: number }[] = [
+  { code: "USD", perUsd: 1 },
+  { code: "GBP", perUsd: 0.75 },
+  { code: "EUR", perUsd: 0.87 },
+  { code: "CAD", perUsd: 1.4 },
+  { code: "JPY", perUsd: 158 },
+  { code: "NGN", perUsd: 1370 },
+];
+
+function niceAmount(usd: number, perUsd: number) {
+  const x = usd * perUsd;
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1);
+  return Math.round(x / step) * step;
+}
+
+// e.g. "Under £190", "$250 to $750", "₦6.9M+"
+export function budgetLabel(b: (typeof BUDGETS)[number], code: string) {
+  if (b.min === undefined && b.max === undefined) return "Flexible";
+  const perUsd = CURRENCIES.find((c) => c.code === code)?.perUsd ?? 1;
+  const fmt = (usd: number) => {
+    const n = niceAmount(usd, perUsd);
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: code,
+      currencyDisplay: "narrowSymbol",
+      notation: n >= 100000 ? "compact" : "standard",
+      maximumFractionDigits: n >= 100000 ? 1 : 0,
+    }).format(n);
+  };
+  if (b.min === undefined) return `Under ${fmt(b.max!)}`;
+  if (b.max === undefined) return `${fmt(b.min)}+`;
+  return `${fmt(b.min)} to ${fmt(b.max)}`;
+}

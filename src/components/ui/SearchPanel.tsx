@@ -70,7 +70,7 @@ export function SearchPanel({ open, inputRef, onClose }: Props) {
 
         {/* the search field, right on top of the keyboard */}
         <div className="border-t border-line bg-bg px-4 py-2.5">
-          <SearchField s={s} inputRef={inputRef} className="h-11 bg-dock" />
+          <SearchField s={s} inputRef={inputRef} className="h-11 rounded-[14px] bg-dock" />
         </div>
       </div>
     </div>

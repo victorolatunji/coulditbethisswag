@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { BUDGETS, CONDITIONS, PROFILE, SHOPPERS, worldsFor, type World } from "@/lib/sample-data";
+import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, PROFILE, SHOPPERS, worldsFor, type World } from "@/lib/sample-data";
 import { CityField } from "./CityField";
-
-const CURRENCIES = ["USD", "GBP", "EUR", "CAD", "JPY", "NGN"];
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -46,7 +44,7 @@ export function RequestForm() {
   const [piece, setPiece] = useState(params.get("q") ?? "");
   const [world, setWorld] = useState<World | null>(null);
   const [condition, setCondition] = useState(CONDITIONS[0]);
-  const [budget, setBudget] = useState(BUDGETS[0]);
+  const [budget, setBudget] = useState(BUDGETS[0].id);
   const [currency, setCurrency] = useState("USD");
   const [shopper, setShopper] = useState<string | null>(params.get("shopper"));
   const [photos, setPhotos] = useState<string[]>([]);
@@ -138,25 +136,29 @@ export function RequestForm() {
 
         <Field label="Budget" hint="Only your shopper sees this.">
           <div className="flex flex-wrap items-center gap-1.5">
-            <label htmlFor="currency" className="sr-only">
-              Currency
+            {/* small label on top; the real (invisible) list sits over it so
+                phones open their own picker without zooming */}
+            <label className="relative flex h-7 flex-none items-center gap-1 border border-line px-2 text-[11px] font-semibold text-heading md:h-8 md:text-[12px]">
+              <span className="sr-only">Currency</span>
+              {currency}
+              <span aria-hidden="true" className="text-[9px] text-text">▼</span>
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+                className="absolute inset-0 cursor-pointer opacity-0"
+              >
+                {CURRENCIES.map((c) => (
+                  <option key={c.code}>{c.code}</option>
+                ))}
+              </select>
             </label>
-            <select
-              id="currency"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="h-8 border border-line bg-bg px-2 text-[12px] font-medium text-heading"
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
             {BUDGETS.map((b) => (
-              <Chip key={b} on={budget === b} onClick={() => setBudget(b)}>
-                {b}
+              <Chip key={b.id} on={budget === b.id} onClick={() => setBudget(b.id)}>
+                {budgetLabel(b, currency)}
               </Chip>
             ))}
           </div>
+          {currency !== "USD" && <p className="pt-1.5 text-[10.5px] text-text/70">Rough conversion from US dollars.</p>}
         </Field>
 
         <Field label="Photos or links" hint="Anything that shows the exact piece.">

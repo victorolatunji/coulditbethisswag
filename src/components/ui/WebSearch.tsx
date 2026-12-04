@@ -42,7 +42,7 @@ export function WebSearch({ className = "" }: { className?: string }) {
       <SearchField
         s={s}
         inputRef={inputRef}
-        className={`h-10 ${open ? "bg-dock" : "bg-dock-field"}`}
+        className={`h-10 rounded-[12px] ${open ? "bg-dock" : "bg-dock-field"}`}
         onFocus={() => setOpen(true)}
         onEscape={close}
       />
@@ -51,7 +51,7 @@ export function WebSearch({ className = "" }: { className?: string }) {
         <div
           role="dialog"
           aria-label="Search"
-          className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(640px,calc(100dvh-96px))] w-[min(620px,calc(100vw-48px))] flex-col border border-line bg-bg shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
+          className="absolute right-0 top-full z-50 mt-2 flex overflow-hidden rounded-[18px] max-h-[min(640px,calc(100dvh-96px))] w-[min(620px,calc(100vw-48px))] flex-col border border-line bg-bg shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
         >
           <div className="px-4 pb-3 pt-4">
             <SearchTabs
