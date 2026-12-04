@@ -8,3 +8,9 @@ export const NAV_ITEMS: { href: string; label: string; isRequest?: boolean; webO
   { href: "/orders", label: "Orders" },
   { href: "/me", label: "Me" },
 ];
+
+// Pages where people browse, so search is offered there (phone and web).
+// Pages like Request, Orders and Me show only the menu.
+export function hasSearch(path: string) {
+  return path === "/" || path === "/heat" || path === "/search" || path === "/shoppers" || path.startsWith("/p/");
+}

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
+import { hasSearch } from "./nav-items";
 import { SearchPanel } from "./SearchPanel";
 
 const LINKS = [
@@ -13,12 +14,6 @@ const LINKS = [
   { href: "/orders", label: "Orders" },
   { href: "/me", label: "Me" },
 ];
-
-// Pages where people browse, so the search box is offered there.
-// Pages like Request, Orders and Me only show the menu.
-function hasSearch(path: string) {
-  return path === "/" || path === "/heat" || path === "/search" || path === "/shoppers" || path.startsWith("/p/");
-}
 
 // Phone only: a slim floating square panel at the bottom: the menu, with
 // a search field on top of it on browsing pages. The search box slides away while
