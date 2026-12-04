@@ -12,7 +12,7 @@ const LINKS = [
   { href: "/", label: "Home" },
   { href: "/heat", label: "Heat" },
   { href: "/orders", label: "Orders" },
-  { href: "/me", label: "Me" },
+  { href: "/me", label: "Profile" },
 ];
 
 // Phone only: a floating rounded panel fixed at the bottom (it never

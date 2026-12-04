@@ -3,23 +3,44 @@ import Link from "next/link";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { MY_REQUESTS, PROFILE, WISHLIST, worldsFor } from "@/lib/sample-data";
+import { NotificationToggles } from "./NotificationToggles";
 
-export const metadata: Metadata = { title: "Me" };
+export const metadata: Metadata = { title: "Profile" };
 
-function SectionHead({ title, action, href }: { title: string; action?: string; href?: string }) {
+// A rounded card with a small heading above it.
+function Card({ title, children, className = "" }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className="flex items-baseline justify-between px-4">
-      <h2 className="font-display text-[16px] text-heading md:text-[18px]">{title}</h2>
-      {action && href && (
-        <Link href={href} className="text-[11.5px] opacity-75 hover:opacity-100">
-          {action}
-        </Link>
-      )}
-    </div>
+    <section className={`px-4 pt-6 ${className}`}>
+      {title && <h2 className="pb-2 font-display text-[15px] text-heading md:text-[17px]">{title}</h2>}
+      <div className="overflow-hidden rounded-[18px] bg-card text-card-text">{children}</div>
+    </section>
   );
 }
 
-// Client profile: wishlist, requests, sizes, favourite worlds, saved searches.
+// One line in a card: label on the left, value (and maybe a tag) on the right.
+function Row({ label, value, tag, href }: { label: string; value?: string; tag?: string; href?: string }) {
+  const inner = (
+    <>
+      <span className="text-[13px] font-medium">{label}</span>
+      <span className="flex items-center gap-2 text-right text-[12px] text-card-muted">
+        {value}
+        {tag && <span className="rounded-full bg-cobalt px-2 py-0.5 text-[10px] font-bold uppercase text-white">{tag}</span>}
+        {href && <span aria-hidden="true" className="text-card-heading">›</span>}
+      </span>
+    </>
+  );
+  const cls = "flex items-center justify-between gap-3 border-t border-card-muted/15 px-4 py-3 first:border-t-0";
+  return href ? (
+    <Link href={href} className={cls}>
+      {inner}
+    </Link>
+  ) : (
+    <div className={cls}>{inner}</div>
+  );
+}
+
+// Profile: everything about you, as cards. Help, policies and contact
+// live in the ☰ menu, so they aren't repeated here.
 // Sample data for now; sign-in and real data come with Supabase.
 export default function Page() {
   const initials = PROFILE.name
@@ -32,45 +53,47 @@ export default function Page() {
 
   return (
     <AppShell>
-      {/* who you are */}
-      <header className="flex items-center gap-3 px-4 pt-4 md:pt-8">
-        <span className="grid size-14 flex-none place-items-center rounded-full bg-surface text-[16px] font-bold text-surface-text">
-          {initials}
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-[16px] font-semibold text-heading">{PROFILE.name}</h1>
-          <p className="text-[12px] text-text">
-            {PROFILE.handle} · {PROFILE.city} · since {PROFILE.memberSince}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="ml-auto h-8 flex-none border border-line px-3 text-[12px] font-medium text-heading"
-        >
-          Edit
-        </button>
-      </header>
-
-      {/* quick counts */}
-      <dl className="mx-4 mt-4 grid grid-cols-3 border border-line text-center md:max-w-[460px]">
-        {[
-          { label: "Requests", value: MY_REQUESTS.length },
-          { label: "Wishlist", value: WISHLIST.length },
-          { label: "Saved", value: PROFILE.savedSearches.length },
-        ].map((s, i) => (
-          <div key={s.label} className={`py-2.5 ${i > 0 ? "border-l border-line" : ""}`}>
-            <dt className="text-[11px] uppercase text-text">{s.label}</dt>
-            <dd className="font-display text-[20px] leading-tight text-heading">{s.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="md:grid md:grid-cols-[minmax(0,1fr)_300px] md:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+      <div className="md:grid md:grid-cols-[minmax(0,1fr)_340px] md:gap-2 md:pt-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div>
+          {/* who you are */}
+          <section className="px-4 pt-3">
+            <div className="rounded-[22px] bg-card p-4 text-card-text">
+              <div className="flex items-center gap-3">
+                <span className="grid size-14 flex-none place-items-center rounded-full bg-cobalt text-[16px] font-bold text-white">
+                  {initials}
+                </span>
+                <div className="min-w-0">
+                  <h1 className="text-[16px] font-semibold text-card-heading">{PROFILE.name}</h1>
+                  <p className="text-[12px] text-card-muted">
+                    {PROFILE.handle} · {PROFILE.city} · since {PROFILE.memberSince}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="ml-auto h-8 flex-none rounded-full border border-card-muted/30 px-3.5 text-[12px] font-medium"
+                >
+                  Edit
+                </button>
+              </div>
+              <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+                {[
+                  { label: "Requests", value: MY_REQUESTS.length },
+                  { label: "Wishlist", value: WISHLIST.length },
+                  { label: "Saved", value: PROFILE.savedSearches.length },
+                ].map((s) => (
+                  <div key={s.label} className="rounded-[14px] bg-surface py-2 text-surface-text">
+                    <dd className="font-display text-[20px] leading-tight">{s.value}</dd>
+                    <dt className="text-[10.5px] uppercase text-surface-muted">{s.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </section>
+
           {/* wishlist */}
           <section className="pt-6">
-            <SectionHead title="Wishlist" action="Find more" href="/search" />
-            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
+            <h2 className="px-4 pb-2 font-display text-[15px] text-heading md:text-[17px]">Wishlist</h2>
+            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
               {WISHLIST.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -78,69 +101,65 @@ export default function Page() {
           </section>
 
           {/* requests */}
-          <section className="pt-6">
-            <SectionHead title="My requests" action="All orders" href="/orders" />
-            <ul className="mx-4 mt-2 border-t border-line">
-              {MY_REQUESTS.map((r) => (
-                <li key={r.id} className="flex items-center justify-between gap-3 border-b border-line py-2.5">
-                  <span className="text-[12.5px] font-semibold text-heading">{r.name}</span>
-                  <span className="flex-none bg-surface px-2 py-0.5 text-[11px] font-bold text-surface-text">
-                    {r.state}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/request"
-              className="mx-4 mt-3 inline-flex h-10 items-center bg-accent px-4 text-[13px] font-semibold text-accent-text"
-            >
-              New request
-            </Link>
-          </section>
-        </div>
+          <Card title="My requests">
+            {MY_REQUESTS.map((r) => (
+              <Row key={r.id} label={r.name} value={r.state} href="/orders" />
+            ))}
+          </Card>
 
-        <aside className="md:pt-6">
-          {/* sizes */}
-          <section className="pt-6 md:pt-0">
-            <SectionHead title="My sizes" />
-            <dl className="mx-4 mt-2 grid grid-cols-2 gap-px bg-line">
-              {PROFILE.sizes.map((s) => (
-                <div key={s.label} className="bg-bg px-3 py-2">
-                  <dt className="text-[11px] uppercase text-text">{s.label}</dt>
-                  <dd className="text-[13px] font-semibold text-heading">{s.value}</dd>
+          {/* style */}
+          <Card title="My style">
+            <div className="grid grid-cols-2">
+              {PROFILE.sizes.map((s, i) => (
+                <div key={s.label} className={`px-4 py-2.5 ${i % 2 ? "border-l border-card-muted/15" : ""} ${i > 1 ? "border-t border-card-muted/15" : ""}`}>
+                  <p className="text-[10.5px] uppercase text-card-muted">{s.label}</p>
+                  <p className="text-[13px] font-semibold">{s.value}</p>
                 </div>
               ))}
-            </dl>
-          </section>
-
-          {/* favourite worlds */}
-          <section className="pt-6">
-            <SectionHead title="My worlds" />
-            <ul className="flex flex-wrap gap-1.5 px-4 pt-2">
-              {favWorlds.map((w) => (
-                <li key={w.id} className="border border-line px-3 py-1.5 text-[12px] font-medium text-heading">
-                  {w.label}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* saved searches */}
-          <section className="pt-6">
-            <SectionHead title="Saved searches" />
-            <ul className="mx-4 mt-2 border-t border-line">
+            </div>
+            <div className="border-t border-card-muted/15 px-4 py-3">
+              <p className="pb-1.5 text-[10.5px] uppercase text-card-muted">Worlds</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {favWorlds.map((w) => (
+                  <li key={w.id} className="rounded-full bg-surface px-3 py-1 text-[12px] font-medium text-surface-text">
+                    {w.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-t border-card-muted/15 px-4 py-3">
+              <p className="pb-1 text-[10.5px] uppercase text-card-muted">Saved searches</p>
               {PROFILE.savedSearches.map((s) => (
-                <li key={s} className="border-b border-line">
-                  <Link
-                    href={`/search?q=${encodeURIComponent(s)}`}
-                    className="flex items-center justify-between py-2.5 text-[12.5px] text-heading"
-                  >
-                    {s}
-                    <span aria-hidden="true">›</span>
-                  </Link>
-                </li>
+                <Link key={s} href={`/search?q=${encodeURIComponent(s)}`} className="flex justify-between py-1.5 text-[13px]">
+                  {s}
+                  <span aria-hidden="true" className="text-card-heading">›</span>
+                </Link>
               ))}
-            </ul>
+            </div>
+          </Card>
+        </div>
+
+        <aside>
+          <Card title="Account">
+            <Row label="Delivery addresses" value="Added at checkout" />
+            <Row label="Payment methods" value="Card, Apple Pay" />
+            <Row label="Crypto payments" tag="Coming soon" />
+            <Row label="Currency" value="USD" />
+            <Row label="Email and password" value="With sign-in" />
+          </Card>
+
+          <Card title="Notifications">
+            <NotificationToggles />
+          </Card>
+
+          <section className="px-4 pt-6">
+            <button
+              type="button"
+              className="h-11 w-full rounded-[14px] border border-line text-[13px] font-medium text-heading"
+            >
+              Sign out
+            </button>
+            <p className="pt-3 text-center text-[11px] text-text/70">Version 0.1, preview</p>
           </section>
         </aside>
       </div>

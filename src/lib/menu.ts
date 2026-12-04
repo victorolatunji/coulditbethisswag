@@ -1,4 +1,6 @@
-// Everything in the hamburger menu, and the short info pages it opens.
+// The hamburger menu: only things that aren't reachable anywhere else
+// (no Home, Heat, Request, Shoppers or Profile here), plus the short info
+// pages it opens.
 // Page text is placeholder copy for now: the final policies need a proper
 // legal review before launch.
 
@@ -62,6 +64,7 @@ export const INFO_PAGES: InfoPage[] = [
     intro: "No hidden costs. Everything is in the quote.",
     points: [
       "Requests are free.",
+      "Pay by card now. Crypto payments are coming soon.",
       "Each quote shows the piece price, the shopper's fee and shipping.",
       "You only pay when you accept a quote.",
     ],
@@ -113,11 +116,8 @@ export const INFO_PAGES: InfoPage[] = [
 
 export const MENU_SECTIONS: { title: string; links: { href: string; label: string }[] }[] = [
   {
-    title: "Shop",
+    title: "Using CouldItBeThisSWAG",
     links: [
-      { href: "/request", label: "Request a piece" },
-      { href: "/shoppers", label: "Meet the shoppers" },
-      { href: "/heat", label: "Heat chart" },
       { href: "/info/how-it-works", label: "How it works" },
       { href: "/info/authenticity", label: "Authenticity promise" },
     ],

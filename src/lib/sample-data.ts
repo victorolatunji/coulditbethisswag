@@ -190,7 +190,7 @@ export const SHOPPERS: Shopper[] = [
 ];
 
 // Condition the client will accept, clearest first.
-export const CONDITIONS = ["Brand new", "Like new", "Gently used", "Used", "Any condition"];
+export const CONDITIONS = ["Brand new", "Like new", "Used", "Any"];
 
 // What the client is comfortable spending, in US dollars. Shown converted
 // into the client's currency. Item prices are never shown; the shopper
@@ -211,6 +211,7 @@ export const CURRENCIES: { code: string; perUsd: number }[] = [
   { code: "GBP", perUsd: 0.75 },
   { code: "EUR", perUsd: 0.87 },
   { code: "CAD", perUsd: 1.4 },
+  { code: "AUD", perUsd: 1.53 },
   { code: "JPY", perUsd: 158 },
   { code: "NGN", perUsd: 1370 },
 ];
