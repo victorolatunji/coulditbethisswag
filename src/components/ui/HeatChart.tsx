@@ -10,16 +10,22 @@ export const HEAT_ROWS = HEAT_CHART.map((row, i) => ({
 }));
 
 // The little movement marker, like a music chart: ▲ up, ▼ down, = same, NEW.
-export function MoveMark({ dir, label }: ReturnType<typeof heatMove>) {
+export function MoveMark({ dir, label, onCard }: ReturnType<typeof heatMove> & { onCard?: boolean }) {
   const text = dir === "up" ? "▲" : dir === "down" ? "▼" : dir === "same" ? "=" : "NEW";
+  // green rising, red falling, ash steady (darker shades on a light card)
+  const colour = {
+    up: onCard ? "text-card-up" : "text-up",
+    down: onCard ? "text-card-down" : "text-down",
+    same: onCard ? "text-card-same" : "text-same",
+  };
   return (
     <span
       title={label}
       aria-label={label}
       className={
         dir === "new"
-          ? "bg-white px-1 text-[9px] font-bold leading-[14px] text-cobalt"
-          : `text-[10px] leading-none ${dir === "down" ? "text-text/60" : "text-heading"}`
+          ? `px-1 text-[9px] font-bold leading-[14px] ${onCard ? "bg-card-accent text-card-accent-text" : "bg-white text-cobalt"}`
+          : `text-[11px] font-bold leading-none ${colour[dir]}`
       }
     >
       {text}
@@ -66,11 +72,7 @@ export function HeatRow({ row }: { row: (typeof HEAT_ROWS)[number] }) {
       >
         <span className="flex flex-col items-center gap-1">
           <span className={`font-display leading-none ${top ? "text-[32px] text-card-heading" : "text-[24px]"}`}>{row.rank}</span>
-          {top ? (
-            <span className="text-[9px] font-bold uppercase text-card-muted">{row.move.dir === "new" ? "New" : row.move.dir === "up" ? "▲" : row.move.dir === "down" ? "▼" : "="}</span>
-          ) : (
-            <MoveMark {...row.move} />
-          )}
+          <MoveMark {...row.move} onCard={top} />
         </span>
         <span className="grid h-11 place-items-center bg-plate md:h-12">
           <ProductArt kind={row.item.art} width={38} />

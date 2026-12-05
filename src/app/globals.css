@@ -33,6 +33,15 @@
   --card-text: var(--ink);
   --card-heading: var(--cobalt);
   --card-muted: #5b616b;
+  --card-accent: var(--cobalt); /* fills and marks on cards: cobalt in light, white in dark */
+  --card-accent-text: var(--white);
+  /* chart movement: green rising, red falling, ash steady */
+  --up: #3ddc84;
+  --down: #ff6b6b;
+  --same: #a7aebb;
+  --card-up: #0f8a4a;
+  --card-down: #d12f2f;
+  --card-same: #6b7280;
   --wm-letters: var(--white);
   --wm-mark: #a7aebb; /* cool grey for "SWAG?" */
 
@@ -57,6 +66,11 @@
     --card-text: var(--white);
     --card-heading: var(--white);
     --card-muted: #9aa1ae;
+    --card-accent: var(--white);
+    --card-accent-text: var(--cobalt);
+    --card-up: #3ddc84;
+    --card-down: #ff6b6b;
+    --card-same: #a7aebb;
     --wm-letters: var(--white);
     --wm-mark: #a7aebb; /* cool grey for "SWAG?" */
 
@@ -87,6 +101,14 @@
   --color-card-text: var(--card-text);
   --color-card-heading: var(--card-heading);
   --color-card-muted: var(--card-muted);
+  --color-card-accent: var(--card-accent);
+  --color-card-accent-text: var(--card-accent-text);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-same: var(--same);
+  --color-card-up: var(--card-up);
+  --color-card-down: var(--card-down);
+  --color-card-same: var(--card-same);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-anton), Impact, sans-serif;

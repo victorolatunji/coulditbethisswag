@@ -24,7 +24,7 @@ function Row({ label, value, tag, href }: { label: string; value?: string; tag?:
       <span className="text-[13px] font-medium">{label}</span>
       <span className="flex items-center gap-2 text-right text-[12px] text-card-muted">
         {value}
-        {tag && <span className="bg-cobalt px-2 py-0.5 text-[10px] font-bold uppercase text-white">{tag}</span>}
+        {tag && <span className="bg-card-accent px-2 py-0.5 text-[10px] font-bold uppercase text-card-accent-text">{tag}</span>}
         {href && <span aria-hidden="true" className="text-card-heading">›</span>}
       </span>
     </>
@@ -59,7 +59,7 @@ export default function Page() {
           <section className="px-4 pt-3">
             <div className="bg-card p-4 text-card-text">
               <div className="flex items-center gap-3">
-                <span className="grid size-14 flex-none place-items-center rounded-full bg-cobalt text-[16px] font-bold text-white">
+                <span className="grid size-14 flex-none place-items-center rounded-full bg-card-accent text-[16px] font-bold text-card-accent-text">
                   {initials}
                 </span>
                 <div className="min-w-0">
@@ -154,7 +154,7 @@ export default function Page() {
                   <p className="text-[10.5px] uppercase text-card-muted">{t.label}</p>
                   {t.value && <p className="pt-0.5 text-[13px] font-semibold">{t.value}</p>}
                   {t.tag && (
-                    <span className="mt-1 inline-block bg-cobalt px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">{t.tag}</span>
+                    <span className="mt-1 inline-block bg-card-accent px-1.5 py-0.5 text-[10px] font-bold uppercase text-card-accent-text">{t.tag}</span>
                   )}
                 </div>
               ))}

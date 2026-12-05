@@ -12,7 +12,7 @@ export const NAV_ITEMS: { href: string; label: string; isRequest?: boolean; webO
 // Pages where people browse, so search is offered there (phone and web).
 // Pages like Request, Orders and Me show only the menu.
 export function hasSearch(path: string) {
-  return path === "/" || path === "/search" || path === "/shoppers" || path.startsWith("/p/");
+  return path === "/" || path === "/search";
 }
 
 // The soft blur at the top and bottom edges only belongs on Home. Every

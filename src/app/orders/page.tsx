@@ -58,14 +58,14 @@ export default function Page() {
                     <p className="pt-0.5 text-[11.5px] text-card-muted">Requested {r.date}</p>
                   </div>
                   <span
-                    className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${delivered ? "bg-surface text-surface-text" : "bg-cobalt text-white"}`}
+                    className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${delivered ? "border border-card-muted/40 text-card-muted" : "bg-card-accent text-card-accent-text"}`}
                   >
                     {r.state}
                   </span>
                 </div>
                 {shopper && (
                   <Link href={`/shoppers/${shopper.handle}`} className="flex items-center gap-2 px-4 pb-3.5 pt-2.5">
-                    <ShopperAvatar shopper={shopper} size={26} className="bg-cobalt text-white" />
+                    <ShopperAvatar shopper={shopper} size={26} className="bg-card-accent text-card-accent-text" />
                     <span className="text-[12px] text-card-muted">
                       Shopper: <b className="font-semibold text-card-text">{shopper.name}</b>, {shopper.city}
                     </span>

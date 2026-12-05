@@ -33,7 +33,7 @@ export function RateShopper({ name }: { name: string }) {
             aria-pressed={stars === n}
             onClick={() => setStars(n)}
             onMouseEnter={() => setHover(n)}
-            className={`grid size-9 place-items-center border text-[18px] ${n <= shown ? "border-cobalt bg-cobalt text-white" : "border-card-muted/30 text-card-muted"}`}
+            className={`grid size-9 place-items-center border text-[18px] ${n <= shown ? "border-card-accent bg-card-accent text-card-accent-text" : "border-card-muted/30 text-card-muted"}`}
           >
             ★
           </button>
@@ -53,9 +53,9 @@ export function RateShopper({ name }: { name: string }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Add a note (optional)"
-            className="w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[13px] outline-none placeholder:text-card-muted focus:border-cobalt"
+            className="w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[13px] outline-none placeholder:text-card-muted focus:border-card-accent"
           />
-          <button type="submit" className="mt-2 h-9 bg-cobalt px-4 text-[12.5px] font-semibold text-white">
+          <button type="submit" className="mt-2 h-9 bg-card-accent px-4 text-[12.5px] font-semibold text-card-accent-text">
             Send rating
           </button>
         </form>

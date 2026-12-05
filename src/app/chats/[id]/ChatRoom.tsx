@@ -86,14 +86,14 @@ export function ChatRoom({ chat, shopper }: { chat: DealChat; shopper: Shopper }
           {/* progress */}
           <div className="grid grid-cols-5 gap-0.5 px-3 pb-2" aria-hidden="true">
             {DEAL_STAGES.map((s, i) => (
-              <span key={s} className={`h-1 ${i <= chat.stage ? "bg-cobalt" : "bg-card-muted/25"}`} />
+              <span key={s} className={`h-1 ${i <= chat.stage ? "bg-card-accent" : "bg-card-muted/25"}`} />
             ))}
           </div>
           {open && (
             <>
               <ol className="grid grid-cols-5 border-t border-card-muted/15 text-center">
                 {DEAL_STAGES.map((s, i) => (
-                  <li key={s} className={`py-1.5 text-[9.5px] font-semibold uppercase ${i <= chat.stage ? "text-cobalt" : "text-card-muted"}`}>
+                  <li key={s} className={`py-1.5 text-[9.5px] font-semibold uppercase ${i <= chat.stage ? "text-card-heading" : "text-card-muted/70"}`}>
                     {s}
                   </li>
                 ))}

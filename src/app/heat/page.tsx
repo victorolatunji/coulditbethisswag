@@ -22,7 +22,7 @@ export default function Page() {
           <span className="flex-none text-right text-[11px] uppercase text-text">{HEAT_WEEK}</span>
         </div>
         <p className="pt-3 text-[11.5px] text-text">
-          ▲ {climbers} climbing · <span className="bg-white px-1 text-[9px] font-bold text-cobalt">NEW</span> {newcomers} new
+          <span className="text-up">▲</span> {climbers} climbing · <span className="bg-white px-1 text-[9px] font-bold text-cobalt">NEW</span> {newcomers} new
           entries · LW last week · Peak best spot · Wks weeks on chart
         </p>
       </div>

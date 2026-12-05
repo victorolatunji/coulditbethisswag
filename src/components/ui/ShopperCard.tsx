@@ -42,11 +42,11 @@ export function ShopperCard({ shopper }: { shopper: Shopper }) {
       className="flex w-[232px] flex-none flex-col bg-card text-card-text md:w-auto"
     >
       <span className="flex items-start gap-3 p-3.5 pb-3">
-        <ShopperAvatar shopper={shopper} className="bg-cobalt text-white" />
+        <ShopperAvatar shopper={shopper} className="bg-card-accent text-card-accent-text" />
         <span className="min-w-0 flex-1">
           <b className="block truncate text-[14px] leading-tight">{shopper.name}</b>
           <small className="block text-[11.5px] text-card-muted">{shopper.city}</small>
-          <span className="mt-1 inline-block bg-cobalt px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-white">
+          <span className="mt-1 inline-block bg-card-accent px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-card-accent-text">
             Vetted
           </span>
         </span>
