@@ -119,9 +119,11 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${s.label} (opens in a new tab)`}
-                        className="flex h-14 flex-col items-center justify-center gap-0.5 bg-white/10 hover:bg-white/15"
+                        className="flex h-14 flex-col items-center justify-center gap-1 bg-white/10 hover:bg-white/15"
                       >
-                        <b className="text-[14px]">{s.short}</b>
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+                          <path d={s.icon} />
+                        </svg>
                         <small className="text-[9.5px] text-white/55">{s.label}</small>
                       </a>
                     </li>

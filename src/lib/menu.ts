@@ -1,3 +1,5 @@
+import { siInstagram, siTiktok, siX, siYoutube } from "simple-icons";
+
 // The hamburger menu: only things that aren't reachable anywhere else
 // (no Home, Heat, Request, Shoppers or Profile here), plus the short info
 // pages it opens.
@@ -153,11 +155,11 @@ export const MENU_SMALL: MenuLink[] = [
   { href: "/info/cookies", label: "Cookies" },
 ];
 
-// Social handles. Placeholders: swap in the real profile links once the
-// accounts are claimed.
-export const SOCIALS: { label: string; short: string; href: string }[] = [
-  { label: "Instagram", short: "IG", href: "https://instagram.com/coulditbethisswag" },
-  { label: "TikTok", short: "TT", href: "https://tiktok.com/@coulditbethisswag" },
-  { label: "X", short: "X", href: "https://x.com/coulditbethisswag" },
-  { label: "YouTube", short: "YT", href: "https://youtube.com/@coulditbethisswag" },
+// Social handles, with each app's own icon (Simple Icons, free to use).
+// Placeholders: swap in the real profile links once the accounts are claimed.
+export const SOCIALS: { label: string; href: string; icon: string }[] = [
+  { label: "Instagram", href: "https://instagram.com/coulditbethisswag", icon: siInstagram.path },
+  { label: "TikTok", href: "https://tiktok.com/@coulditbethisswag", icon: siTiktok.path },
+  { label: "X", href: "https://x.com/coulditbethisswag", icon: siX.path },
+  { label: "YouTube", href: "https://youtube.com/@coulditbethisswag", icon: siYoutube.path },
 ];
