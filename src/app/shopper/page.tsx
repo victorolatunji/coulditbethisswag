@@ -2,67 +2,59 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { getOpenChats, getUserId } from "@/lib/deals";
-import { getMyShopper, getShopperDashboard } from "@/lib/requests";
-import { ShopperTabs } from "./ShopperTabs";
+import { getOpenChats } from "@/lib/deals";
+import { getShopperDashboard } from "@/lib/requests";
+import { PageTitle, RequestList, shopperGate } from "./shared";
 
 export const metadata: Metadata = { title: "Shopper" };
 
-// The shopper's home: requests to quote on, their quotes, their deals.
+// The shopper's home: what needs doing, then the newest requests.
 export default function Page() {
   return (
-    <AppShell>
+    <AppShell shopper>
       <div className="px-4 pt-3 md:max-w-[720px] md:pt-8">
         <Suspense fallback={<div className="mt-3 h-[200px] bg-card/60" />}>
-          <Dashboard />
+          <Home />
         </Suspense>
       </div>
     </AppShell>
   );
 }
 
-async function Dashboard() {
-  if (!(await getUserId())) {
-    return <Notice text="Sign in with your shopper account." href="/shopper/login" link="Shopper sign in" />;
-  }
-  const me = await getMyShopper();
-  if (!me) {
-    return (
-      <Notice
-        text="This page is for vetted shoppers. Want to source pieces for clients?"
-        href="/info/become-a-shopper"
-        link="Apply to become a shopper"
-      />
-    );
-  }
-  if (!me.vetted) {
-    return <Notice text="Thanks for applying. We'll let you know once you're vetted, then you can start quoting." href="/" link="Back home" />;
-  }
-
+async function Home() {
+  const { me, notice } = await shopperGate("/shopper");
+  if (!me) return notice;
   const [board, chats] = await Promise.all([getShopperDashboard(), getOpenChats()]);
+  const toQuote = (board?.requests ?? []).filter((r) => !r.myQuote);
+  const waiting = (board?.quotes ?? []).filter((q) => q.status === "pending").length;
+  const deals = (chats ?? []).filter((c) => c.role === "shopper").length;
+
+  const tiles = [
+    { href: "/shopper/requests", n: toQuote.length, label: "To quote" },
+    { href: "/shopper/quotes", n: waiting, label: "Quotes waiting" },
+    { href: "/shopper/deals", n: deals, label: "Open deals" },
+  ];
+
   return (
     <>
-      <h1 className="font-display text-[22px] text-heading md:text-[26px]">Hi {me.name.split(" ")[0]}</h1>
-      <p className="pt-0.5 text-[12px] text-text">
-        {me.rating !== null ? `★ ${me.rating.toFixed(1)} · ` : ""}
-        {me.finds} finds
-      </p>
-      <ShopperTabs
-        requests={board?.requests ?? []}
-        quotes={board?.quotes ?? []}
-        deals={(chats ?? []).filter((c) => c.role === "shopper")}
-      />
+      <PageTitle sub={`${me.rating !== null ? `★ ${me.rating.toFixed(1)} · ` : ""}${me.finds} finds`}>Hi {me.name.split(" ")[0]}</PageTitle>
+      <ul className="mt-4 grid grid-cols-3 gap-2">
+        {tiles.map((t) => (
+          <li key={t.href}>
+            <Link href={t.href} className="block bg-card p-3 text-card-text">
+              <b className="block text-[22px] leading-none text-card-heading">{t.n}</b>
+              <small className="block pt-1 text-[11px] text-card-muted">{t.label}</small>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <h2 className="mt-5 text-[11px] font-medium uppercase text-text">Newest requests</h2>
+      <RequestList requests={toQuote.slice(0, 3)} />
+      {toQuote.length > 3 && (
+        <Link href="/shopper/requests" className="mt-2 block text-[12.5px] font-semibold text-heading underline underline-offset-2">
+          See all {toQuote.length} requests
+        </Link>
+      )}
     </>
-  );
-}
-
-function Notice({ text, href, link }: { text: string; href: string; link: string }) {
-  return (
-    <div className="pt-7 md:mx-auto md:max-w-[400px]">
-      <p className="text-[14px] text-heading">{text}</p>
-      <Link href={href} className="mt-4 inline-flex h-10 items-center bg-accent px-4 text-[13px] font-semibold text-accent-text">
-        {link}
-      </Link>
-    </div>
   );
 }

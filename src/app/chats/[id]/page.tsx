@@ -8,14 +8,13 @@ import { ChatRoom } from "./ChatRoom";
 export const metadata: Metadata = { title: "Deal chat" };
 
 // One deal chat. Named after the deal, with the deal pinned on top.
-// Only the client and the shopper on the deal can open it.
+// Only the client and the shopper on the deal can open it. The shopper
+// sees it with the shopper side's menu.
 export default function Page({ params }: PageProps<"/chats/[id]">) {
   return (
-    <AppShell fill>
-      <Suspense fallback={<div className="mx-4 mt-4 h-[60dvh] bg-white/5" />}>
-        <Chat params={params} />
-      </Suspense>
-    </AppShell>
+    <Suspense fallback={<div className="mx-4 mt-4 h-[60dvh] bg-white/5" />}>
+      <Chat params={params} />
+    </Suspense>
   );
 }
 
@@ -24,11 +23,25 @@ async function Chat({ params }: { params: PageProps<"/chats/[id]">["params"] }) 
   // (a plain message here, not a redirect or 404: those can't be sent once
   // the page has started streaming, and the browser would keep reloading)
   if (!(await getUserId())) {
-    return <Notice text="Sign in to see this chat." href={`/login?next=/chats/${id}`} link="Sign in" />;
+    return (
+      <AppShell fill>
+        <Notice text="Sign in to see this chat." href={`/login?next=/chats/${id}`} link="Sign in" />
+      </AppShell>
+    );
   }
   const chat = await getDealChat(id);
-  if (!chat) return <Notice text="This chat isn't available. It may have ended, or it isn't yours." href="/orders" link="Back to Orders" />;
-  return <ChatRoom chat={chat} />;
+  if (!chat) {
+    return (
+      <AppShell fill>
+        <Notice text="This chat isn't available. It may have ended, or it isn't yours." href="/orders" link="Back to Orders" />
+      </AppShell>
+    );
+  }
+  return (
+    <AppShell fill shopper={chat.myRole === "shopper"}>
+      <ChatRoom chat={chat} />
+    </AppShell>
+  );
 }
 
 function Notice({ text, href, link }: { text: string; href: string; link: string }) {

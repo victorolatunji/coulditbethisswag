@@ -12,10 +12,10 @@ export const metadata: Metadata = { title: "Send a quote" };
 // One request, as a shopper sees it, with the quote form under it.
 export default function Page({ params }: PageProps<"/shopper/requests/[id]">) {
   return (
-    <AppShell>
+    <AppShell shopper>
       <div className="px-4 pt-3 md:max-w-[560px] md:pt-8">
-        <Link href="/shopper" className="text-[12px] font-medium text-text underline underline-offset-2">
-          ‹ Back to dashboard
+        <Link href="/shopper/requests" className="text-[12px] font-medium text-text underline underline-offset-2">
+          ‹ Back to requests
         </Link>
         <Suspense fallback={<div className="mt-3 h-[300px] bg-card/60" />}>
           <Request params={params} />

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { hasSearch, softBlur } from "./nav-items";
+import { hasSearch, SHOPPER_ITEMS, softBlur } from "./nav-items";
 import { SearchPanel } from "./SearchPanel";
 
 const LINKS = [
@@ -20,9 +20,11 @@ const LINKS = [
 // pages. A soft fade sits
 // behind both, so words melt away as they reach the menu instead of
 // running underneath it.
-export function BottomNav() {
+export function BottomNav({ shopper }: { shopper?: boolean }) {
   const pathname = usePathname();
-  const showSearch = hasSearch(pathname);
+  const showSearch = hasSearch(pathname) && !shopper;
+  const links = shopper ? SHOPPER_ITEMS.filter((i) => !i.isRequest) : LINKS;
+  const request = shopper ? SHOPPER_ITEMS.find((i) => i.isRequest)! : { href: "/request" };
   const blur = softBlur(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const [boxHidden, setBoxHidden] = useState(false);
@@ -122,19 +124,19 @@ export function BottomNav() {
             )}
             <nav aria-label="Main" className="px-2">
               <ul className="flex h-[52px] items-center justify-around text-[11px] font-medium">
-                {item(LINKS[0].href, LINKS[0].label)}
-                {item(LINKS[1].href, LINKS[1].label)}
+                {item(links[0].href, links[0].label)}
+                {item(links[1].href, links[1].label)}
                 <li>
                   <Link
-                    href="/request"
-                    aria-label="Request a piece"
+                    href={request.href}
+                    aria-label={shopper ? "Requests to quote" : "Request a piece"}
                     className="grid size-[40px] place-items-center rounded-full bg-white text-cobalt"
                   >
                     <QuestionMark size={20} />
                   </Link>
                 </li>
-                {item(LINKS[2].href, LINKS[2].label)}
-                {item(LINKS[3].href, LINKS[3].label)}
+                {item(links[2].href, links[2].label)}
+                {item(links[3].href, links[3].label)}
               </ul>
             </nav>
           </div>

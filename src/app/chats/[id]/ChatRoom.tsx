@@ -125,7 +125,9 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       {/* top: who and what, then the deal */}
       <div className="flex-none border-b border-line px-4 pb-3 pt-[calc(8px+env(safe-area-inset-top,0px))] md:pt-5">
         <div className="flex items-center gap-3">
-          <Link href="/orders" aria-label="Back to Orders" className="-ml-2 grid size-8 flex-none place-items-center text-[22px] text-heading">
+          <Link
+            href={chat.myRole === "shopper" ? "/shopper/deals" : "/orders"}
+            aria-label={chat.myRole === "shopper" ? "Back to deals" : "Back to Orders"} className="-ml-2 grid size-8 flex-none place-items-center text-[22px] text-heading">
             ‹
           </Link>
           <span className="grid size-9 flex-none place-items-center overflow-hidden rounded-full bg-white text-[11px] font-bold text-cobalt">

@@ -9,6 +9,16 @@ export const NAV_ITEMS: { href: string; label: string; isRequest?: boolean; webO
   { href: "/me", label: "Profile" },
 ];
 
+// The shopper side keeps the same bars with its own items. The "?" in the
+// middle (phone) and on the right (web) opens the requests to quote on.
+export const SHOPPER_ITEMS: { href: string; label: string; isRequest?: boolean }[] = [
+  { href: "/shopper", label: "Home" },
+  { href: "/shopper/quotes", label: "Quotes" },
+  { href: "/shopper/requests", label: "Requests", isRequest: true },
+  { href: "/shopper/deals", label: "Deals" },
+  { href: "/shopper/profile", label: "Profile" },
+];
+
 // Pages where people browse, so search is offered there (phone and web).
 // Pages like Request, Orders and Me show only the menu.
 export function hasSearch(path: string) {

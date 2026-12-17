@@ -8,15 +8,15 @@ import { MenuDrawer } from "./MenuDrawer";
 import { softBlur } from "./nav-items";
 
 // The wordmark only shows where it matters: Home and Profile.
-const WORDMARK_PAGES = ["/", "/me"];
+const WORDMARK_PAGES = ["/", "/me", "/shopper", "/shopper/profile"];
 
 // Phone only. Home: the ☰ menu and the wordmark, with a light blur under
 // the bar once you scroll. Profile: the wordmark. Every other page: just a
 // strip behind the phone's status bar with a thin colour fade, so the page
 // itself starts right at the top.
-export function PhoneHeader() {
+export function PhoneHeader({ shopper }: { shopper?: boolean }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const isHome = pathname === "/" && !shopper;
   const showWordmark = WORDMARK_PAGES.includes(pathname);
   const blur = softBlur(pathname);
 
@@ -47,7 +47,7 @@ export function PhoneHeader() {
         <div className="relative flex h-[52px] items-center gap-2 px-3">
           {isHome && <MenuDrawer />}
           {showWordmark && (
-            <Link href="/" aria-label="Home" className={isHome ? "" : "pl-1"}>
+            <Link href={shopper ? "/shopper" : "/"} aria-label="Home" className={isHome ? "" : "pl-1"}>
               <WordmarkHorizontal width={160} />
             </Link>
           )}

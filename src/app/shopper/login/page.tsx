@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Shopper sign in" };
 
 export default function Page() {
   return (
-    <AppShell>
+    <AppShell shopper>
       <Suspense>
         <LoginForm shopper />
       </Suspense>
