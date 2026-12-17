@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { CHATS } from "@/lib/chats";
-import { SHOPPERS } from "@/lib/sample-data";
+import { getDealChat, getUserId } from "@/lib/deals";
 import { ChatRoom } from "./ChatRoom";
 
-export function generateStaticParams() {
-  return CHATS.map((c) => ({ id: c.id }));
-}
-
-export async function generateMetadata({ params }: PageProps<"/chats/[id]">): Promise<Metadata> {
-  const { id } = await params;
-  const chat = CHATS.find((c) => c.id === id);
-  return { title: chat?.title ?? "Chat" };
-}
+export const metadata: Metadata = { title: "Deal chat" };
 
 // One deal chat. Named after the deal, with the deal pinned on top.
+// Only the client and the shopper on the deal can open it.
 export default function Page({ params }: PageProps<"/chats/[id]">) {
   return (
     <AppShell fill>
@@ -29,8 +21,23 @@ export default function Page({ params }: PageProps<"/chats/[id]">) {
 
 async function Chat({ params }: { params: PageProps<"/chats/[id]">["params"] }) {
   const { id } = await params;
-  const chat = CHATS.find((c) => c.id === id);
-  const shopper = chat && SHOPPERS.find((s) => s.handle === chat.shopper);
-  if (!chat || !shopper) notFound();
-  return <ChatRoom chat={chat} shopper={shopper} />;
+  // (a plain message here, not a redirect or 404: those can't be sent once
+  // the page has started streaming, and the browser would keep reloading)
+  if (!(await getUserId())) {
+    return <Notice text="Sign in to see this chat." href={`/login?next=/chats/${id}`} link="Sign in" />;
+  }
+  const chat = await getDealChat(id);
+  if (!chat) return <Notice text="This chat isn't available. It may have ended, or it isn't yours." href="/orders" link="Back to Orders" />;
+  return <ChatRoom chat={chat} />;
+}
+
+function Notice({ text, href, link }: { text: string; href: string; link: string }) {
+  return (
+    <div className="px-4 pt-10 md:mx-auto md:max-w-[400px]">
+      <p className="text-[14px] text-heading">{text}</p>
+      <Link href={href} className="mt-4 inline-flex h-10 items-center bg-accent px-4 text-[13px] font-semibold text-accent-text">
+        {link}
+      </Link>
+    </div>
+  );
 }

@@ -1,9 +1,87 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cache, Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { MY_REQUESTS, PROFILE, WISHLIST, worldsFor } from "@/lib/sample-data";
+import { createClient } from "@/lib/supabase/server";
 import { NotificationToggles } from "./NotificationToggles";
+import { SignOutButton } from "./SignOutButton";
+
+// Who's signed in: their account email and profile, or nothing.
+// (cache: asked once per page load, however many parts need it)
+const getMe = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims) return null;
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("display_name, handle, city, role, created_at")
+    .eq("id", claims.sub)
+    .maybeSingle();
+  return { email: (claims.email as string | undefined) ?? "", profile };
+});
+
+// The name line at the top of Profile: your real name and email when
+// signed in, a Sign in button when not.
+async function Who() {
+  const me = await getMe();
+  if (!me) {
+    return (
+      <>
+        <span className="grid size-14 flex-none place-items-center rounded-full bg-card-accent text-[16px] font-bold text-card-accent-text">
+          ?
+        </span>
+        <div className="min-w-0">
+          <h1 className="text-[16px] font-semibold text-card-heading">You&apos;re signed out</h1>
+          <p className="text-[12px] text-card-muted">Sign in to see your chats and orders</p>
+        </div>
+        <Link
+          href="/login"
+          className="ml-auto inline-flex h-8 flex-none items-center bg-card-accent px-3.5 text-[12px] font-semibold text-card-accent-text"
+        >
+          Sign in
+        </Link>
+      </>
+    );
+  }
+  const name = me.profile?.display_name || me.email.split("@")[0];
+  const initials = name
+    .split(" ")
+    .map((p: string) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const since = me.profile?.created_at ? new Date(me.profile.created_at).getFullYear() : null;
+  return (
+    <>
+      <span className="grid size-14 flex-none place-items-center rounded-full bg-card-accent text-[16px] font-bold text-card-accent-text">
+        {initials}
+      </span>
+      <div className="min-w-0">
+        <h1 className="truncate text-[16px] font-semibold text-card-heading">
+          {name}
+          {me.profile?.role === "admin" && (
+            <span className="ml-2 bg-card-accent px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase text-card-accent-text">Admin</span>
+          )}
+        </h1>
+        <p className="truncate text-[12px] text-card-muted">
+          {[me.email, me.profile?.city, since && `since ${since}`].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+      <button type="button" className="ml-auto h-8 flex-none border border-card-muted/30 px-3.5 text-[12px] font-medium">
+        Edit
+      </button>
+    </>
+  );
+}
+
+// Sign out when signed in; nothing when signed out (the top card has Sign in).
+async function SignOut() {
+  const me = await getMe();
+  return me ? <SignOutButton /> : null;
+}
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -41,14 +119,8 @@ function Row({ label, value, tag, href }: { label: string; value?: string; tag?:
 
 // Profile: everything about you, as white square cards and grids. Help, policies and contact
 // live in the ☰ menu, so they aren't repeated here.
-// Sample data for now; sign-in and real data come with Supabase.
+// Your name, email and sign-out are real; the rest is sample data for now.
 export default function Page() {
-  const initials = PROFILE.name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
   const favWorlds = worldsFor(PROFILE.worlds).slice(0, PROFILE.worlds.length);
 
   return (
@@ -58,22 +130,10 @@ export default function Page() {
           {/* who you are */}
           <section className="px-4 pt-3">
             <div className="bg-card p-4 text-card-text">
-              <div className="flex items-center gap-3">
-                <span className="grid size-14 flex-none place-items-center rounded-full bg-card-accent text-[16px] font-bold text-card-accent-text">
-                  {initials}
-                </span>
-                <div className="min-w-0">
-                  <h1 className="text-[16px] font-semibold text-card-heading">{PROFILE.name}</h1>
-                  <p className="text-[12px] text-card-muted">
-                    {PROFILE.handle} · {PROFILE.city} · since {PROFILE.memberSince}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="ml-auto h-8 flex-none border border-card-muted/30 px-3.5 text-[12px] font-medium"
-                >
-                  Edit
-                </button>
+              <div className="flex min-h-14 items-center gap-3">
+                <Suspense fallback={<span className="size-14 flex-none rounded-full bg-card-muted/15" />}>
+                  <Who />
+                </Suspense>
               </div>
               <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
                 {[
@@ -147,7 +207,7 @@ export default function Page() {
                 { label: "Payment methods", value: "Card, Apple Pay" },
                 { label: "Crypto payments", tag: "Coming soon" },
                 { label: "Currency", value: "USD" },
-                { label: "Email and password", value: "With sign-in" },
+                { label: "Email and password", value: "Set at sign-in" },
                 { label: "Language", value: "English" },
               ].map((t) => (
                 <div key={t.label} className="bg-card px-3.5 py-3">
@@ -166,12 +226,9 @@ export default function Page() {
           </Card>
 
           <section className="px-4 pt-6">
-            <button
-              type="button"
-              className="h-11 w-full border border-line text-[13px] font-medium text-heading"
-            >
-              Sign out
-            </button>
+            <Suspense fallback={<div className="h-11" />}>
+              <SignOut />
+            </Suspense>
             <p className="pt-3 text-center text-[11px] text-text/70">Version 0.1, preview</p>
           </section>
         </aside>

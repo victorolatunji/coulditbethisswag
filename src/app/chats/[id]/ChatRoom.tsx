@@ -1,22 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ShopperAvatar } from "@/components/ui/ShopperCard";
-import { DEAL_STAGES, type ChatMessage, type DealChat } from "@/lib/chats";
-import type { Shopper } from "@/lib/sample-data";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { RateShopper } from "@/app/orders/RateShopper";
+import { chatTime, DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
+import { createClient } from "@/lib/supabase/client";
+import { DealActions } from "./DealActions";
 
 // The chat itself, laid out in three stacked parts so nothing overlaps:
 // the deal (who, what, progress) at the top, the messages scrolling in
 // their own space in the middle, and the send box at the bottom. On a
-// phone it fits the part of the screen the keyboard leaves free. Messages
-// you send stay on this screen for now; live chat comes with the database.
-export function ChatRoom({ chat, shopper }: { chat: DealChat; shopper: Shopper }) {
-  const [messages, setMessages] = useState<ChatMessage[]>(chat.messages);
+// phone it fits the part of the screen the keyboard leaves free.
+// Messages are live: Supabase sends each new one to both people at once.
+export function ChatRoom({ chat }: { chat: DealChat }) {
+  const router = useRouter();
+  const supabase = useMemo(() => createClient(), []);
+  // messages that arrived live since the page loaded
+  const [live, setLive] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [acting, setActing] = useState(false);
   const [open, setOpen] = useState(false);
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  // everything loaded with the page, plus live ones, once each, oldest first
+  const messages = useMemo(() => {
+    const byId = new Map<number, ChatMessage>();
+    for (const m of [...chat.messages, ...live]) byId.set(m.id, m);
+    return [...byId.values()].sort((a, b) => a.id - b.id);
+  }, [chat.messages, live]);
+
+  // live: listen for new messages on this deal
+  useEffect(() => {
+    const channel = supabase
+      .channel(`deal:${chat.id}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: `deal_id=eq.${chat.id}` },
+        (payload) => {
+          const m = payload.new as ChatMessage;
+          setLive((prev) => [...prev, m]);
+          // a deal update (new stage): reload the pinned deal
+          if (m.kind === "system") router.refresh();
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [supabase, chat.id, router]);
 
   // newest message in view
   useEffect(() => {
@@ -40,14 +75,65 @@ export function ChatRoom({ chat, shopper }: { chat: DealChat; shopper: Shopper }
     };
   }, []);
 
-  function send() {
-    const t = text.trim();
-    if (!t) return;
-    setMessages([...messages, { from: "me", text: t, time: "Now" }]);
+  async function send() {
+    const body = text.trim();
+    if (!body || sending) return;
+    setSending(true);
+    setError("");
+    const { data, error } = await supabase
+      .from("messages")
+      .insert({ deal_id: chat.id, body })
+      .select("id, sender_id, kind, body, created_at")
+      .single();
+    setSending(false);
+    if (error) {
+      // most likely the deal just ended
+      setError("Couldn't send. This deal may have ended.");
+      router.refresh();
+      return;
+    }
+    setLive((prev) => [...prev, data as ChatMessage]);
     setText("");
   }
 
+  // shopper: move the deal to its next stage
+  async function nextStage() {
+    setActing(true);
+    setError("");
+    const { error } = await supabase.rpc("set_deal_stage", { p_deal: chat.id, p_stage: STAGE_KEYS[chat.stage + 1] });
+    setActing(false);
+    if (error) setError(error.message);
+    else router.refresh();
+  }
+
+  // client: the piece arrived, finish the deal (this closes the chat and releases the payout)
+  async function finish() {
+    if (!window.confirm("Finish this deal? This confirms the piece arrived as described, pays your shopper and closes the chat. Problems can no longer be reported after this.")) return;
+    setActing(true);
+    setError("");
+    const { error } = await supabase.rpc("close_deal", { p_deal: chat.id, p_outcome: "completed" });
+    setActing(false);
+    if (error) return setError(error.message);
+    router.replace("/orders");
+    router.refresh();
+  }
+
+  async function rate(stars: number, note: string) {
+    const { error } = await supabase
+      .from("ratings")
+      .insert({ deal_id: chat.id, shopper_id: chat.other.id, stars, note: note || null });
+    return error ? "Couldn't save your rating. Try again." : null;
+  }
+
   const stageName = DEAL_STAGES[chat.stage];
+  const active = chat.status === "active";
+  const delivered = chat.stage === DEAL_STAGES.length - 1;
+  // paused while a cancel request waits for the shopper's answer
+  const canMove = active && chat.myRole === "shopper" && !delivered && !chat.cancelRequest && chat.review !== "waiting";
+  const reportOpen = chat.report?.status === "open";
+  const canFinish = active && chat.myRole === "client" && delivered && !reportOpen;
+  const rule = ruleLine(chat);
+  const ended = `Ended · ${(chat.endReason && END_LABELS[chat.endReason]) || chat.status}`;
 
   return (
     <div
@@ -60,11 +146,19 @@ export function ChatRoom({ chat, shopper }: { chat: DealChat; shopper: Shopper }
           <Link href="/orders" aria-label="Back to Orders" className="-ml-2 grid size-8 flex-none place-items-center text-[22px] text-heading">
             ‹
           </Link>
-          <ShopperAvatar shopper={shopper} size={36} className="bg-white text-cobalt" />
+          <span className="grid size-9 flex-none place-items-center overflow-hidden rounded-full bg-white text-[11px] font-bold text-cobalt">
+            {chat.other.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={chat.other.photo} alt="" className="size-full object-cover" />
+            ) : (
+              initials(chat.other.name)
+            )}
+          </span>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[14.5px] font-semibold leading-tight text-heading">{chat.title}</h1>
             <p className="truncate text-[11.5px] text-text">
-              with {shopper.name}, {shopper.city}
+              with {chat.other.name}
+              {chat.other.city && `, ${chat.other.city}`}
             </p>
           </div>
         </div>
@@ -79,7 +173,7 @@ export function ChatRoom({ chat, shopper }: { chat: DealChat; shopper: Shopper }
           >
             <span className="flex-none text-[10px] font-bold uppercase text-card-muted">Deal</span>
             <span className="min-w-0 flex-1 truncate text-[12px] font-semibold">
-              {stageName} · step {chat.stage + 1} of {DEAL_STAGES.length}
+              {!active ? ended : reportOpen ? `${stageName} · On hold` : `${stageName} · step ${chat.stage + 1} of ${DEAL_STAGES.length}`}
             </span>
             <span className="flex-none text-[11.5px] font-medium text-card-heading">{open ? "Hide" : "Details"}</span>
           </button>
@@ -89,6 +183,8 @@ export function ChatRoom({ chat, shopper }: { chat: DealChat; shopper: Shopper }
               <span key={s} className={`h-1 ${i <= chat.stage ? "bg-card-accent" : "bg-card-muted/25"}`} />
             ))}
           </div>
+          {/* what can still be cancelled, for where the deal is now */}
+          {rule && <p className="px-3 pb-2 text-[10.5px] text-card-muted">{rule}</p>}
           {open && (
             <>
               <ol className="grid grid-cols-5 border-t border-card-muted/15 text-center">
@@ -108,63 +204,104 @@ export function ChatRoom({ chat, shopper }: { chat: DealChat; shopper: Shopper }
               </dl>
             </>
           )}
+          {/* the next step on the deal, for whoever takes it */}
+          {canMove && (
+            <button
+              type="button"
+              disabled={acting}
+              onClick={nextStage}
+              className="flex h-9 w-full items-center justify-between border-t border-card-muted/15 px-3 text-[12px] font-semibold text-card-heading disabled:opacity-60"
+            >
+              Mark as {DEAL_STAGES[chat.stage + 1]} <span aria-hidden="true">›</span>
+            </button>
+          )}
+          {canFinish && (
+            <button
+              type="button"
+              disabled={acting}
+              onClick={finish}
+              className="flex h-9 w-full items-center justify-between border-t border-card-muted/15 px-3 text-[12px] font-semibold text-card-heading disabled:opacity-60"
+            >
+              It arrived: finish the deal <span aria-hidden="true">›</span>
+            </button>
+          )}
+          {active && chat.myRole === "client" && delivered && reportOpen && (
+            <p className="border-t border-card-muted/15 px-3 py-2 text-[12px] text-card-muted">
+              Finishing is paused while our team reviews your report.
+            </p>
+          )}
+          {/* rating: only once the piece is delivered */}
+          {chat.myRole === "client" && delivered && !chat.rated && <RateShopper name={chat.other.name} onSend={rate} />}
+          {/* cancel, request cancel, can't get it, report a problem */}
+          <DealActions chat={chat} />
         </div>
       </div>
 
       {/* middle: the messages, scrolling on their own */}
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <ol className="space-y-2 px-4 py-4">
-          {messages.map((m, i) =>
-            m.from === "system" ? (
-              <li key={i} className="py-1 text-center text-[11px] text-text/80">
-                {m.text} <span className="text-text/50">· {m.time}</span>
-              </li>
-            ) : (
-              <li key={i} className={`flex ${m.from === "me" ? "justify-end" : "justify-start"}`}>
-                <div
-                  className={`max-w-[80%] px-3 py-2 text-[13px] leading-snug ${m.from === "me" ? "bg-white text-cobalt" : "bg-dock text-white"}`}
-                >
-                  {m.text}
-                  <span className={`block pt-0.5 text-right text-[10px] ${m.from === "me" ? "text-cobalt/60" : "text-white/50"}`}>
-                    {m.time}
-                  </span>
+          {messages.map((m) => {
+            const time = chatTime(m.created_at);
+            if (m.kind === "system") {
+              return (
+                <li key={m.id} className="py-1 text-center text-[11px] text-text/80">
+                  {m.body} <span className="text-text/50">· {time}</span>
+                </li>
+              );
+            }
+            const mine = m.sender_id === chat.me;
+            return (
+              <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[80%] whitespace-pre-wrap break-words px-3 py-2 text-[13px] leading-snug ${mine ? "bg-white text-cobalt" : "bg-dock text-white"}`}>
+                  {m.body}
+                  <span className={`block pt-0.5 text-right text-[10px] ${mine ? "text-cobalt/60" : "text-white/50"}`}>{time}</span>
                 </div>
               </li>
-            ),
-          )}
+            );
+          })}
           <li className="pt-2 text-center text-[10.5px] text-text/60">
-            This chat closes and clears when the deal is finished, cancelled or refunded.
+            {active
+              ? "This chat closes when the deal is finished, cancelled or refunded."
+              : "This deal has ended, so its chat is closed. Only the deal updates are kept here."}
           </li>
         </ol>
       </div>
 
-      {/* bottom: send box */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send();
-        }}
-        className="flex-none border-t border-line px-3 pt-2.5 md:px-4"
-        style={{ paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
-      >
-        <div className="flex items-center gap-2">
-          <label className="grid size-10 flex-none cursor-pointer place-items-center border border-line text-[18px] text-heading">
-            +
-            <input type="file" accept="image/*" className="sr-only" aria-label="Add a photo" />
-          </label>
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={`Message ${shopper.name}`}
-            aria-label="Message"
-            enterKeyHint="send"
-            className="h-10 min-w-0 flex-1 border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
-          />
-          <button type="submit" className="h-10 flex-none bg-accent px-4 text-[13px] font-semibold text-accent-text">
-            Send
-          </button>
-        </div>
-      </form>
+      {/* bottom: send box (only while the deal is open) */}
+      {active && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
+          className="flex-none border-t border-line px-3 pt-2.5 md:px-4"
+          style={{ paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
+        >
+          {error && (
+            <p role="alert" className="pb-2 text-[12px] text-down">
+              {error}
+            </p>
+          )}
+          <div className="flex items-center gap-2">
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={`Message ${chat.other.name}`}
+              aria-label="Message"
+              enterKeyHint="send"
+              maxLength={2000}
+              className="h-10 min-w-0 flex-1 border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
+            />
+            <button
+              type="submit"
+              disabled={sending || !text.trim()}
+              className="h-10 flex-none bg-accent px-4 text-[13px] font-semibold text-accent-text disabled:opacity-60"
+            >
+              Send
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

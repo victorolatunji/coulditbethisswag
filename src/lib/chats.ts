@@ -1,63 +1,162 @@
-// Deal chats (sample). When a client accepts a shopper's quote, a chat
-// opens for that deal, named after it, with the deal summary pinned on top.
-// It closes and clears when the deal ends (finished, cancelled or refunded).
-// A client can have at most 3 open chats. Live messages come with Supabase.
+// Deal chats. When a client accepts a shopper's quote, a chat opens for
+// that deal, named after it, with the deal summary pinned on top. It
+// closes when the deal ends (finished, cancelled or refunded); its history
+// is kept for admins.
+// A client can have at most 3 open chats (the database enforces this).
+// Everything is read from Supabase; see src/lib/deals.ts.
 
 export const MAX_CHATS = 3;
 
+// the stages as the database names them, and how the app shows them
+export const STAGE_KEYS = ["accepted", "sourcing", "checked", "shipped", "delivered"] as const;
 export const DEAL_STAGES = ["Accepted", "Sourcing", "Checked", "Shipped", "Delivered"] as const;
+export type StageKey = (typeof STAGE_KEYS)[number];
 
-export type ChatMessage = { from: "me" | "shopper" | "system"; text: string; time: string };
+export type ChatMessage = {
+  id: number;
+  sender_id: string | null;
+  kind: "user" | "system";
+  body: string;
+  created_at: string;
+};
 
+// a deal chat, as the chat screen needs it
 export type DealChat = {
   id: string;
-  requestId: string;
-  shopper: string; // shopper handle
   title: string; // the deal summary, used as the chat name
-  details: { label: string; value: string }[];
   stage: number; // index in DEAL_STAGES
+  status: "active" | "completed" | "cancelled" | "refunded";
+  myRole: "client" | "shopper";
+  me: string; // my user id
+  other: { id: string; name: string; city: string | null; photo: string | null };
+  details: { label: string; value: string }[];
+  rated: boolean; // has the client rated this deal yet
+  cancelRequest: string | null; // a client's pending cancel request (its reason)
+  cancelRequestedAt: string | null; // when it was sent (the shopper has 24 hours)
+  requestedThisStage: boolean; // one cancel request per stage
+  declined: boolean; // the shopper declined the last request
+  review: "none" | "waiting" | "done"; // the client asked our team to review a decline
+  endReason: string | null; // why the deal ended
+  deliveredAt: string | null; // when it was marked Delivered (auto-finish 3 days later)
+  report: { kind: string; status: string; photos: string[] } | null; // a problem report, after Shipped
   messages: ChatMessage[];
 };
 
-export const CHATS: DealChat[] = [
+// ------------------------------------------------------------------
+// Cancelling and problems (the database checks all of this too; see
+// supabase/migrations/20261217050000_cancel_rules.sql)
+// ------------------------------------------------------------------
+export type Choice = { id: string; label: string; outcome: string };
+
+// client: Cancel (at Accepted) or Request cancel (Sourcing, Checked)
+export const CLIENT_CANCEL_REASONS: Choice[] = [
+  { id: "changed_mind", label: "Changed my mind", outcome: "" },
+  { id: "found_elsewhere", label: "Found it elsewhere", outcome: "" },
+  { id: "too_slow", label: "Taking too long", outcome: "" },
+  { id: "other", label: "Other", outcome: "" },
+];
+
+// shopper: before Shipped
+export const SHOPPER_CANCEL_REASONS: Choice[] = [
   {
-    id: "c1",
-    requestId: "r4",
-    shopper: "ade",
-    title: "Box logo hoodie, FW25, size M",
-    details: [
-      { label: "Piece", value: "Supreme Box logo hoodie, FW25" },
-      { label: "Size", value: "M" },
-      { label: "Condition", value: "Brand new" },
-      { label: "Agreed quote", value: "$540 incl. shipping" },
-      { label: "Delivery", value: "London, UK" },
-    ],
-    stage: 1,
-    messages: [
-      { from: "system", text: "You accepted Ade's quote. This chat is for this deal only.", time: "Mon 10:02" },
-      { from: "shopper", text: "Thanks! I have two boutique contacts holding size M. I'll confirm by tonight.", time: "Mon 10:05" },
-      { from: "me", text: "Great. Grey or black is fine, black preferred.", time: "Mon 10:07" },
-      { from: "shopper", text: "Black it is. I'll send photos of the tags and stitching before I buy.", time: "Mon 10:09" },
-    ],
+    id: "cant_get",
+    label: "I can't get it",
+    outcome: "This ends the deal and the client gets a full refund. It counts on your shopper record.",
   },
   {
-    id: "c2",
-    requestId: "r5",
-    shopper: "jay",
-    title: "Steel diver, box and papers",
-    details: [
-      { label: "Piece", value: "Swiss steel diver, full set" },
-      { label: "Condition", value: "Like new" },
-      { label: "Agreed quote", value: "$6,200 incl. insured shipping" },
-      { label: "Delivery", value: "Toronto, CA" },
-    ],
-    stage: 3,
-    messages: [
-      { from: "system", text: "You accepted Jay's quote. This chat is for this deal only.", time: "26 Nov" },
-      { from: "shopper", text: "Watch checked: serial matches the papers, movement serviced last year.", time: "28 Nov" },
-      { from: "system", text: "Jay marked the piece as checked.", time: "28 Nov" },
-      { from: "shopper", text: "Shipped with insured tracking. It should land Thursday.", time: "Yesterday" },
-      { from: "system", text: "Jay marked the deal as shipped.", time: "Yesterday" },
-    ],
+    id: "failed_auth",
+    label: "It failed authentication",
+    outcome: "This ends the deal and the client gets a full refund. It doesn't count against you.",
   },
 ];
+
+// shopper: declining a client's cancel request
+export const DECLINE_REASONS: Choice[] = [
+  { id: "already_bought", label: "Already bought, can't be returned", outcome: "" },
+  { id: "already_checked", label: "Already checked and about to ship", outcome: "" },
+  { id: "other", label: "Other", outcome: "" },
+];
+
+// client: after Shipped
+export const PROBLEM_KINDS: Choice[] = [
+  { id: "lost", label: "Lost in shipping", outcome: "Full refund once tracking confirms it's lost." },
+  { id: "fake", label: "It's fake", outcome: "Full refund once the piece is sent back. The shopper is flagged." },
+  {
+    id: "not_as_described",
+    label: "Not as described",
+    outcome: "Full refund if you send it back, or a part refund if you keep it.",
+  },
+  { id: "changed_mind", label: "Changed my mind", outcome: "No refund: shipped deals are final." },
+  { id: "other", label: "Something else", outcome: "Our team reviews it and decides." },
+];
+
+export const END_LABELS: Record<string, string> = {
+  completed: "Finished",
+  changed_mind: "Changed my mind",
+  found_elsewhere: "Found it elsewhere",
+  too_slow: "Taking too long",
+  cant_get: "The shopper couldn't get it",
+  failed_auth: "Failed authentication",
+  lost: "Lost in shipping",
+  fake: "Fake",
+  not_as_described: "Not as described",
+  other: "Other",
+  admin: "Cancelled by our team",
+};
+
+export const ANSWER_HOURS = 24;
+
+// "23h" / "45m" left to answer a cancel request
+export function timeLeft(fromIso: string, hours: number) {
+  const ms = new Date(fromIso).getTime() + hours * 36e5 - Date.now();
+  if (ms <= 0) return "less than an hour";
+  const h = Math.floor(ms / 36e5);
+  return h >= 1 ? `${h}h` : `${Math.max(1, Math.round(ms / 6e4))}m`;
+}
+
+// the one rule line under the stage bar, for where the deal is now
+export const AUTO_FINISH_DAYS = 3;
+
+export function ruleLine(
+  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "report" | "deliveredAt" | "review">,
+) {
+  if (chat.status !== "active") return "";
+  if (chat.review === "waiting") return "Paused: our team is reviewing the cancel request.";
+  if (chat.report?.status === "open") {
+    return chat.myRole === "client"
+      ? "On hold: our team is reviewing your report. The chat stays open until it's resolved."
+      : "On hold: the client reported a problem. Your payout is on hold until our team decides.";
+  }
+  if (chat.stage === 4 && chat.deliveredAt) {
+    const end = new Date(new Date(chat.deliveredAt).getTime() + AUTO_FINISH_DAYS * 864e5);
+    const left = Math.max(0, Math.ceil((end.getTime() - Date.now()) / 864e5));
+    const when = left <= 0 ? "within the hour" : left === 1 ? "in 1 day" : `in ${left} days`;
+    return chat.myRole === "client"
+      ? `Finishes automatically ${when} unless you report a problem.`
+      : `Finishes automatically ${when} unless the client reports a problem. Then you're paid.`;
+  }
+  if (chat.stage >= 3) return "Shipped: cancelling is closed. Problems can be reported.";
+  if (chat.cancelRequest) return "Paused: a cancel request is waiting for the shopper's answer.";
+  if (chat.myRole === "shopper") return "You can cancel until it ships if you can't get it or it fails authentication.";
+  if (chat.stage === 0) return "You can cancel until Sourcing starts. Full refund.";
+  return "Sourcing has started: cancelling needs the shopper to agree.";
+}
+
+// "10:05" today, "Mon 10:05" this week, "28 Nov" before that
+export function chatTime(iso: string) {
+  const d = new Date(iso);
+  const now = new Date();
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === now.toDateString()) return time;
+  if (now.getTime() - d.getTime() < 6 * 864e5) return `${d.toLocaleDateString([], { weekday: "short" })} ${time}`;
+  return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+
+export function initials(name: string) {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}

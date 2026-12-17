@@ -4,13 +4,22 @@ import { useState } from "react";
 
 const WORDS = ["", "Poor", "Okay", "Good", "Great", "Perfect"];
 
-// After a deal is done, the client rates their shopper (1 to 5 stars,
-// plus an optional note). Saved to the shopper's profile once accounts exist.
-export function RateShopper({ name }: { name: string }) {
+// After a deal is delivered, the client rates their shopper (1 to 5 stars,
+// plus an optional note). `onSend` saves it; it returns an error message
+// if saving failed. Without it (sample orders) nothing is saved.
+export function RateShopper({
+  name,
+  onSend,
+}: {
+  name: string;
+  onSend?: (stars: number, note: string) => Promise<string | null>;
+}) {
   const [stars, setStars] = useState(0);
   const [hover, setHover] = useState(0);
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   if (sent) {
     return (
@@ -42,21 +51,34 @@ export function RateShopper({ name }: { name: string }) {
       </div>
       {stars > 0 && (
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
+            if (onSend) {
+              setBusy(true);
+              setError("");
+              const err = await onSend(stars, note.trim());
+              setBusy(false);
+              if (err) return setError(err);
+            }
             setSent(true);
           }}
           className="pt-2.5"
         >
           <textarea
             rows={2}
+            maxLength={500}
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Add a note (optional)"
             className="w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[13px] outline-none placeholder:text-card-muted focus:border-card-accent"
           />
-          <button type="submit" className="mt-2 h-9 bg-card-accent px-4 text-[12.5px] font-semibold text-card-accent-text">
-            Send rating
+          {error && <p className="pt-1 text-[12px] text-card-down">{error}</p>}
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-2 h-9 bg-card-accent px-4 text-[12.5px] font-semibold text-card-accent-text disabled:opacity-60"
+          >
+            {busy ? "Sending…" : "Send rating"}
           </button>
         </form>
       )}

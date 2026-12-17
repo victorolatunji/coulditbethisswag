@@ -201,7 +201,7 @@ export function RequestForm() {
               >
                 <span>
                   <b className="block text-[12.5px] text-heading">Any vetted shopper</b>
-                  <small className="text-[11px] text-text">Fastest. The best match picks it up.</small>
+                  <small className="text-[11px] text-text">Shoppers can each quote, so you can compare and pick.</small>
                 </span>
                 <span aria-hidden="true" className={`size-4 border ${shopper === null ? "border-heading bg-heading" : "border-line"}`} />
               </button>
@@ -230,9 +230,21 @@ export function RequestForm() {
           </Link>
         </Field>
 
+        {/* what the choice above means, right before sending */}
+        <p className="mt-4 border border-line px-3 py-2 text-[11.5px] leading-snug text-text">
+          {chosen ? (
+            <>
+              Only <b className="text-heading">{chosen.name}</b> will see this, so you&apos;ll get one quote. For several
+              quotes to choose from, pick Any vetted shopper.
+            </>
+          ) : (
+            <>Posted to all vetted shoppers. You may get several quotes and choose the one you like.</>
+          )}
+        </p>
+
         <button
           type="submit"
-          className="mt-5 flex h-11 w-full items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text"
+          className="mt-3 flex h-11 w-full items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text"
         >
           <QuestionMark size={16} /> Send request
         </button>
