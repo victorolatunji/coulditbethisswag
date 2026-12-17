@@ -1,0 +1,226 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { initials, timeLeft } from "@/lib/chats";
+import type { MyRequest, Quote } from "@/lib/requests";
+import { createClient } from "@/lib/supabase/client";
+
+const STATUS: Record<MyRequest["status"], string> = {
+  open: "Waiting for quotes",
+  quoted: "Quotes in",
+  accepted: "Accepted",
+  cancelled: "Cancelled",
+  closed: "Closed",
+};
+
+const outline = "border border-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-heading disabled:opacity-60";
+const solid = "bg-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-accent-text disabled:opacity-60";
+
+// Your requests, with the quotes shoppers sent to compare and accept.
+export function MyRequests({ requests }: { requests: MyRequest[] }) {
+  const [accepting, setAccepting] = useState<{ request: MyRequest; quote: Quote } | null>(null);
+
+  if (!requests.length) {
+    return (
+      <p className="mt-1.5 bg-card p-4 text-[12.5px] text-card-muted">
+        No requests yet.{" "}
+        <Link href="/request" className="font-semibold text-card-heading underline underline-offset-2">
+          Request a piece
+        </Link>
+      </p>
+    );
+  }
+
+  return (
+    <>
+      <ul className="mt-1.5 space-y-2.5">
+        {requests.map((r) => (
+          <RequestCard key={r.id} request={r} onAccept={(quote) => setAccepting({ request: r, quote })} />
+        ))}
+      </ul>
+      {accepting && <AcceptBox {...accepting} onClose={() => setAccepting(null)} />}
+    </>
+  );
+}
+
+function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (q: Quote) => void }) {
+  const router = useRouter();
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const open = r.status === "open" || r.status === "quoted";
+  const waiting = r.quotes.filter((q) => q.status === "pending");
+
+  async function cancel() {
+    setBusy(true);
+    setError("");
+    const { error } = await createClient().from("requests").update({ status: "cancelled" }).eq("id", r.id);
+    setBusy(false);
+    if (error) return setError("Couldn't cancel. Try again.");
+    setConfirm(false);
+    router.refresh();
+  }
+
+  return (
+    <li className="bg-card text-card-text">
+      <div className="flex items-start justify-between gap-3 px-4 pt-3.5">
+        <div className="min-w-0">
+          <p className="text-[14px] font-semibold leading-tight">{r.title}</p>
+          <p className="pt-0.5 text-[11.5px] text-card-muted">
+            {r.details ? `${r.details} · ` : ""}Requested {new Date(r.createdAt).toLocaleDateString()}
+          </p>
+          <p className="pt-0.5 text-[11.5px] text-card-muted">Sent to {r.toShopper ?? "any vetted shopper"}</p>
+        </div>
+        <span
+          className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${open ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
+        >
+          {STATUS[r.status]}
+        </span>
+      </div>
+
+      {/* quotes to compare */}
+      {open && r.quotes.length > 0 && (
+        <ul className="mt-3 space-y-2 px-4">
+          {r.quotes.map((q) => (
+            <QuoteCard key={q.id} quote={q} cheapest={waiting.length > 1 && q.id === waiting[0].id} onAccept={() => onAccept(q)} />
+          ))}
+        </ul>
+      )}
+      {open && r.quotes.length === 0 && (
+        <p className="px-4 pt-2.5 text-[12px] text-card-muted">No quotes yet. You&apos;ll see them here to compare.</p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">
+        {r.dealId && (
+          <Link href={`/chats/${r.dealId}`} className={solid}>
+            Open deal chat
+          </Link>
+        )}
+        {open &&
+          (confirm ? (
+            <>
+              <span className="text-[12px] text-card-muted">Cancel this request? Waiting quotes will be declined.</span>
+              <button type="button" onClick={cancel} disabled={busy} className={solid}>
+                {busy ? "Cancelling…" : "Yes, cancel"}
+              </button>
+              <button type="button" onClick={() => setConfirm(false)} className={outline}>
+                Keep it
+              </button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setConfirm(true)} className={outline}>
+              Cancel request
+            </button>
+          ))}
+      </div>
+      {error && (
+        <p role="alert" className="px-4 pb-3 text-[12px] text-card-down">
+          {error}
+        </p>
+      )}
+    </li>
+  );
+}
+
+function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: boolean; onAccept: () => void }) {
+  const expired = q.status === "expired";
+  const s = q.shopper;
+  return (
+    <li className={`border border-line p-3 ${expired ? "opacity-60" : ""}`}>
+      <div className="flex items-center gap-2.5">
+        <span className="grid size-[30px] flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[10.5px] font-bold text-card-accent-text">
+          {s?.photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={s.photo} alt="" className="size-full object-cover" />
+          ) : (
+            initials(s?.name ?? "?")
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          {s ? (
+            <Link href={`/shoppers/${s.handle}`} className="block truncate text-[13px] font-semibold text-card-heading">
+              {s.name}
+            </Link>
+          ) : (
+            <b className="block text-[13px]">Shopper</b>
+          )}
+          <small className="block truncate text-[11px] text-card-muted">
+            {s ? `${s.city} · ${s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · ${s.finds} finds` : ""}
+          </small>
+        </span>
+        <span className="flex-none text-right">
+          <b className="block text-[15px] text-card-heading">{q.totalLabel}</b>
+          {cheapest && <small className="block text-[10px] font-bold uppercase text-card-muted">Lowest</small>}
+        </span>
+      </div>
+      <p className="pt-2 text-[11.5px] text-card-muted">
+        Item {q.itemPrice.toFixed(2)} · Fee {q.fee.toFixed(2)} · Shipping {q.shipping.toFixed(2)} {q.currency}
+      </p>
+      {q.note && <p className="pt-1 text-[12px]">&ldquo;{q.note}&rdquo;</p>}
+      <div className="flex items-center justify-between gap-2 pt-2.5">
+        <span suppressHydrationWarning className="text-[11px] text-card-muted">{expired ? "Expired. The shopper can renew it." : `Open for ${timeLeft(q.expiresAt, 0)}`}</span>
+        {!expired && (
+          <button type="button" onClick={onAccept} className={solid}>
+            Accept quote
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+// the rules box: tick to agree, then the deal chat opens
+function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quote; onClose: () => void }) {
+  const router = useRouter();
+  const [agreed, setAgreed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const others = request.quotes.filter((q) => q.id !== quote.id).length;
+
+  async function accept() {
+    setBusy(true);
+    setError("");
+    const { data, error } = await createClient().rpc("accept_quote", { p_quote: quote.id });
+    if (error || !data) {
+      setBusy(false);
+      return setError(error?.message ?? "Couldn't accept. Try again.");
+    }
+    router.push(`/chats/${data}`);
+  }
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Accept quote" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
+      <div className="w-full max-w-[400px] bg-card p-5 text-card-text">
+        <h2 className="text-[16px] font-semibold text-card-heading">Accept {quote.shopper?.name ?? "this"}&apos;s quote</h2>
+        <p className="pt-1 text-[12.5px] text-card-muted">
+          {request.title} · <b className="text-card-heading">{quote.totalLabel}</b>
+        </p>
+        <ul className="mt-3 space-y-1.5 text-[12.5px]">
+          <li>· Free to cancel until Sourcing.</li>
+          <li>· No cancelling after Shipped.</li>
+          <li>· Problems are reviewed by our team.</li>
+          {others > 0 && <li>· Your other {others === 1 ? "quote" : `${others} quotes`} on this request will be declined.</li>}
+        </ul>
+        <label className="mt-4 flex items-start gap-2 text-[12.5px]">
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-[#0A1F5C]" />
+          I&apos;ve read the rules and agree.
+        </label>
+        {error && (
+          <p role="alert" className="pt-2 text-[12px] text-card-down">
+            {error}
+          </p>
+        )}
+        <div className="mt-4 flex gap-2">
+          <button type="button" onClick={accept} disabled={!agreed || busy} className={`${solid} flex-1 py-2.5`}>
+            {busy ? "Accepting…" : "Accept and open chat"}
+          </button>
+          <button type="button" onClick={onClose} disabled={busy} className={`${outline} py-2.5`}>
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

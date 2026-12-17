@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, PROFILE, SHOPPERS, worldsFor, type World } from "@/lib/sample-data";
+import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, PROFILE, worldsFor, type World } from "@/lib/sample-data";
+import type { ShopperCard } from "@/lib/requests";
+import { createClient } from "@/lib/supabase/client";
 import { CityField } from "./CityField";
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -37,20 +39,131 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 const input =
   "h-10 w-full border border-line bg-transparent px-3 text-[13px] text-heading outline-none placeholder:text-text/60 focus:border-heading";
 
+const CONDITION_IDS: Record<string, string> = { "Brand new": "brand_new", "Like new": "like_new", Used: "used", Any: "any" };
+const DRAFT_KEY = "request-draft";
+const MAX_PHOTOS = 5;
+
+type Draft = {
+  piece: string;
+  world: World | null;
+  brand: string;
+  size: string;
+  condition: string;
+  budget: string;
+  currency: string;
+  link: string;
+  notes: string;
+  city: string;
+  shopper: string | null;
+};
+
 // The "?" request: the client describes the piece, a vetted shopper quotes.
-// Nothing is sent anywhere yet; this saves to Supabase once accounts exist.
-export function RequestForm() {
+// Anyone can fill it in; sending needs an account. If you're signed out,
+// what you typed is kept while you sign in, then you send it.
+export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
   const params = useSearchParams();
+  const router = useRouter();
+  const fromParam = params.get("shopper");
   const [piece, setPiece] = useState(params.get("q") ?? "");
   const [world, setWorld] = useState<World | null>(null);
+  const [brand, setBrand] = useState("");
+  const [size, setSize] = useState("");
   const [condition, setCondition] = useState(CONDITIONS[0]);
   const [budget, setBudget] = useState(BUDGETS[0].id);
   const [currency, setCurrency] = useState("USD");
-  const [shopper, setShopper] = useState<string | null>(params.get("shopper"));
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [link, setLink] = useState("");
+  const [notes, setNotes] = useState("");
+  const [city, setCity] = useState("");
+  const [cityKey, setCityKey] = useState(0); // remounts the city box when a draft is restored
+  const [shopper, setShopper] = useState<string | null>(
+    shoppers.find((s) => s.handle === fromParam || s.id === fromParam)?.id ?? null,
+  );
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [sent, setSent] = useState(false);
 
-  const chosen = SHOPPERS.find((s) => s.handle === shopper);
+  const chosen = shoppers.find((s) => s.id === shopper);
+
+  // back from signing in: put back what was typed
+  useEffect(() => {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return;
+    sessionStorage.removeItem(DRAFT_KEY);
+    try {
+      const d: Draft = JSON.parse(raw);
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setPiece(d.piece);
+      setWorld(d.world);
+      setBrand(d.brand);
+      setSize(d.size);
+      setCondition(d.condition);
+      setBudget(d.budget);
+      setCurrency(d.currency);
+      setLink(d.link);
+      setNotes(d.notes);
+      setCity(d.city);
+      setCityKey((k) => k + 1);
+      setShopper(d.shopper);
+      setNotice("Your request is back. Add any photos again, then send.");
+      /* eslint-enable react-hooks/set-state-in-effect */
+    } catch {}
+  }, []);
+
+  async function send() {
+    if (!piece.trim()) return setError("Say what you're looking for.");
+    setBusy(true);
+    setError("");
+    const supabase = createClient();
+
+    // signed out: keep the request, sign in, come back
+    const { data: auth } = await supabase.auth.getSession();
+    if (!auth.session) {
+      const draft: Draft = { piece, world, brand, size, condition, budget, currency, link, notes, city, shopper };
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      router.push("/login?next=/request");
+      return;
+    }
+
+    const { data: request, error } = await supabase
+      .from("requests")
+      .insert({
+        title: piece.trim().slice(0, 200),
+        world,
+        brand: brand.trim() || null,
+        size: size.trim() || null,
+        condition: CONDITION_IDS[condition] ?? "any",
+        budget,
+        currency,
+        links: link.trim() ? [link.trim()] : [],
+        notes: notes.trim() || null,
+        ship_to: city.trim() || null,
+        shopper_id: shopper,
+      })
+      .select("id")
+      .single();
+    if (error || !request) {
+      setBusy(false);
+      return setError("Couldn't send your request. Check your connection and try again.");
+    }
+
+    // photos go in the request's private folder
+    if (photos.length) {
+      const storage = supabase.storage.from("request-photos");
+      const paths: string[] = [];
+      for (const file of photos) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = `${request.id}/${crypto.randomUUID()}.${ext}`;
+        const { error } = await storage.upload(path, file, { contentType: file.type });
+        if (!error) paths.push(path);
+      }
+      if (paths.length) await supabase.from("requests").update({ photos: paths }).eq("id", request.id);
+    }
+
+    setBusy(false);
+    setSent(true);
+  }
 
   if (sent) {
     return (
@@ -72,6 +185,10 @@ export function RequestForm() {
             onClick={() => {
               setSent(false);
               setPiece("");
+              setBrand("");
+              setSize("");
+              setLink("");
+              setNotes("");
               setPhotos([]);
             }}
             className="h-10 border border-line px-4 text-[13px] font-medium text-heading"
@@ -87,7 +204,7 @@ export function RequestForm() {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (piece.trim()) setSent(true);
+        send();
       }}
       className="px-4 pb-6 pt-4 md:grid md:grid-cols-[minmax(0,1fr)_320px] md:gap-10 md:pt-8"
     >
@@ -117,10 +234,10 @@ export function RequestForm() {
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Brand">
-            <input placeholder="e.g. Nike" className={input} />
+            <input value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={80} placeholder="e.g. Nike" className={input} />
           </Field>
           <Field label="Size">
-            <input placeholder="e.g. US 10" className={input} />
+            <input value={size} onChange={(e) => setSize(e.target.value)} maxLength={40} placeholder="e.g. US 10" className={input} />
           </Field>
         </div>
 
@@ -168,23 +285,35 @@ export function RequestForm() {
               accept="image/*"
               multiple
               className="sr-only"
-              onChange={(e) => setPhotos(Array.from(e.target.files ?? []).map((f) => f.name))}
+              onChange={(e) => {
+                const picked = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024);
+                setPhotos([...photos, ...picked].slice(0, MAX_PHOTOS));
+                e.target.value = "";
+              }}
             />
-            {photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""} added` : "+ Add photos"}
+            {photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""} added (up to ${MAX_PHOTOS})` : "+ Add photos"}
           </label>
-          <input type="url" placeholder="Listing link" className={`${input} mt-2`} />
+          {photos.length > 0 && (
+            <button type="button" onClick={() => setPhotos([])} className="mt-1 text-[11.5px] text-text underline underline-offset-2">
+              Remove photos
+            </button>
+          )}
+          <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Listing link" className={`${input} mt-2`} />
         </Field>
 
         <Field label="Anything else?">
           <textarea
             rows={3}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            maxLength={1000}
             placeholder="Colour, year, deadline..."
             className={`${input} h-auto py-2`}
           />
         </Field>
 
         <Field label="Where's it going?">
-          <CityField className={input} />
+          <CityField key={cityKey} className={input} defaultValue={city} onChange={setCity} />
         </Field>
       </div>
 
@@ -206,21 +335,21 @@ export function RequestForm() {
                 <span aria-hidden="true" className={`size-4 border ${shopper === null ? "border-heading bg-heading" : "border-line"}`} />
               </button>
             </li>
-            {SHOPPERS.map((s) => (
-              <li key={s.handle}>
+            {shoppers.map((s) => (
+              <li key={s.id}>
                 <button
                   type="button"
-                  onClick={() => setShopper(s.handle)}
-                  aria-pressed={shopper === s.handle}
+                  onClick={() => setShopper(s.id)}
+                  aria-pressed={shopper === s.id}
                   className="flex w-full items-center justify-between border-b border-line py-2.5 text-left"
                 >
                   <span>
                     <b className="block text-[12.5px] text-heading">{s.name}</b>
                     <small className="text-[11px] text-text">
-                      {s.city} · ★ {s.rating.toFixed(1)} · {s.finds} finds
+                      {s.city} · {s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · {s.finds} finds
                     </small>
                   </span>
-                  <span aria-hidden="true" className={`size-4 border ${shopper === s.handle ? "border-heading bg-heading" : "border-line"}`} />
+                  <span aria-hidden="true" className={`size-4 border ${shopper === s.id ? "border-heading bg-heading" : "border-line"}`} />
                 </button>
               </li>
             ))}
@@ -242,13 +371,24 @@ export function RequestForm() {
           )}
         </p>
 
+        {notice && !error && (
+          <p role="status" className="mt-3 text-[12px] font-semibold text-heading">
+            {notice}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mt-3 text-[12px] text-down">
+            {error}
+          </p>
+        )}
         <button
           type="submit"
-          className="mt-3 flex h-11 w-full items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text"
+          disabled={busy}
+          className="mt-3 flex h-11 w-full items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text disabled:opacity-60"
         >
-          <QuestionMark size={16} /> Send request
+          <QuestionMark size={16} /> {busy ? "Sending…" : "Send request"}
         </button>
-        <p className="pt-2 text-[11px] text-text">Free to ask. You only pay if you accept a quote.</p>
+        <p className="pt-2 text-[11px] text-text">Free to ask. You only pay if you accept a quote. You&apos;ll need an account to send.</p>
       </aside>
     </form>
   );

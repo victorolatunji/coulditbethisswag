@@ -13,14 +13,14 @@ export const getUserId = cache(async () => {
   return (data?.claims?.sub as string | undefined) ?? null;
 });
 
-const CONDITIONS: Record<string, string> = {
+export const CONDITIONS: Record<string, string> = {
   brand_new: "Brand new",
   like_new: "Like new",
   used: "Used",
   any: "Any",
 };
 
-function money(n: number, currency: string) {
+export function money(n: number, currency: string) {
   return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
 }
 
@@ -75,6 +75,7 @@ export async function getOpenChats() {
         other: await otherPerson(supabase, me, d),
         last: last ? { body: last.body as string, at: last.created_at as string } : null,
         hold: holdLabel(d),
+        role: (d.client_id === me ? "client" : "shopper") as "client" | "shopper",
         at: (last?.created_at ?? d.created_at) as string,
       };
     }),

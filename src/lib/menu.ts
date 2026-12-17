@@ -143,6 +143,7 @@ export const MENU_FEATURED: MenuLink[] = [
   { href: "/info/how-it-works", label: "How it works", blurb: "Request, quote, delivered" },
   { href: "/info/authenticity", label: "Authenticity", blurb: "Every piece checked" },
   { href: "/info/become-a-shopper", label: "Become a shopper", blurb: "Source pieces, get paid" },
+  { href: "/shopper", label: "Shopper sign in", blurb: "Your requests, quotes and deals" },
 ];
 
 // Help, as a short list

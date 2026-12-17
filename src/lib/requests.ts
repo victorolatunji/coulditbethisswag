@@ -1,0 +1,244 @@
+import "server-only";
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+import { CONDITIONS, getUserId, money } from "@/lib/deals";
+
+// Requests and quotes, read on the server. The database's rules decide
+// what each person can see: clients their own requests and the quotes on
+// them, vetted shoppers the open requests sent to them or to anyone.
+
+export type ShopperCard = {
+  id: string;
+  handle: string;
+  name: string;
+  city: string;
+  photo: string | null;
+  rating: number | null;
+  ratings: number;
+  finds: number;
+};
+
+export type Quote = {
+  id: string;
+  shopper: ShopperCard | null;
+  itemPrice: number;
+  fee: number;
+  shipping: number;
+  total: number;
+  currency: string;
+  totalLabel: string;
+  note: string | null;
+  status: "pending" | "accepted" | "declined" | "withdrawn" | "expired";
+  expiresAt: string;
+};
+
+export type MyRequest = {
+  id: string;
+  title: string;
+  status: "open" | "quoted" | "accepted" | "cancelled" | "closed";
+  createdAt: string;
+  details: string; // "Supreme · M · Brand new"
+  toShopper: string | null; // the chosen shopper's name, or null for any vetted shopper
+  quotes: Quote[]; // waiting quotes, cheapest first
+  dealId: string | null; // the deal chat, once a quote is accepted
+};
+
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+function toCard(s: Row): ShopperCard {
+  return {
+    id: s.id,
+    handle: s.handle,
+    name: s.name,
+    city: s.city,
+    photo: s.photo_url ?? null,
+    rating: s.rating_avg === null ? null : Number(s.rating_avg),
+    ratings: s.rating_count ?? 0,
+    finds: s.finds ?? 0,
+  };
+}
+
+function toQuote(q: Row, shopper: ShopperCard | null): Quote {
+  const itemPrice = Number(q.item_price);
+  const fee = Number(q.shopper_fee);
+  const shipping = Number(q.shipping);
+  const total = itemPrice + fee + shipping;
+  // a pending quote past its 48 hours counts as expired, even before the hourly check
+  const expired = q.status === "pending" && new Date(q.expires_at).getTime() < Date.now();
+  return {
+    id: q.id,
+    shopper,
+    itemPrice,
+    fee,
+    shipping,
+    total,
+    currency: q.currency,
+    totalLabel: money(total, q.currency),
+    note: q.note ?? null,
+    status: expired ? "expired" : q.status,
+    expiresAt: q.expires_at,
+  };
+}
+
+export function requestDetails(r: Row) {
+  return [r.brand, r.size, r.condition && r.condition !== "any" ? CONDITIONS[r.condition] : null]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+async function shopperCards(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[]) {
+  if (!ids.length) return new Map<string, ShopperCard>();
+  const { data } = await supabase.from("shoppers").select("*").in("id", ids);
+  return new Map((data ?? []).map((s) => [s.id as string, toCard(s)]));
+}
+
+// the vetted shoppers a client can send a request to
+export async function getVettedShoppers() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("shoppers").select("*").eq("vetted", true).order("rating_avg", { ascending: false, nullsFirst: false });
+  return (data ?? []).map(toCard);
+}
+
+// Orders: my requests with their quotes (null when signed out)
+export async function getMyRequests(): Promise<MyRequest[] | null> {
+  const me = await getUserId();
+  if (!me) return null;
+  const supabase = await createClient();
+
+  const { data: requests } = await supabase
+    .from("requests")
+    .select("*, quotes(*)")
+    .eq("client_id", me)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (!requests?.length) return [];
+
+  const shopperIds = new Set<string>();
+  for (const r of requests) {
+    if (r.shopper_id) shopperIds.add(r.shopper_id);
+    for (const q of r.quotes ?? []) shopperIds.add(q.shopper_id);
+  }
+  const [cards, { data: deals }] = await Promise.all([
+    shopperCards(supabase, [...shopperIds]),
+    supabase
+      .from("deals")
+      .select("id, request_id")
+      .in(
+        "request_id",
+        requests.map((r) => r.id),
+      ),
+  ]);
+
+  return requests.map((r) => {
+    const quotes = ((r.quotes ?? []) as Row[])
+      .map((q) => toQuote(q, cards.get(q.shopper_id) ?? null))
+      .filter((q) => q.status === "pending" || q.status === "expired")
+      .sort((a, b) => (a.status === b.status ? a.total - b.total : a.status === "pending" ? -1 : 1));
+    return {
+      id: r.id,
+      title: r.title,
+      status: r.status,
+      createdAt: r.created_at,
+      details: requestDetails(r),
+      toShopper: r.shopper_id ? (cards.get(r.shopper_id)?.name ?? "A shopper") : null,
+      quotes,
+      dealId: deals?.find((d) => d.request_id === r.id)?.id ?? null,
+    };
+  });
+}
+
+// ------------------------------------------------------------------
+// Shoppers
+// ------------------------------------------------------------------
+
+// the signed-in person's shopper card, if they are one
+export const getMyShopper = cache(async () => {
+  const me = await getUserId();
+  if (!me) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("shoppers").select("*").eq("id", me).maybeSingle();
+  return data ? { ...toCard(data), vetted: !!data.vetted } : null;
+});
+
+export type OpenRequest = {
+  id: string;
+  title: string;
+  world: string | null;
+  details: string;
+  shipTo: string | null;
+  budget: string | null;
+  currency: string;
+  createdAt: string;
+  toMe: boolean; // sent to me personally (not to any vetted shopper)
+  myQuote: Quote | null;
+};
+
+function toOpenRequest(r: Row, me: string, myQuote: Row | undefined): OpenRequest {
+  return {
+    id: r.id,
+    title: r.title,
+    world: r.world ?? null,
+    details: requestDetails(r),
+    shipTo: r.ship_to ?? null,
+    budget: r.budget ?? null,
+    currency: r.currency,
+    createdAt: r.created_at,
+    toMe: r.shopper_id === me,
+    myQuote: myQuote ? toQuote(myQuote, null) : null,
+  };
+}
+
+// dashboard: open requests I can quote on, and my quotes
+export async function getShopperDashboard() {
+  const me = await getUserId();
+  if (!me) return null;
+  const supabase = await createClient();
+
+  const [{ data: requests }, { data: quotes }] = await Promise.all([
+    supabase
+      .from("requests")
+      .select("*")
+      .in("status", ["open", "quoted"])
+      .neq("client_id", me)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabase.from("quotes").select("*, requests(title)").eq("shopper_id", me).order("updated_at", { ascending: false }).limit(50),
+  ]);
+
+  const mine = new Map((quotes ?? []).map((q) => [q.request_id as string, q]));
+  return {
+    requests: (requests ?? []).map((r) => toOpenRequest(r, me, mine.get(r.id))),
+    quotes: (quotes ?? []).map((q) => ({
+      ...toQuote(q, null),
+      requestId: q.request_id as string,
+      requestTitle: (q.requests?.title as string | undefined) ?? "Request closed",
+    })),
+  };
+}
+
+// one request, for a shopper to quote on (null if they can't see it)
+export async function getRequestForShopper(id: string) {
+  const me = await getUserId();
+  if (!me || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const [{ data: r }, { data: q }] = await Promise.all([
+    supabase.from("requests").select("*").eq("id", id).maybeSingle(),
+    supabase.from("quotes").select("*").eq("request_id", id).eq("shopper_id", me).maybeSingle(),
+  ]);
+  if (!r) return null;
+
+  // the photos, as short-lived private links
+  let photos: string[] = [];
+  if (r.photos?.length) {
+    const { data } = await supabase.storage.from("request-photos").createSignedUrls(r.photos, 3600);
+    photos = (data ?? []).map((d) => d.signedUrl).filter(Boolean) as string[];
+  }
+
+  return {
+    ...toOpenRequest(r, me, q ?? undefined),
+    status: r.status as string,
+    notes: (r.notes as string | null) ?? null,
+    links: (r.links as string[] | null) ?? [],
+    photos,
+  };
+}

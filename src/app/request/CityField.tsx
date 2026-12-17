@@ -32,9 +32,21 @@ function mapUrl(lat: number, lon: number) {
 
 // "Where's it going?" Type a city, pick from suggestions, see it on a map.
 // Only the city is asked here; the full address comes at checkout.
-export function CityField({ className }: { className: string }) {
+export function CityField({
+  className,
+  defaultValue = "",
+  onChange,
+}: {
+  className: string;
+  defaultValue?: string;
+  onChange?: (city: string) => void; // tells the form what's in the box
+}) {
   const listId = useId();
-  const [value, setValue] = useState("");
+  const [value, setRawValue] = useState(defaultValue);
+  const setValue = (v: string) => {
+    setRawValue(v);
+    onChange?.(v);
+  };
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [remote, setRemote] = useState<Place[] | null>(null);

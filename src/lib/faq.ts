@@ -14,6 +14,8 @@ export const FAQ: FaqGroup[] = [
       { q: "Can I ask for something that isn't on the app?", a: "Yes, that's what we're for. Send a photo, a link or a description and a shopper will look for it." },
       { q: "Should I pick a shopper or ask any vetted shopper?", a: "If you pick one shopper, only they see your request, so you get one quote. If you choose Any vetted shopper, your request is posted to all of them and you may get several quotes to compare, then pick the one you prefer." },
       { q: "What's in a quote?", a: "The price of the piece, the shopper's fee and shipping, all shown before you accept." },
+      { q: "How long does a quote last?", a: "48 hours. If you don't accept it by then it expires, and the shopper can renew it with a fresh price. When you accept one quote, the other quotes on that request are declined." },
+      { q: "Do I need an account to send a request?", a: "Yes. You can browse and fill in a request without one, and what you typed is kept while you sign in or sign up." },
     ],
   },
   {

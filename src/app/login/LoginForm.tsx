@@ -75,13 +75,16 @@ export function PasswordInput({
 // Sign in, create an account, or get a reset-password email.
 // If something's wrong, the box with the problem is cleared and focused,
 // so you can type it again straight away.
-export function LoginForm() {
+// `shopper` is the same form for shoppers: no sign up (shoppers apply and
+// are vetted first), and it goes to the shopper dashboard.
+export function LoginForm({ shopper = false }: { shopper?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
-  const nextParam = params.get("next") ?? "/me";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/me";
+  const home = shopper ? "/shopper" : "/me";
+  const nextParam = params.get("next") ?? home;
+  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : home;
 
-  const [mode, setMode] = useState<Mode>(params.get("mode") === "up" ? "up" : "in");
+  const [mode, setMode] = useState<Mode>(params.get("mode") === "up" && !shopper ? "up" : "in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -199,7 +202,7 @@ export function LoginForm() {
     );
   }
 
-  const title = mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Forgot password";
+  const title = mode === "in" ? (shopper ? "Shopper sign in" : "Sign in") : mode === "up" ? "Create account" : "Forgot password";
 
   return (
     <div className="px-4 pt-8 md:mx-auto md:max-w-[400px] md:pt-16">
@@ -273,7 +276,14 @@ export function LoginForm() {
 
       {/* switch between sign in and sign up */}
       <p className="mt-6 border-t border-line pt-5 text-center text-[12.5px] text-text">
-        {mode === "in" ? (
+        {mode === "in" && shopper ? (
+          <>
+            Want to shop for clients?{" "}
+            <Link href="/info/become-a-shopper" className={textLink}>
+              Apply to become a shopper
+            </Link>
+          </>
+        ) : mode === "in" ? (
           <>
             Don&apos;t have an account?{" "}
             <button type="button" onClick={() => switchTo("up")} className={textLink}>

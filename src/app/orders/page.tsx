@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/ui/AppShell";
 import { Suspense } from "react";
-import { ShopperAvatar } from "@/components/ui/ShopperCard";
 import { chatTime, initials, MAX_CHATS } from "@/lib/chats";
 import { getOpenChats } from "@/lib/deals";
-import { MY_REQUESTS, SHOPPERS } from "@/lib/sample-data";
-import { RateShopper } from "./RateShopper";
+import { getMyRequests } from "@/lib/requests";
+import { MyRequests } from "./MyRequests";
 
 export const metadata: Metadata = { title: "Orders" };
 
-// Your open deal chats (live), then your requests and orders, newest
-// first. The requests list is still sample data.
+// Your open deal chats (live), then your requests with the quotes on
+// them, newest first.
 export default function Page() {
   return (
     <AppShell>
@@ -23,40 +22,26 @@ export default function Page() {
           <Chats />
         </Suspense>
 
-        <h2 className="mt-5 text-[11px] font-medium uppercase text-text">Requests and orders</h2>
-        <ul className="mt-1.5 space-y-2.5">
-          {MY_REQUESTS.map((r) => {
-            const shopper = SHOPPERS.find((s) => s.handle === r.shopper);
-            const delivered = r.state === "Delivered";
-            return (
-              <li key={r.id} className="bg-card text-card-text">
-                <div className="flex items-start justify-between gap-3 px-4 pt-3.5">
-                  <div className="min-w-0">
-                    <p className="text-[14px] font-semibold leading-tight">{r.name}</p>
-                    <p className="pt-0.5 text-[11.5px] text-card-muted">Requested {r.date}</p>
-                  </div>
-                  <span
-                    className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${delivered ? "border border-card-muted/40 text-card-muted" : "bg-card-accent text-card-accent-text"}`}
-                  >
-                    {r.state}
-                  </span>
-                </div>
-                {shopper && (
-                  <Link href={`/shoppers/${shopper.handle}`} className="flex items-center gap-2 px-4 pb-3.5 pt-2.5">
-                    <ShopperAvatar shopper={shopper} size={26} className="bg-card-accent text-card-accent-text" />
-                    <span className="text-[12px] text-card-muted">
-                      Shopper: <b className="font-semibold text-card-text">{shopper.name}</b>, {shopper.city}
-                    </span>
-                  </Link>
-                )}
-                {delivered && shopper && <RateShopper name={shopper.name} />}
-              </li>
-            );
-          })}
-        </ul>
+        <h2 className="mt-5 text-[11px] font-medium uppercase text-text">Requests</h2>
+        <Suspense fallback={<div className="mt-1.5 h-[120px] bg-card/60" />}>
+          <Requests />
+        </Suspense>
       </div>
     </AppShell>
   );
+}
+
+// your requests and their quotes
+async function Requests() {
+  const requests = await getMyRequests();
+  if (requests === null) {
+    return (
+      <Link href="/login?next=/orders" className="mt-1.5 flex items-center justify-between bg-card p-3 text-[13px] font-semibold text-card-heading">
+        Sign in to see your requests <span aria-hidden="true">›</span>
+      </Link>
+    );
+  }
+  return <MyRequests requests={requests} />;
 }
 
 // your open deal chats, from Supabase

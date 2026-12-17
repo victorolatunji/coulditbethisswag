@@ -5,6 +5,10 @@ import { useState } from "react";
 import type { DealChat } from "@/lib/chats";
 import { createClient } from "@/lib/supabase/client";
 
+// Placeholder until the Google Business Profile exists: then swap in its
+// "Ask for reviews" link (g.page/r/...). Shopper ratings stay in the app.
+const GOOGLE_REVIEW_URL = "https://www.google.com/search?q=CouldItBeThisSWAG+reviews";
+
 const WORDS = ["Tap a star", "Poor", "Okay", "Good", "Great", "Perfect"];
 
 // The client's last step: a solid "Item arrived" button. It opens a rating
@@ -78,6 +82,14 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
               {gave ? `You gave ${chat.other.name} ${gave} ${gave === 1 ? "star" : "stars"}. ` : ""}
               The deal is finished and your shopper has been paid.
             </p>
+            <a
+              href={GOOGLE_REVIEW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex h-10 w-full items-center justify-center border border-card-accent text-[13px] font-semibold text-card-heading"
+            >
+              Review us on Google
+            </a>
             <button type="button" onClick={close} className="mt-3 h-10 w-full bg-card-accent text-[13px] font-semibold text-card-accent-text">
               Close
             </button>
