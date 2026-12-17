@@ -30,8 +30,9 @@ type Sheet = {
 const MAX_PHOTOS = 5;
 const MAX_PHOTO_MB = 10;
 
-const row =
-  "flex h-9 w-full items-center justify-between border-t border-card-muted/15 px-3 text-[12px] font-semibold disabled:opacity-60";
+// a clearly-a-button outline button, full width, in its own padded strip
+const outline =
+  "h-9 w-full border border-card-accent text-[12.5px] font-semibold text-card-heading disabled:opacity-60";
 const line = "border-t border-card-muted/15 px-3 py-2 text-[12px]";
 
 // Everything about ending a deal early or reporting a problem, under the
@@ -147,7 +148,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
               type="button"
               disabled={busy}
               onClick={() => setSheet(decline)}
-              className="h-8 border border-card-muted/30 text-[12px] font-semibold disabled:opacity-60"
+              className="h-8 border border-card-accent text-[12px] font-semibold text-card-heading disabled:opacity-60"
             >
               Decline
             </button>
@@ -168,7 +169,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
                 supabase.rpc("withdraw_cancel", { p_deal: chat.id }),
               )
             }
-            className="mt-1.5 h-8 border border-card-muted/30 px-3 text-[12px] font-semibold disabled:opacity-60"
+            className="mt-1.5 h-8 border border-card-accent px-3 text-[12px] font-semibold text-card-heading disabled:opacity-60"
           >
             Withdraw request
           </button>
@@ -184,25 +185,29 @@ export function DealActions({ chat }: { chat: DealChat }) {
 
       {/* after a decline: ask our team to review, once */}
       {canEscalate && (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() =>
-            act(
-              "Ask our team to review? The deal is paused while we look at it, and we decide whether it's cancelled. You can only ask once.",
-              () => supabase.rpc("escalate_cancel", { p_deal: chat.id }),
-            )
-          }
-          className={`${row} text-card-muted`}
-        >
-          Ask our team to review the decline <span aria-hidden="true">›</span>
-        </button>
+        <div className="border-t border-card-muted/15 p-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() =>
+              act(
+                "Ask our team to review? The deal is paused while we look at it, and we decide whether it's cancelled. You can only ask once.",
+                () => supabase.rpc("escalate_cancel", { p_deal: chat.id }),
+              )
+            }
+            className={outline}
+          >
+            Ask our team to review the decline
+          </button>
+        </div>
       )}
 
       {open && (
-        <button type="button" onClick={() => setSheet(open)} className={`${row} text-card-muted`}>
-          {openLabel} <span aria-hidden="true">›</span>
-        </button>
+        <div className="border-t border-card-muted/15 p-2">
+          <button type="button" onClick={() => setSheet(open)} className={outline}>
+            {openLabel}
+          </button>
+        </div>
       )}
       {!open && !waiting && !reviewing && isClient && !shipped && chat.requestedThisStage && (
         <p className={`${line} text-card-muted`}>You&apos;ve asked to cancel at this stage. You can ask again at the next one.</p>
@@ -437,7 +442,7 @@ function ReasonSheet({
         {error && <p className="mt-2 text-[12px] text-card-down">{error}</p>}
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={onClose} className="h-10 border border-card-muted/30 text-[13px] font-medium">
+          <button type="button" onClick={onClose} className="h-10 border border-card-accent text-[13px] font-semibold text-card-heading">
             Go back
           </button>
           <button

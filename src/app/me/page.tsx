@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cache, Suspense } from "react";
-import { QuestionMark } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { MY_REQUESTS, PROFILE, WISHLIST, worldsFor } from "@/lib/sample-data";
@@ -31,10 +30,12 @@ async function Who() {
   if (!me) {
     return (
       <>
-        {/* the brand mark (like the app icon: white ? on cobalt; flips to
-            cobalt on white in dark mode, where the card is dark) */}
+        {/* signed out: a plain person icon */}
         <span className="grid size-14 flex-none place-items-center rounded-full bg-card-accent text-card-accent-text">
-          <QuestionMark size={28} />
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" />
+          </svg>
         </span>
         <div className="min-w-0">
           <h1 className="text-[16px] font-semibold text-card-heading">You&apos;re signed out</h1>

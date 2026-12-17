@@ -157,7 +157,9 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             <span className="min-w-0 flex-1 truncate text-[12px] font-semibold">
               {!active ? ended : reportOpen ? `${stageName} · On hold` : `${stageName} · step ${chat.stage + 1} of ${DEAL_STAGES.length}`}
             </span>
-            <span className="flex-none text-[11.5px] font-medium text-card-heading">{open ? "Hide" : "Details"}</span>
+            <span className="flex-none border border-card-accent px-2 py-0.5 text-[11px] font-semibold text-card-heading">
+              {open ? "Hide" : "Details"}
+            </span>
           </button>
           {/* progress */}
           <div className="grid grid-cols-5 gap-0.5 px-3 pb-2" aria-hidden="true">
@@ -188,14 +190,16 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           )}
           {/* the next step on the deal, for whoever takes it */}
           {canMove && (
-            <button
-              type="button"
-              disabled={acting}
-              onClick={nextStage}
-              className="flex h-9 w-full items-center justify-between border-t border-card-muted/15 px-3 text-[12px] font-semibold text-card-heading disabled:opacity-60"
-            >
-              Mark as {DEAL_STAGES[chat.stage + 1]} <span aria-hidden="true">›</span>
-            </button>
+            <div className="border-t border-card-muted/15 p-2">
+              <button
+                type="button"
+                disabled={acting}
+                onClick={nextStage}
+                className="h-9 w-full bg-card-accent text-[12.5px] font-semibold text-card-accent-text disabled:opacity-60"
+              >
+                Mark as {DEAL_STAGES[chat.stage + 1]}
+              </button>
+            </div>
           )}
           {/* client: the piece arrived, rate (required) and finish */}
           {/* (kept on screen after finishing, so the thank-you popup stays

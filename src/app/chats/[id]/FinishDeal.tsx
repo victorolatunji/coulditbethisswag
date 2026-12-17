@@ -129,7 +129,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
         {error && <p className="mt-2 text-[12px] text-card-down">{error}</p>}
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={close} className="h-10 border border-card-muted/30 text-[13px] font-medium">
+          <button type="button" onClick={close} className="h-10 border border-card-accent text-[13px] font-semibold text-card-heading">
             Not yet
           </button>
           <button
