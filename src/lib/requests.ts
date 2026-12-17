@@ -40,7 +40,7 @@ export type MyRequest = {
   details: string; // "Supreme · M · Brand new"
   toShopper: string | null; // the chosen shopper's name, or null for any vetted shopper
   quotes: Quote[]; // waiting quotes, cheapest first
-  dealId: string | null; // the deal chat, once a quote is accepted
+  deal: { id: string; status: "active" | "completed" | "cancelled" | "refunded"; endReason: string | null; endedAt: string | null } | null; // once a quote is accepted
 };
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -122,7 +122,7 @@ export async function getMyRequests(): Promise<MyRequest[] | null> {
     shopperCards(supabase, [...shopperIds]),
     supabase
       .from("deals")
-      .select("id, request_id")
+      .select("*")
       .in(
         "request_id",
         requests.map((r) => r.id),
@@ -142,7 +142,10 @@ export async function getMyRequests(): Promise<MyRequest[] | null> {
       details: requestDetails(r),
       toShopper: r.shopper_id ? (cards.get(r.shopper_id)?.name ?? "A shopper") : null,
       quotes,
-      dealId: deals?.find((d) => d.request_id === r.id)?.id ?? null,
+      deal: (() => {
+        const d = deals?.find((d) => d.request_id === r.id);
+        return d ? { id: d.id, status: d.status, endReason: d.end_reason ?? null, endedAt: d.closed_at ?? null } : null;
+      })(),
     };
   });
 }

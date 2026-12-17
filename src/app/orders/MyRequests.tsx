@@ -3,17 +3,28 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { initials, timeLeft } from "@/lib/chats";
+import { END_LABELS, initials, timeLeft } from "@/lib/chats";
 import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 
 const STATUS: Record<MyRequest["status"], string> = {
   open: "Waiting for quotes",
   quoted: "Quotes in",
-  accepted: "Accepted",
+  accepted: "In progress",
   cancelled: "Cancelled",
   closed: "Closed",
 };
+
+// still going: waiting for quotes, or a deal that's open
+const isCurrent = (r: MyRequest) => (r.deal ? r.deal.status === "active" : r.status === "open" || r.status === "quoted");
+
+function badge(r: MyRequest) {
+  if (!r.deal) return STATUS[r.status];
+  if (r.deal.status === "active") return "In progress";
+  if (r.deal.status === "completed") return "Finished";
+  if (r.deal.status === "refunded") return "Refunded";
+  return "Cancelled";
+}
 
 const outline = "border border-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-heading disabled:opacity-60";
 const solid = "bg-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-accent-text disabled:opacity-60";
@@ -33,13 +44,40 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
     );
   }
 
+  // current ones first; finished, cancelled and closed ones tucked away below
+  const current = requests.filter(isCurrent);
+  const past = requests.filter((r) => !isCurrent(r));
+
   return (
     <>
-      <ul className="mt-1.5 space-y-2.5">
-        {requests.map((r) => (
-          <RequestCard key={r.id} request={r} onAccept={(quote) => setAccepting({ request: r, quote })} />
-        ))}
-      </ul>
+      {current.length ? (
+        <ul className="mt-1.5 space-y-2.5">
+          {current.map((r) => (
+            <RequestCard key={r.id} request={r} onAccept={(quote) => setAccepting({ request: r, quote })} />
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1.5 bg-card p-4 text-[12.5px] text-card-muted">
+          Nothing in progress.{" "}
+          <Link href="/request" className="font-semibold text-card-heading underline underline-offset-2">
+            Request a piece
+          </Link>
+        </p>
+      )}
+      {past.length > 0 && (
+        <details className="group mt-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between border border-line px-3 py-2.5 text-[12.5px] font-semibold text-heading">
+            Past orders ({past.length})
+            <span className="text-[11px] font-normal text-text group-open:hidden">Show</span>
+            <span className="hidden text-[11px] font-normal text-text group-open:inline">Hide</span>
+          </summary>
+          <ul className="mt-2 space-y-2">
+            {past.map((r) => (
+              <RequestCard key={r.id} request={r} onAccept={() => {}} />
+            ))}
+          </ul>
+        </details>
+      )}
       {accepting && <AcceptBox {...accepting} onClose={() => setAccepting(null)} />}
     </>
   );
@@ -50,7 +88,8 @@ function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const open = r.status === "open" || r.status === "quoted";
+  const open = !r.deal && (r.status === "open" || r.status === "quoted");
+  const live = isCurrent(r);
   const waiting = r.quotes.filter((q) => q.status === "pending");
 
   async function cancel() {
@@ -74,11 +113,17 @@ function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (
           <p className="pt-0.5 text-[11.5px] text-card-muted">Sent to {r.toShopper ?? "any vetted shopper"}</p>
         </div>
         <span
-          className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${open ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
+          className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${live ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
         >
-          {STATUS[r.status]}
+          {badge(r)}
         </span>
       </div>
+      {r.deal && r.deal.status !== "active" && (
+        <p className="px-4 pt-1.5 text-[11.5px] text-card-muted">
+          {r.deal.status === "completed" ? "Finished" : `Ended: ${(r.deal.endReason && END_LABELS[r.deal.endReason]) || r.deal.status}`}
+          {r.deal.endedAt ? ` · ${new Date(r.deal.endedAt).toLocaleDateString()}` : ""}
+        </p>
+      )}
 
       {/* quotes to compare */}
       {open && r.quotes.length > 0 && (
@@ -93,11 +138,16 @@ function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (
       )}
 
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">
-        {r.dealId && (
-          <Link href={`/chats/${r.dealId}`} className={solid}>
-            Open deal chat
-          </Link>
-        )}
+        {r.deal &&
+          (r.deal.status === "active" ? (
+            <Link href={`/chats/${r.deal.id}`} className={solid}>
+              Open deal chat
+            </Link>
+          ) : (
+            <Link href={`/chats/${r.deal.id}`} className={outline}>
+              View details
+            </Link>
+          ))}
         {open &&
           (confirm ? (
             <>

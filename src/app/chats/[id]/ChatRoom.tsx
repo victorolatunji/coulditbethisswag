@@ -23,7 +23,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   const [error, setError] = useState("");
   const [acting, setActing] = useState(false);
   const [finishedHere, setFinishedHere] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(chat.status !== "active"); // an ended deal opens on its details
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -240,7 +240,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           <li className="pt-2 text-center text-[10.5px] text-text/60">
             {active
               ? "This chat closes when the deal is finished, cancelled or refunded."
-              : "This deal has ended, so its chat is closed. Only the deal updates are kept here."}
+              : "This deal has ended, so its chat is closed. Here's what happened on the deal."}
           </li>
         </ol>
       </div>
