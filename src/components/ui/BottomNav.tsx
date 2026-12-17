@@ -60,6 +60,27 @@ export function BottomNav({ shopper }: { shopper?: boolean }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // typing in a box: the phone keyboard is up, so the menu steps aside
+  // (otherwise iPhones lift it over the form, leaving a big gap)
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLSelectElement ||
+      (el instanceof HTMLInputElement && !["checkbox", "radio", "button", "submit", "file", "range"].includes(el.type));
+    const onIn = (e: FocusEvent) => {
+      if (isField(e.target)) setTyping(true);
+    };
+    // focus moving straight to another box fires out, then in: wait a beat
+    const onOut = () => setTimeout(() => setTyping(isField(document.activeElement)), 0);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
+
   function openSearch() {
     // open and focus in the same tap, so the phone keyboard comes up straight away
     flushSync(() => setSearchOpen(true));
@@ -88,7 +109,7 @@ export function BottomNav({ shopper }: { shopper?: boolean }) {
     <>
       <SearchPanel open={searchOpen} inputRef={panelInput} onClose={() => setSearchOpen(false)} />
 
-      {!searchOpen && (
+      {!searchOpen && !typing && (
         <div className="md:hidden">
           {/* the fade: words blur and disappear as they reach the menu */}
           <div
