@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { ShopperAvatar, worldLabels } from "@/components/ui/ShopperCard";
-import { SEARCH_ITEMS, SHOPPERS } from "@/lib/sample-data";
+import { ShopperAvatar } from "@/components/ui/ShopperCard";
+import { getPublicShopper } from "@/lib/requests";
+import { SEARCH_ITEMS, SHOPPERS, WORLDS, type World } from "@/lib/sample-data";
 
 export function generateStaticParams() {
   return SHOPPERS.map((s) => ({ handle: s.handle }));
@@ -30,24 +30,66 @@ export default function Page({ params }: PageProps<"/shoppers/[handle]">) {
 }
 
 // Reads the URL, so it streams in behind Suspense (keeps navigation instant).
+// Real vetted shoppers come from the database; the sample ones stay until
+// the shoppers list is real too.
 async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]">["params"] }) {
   const { handle } = await params;
-  const shopper = SHOPPERS.find((s) => s.handle === handle);
-  if (!shopper) notFound();
+  const real = await getPublicShopper(handle);
+  const sample = real ? null : SHOPPERS.find((s) => s.handle === handle);
+  if (!real && !sample) {
+    // (a plain note, not a 404: those can't be sent once the page streams)
+    return (
+      <div className="px-4 pt-10 md:mx-auto md:max-w-[400px]">
+        <p className="text-[14px] text-heading">We couldn&apos;t find that shopper.</p>
+        <Link href="/shoppers" className="mt-4 inline-flex h-10 items-center bg-accent px-4 text-[13px] font-semibold text-accent-text">
+          See all shoppers
+        </Link>
+      </div>
+    );
+  }
 
-  const recent = shopper.recent
-    .map((id) => SEARCH_ITEMS.find((i) => i.id === id))
-    .filter((i) => i !== undefined);
+  const shopper = real
+    ? {
+        handle: real.handle,
+        name: real.name,
+        city: real.city,
+        photo: real.photo ?? undefined,
+        bio: real.bio,
+        worlds: real.worlds as World[],
+      }
+    : sample!;
+  const isMe = real?.isMe ?? false;
 
-  const stats = [
-    { label: "Rating", value: `★ ${shopper.rating.toFixed(1)}` },
-    { label: "Finds", value: String(shopper.finds) },
-    { label: "Replies", value: shopper.replies },
-    { label: "Shopping since", value: shopper.since },
-  ];
+  const recent = sample
+    ? sample.recent.map((id) => SEARCH_ITEMS.find((i) => i.id === id)).filter((i) => i !== undefined)
+    : [];
+
+  const stats = real
+    ? [
+        { label: "Rating", value: real.rating !== null ? `★ ${real.rating.toFixed(1)} (${real.ratings})` : "New" },
+        { label: "Finds", value: String(real.finds) },
+        { label: "Replies", value: real.replyTime ?? "–" },
+        { label: "Shopping since", value: real.since ? String(real.since) : "–" },
+      ]
+    : [
+        { label: "Rating", value: `★ ${sample!.rating.toFixed(1)}` },
+        { label: "Finds", value: String(sample!.finds) },
+        { label: "Replies", value: sample!.replies },
+        { label: "Shopping since", value: sample!.since },
+      ];
+  const worlds = shopper.worlds.map((id) => WORLDS.find((w) => w.id === id)?.label ?? id);
 
   return (
     <>
+      {/* the shopper looking at their own page */}
+      {isMe && (
+        <div className="mx-4 mt-3 flex items-center justify-between gap-3 bg-card px-3.5 py-2.5 text-card-text md:mt-6">
+          <span className="text-[12.5px] font-semibold text-card-heading">This is how clients see you.</span>
+          <Link href="/shopper/profile/edit" className="flex-none border border-card-accent px-3 py-1.5 text-[12px] font-semibold text-card-heading">
+            Edit profile
+          </Link>
+        </div>
+      )}
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_320px] md:gap-8 md:pt-8">
         <div>
           {/* who they are */}
@@ -61,11 +103,11 @@ async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]
               <p className="text-[12px] text-text">Based in {shopper.city}</p>
             </div>
           </header>
-          <p className="max-w-[60ch] px-4 pt-3 text-[13px] text-text">{shopper.bio}</p>
+          {shopper.bio && <p className="max-w-[60ch] whitespace-pre-line px-4 pt-3 text-[13px] text-text">{shopper.bio}</p>}
 
           {/* worlds */}
           <ul className="flex flex-wrap gap-1.5 px-4 pt-3">
-            {worldLabels(shopper).map((w) => (
+            {worlds.map((w) => (
               <li key={w} className="border border-line px-3 py-1.5 text-[12px] font-medium text-heading">
                 {w}
               </li>
@@ -83,6 +125,7 @@ async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]
           </dl>
 
           {/* recent finds */}
+          {recent.length > 0 && (
           <section className="pt-6">
             <h2 className="font-display px-4 text-[16px] text-heading md:text-[18px]">Recent finds</h2>
             <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
@@ -91,6 +134,7 @@ async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]
               ))}
             </div>
           </section>
+          )}
         </div>
 
         {/* how it works with this shopper */}

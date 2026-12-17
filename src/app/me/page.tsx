@@ -1,27 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductCard } from "@/components/ui/ProductCard";
-import { MY_REQUESTS, PROFILE, WISHLIST, worldsFor } from "@/lib/sample-data";
-import { createClient } from "@/lib/supabase/server";
+import { PROFILE, WISHLIST, WORLDS } from "@/lib/sample-data";
+import { getMyProfile, SIZE_FIELDS } from "@/lib/profile";
+import { getMyRequests } from "@/lib/requests";
 import { NotificationToggles } from "./NotificationToggles";
 import { SignOutButton } from "./SignOutButton";
 
-// Who's signed in: their account email and profile, or nothing.
-// (cache: asked once per page load, however many parts need it)
-const getMe = cache(async () => {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  if (!claims) return null;
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("display_name, handle, city, role, created_at")
-    .eq("id", claims.sub)
-    .maybeSingle();
-  return { email: (claims.email as string | undefined) ?? "", profile };
-});
+// Who's signed in: their profile, or nothing (asked once per page load).
+const getMe = getMyProfile;
 
 // The name line at the top of Profile: your real name and email when
 // signed in, a Sign in button when not.
@@ -50,34 +39,123 @@ async function Who() {
       </>
     );
   }
-  const name = me.profile?.display_name || me.email.split("@")[0];
+  const name = me.name;
   const initials = name
     .split(" ")
     .map((p: string) => p[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
-  const since = me.profile?.created_at ? new Date(me.profile.created_at).getFullYear() : null;
+  const since = me.since;
   return (
     <>
-      <span className="grid size-14 flex-none place-items-center rounded-full bg-card-accent text-[16px] font-bold text-card-accent-text">
-        {initials}
+      <span className="grid size-14 flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[16px] font-bold text-card-accent-text">
+        {me.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={me.photo} alt="" className="size-full object-cover" />
+        ) : (
+          initials
+        )}
       </span>
       <div className="min-w-0">
         <h1 className="truncate text-[16px] font-semibold text-card-heading">
           {name}
-          {me.profile?.role === "admin" && (
+          {me.role === "admin" && (
             <span className="ml-2 bg-card-accent px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase text-card-accent-text">Admin</span>
           )}
         </h1>
         <p className="truncate text-[12px] text-card-muted">
-          {[me.email, me.profile?.city, since && `since ${since}`].filter(Boolean).join(" · ")}
+          {[me.email, me.city, since && `since ${since}`].filter(Boolean).join(" · ")}
         </p>
       </div>
-      <button type="button" className="ml-auto h-8 flex-none border border-card-muted/30 px-3.5 text-[12px] font-medium">
+      <Link href="/me/edit" className="ml-auto inline-flex h-8 flex-none items-center border border-card-accent px-3.5 text-[12px] font-semibold text-card-heading">
         Edit
-      </button>
+      </Link>
     </>
+  );
+}
+
+// how many requests you've made
+async function RequestCount() {
+  const requests = await getMyRequests();
+  return <>{requests?.length ?? 0}</>;
+}
+
+const STATE: Record<string, string> = {
+  open: "Waiting for quotes",
+  quoted: "Quotes in",
+  accepted: "In progress",
+  cancelled: "Cancelled",
+  closed: "Closed",
+};
+
+// your 5 newest requests
+async function MyRequestRows() {
+  const requests = await getMyRequests();
+  if (requests === null) return <Row label="Sign in to see your requests" href="/login?next=/me" />;
+  if (!requests.length) return <Row label="No requests yet" value="Request a piece" href="/request" />;
+  return (
+    <>
+      {requests.slice(0, 5).map((r) => (
+        <Row
+          key={r.id}
+          label={r.title}
+          value={r.deal && r.deal.status !== "active" ? (r.deal.status === "completed" ? "Finished" : "Cancelled") : STATE[r.status]}
+          href="/orders"
+        />
+      ))}
+    </>
+  );
+}
+
+async function Currency() {
+  const me = await getMe();
+  return <>{me?.currency ?? "USD"}</>;
+}
+
+// sizes and worlds you've set (sample ones while signed out)
+async function MyStyle() {
+  const me = await getMe();
+  const sizes = me
+    ? SIZE_FIELDS.map((f) => ({ label: f.label, value: me.sizes[f.id] || "–" }))
+    : PROFILE.sizes;
+  const worlds = WORLDS.filter((w) => (me ? me.worlds : PROFILE.worlds).includes(w.id));
+  return (
+    <Card title="My style">
+      <div className="grid grid-cols-2">
+        {sizes.map((s, i) => (
+          <div key={s.label} className={`px-4 py-2.5 ${i % 2 ? "border-l border-card-muted/15" : ""} ${i > 1 ? "border-t border-card-muted/15" : ""}`}>
+            <p className="text-[10.5px] uppercase text-card-muted">{s.label}</p>
+            <p className="text-[13px] font-semibold">{s.value}</p>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-card-muted/15 px-4 py-3">
+        <p className="pb-1.5 text-[10.5px] uppercase text-card-muted">Worlds</p>
+        {worlds.length ? (
+          <ul className="flex flex-wrap gap-1.5">
+            {worlds.map((w) => (
+              <li key={w.id} className="bg-surface px-3 py-1 text-[12px] font-medium text-surface-text">
+                {w.label}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Link href="/me/edit" className="text-[12.5px] font-semibold text-card-heading underline underline-offset-2">
+            Pick the worlds you&apos;re into
+          </Link>
+        )}
+      </div>
+      <div className="border-t border-card-muted/15 px-4 py-3">
+        <p className="pb-1 text-[10.5px] uppercase text-card-muted">Saved searches</p>
+        {PROFILE.savedSearches.map((s) => (
+          <Link key={s} href={`/search?q=${encodeURIComponent(s)}`} className="flex justify-between py-1.5 text-[13px]">
+            {s}
+            <span aria-hidden="true" className="text-card-heading">›</span>
+          </Link>
+        ))}
+      </div>
+    </Card>
   );
 }
 
@@ -123,10 +201,9 @@ function Row({ label, value, tag, href }: { label: string; value?: string; tag?:
 
 // Profile: everything about you, as white square cards and grids. Help, policies and contact
 // live in the ☰ menu, so they aren't repeated here.
-// Your name, email and sign-out are real; the rest is sample data for now.
+// Your name, photo, requests, sizes, worlds and currency are real;
+// wishlist and saved searches are still sample data.
 export default function Page() {
-  const favWorlds = worldsFor(PROFILE.worlds).slice(0, PROFILE.worlds.length);
-
   return (
     <AppShell>
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_340px] md:gap-2 md:pt-4 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -141,7 +218,7 @@ export default function Page() {
               </div>
               <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
                 {[
-                  { label: "Requests", value: MY_REQUESTS.length },
+                  { label: "Requests", value: <Suspense fallback="–"><RequestCount /></Suspense> },
                   { label: "Wishlist", value: WISHLIST.length },
                   { label: "Saved", value: PROFILE.savedSearches.length },
                 ].map((s) => (
@@ -166,41 +243,15 @@ export default function Page() {
 
           {/* requests */}
           <Card title="My requests">
-            {MY_REQUESTS.map((r) => (
-              <Row key={r.id} label={r.name} value={r.state} href="/orders" />
-            ))}
+            <Suspense fallback={<div className="h-24" />}>
+              <MyRequestRows />
+            </Suspense>
           </Card>
 
           {/* style */}
-          <Card title="My style">
-            <div className="grid grid-cols-2">
-              {PROFILE.sizes.map((s, i) => (
-                <div key={s.label} className={`px-4 py-2.5 ${i % 2 ? "border-l border-card-muted/15" : ""} ${i > 1 ? "border-t border-card-muted/15" : ""}`}>
-                  <p className="text-[10.5px] uppercase text-card-muted">{s.label}</p>
-                  <p className="text-[13px] font-semibold">{s.value}</p>
-                </div>
-              ))}
-            </div>
-            <div className="border-t border-card-muted/15 px-4 py-3">
-              <p className="pb-1.5 text-[10.5px] uppercase text-card-muted">Worlds</p>
-              <ul className="flex flex-wrap gap-1.5">
-                {favWorlds.map((w) => (
-                  <li key={w.id} className="bg-surface px-3 py-1 text-[12px] font-medium text-surface-text">
-                    {w.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="border-t border-card-muted/15 px-4 py-3">
-              <p className="pb-1 text-[10.5px] uppercase text-card-muted">Saved searches</p>
-              {PROFILE.savedSearches.map((s) => (
-                <Link key={s} href={`/search?q=${encodeURIComponent(s)}`} className="flex justify-between py-1.5 text-[13px]">
-                  {s}
-                  <span aria-hidden="true" className="text-card-heading">›</span>
-                </Link>
-              ))}
-            </div>
-          </Card>
+          <Suspense fallback={null}>
+            <MyStyle />
+          </Suspense>
         </div>
 
         <aside>
@@ -210,7 +261,7 @@ export default function Page() {
                 { label: "Delivery addresses", value: "Added at checkout" },
                 { label: "Payment methods", value: "Card, Apple Pay" },
                 { label: "Crypto payments", tag: "Coming soon" },
-                { label: "Currency", value: "USD" },
+                { label: "Currency", value: <Suspense fallback="–"><Currency /></Suspense> },
                 { label: "Email and password", value: "Set at sign-in" },
                 { label: "Language", value: "English" },
               ].map((t) => (

@@ -1,0 +1,146 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { PhotoPicker } from "@/components/profile/PhotoPicker";
+import { WorldPicker } from "@/components/profile/WorldPicker";
+import { input, label, section } from "@/components/profile/form";
+import { CityField } from "@/app/request/CityField";
+import { createClient } from "@/lib/supabase/client";
+
+const REPLY_TIMES = ["Within an hour", "Within a few hours", "Within a day"];
+
+type Props = {
+  userId: string;
+  handle: string;
+  name: string;
+  city: string;
+  photo: string | null;
+  bio: string;
+  worlds: string[];
+  replyTime: string;
+  since: string;
+};
+
+// What clients see on your shopper card and public profile.
+export function ShopperEditForm(p: Props) {
+  const router = useRouter();
+  const [name, setName] = useState(p.name);
+  const [photo, setPhoto] = useState(p.photo);
+  const [city, setCity] = useState(p.city);
+  const [bio, setBio] = useState(p.bio);
+  const [worlds, setWorlds] = useState<string[]>(p.worlds);
+  const [replyTime, setReplyTime] = useState(p.replyTime);
+  const [since, setSince] = useState(p.since);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const thisYear = new Date().getFullYear();
+
+  async function save() {
+    if (!name.trim()) return setError("Add the name clients will see.");
+    if (!city.trim()) return setError("Add the city you shop from.");
+    const year = since.trim() ? Number(since) : null;
+    if (year !== null && (!Number.isInteger(year) || year < 1990 || year > thisYear)) return setError(`Shopping since should be a year between 1990 and ${thisYear}.`);
+    setBusy(true);
+    setError("");
+    const supabase = createClient();
+    const [a, b] = await Promise.all([
+      supabase
+        .from("shoppers")
+        .update({ name: name.trim(), city: city.trim(), bio: bio.trim() || null, worlds, reply_time: replyTime || null, shopping_since: year })
+        .eq("id", p.userId),
+      // the photo lives on your profile and is copied to your shopper card
+      supabase.from("profiles").update({ avatar_url: photo }).eq("id", p.userId),
+    ]);
+    setBusy(false);
+    if (a.error || b.error) return setError("Couldn't save. Try again.");
+    router.push("/shopper/profile");
+    router.refresh();
+  }
+
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        save();
+      }}
+      className="mt-4 space-y-5"
+    >
+      <PhotoPicker userId={p.userId} photo={photo} name={name} onChange={setPhoto} />
+
+      <div className="space-y-3">
+        <label className={`${label} block`}>
+          Name clients see
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className={`${input} mt-1 normal-case`} />
+        </label>
+        <div>
+          <p className={label}>Handle</p>
+          <p className="pt-1 text-[13px] text-heading">@{p.handle}</p>
+          <p className="text-[11px] text-text/70">Ask us if you need it changed.</p>
+        </div>
+        <div>
+          <p className={label}>City you shop from</p>
+          <div className="mt-1">
+            <CityField className={input} defaultValue={p.city} onChange={setCity} />
+          </div>
+        </div>
+        <label className={`${label} block`}>
+          About you
+          <textarea
+            rows={4}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            maxLength={400}
+            placeholder="What you source, where you have contacts, how you check pieces..."
+            className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[14px]"
+          />
+          <span className="block text-right text-[10.5px] normal-case text-text/70">{bio.length}/400</span>
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <label className={label}>
+            Usually replies
+            <select value={replyTime} onChange={(e) => setReplyTime(e.target.value)} className={`${input} mt-1 bg-bg normal-case`}>
+              <option value="">Not set</option>
+              {REPLY_TIMES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <label className={label}>
+            Shopping since
+            <input
+              type="number"
+              inputMode="numeric"
+              value={since}
+              onChange={(e) => setSince(e.target.value)}
+              placeholder={String(thisYear)}
+              className={`${input} mt-1`}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className={section}>
+        <h2 className="text-[14px] font-semibold text-heading">Worlds you shop in</h2>
+        <p className="pb-2 pt-0.5 text-[12px] text-text">Clients look for shoppers by world.</p>
+        <WorldPicker value={worlds} onChange={setWorlds} />
+      </div>
+
+      {error && (
+        <p role="alert" className="text-[12px] text-down">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button type="submit" disabled={busy} className="h-11 flex-1 bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60">
+          {busy ? "Saving…" : "Save"}
+        </button>
+        <Link href="/shopper/profile" className="grid h-11 place-items-center border border-heading px-5 text-[13px] font-semibold text-heading">
+          Cancel
+        </Link>
+      </div>
+    </form>
+  );
+}

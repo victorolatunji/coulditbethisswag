@@ -16,7 +16,7 @@ export function worldLabels(shopper: Shopper) {
 }
 
 // Round profile picture; shows initials until the shopper adds a photo.
-export function ShopperAvatar({ shopper, size = 48, className = "" }: { shopper: Shopper; size?: number; className?: string }) {
+export function ShopperAvatar({ shopper, size = 48, className = "" }: { shopper: Pick<Shopper, "name" | "photo">; size?: number; className?: string }) {
   return (
     <span
       className={`grid flex-none place-items-center overflow-hidden rounded-full font-bold ${className}`}

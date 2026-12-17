@@ -58,7 +58,9 @@ async function Profile() {
         <Link href={`/shoppers/${me.handle}`} className="mt-3 flex h-10 items-center justify-center border border-card-accent text-[13px] font-semibold text-card-heading">
           See my public profile
         </Link>
-        <p className="pt-2 text-[11.5px] text-card-muted">Editing your profile is coming next.</p>
+        <Link href="/shopper/profile/edit" className="mt-2 flex h-10 items-center justify-center bg-card-accent text-[13px] font-semibold text-card-accent-text">
+          Edit profile
+        </Link>
       </div>
       <div className="mt-4">
         <SignOutButton next="/shopper/login" />

@@ -160,8 +160,33 @@ export const getMyShopper = cache(async () => {
   if (!me) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("shoppers").select("*").eq("id", me).maybeSingle();
-  return data ? { ...toCard(data), vetted: !!data.vetted } : null;
+  return data
+    ? {
+        ...toCard(data),
+        vetted: !!data.vetted,
+        bio: (data.bio as string | null) ?? "",
+        worlds: (data.worlds as string[] | null) ?? [],
+        replyTime: (data.reply_time as string | null) ?? "",
+        since: data.shopping_since ? String(data.shopping_since) : "",
+      }
+    : null;
 });
+
+// a vetted shopper's public profile, by handle (null if there isn't one)
+export async function getPublicShopper(handle: string) {
+  if (!/^[a-z0-9_]{2,30}$/.test(handle)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("shoppers").select("*").eq("handle", handle).eq("vetted", true).maybeSingle();
+  if (!data) return null;
+  return {
+    ...toCard(data),
+    bio: (data.bio as string | null) ?? "",
+    worlds: (data.worlds as string[] | null) ?? [],
+    replyTime: (data.reply_time as string | null) ?? null,
+    since: (data.shopping_since as number | null) ?? null,
+    isMe: data.id === (await getUserId()),
+  };
+}
 
 export type OpenRequest = {
   id: string;
