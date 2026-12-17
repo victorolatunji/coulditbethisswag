@@ -6,8 +6,11 @@ import { timeLeft } from "@/lib/chats";
 import type { Quote } from "@/lib/requests";
 import { CURRENCIES } from "@/lib/sample-data";
 import { createClient } from "@/lib/supabase/client";
+import { RulesBox, SHOPPER_RULES } from "@/components/ui/RulesBox";
 
-const input = "h-10 w-full border border-line bg-surface px-3 text-[14px] text-heading outline-none focus:border-heading";
+// same boxes as the rest of the app: clear, with a thin line and white text
+const input =
+  "h-10 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[14px]";
 const label = "text-[11px] font-medium uppercase text-text";
 const outline = "h-10 border border-heading px-4 text-[13px] font-semibold text-heading disabled:opacity-60";
 const solid = "h-10 bg-accent px-4 text-[13px] font-semibold text-accent-text disabled:opacity-60";
@@ -31,9 +34,9 @@ export function QuoteForm({
   quote: Quote | null;
 }) {
   const router = useRouter();
-  const [item, setItem] = useState(quote ? String(quote.itemPrice) : "");
-  const [fee, setFee] = useState(quote ? String(quote.fee) : "");
-  const [shipping, setShipping] = useState(quote ? String(quote.shipping) : "");
+  const [item, setItem] = useState(quote ? quote.itemPrice.toFixed(2) : "");
+  const [fee, setFee] = useState(quote ? quote.fee.toFixed(2) : "");
+  const [shipping, setShipping] = useState(quote ? quote.shipping.toFixed(2) : "");
   const [currency, setCurrency] = useState(quote?.currency ?? defaultCurrency);
   const [note, setNote] = useState(quote?.note ?? "");
   const [agreed, setAgreed] = useState(false);
@@ -111,7 +114,21 @@ export function QuoteForm({
           <div key={l}>
             <label className={label}>
               {l}
-              <input type="number" inputMode="decimal" min={0} step="0.01" value={v} onChange={(e) => set(e.target.value)} className={`${input} mt-1`} />
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="0.01"
+                placeholder="0.00"
+                value={v}
+                onChange={(e) => set(e.target.value)}
+                // tidy to two decimals once you're done typing: 450 → 450.00
+                onBlur={() => {
+                  const x = Number(v);
+                  if (v.trim() !== "" && !isNaN(x) && x >= 0) set(x.toFixed(2));
+                }}
+                className={`${input} mt-1`}
+              />
             </label>
           </div>
         ))}
@@ -119,7 +136,7 @@ export function QuoteForm({
       <div className="mt-2 flex items-end gap-2">
         <label className={`${label} w-28`}>
           Currency
-          <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={`${input} mt-1`}>
+          <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={`${input} mt-1 bg-bg`}>
             {CURRENCIES.map((c) => (
               <option key={c.code}>{c.code}</option>
             ))}
@@ -137,21 +154,12 @@ export function QuoteForm({
           onChange={(e) => setNote(e.target.value)}
           maxLength={1000}
           placeholder="Where you'll buy it, how long it takes..."
-          className="mt-1 w-full border border-line bg-surface px-3 py-2 text-[14px] normal-case text-heading outline-none focus:border-heading"
+          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[14px]"
         />
       </label>
 
-      <div className="mt-3 bg-card p-3.5 text-card-text">
-        <p className="text-[12px] font-semibold text-card-heading">Shopper rules</p>
-        <ul className="mt-1 space-y-1 text-[12px]">
-          <li>· &ldquo;Can&apos;t get it&rdquo; counts on your record.</li>
-          <li>· No cancelling after Shipped.</li>
-          <li>· Your quote is open for 48 hours. If the client picks another quote, yours is declined.</li>
-        </ul>
-        <label className="mt-2.5 flex items-start gap-2 text-[12.5px]">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-[#0A1F5C]" />
-          I&apos;ve read the rules and agree.
-        </label>
+      <div className="mt-4">
+        <RulesBox title="Shopper rules" rules={SHOPPER_RULES} agreed={agreed} onAgree={setAgreed} />
       </div>
 
       {error && (

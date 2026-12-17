@@ -110,7 +110,7 @@ export async function getMyRequests(): Promise<MyRequest[] | null> {
     .select("*, quotes(*)")
     .eq("client_id", me)
     .order("created_at", { ascending: false })
-    .limit(30);
+    .limit(200);
   if (!requests?.length) return [];
 
   const shopperIds = new Set<string>();
@@ -205,7 +205,7 @@ export async function getShopperDashboard() {
       .neq("client_id", me)
       .order("created_at", { ascending: false })
       .limit(50),
-    supabase.from("quotes").select("*, requests(title)").eq("shopper_id", me).order("updated_at", { ascending: false }).limit(50),
+    supabase.from("quotes").select("*, requests(title)").eq("shopper_id", me).order("updated_at", { ascending: false }).limit(200),
   ]);
 
   const mine = new Map((quotes ?? []).map((q) => [q.request_id as string, q]));

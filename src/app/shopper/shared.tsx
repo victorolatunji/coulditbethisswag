@@ -85,8 +85,8 @@ export function RequestList({ requests, empty = "No open requests right now. New
   );
 }
 
-export function QuoteList({ quotes }: { quotes: MyQuote[] }) {
-  if (!quotes.length) return <Empty text="You haven't sent any quotes yet." />;
+export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }: { quotes: MyQuote[]; empty?: string }) {
+  if (!quotes.length) return <Empty text={empty} />;
   return (
     <ul className="mt-3 space-y-2">
       {quotes.map((q) => (

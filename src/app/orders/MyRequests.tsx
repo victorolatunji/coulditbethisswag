@@ -6,6 +6,7 @@ import { useState } from "react";
 import { END_LABELS, initials, timeLeft } from "@/lib/chats";
 import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
+import { CLIENT_RULES, RulesBox } from "@/components/ui/RulesBox";
 
 const STATUS: Record<MyRequest["status"], string> = {
   open: "Waiting for quotes",
@@ -14,6 +15,8 @@ const STATUS: Record<MyRequest["status"], string> = {
   cancelled: "Cancelled",
   closed: "Closed",
 };
+
+const PAST_SHOWN = 5;
 
 // still going: waiting for quotes, or a deal that's open
 const isCurrent = (r: MyRequest) => (r.deal ? r.deal.status === "active" : r.status === "open" || r.status === "quoted");
@@ -32,6 +35,7 @@ const solid = "bg-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-ac
 // Your requests, with the quotes shoppers sent to compare and accept.
 export function MyRequests({ requests }: { requests: MyRequest[] }) {
   const [accepting, setAccepting] = useState<{ request: MyRequest; quote: Quote } | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   if (!requests.length) {
     return (
@@ -46,6 +50,7 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
 
   // current ones first; finished, cancelled and closed ones tucked away below
   const current = requests.filter(isCurrent);
+  // all past orders, the 5 most recent first, the rest behind "Show more"
   const past = requests.filter((r) => !isCurrent(r));
 
   return (
@@ -72,10 +77,15 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
             <span className="hidden text-[11px] font-normal text-text group-open:inline">Hide</span>
           </summary>
           <ul className="mt-2 space-y-2">
-            {past.map((r) => (
+            {(showAll ? past : past.slice(0, PAST_SHOWN)).map((r) => (
               <RequestCard key={r.id} request={r} onAccept={() => {}} />
             ))}
           </ul>
+          {!showAll && past.length > PAST_SHOWN && (
+            <button type="button" onClick={() => setShowAll(true)} className="mt-2 h-10 w-full border border-line text-[12.5px] font-semibold text-heading">
+              Show {past.length - PAST_SHOWN} more
+            </button>
+          )}
         </details>
       )}
       {accepting && <AcceptBox {...accepting} onClose={() => setAccepting(null)} />}
@@ -247,16 +257,14 @@ function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quo
         <p className="pt-1 text-[12.5px] text-card-muted">
           {request.title} · <b className="text-card-heading">{quote.totalLabel}</b>
         </p>
-        <ul className="mt-3 space-y-1.5 text-[12.5px]">
-          <li>· Free to cancel until Sourcing.</li>
-          <li>· No cancelling after Shipped.</li>
-          <li>· Problems are reviewed by our team.</li>
-          {others > 0 && <li>· Your other {others === 1 ? "quote" : `${others} quotes`} on this request will be declined.</li>}
-        </ul>
-        <label className="mt-4 flex items-start gap-2 text-[12.5px]">
-          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 size-4 accent-[#0A1F5C]" />
-          I&apos;ve read the rules and agree.
-        </label>
+        <div className="mt-3">
+          <RulesBox title="Deal rules" rules={CLIENT_RULES} agreed={agreed} onAgree={setAgreed} />
+        </div>
+        {others > 0 && (
+          <p className="pt-2 text-[11.5px] text-card-muted">
+            Your other {others === 1 ? "quote" : `${others} quotes`} on this request will be declined.
+          </p>
+        )}
         {error && (
           <p role="alert" className="pt-2 text-[12px] text-card-down">
             {error}

@@ -37,7 +37,7 @@ async function Requests() {
   if (requests === null) {
     return (
       <Link href="/login?next=/orders" className="mt-1.5 flex items-center justify-between bg-card p-3 text-[13px] font-semibold text-card-heading">
-        Sign in to see your requests <span aria-hidden="true">›</span>
+        Sign in to see your requests and quotes <span aria-hidden="true">›</span>
       </Link>
     );
   }

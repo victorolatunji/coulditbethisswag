@@ -38,8 +38,8 @@ async function Who() {
           </svg>
         </span>
         <div className="min-w-0">
-          <h1 className="text-[16px] font-semibold text-card-heading">You&apos;re signed out</h1>
-          <p className="text-[12px] text-card-muted">Sign in to see your chats and orders</p>
+          <h1 className="text-[16px] font-semibold text-card-heading">Welcome to SWAG?</h1>
+          <p className="text-[12px] text-card-muted">Sign in to request pieces and follow your orders.</p>
         </div>
         <Link
           href="/login"
