@@ -34,6 +34,14 @@ async function otherPerson(supabase: Awaited<ReturnType<typeof createClient>>, m
   return { id: deal.client_id, name: data?.display_name ?? "Your client", city: data?.city ?? null, photo: data?.avatar_url ?? null };
 }
 
+// a short status that matters more than the latest message, if any
+function holdLabel(d: Record<string, unknown>) {
+  if (d.payout_hold) return "On hold · Problem reported";
+  if (d.escalated_at && !d.escalation_done_at) return "Paused · Our team is reviewing";
+  if (d.cancel_requested_at) return "Paused · Cancel requested";
+  return null;
+}
+
 // Orders: my open deal chats, with the latest message of each
 export async function getOpenChats() {
   const me = await getUserId();
@@ -42,7 +50,7 @@ export async function getOpenChats() {
 
   const { data: deals } = await supabase
     .from("deals")
-    .select("id, title, client_id, shopper_id, created_at")
+    .select("*")
     .eq("status", "active")
     .or(`client_id.eq.${me},shopper_id.eq.${me}`)
     .order("created_at", { ascending: false });
@@ -66,6 +74,7 @@ export async function getOpenChats() {
         title: d.title as string,
         other: await otherPerson(supabase, me, d),
         last: last ? { body: last.body as string, at: last.created_at as string } : null,
+        hold: holdLabel(d),
         at: (last?.created_at ?? d.created_at) as string,
       };
     }),

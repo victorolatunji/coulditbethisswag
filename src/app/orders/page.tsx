@@ -93,7 +93,11 @@ async function Chats() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-[13px]">{c.title}</b>
-                  <small className="block truncate text-[11.5px] text-white/60">{c.last?.body ?? `with ${c.other.name}`}</small>
+                  {c.hold ? (
+                    <small className="block truncate text-[11.5px] font-semibold text-white">{c.hold}</small>
+                  ) : (
+                    <small className="block truncate text-[11.5px] text-white/60">{c.last?.body ?? `with ${c.other.name}`}</small>
+                  )}
                 </span>
                 <span className="flex-none text-[10px] text-white/50">{chatTime(c.at)}</span>
               </Link>
