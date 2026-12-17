@@ -46,7 +46,7 @@ export const FAQ: FaqGroup[] = [
       { q: "Who are the shoppers?", a: "Independent personal shoppers around the world. Each one is vetted: identity, track record and a test sourcing." },
       { q: "Can I talk to my shopper?", a: "Yes. When you accept a quote, a deal chat opens with that shopper, with the deal pinned at the top." },
       { q: "Why can I only have 3 chats open?", a: "To keep each deal focused. A chat closes when its deal is finished, cancelled or refunded, which frees a space." },
-      { q: "Can I rate my shopper?", a: "Yes, once your piece is delivered you can rate them in Orders." },
+      { q: "Can I rate my shopper?", a: "Yes. When your piece arrives, tap Item arrived in your deal chat. You give a star rating (required) and can add feedback, and that finishes the deal. If the deal finishes by itself after 3 days, no rating is given." },
     ],
   },
   {
@@ -56,7 +56,7 @@ export const FAQ: FaqGroup[] = [
       { q: "How does a cancel request work?", a: "Once sourcing starts, you can ask to cancel once per stage. The deal is paused until your shopper answers. They have 24 hours, or it cancels automatically with a full refund. You can withdraw your request while it's waiting. If they decline, they must give a reason, and you can ask our team to review it once." },
       { q: "What if my shopper can't get the piece?", a: "They end the deal and you get a full refund. The same happens if the piece fails authentication." },
       { q: "Something's wrong with my delivery. What now?", a: "Open your deal chat and tap Report a problem. Lost in shipping: full refund once tracking confirms it. Fake: full refund once it's sent back. Not as described: full refund if you send it back, or a part refund if you keep it. Changed your mind after it shipped: no refund. Our team reviews every report, and the shopper isn't paid until we decide." },
-      { q: "What happens after my piece is delivered?", a: "Check it, then tap It arrived: finish the deal in your deal chat. That pays your shopper and closes the chat. If you forget, the deal finishes by itself 3 days after delivery, unless you've reported a problem." },
+      { q: "What happens after my piece is delivered?", a: "Check it, then tap Item arrived in your deal chat, rate your shopper, and the deal finishes. That pays your shopper and closes the chat. If you forget, the deal finishes by itself 3 days after delivery, unless you've reported a problem." },
       { q: "Can I return something I changed my mind about?", a: "Not once it has shipped. Pieces are bought for you, so shipped deals are final unless something is wrong with the piece." },
     ],
   },

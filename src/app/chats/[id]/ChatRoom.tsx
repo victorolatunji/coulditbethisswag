@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RateShopper } from "@/app/orders/RateShopper";
 import { chatTime, DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
 import { createClient } from "@/lib/supabase/client";
 import { DealActions } from "./DealActions";
+import { FinishDeal } from "./FinishDeal";
 
 // The chat itself, laid out in three stacked parts so nothing overlaps:
 // the deal (who, what, progress) at the top, the messages scrolling in
@@ -22,6 +22,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [acting, setActing] = useState(false);
+  const [finishedHere, setFinishedHere] = useState(false);
   const [open, setOpen] = useState(false);
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -104,25 +105,6 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
     setActing(false);
     if (error) setError(error.message);
     else router.refresh();
-  }
-
-  // client: the piece arrived, finish the deal (this closes the chat and releases the payout)
-  async function finish() {
-    if (!window.confirm("Finish this deal? This confirms the piece arrived as described, pays your shopper and closes the chat. Problems can no longer be reported after this.")) return;
-    setActing(true);
-    setError("");
-    const { error } = await supabase.rpc("close_deal", { p_deal: chat.id, p_outcome: "completed" });
-    setActing(false);
-    if (error) return setError(error.message);
-    router.replace("/orders");
-    router.refresh();
-  }
-
-  async function rate(stars: number, note: string) {
-    const { error } = await supabase
-      .from("ratings")
-      .insert({ deal_id: chat.id, shopper_id: chat.other.id, stars, note: note || null });
-    return error ? "Couldn't save your rating. Try again." : null;
   }
 
   const stageName = DEAL_STAGES[chat.stage];
@@ -215,23 +197,15 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               Mark as {DEAL_STAGES[chat.stage + 1]} <span aria-hidden="true">›</span>
             </button>
           )}
-          {canFinish && (
-            <button
-              type="button"
-              disabled={acting}
-              onClick={finish}
-              className="flex h-9 w-full items-center justify-between border-t border-card-muted/15 px-3 text-[12px] font-semibold text-card-heading disabled:opacity-60"
-            >
-              It arrived: finish the deal <span aria-hidden="true">›</span>
-            </button>
-          )}
+          {/* client: the piece arrived, rate (required) and finish */}
+          {/* (kept on screen after finishing, so the thank-you popup stays
+              open while the chat reloads as ended) */}
+          {(canFinish || finishedHere) && <FinishDeal chat={chat} onFinished={() => setFinishedHere(true)} />}
           {active && chat.myRole === "client" && delivered && reportOpen && (
             <p className="border-t border-card-muted/15 px-3 py-2 text-[12px] text-card-muted">
               Finishing is paused while our team reviews your report.
             </p>
           )}
-          {/* rating: only once the piece is delivered */}
-          {chat.myRole === "client" && delivered && !chat.rated && <RateShopper name={chat.other.name} onSend={rate} />}
           {/* cancel, request cancel, can't get it, report a problem */}
           <DealActions chat={chat} />
         </div>
