@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getReports } from "@/lib/admin";
+import { AdminPage, day, Title } from "../../shared";
+import { KIND, OUTCOME } from "../ReportRows";
+import { ReportDecision } from "./ReportDecision";
+
+export const metadata: Metadata = { title: "Report" };
+
+export default function Page({ params }: PageProps<"/admin/reports/[id]">) {
+  return (
+    <AdminPage>
+      <Link href="/admin/reports" className="text-[12px] font-medium text-text underline underline-offset-2">
+        ‹ Reports
+      </Link>
+      <Report params={params} />
+    </AdminPage>
+  );
+}
+
+async function Report({ params }: { params: PageProps<"/admin/reports/[id]">["params"] }) {
+  const { id } = await params;
+  const [r] = await getReports(id);
+  if (!r) return <p className="pt-6 text-[14px] text-heading">Report not found.</p>;
+  const facts: [string, string][] = [
+    ["Deal", r.title],
+    ["Client", r.client],
+    ["Shopper", r.shopper],
+    ["Paid", r.total ?? "–"],
+    ["Reported", day(r.at)],
+    ["Status", OUTCOME[r.status] + (r.refund ? ` · ${r.refund.toFixed(2)} ${r.currency}` : "")],
+  ];
+  return (
+    <>
+      <div className="mt-3">
+        <Title>{KIND[r.kind] ?? r.kind}</Title>
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 bg-card p-3.5 text-card-text">
+        {facts.map(([k, v]) => (
+          <div key={k} className="min-w-0">
+            <dt className="text-[10.5px] font-medium uppercase text-card-muted">{k}</dt>
+            <dd className="truncate text-[13px]">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {r.note && <p className="mt-2 bg-card p-3.5 text-[13px] text-card-text">&ldquo;{r.note}&rdquo;</p>}
+      {r.photos.length > 0 && (
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          {r.photos.map((p) => (
+            <a key={p} href={p} target="_blank" rel="noopener noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p} alt="Report photo" className="aspect-square w-full object-cover" />
+            </a>
+          ))}
+        </div>
+      )}
+      <Link href={`/admin/deals/${r.dealId}`} className="mt-2 flex h-10 items-center justify-center border border-heading text-[13px] font-semibold text-heading">
+        Read the deal chat
+      </Link>
+      {r.status === "open" ? (
+        <ReportDecision id={r.id} currency={r.currency} />
+      ) : (
+        r.adminNote && <p className="mt-3 text-[12.5px] text-text">Our note: {r.adminNote}</p>
+      )}
+    </>
+  );
+}

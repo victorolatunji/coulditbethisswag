@@ -79,14 +79,15 @@ export function PasswordInput({
 // so you can type it again straight away.
 // `shopper` is the same form for shoppers: no sign up (shoppers apply and
 // are vetted first), and it goes to the shopper dashboard.
-export function LoginForm({ shopper = false }: { shopper?: boolean }) {
+// `admin`: the admin side's sign in (no sign up, goes to /admin).
+export function LoginForm({ shopper = false, admin = false }: { shopper?: boolean; admin?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
-  const home = shopper ? "/shopper" : "/me";
+  const home = admin ? "/admin" : shopper ? "/shopper" : "/me";
   const nextParam = params.get("next") ?? home;
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : home;
 
-  const [mode, setMode] = useState<Mode>(params.get("mode") === "up" && !shopper ? "up" : "in");
+  const [mode, setMode] = useState<Mode>(params.get("mode") === "up" && !shopper && !admin ? "up" : "in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -184,7 +185,9 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
   const brand = (
     <div className="flex flex-col items-center pb-6">
       <WordmarkStacked width={132} />
-      {shopper && <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>}
+      {(shopper || admin) && (
+        <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">{admin ? "Admin" : "Shoppers"}</span>
+      )}
     </div>
   );
 
@@ -220,7 +223,7 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
           <h1 className="font-display text-[22px] text-heading">Reset password</h1>
           <p className="mt-0.5 text-[13px] text-text">We&apos;ll email you a link.</p>
         </>
-      ) : shopper ? (
+      ) : shopper || admin ? (
         <h1 className="font-display text-[22px] text-heading">Sign in</h1>
       ) : (
         <nav className="grid grid-cols-2 border border-line">

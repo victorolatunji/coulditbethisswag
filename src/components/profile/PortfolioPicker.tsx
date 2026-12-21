@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+export const PORTFOLIO_MAX = 9;
+
+// Pieces sourced: square photo grid. Tap + to add (uploads to your own
+// folder), tap × to remove. The links are saved with the rest of the form.
+export function PortfolioPicker({ userId, value, onChange }: { userId: string; value: string[]; onChange: (v: string[]) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function add(files: FileList | null) {
+    if (!files?.length) return;
+    const room = PORTFOLIO_MAX - value.length;
+    const list = Array.from(files).slice(0, room);
+    if (list.some((f) => !f.type.startsWith("image/"))) return setError("Photos only.");
+    if (list.some((f) => f.size > 5 * 1024 * 1024)) return setError("Each photo must be under 5 MB.");
+    setError("");
+    setBusy(true);
+    const storage = createClient().storage.from("sourced");
+    const added: string[] = [];
+    for (const file of list) {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await storage.upload(path, file, { contentType: file.type });
+      if (error) {
+        setError("A photo didn't upload. Try again.");
+        break;
+      }
+      added.push(storage.getPublicUrl(path).data.publicUrl);
+    }
+    setBusy(false);
+    onChange([...value, ...added]);
+  }
+
+  return (
+    <div>
+      <ul className="grid grid-cols-3 gap-1.5">
+        {value.map((p) => (
+          <li key={p} className="relative">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p} alt="Piece sourced" className="aspect-square w-full object-cover" />
+            <button
+              type="button"
+              onClick={() => onChange(value.filter((x) => x !== p))}
+              aria-label="Remove photo"
+              className="absolute right-0 top-0 grid size-7 place-items-center bg-black/60 text-[15px] text-white"
+            >
+              ×
+            </button>
+          </li>
+        ))}
+        {value.length < PORTFOLIO_MAX && (
+          <li>
+            <label className="grid aspect-square w-full cursor-pointer place-items-center border border-dashed border-line text-[26px] font-light text-heading">
+              {busy ? <span className="text-[12px]">Uploading…</span> : "+"}
+              <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(e) => add(e.target.files)} />
+            </label>
+          </li>
+        )}
+      </ul>
+      <p className="pt-1 text-[11px] text-text/70">
+        {value.length}/{PORTFOLIO_MAX}
+      </p>
+      {error && (
+        <p role="alert" className="text-[12px] text-down">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -67,7 +67,7 @@ export default function Home() {
           {/* vetted shoppers */}
           <section className="pt-5 md:pt-6">
             <div className="flex items-baseline justify-between px-4">
-              <h2 className="font-display text-[16px] text-heading md:text-[18px]">Vetted shoppers</h2>
+              <h2 className="font-display text-[16px] text-heading md:text-[18px]">Shoppers</h2>
               <Link href="/shoppers" className="text-[11.5px] opacity-75 hover:opacity-100">
                 Meet them
               </Link>

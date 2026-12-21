@@ -29,7 +29,8 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
   const { id } = await params;
   if (!(await getUserId())) return <Notice text="Sign in with your shopper account." href={`/shopper/login?next=/shopper/requests/${id}`} link="Shopper sign in" />;
   const me = await getMyShopper();
-  if (!me?.vetted) return <Notice text="Only vetted shoppers can quote." href="/shopper" link="Back" />;
+  if (!me || me.suspended) return <Notice text="For shoppers only." href="/shopper" link="Back" />;
+  if (me.paused) return <Notice text="Quoting is paused while we review your strikes." href="/shopper/profile" link="See profile" />;
   const r = await getRequestForShopper(id);
   if (!r) return <Notice text="This request isn't available any more." href="/shopper" link="Back to dashboard" />;
 

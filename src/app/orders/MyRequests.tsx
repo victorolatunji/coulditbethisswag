@@ -7,6 +7,7 @@ import { END_LABELS, initials, timeLeft } from "@/lib/chats";
 import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 import { CLIENT_RULES, RulesBox } from "@/components/ui/RulesBox";
+import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 
 const STATUS: Record<MyRequest["status"], string> = {
   open: "Waiting for quotes",
@@ -120,7 +121,7 @@ function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (
           <p className="pt-0.5 text-[11.5px] text-card-muted">
             {r.details ? `${r.details} · ` : ""}Requested {new Date(r.createdAt).toLocaleDateString()}
           </p>
-          <p className="pt-0.5 text-[11.5px] text-card-muted">Sent to {r.toShopper ?? "any vetted shopper"}</p>
+          <p className="pt-0.5 text-[11.5px] text-card-muted">Sent to {r.toShopper ?? "any shopper"}</p>
         </div>
         <span
           className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${live ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
@@ -209,8 +210,8 @@ function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: b
         </span>
         <span className="min-w-0 flex-1">
           {s ? (
-            <Link href={`/shoppers/${s.handle}`} className="block truncate text-[13px] font-semibold text-card-heading">
-              {s.name}
+            <Link href={`/shoppers/${s.handle}`} className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-card-heading">
+              <span className="truncate">{s.name}</span> {s.vetted ? <VettedBadge icon /> : <NewBadge />}
             </Link>
           ) : (
             <b className="block text-[13px]">Shopper</b>

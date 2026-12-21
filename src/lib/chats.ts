@@ -2,10 +2,10 @@
 // that deal, named after it, with the deal summary pinned on top. It
 // closes when the deal ends (finished, cancelled or refunded); its history
 // is kept for admins.
-// A client can have at most 3 open chats (the database enforces this).
+// A client can have at most 5 open chats (the database enforces this).
 // Everything is read from Supabase; see src/lib/deals.ts.
 
-export const MAX_CHATS = 3;
+export const MAX_CHATS = 5;
 
 // the stages as the database names them, and how the app shows them
 export const STAGE_KEYS = ["accepted", "sourcing", "checked", "shipped", "delivered"] as const;

@@ -39,6 +39,7 @@ async function Form() {
       worlds={s.worlds}
       replyTime={s.replyTime}
       since={s.since}
+      portfolio={s.portfolio}
     />
   );
 }

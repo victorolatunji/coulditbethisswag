@@ -4,7 +4,11 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { initials } from "@/lib/chats";
 import { SignOutButton } from "@/app/me/SignOutButton";
+import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
+import { getMyShopper } from "@/lib/requests";
+import { createClient } from "@/lib/supabase/server";
 import { PageTitle, shopperGate } from "../shared";
+import { AppealForm, ApplyButton } from "./Vetting";
 
 export const metadata: Metadata = { title: "Shopper profile" };
 
@@ -21,8 +25,29 @@ export default function Page() {
 }
 
 async function Profile() {
-  const { me, notice } = await shopperGate("/shopper/profile");
-  if (!me) return notice;
+  const { me: gate, notice } = await shopperGate("/shopper/profile");
+  if (!gate) return notice;
+  const me = (await getMyShopper())!;
+  const { data: flags } = await (await createClient())
+    .from("chat_flags")
+    .select("id, original, appeal_status, created_at")
+    .eq("sender_id", me.id)
+    .eq("status", "strike")
+    .order("created_at", { ascending: false });
+  const strikes = flags ?? [];
+
+  // what it takes to be vetted
+  const checks: [string, boolean][] = [
+    ["Profile photo", !!me.photo],
+    ["Bio (20+ characters)", me.bio.trim().length >= 20],
+    ["2+ worlds", me.worlds.length >= 2],
+    ["3+ photos of pieces sourced", me.portfolio.length >= 3],
+    ["3+ finished deals", me.finds >= 3],
+    ["Rating 4.5★ or more", me.rating === null || me.rating >= 4.5],
+    ["No strikes", me.strikes === 0],
+  ];
+  const ready = checks.every(([, ok]) => ok);
+
   return (
     <>
       <PageTitle>Profile</PageTitle>
@@ -37,7 +62,9 @@ async function Profile() {
             )}
           </span>
           <span className="min-w-0">
-            <b className="block text-[15px] text-card-heading">{me.name}</b>
+            <b className="flex items-center gap-2 text-[15px] text-card-heading">
+              {me.name} {me.vetted ? <VettedBadge /> : <NewBadge />}
+            </b>
             <small className="block text-[12px] text-card-muted">
               @{me.handle} · {me.city}
             </small>
@@ -62,6 +89,57 @@ async function Profile() {
           Edit profile
         </Link>
       </div>
+      {/* strikes, with an appeal each */}
+      {strikes.length > 0 && (
+        <div className="mt-3 bg-card p-4 text-card-text">
+          <h2 className="text-[14px] font-semibold text-card-heading">
+            Strikes: {me.strikes}/3{me.paused && !me.suspended ? " · quoting paused" : ""}
+          </h2>
+          <ul className="mt-2 space-y-3">
+            {strikes.map((f) => (
+              <li key={f.id} className="border-l-2 border-card-down pl-2.5">
+                <p className="text-[12.5px]">&ldquo;{f.original}&rdquo;</p>
+                {f.appeal_status === "open" && <p className="pt-1 text-[11.5px] text-card-muted">Appeal sent.</p>}
+                {f.appeal_status === "kept" && <p className="pt-1 text-[11.5px] text-card-muted">Appeal declined.</p>}
+                {f.appeal_status === "removed" && <p className="pt-1 text-[11.5px] text-card-muted">Strike removed.</p>}
+                {!f.appeal_status && <AppealForm flagId={f.id} />}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* getting vetted */}
+      {!me.vetted && (
+        <div className="mt-3 bg-card p-4 text-card-text">
+          <h2 className="flex items-center gap-2 text-[14px] font-semibold text-card-heading">
+            Get <VettedBadge />
+          </h2>
+          <ul className="mt-2 space-y-1.5">
+            {checks.map(([label, ok]) => (
+              <li key={label} className="flex items-center gap-2 text-[12.5px]">
+                <span
+                  aria-hidden="true"
+                  className={`grid size-4 flex-none place-items-center text-[10px] font-bold ${ok ? "bg-card-accent text-card-accent-text" : "border border-card-muted/50"}`}
+                >
+                  {ok ? "✓" : ""}
+                </span>
+                <span className={ok ? "" : "text-card-muted"}>{label}</span>
+              </li>
+            ))}
+            <li className="flex items-center gap-2 text-[12.5px] text-card-muted">
+              <span aria-hidden="true" className="size-4 flex-none border border-dashed border-card-muted/50" />
+              ID check and payouts (soon)
+            </li>
+          </ul>
+          {me.applied ? (
+            <p className="mt-3 border border-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-heading">Applied. We&apos;ll let you know.</p>
+          ) : (
+            <ApplyButton ready={ready} />
+          )}
+        </div>
+      )}
+
       <div className="mt-4">
         <SignOutButton next="/shopper/login" />
       </div>

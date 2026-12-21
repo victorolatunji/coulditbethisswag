@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 import { Suspense } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
@@ -30,7 +31,7 @@ export default function Page({ params }: PageProps<"/shoppers/[handle]">) {
 }
 
 // Reads the URL, so it streams in behind Suspense (keeps navigation instant).
-// Real vetted shoppers come from the database; the sample ones stay until
+// Real shoppers come from the database; the sample ones stay until
 // the shoppers list is real too.
 async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]">["params"] }) {
   const { handle } = await params;
@@ -98,7 +99,7 @@ async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="text-[18px] font-semibold text-heading">{shopper.name}</h1>
-                <span className="bg-white px-1.5 py-0.5 text-[10px] font-bold uppercase text-cobalt">Vetted</span>
+                {real && !real.vetted ? <NewBadge on="page" /> : <VettedBadge on="page" />}
               </div>
               <p className="text-[12px] text-text">Based in {shopper.city}</p>
             </div>
@@ -123,6 +124,21 @@ async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]
               </div>
             ))}
           </dl>
+
+          {/* pieces sourced: the shopper's own photos */}
+          {real && real.portfolio.length > 0 && (
+            <section className="pt-6">
+              <h2 className="font-display px-4 text-[16px] text-heading md:text-[18px]">Pieces sourced</h2>
+              <div className="grid grid-cols-3 gap-1.5 px-4 pt-3">
+                {real.portfolio.map((p) => (
+                  <a key={p} href={p} target="_blank" rel="noopener noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p} alt="Piece sourced" className="aspect-square w-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* recent finds */}
           {recent.length > 0 && (

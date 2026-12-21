@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PhotoPicker } from "@/components/profile/PhotoPicker";
+import { PortfolioPicker } from "@/components/profile/PortfolioPicker";
 import { WorldPicker } from "@/components/profile/WorldPicker";
 import { input, label, section } from "@/components/profile/form";
 import { CityField } from "@/app/request/CityField";
@@ -21,6 +22,7 @@ type Props = {
   worlds: string[];
   replyTime: string;
   since: string;
+  portfolio: string[];
 };
 
 // What clients see on your shopper card and public profile.
@@ -33,6 +35,7 @@ export function ShopperEditForm(p: Props) {
   const [worlds, setWorlds] = useState<string[]>(p.worlds);
   const [replyTime, setReplyTime] = useState(p.replyTime);
   const [since, setSince] = useState(p.since);
+  const [portfolio, setPortfolio] = useState<string[]>(p.portfolio);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const thisYear = new Date().getFullYear();
@@ -48,7 +51,7 @@ export function ShopperEditForm(p: Props) {
     const [a, b] = await Promise.all([
       supabase
         .from("shoppers")
-        .update({ name: name.trim(), city: city.trim(), bio: bio.trim() || null, worlds, reply_time: replyTime || null, shopping_since: year })
+        .update({ name: name.trim(), city: city.trim(), bio: bio.trim() || null, worlds, reply_time: replyTime || null, shopping_since: year, portfolio })
         .eq("id", p.userId),
       // the photo lives on your profile and is copied to your shopper card
       supabase.from("profiles").update({ avatar_url: photo }).eq("id", p.userId),
@@ -124,8 +127,14 @@ export function ShopperEditForm(p: Props) {
 
       <div className={section}>
         <h2 className="text-[14px] font-semibold text-heading">Worlds you shop in</h2>
-        <p className="pb-2 pt-0.5 text-[12px] text-text">Clients look for shoppers by world.</p>
+        <p className="pb-2 pt-0.5 text-[12px] text-text">Pick at least 2.</p>
         <WorldPicker value={worlds} onChange={setWorlds} />
+      </div>
+
+      <div className={section}>
+        <h2 className="text-[14px] font-semibold text-heading">Pieces sourced</h2>
+        <p className="pb-2 pt-0.5 text-[12px] text-text">Photos of pieces you found.</p>
+        <PortfolioPicker userId={p.userId} value={portfolio} onChange={setPortfolio} />
       </div>
 
       {error && (

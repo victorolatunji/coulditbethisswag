@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { WORLDS, type Shopper } from "@/lib/sample-data";
+import { NewBadge, VettedBadge } from "./VettedBadge";
 
 export function initials(name: string) {
   return name
@@ -46,9 +47,7 @@ export function ShopperCard({ shopper }: { shopper: Shopper }) {
         <span className="min-w-0 flex-1">
           <b className="block truncate text-[14px] leading-tight">{shopper.name}</b>
           <small className="block text-[11.5px] text-card-muted">{shopper.city}</small>
-          <span className="mt-1 inline-block bg-card-accent px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-card-accent-text">
-            Vetted
-          </span>
+          <span className="mt-1 block">{shopper.vetted === false ? <NewBadge /> : <VettedBadge />}</span>
         </span>
       </span>
       <span className="grid grid-cols-3 border-y border-card-muted/15 text-center">

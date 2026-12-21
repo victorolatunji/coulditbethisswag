@@ -29,9 +29,14 @@ export async function proxy(request: NextRequest) {
 
   // the shopper side: nothing to see before signing in, so go to its sign in
   const path = request.nextUrl.pathname;
-  if (!data?.claims && path.startsWith("/shopper") && path !== "/shopper/login") {
+  // the same for the admin side
+  const under = (root: string) => path === root || path.startsWith(`${root}/`); // not /shoppers
+  const side = under("/shopper") ? "/shopper" : under("/admin") ? "/admin" : null;
+  // (the admin demo, ADMIN_DEMO=1, lets anyone look around with sample data)
+  const demo = side === "/admin" && process.env.ADMIN_DEMO === "1";
+  if (!data?.claims && side && !demo && path !== `${side}/login`) {
     const url = request.nextUrl.clone();
-    url.pathname = "/shopper/login";
+    url.pathname = `${side}/login`;
     url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }

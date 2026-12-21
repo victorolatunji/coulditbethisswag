@@ -19,6 +19,16 @@ export const SHOPPER_ITEMS: { href: string; label: string; isRequest?: boolean }
   { href: "/shopper/profile", label: "Profile" },
 ];
 
+// The admin side: its own app, same bars. The "?" opens Reviews
+// (cancel requests the client asked our team to look at).
+export const ADMIN_ITEMS: { href: string; label: string; isRequest?: boolean }[] = [
+  { href: "/admin", label: "Home" },
+  { href: "/admin/reports", label: "Reports" },
+  { href: "/admin/reviews", label: "Reviews", isRequest: true },
+  { href: "/admin/deals", label: "Deals" },
+  { href: "/admin/accounts", label: "Accounts" },
+];
+
 // Pages where people browse, so search is offered there (phone and web).
 // Pages like Request, Orders and Me show only the menu.
 export function hasSearch(path: string) {

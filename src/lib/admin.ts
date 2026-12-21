@@ -1,0 +1,325 @@
+import "server-only";
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+import * as demo from "@/lib/admin-demo";
+import { money } from "@/lib/deals";
+import { getMyProfile } from "@/lib/profile";
+import { STAGE_KEYS, type ChatMessage } from "@/lib/chats";
+
+// Reading for the admin side. The database only lets admins see all of
+// this (see the "admin" rules in supabase/migrations).
+
+type Db = Awaited<ReturnType<typeof createClient>>;
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+// "admin": a signed-in admin. "demo": anyone, with sample data, when the
+// ADMIN_DEMO=1 setting is on (to look around before admin accounts exist).
+export const adminMode = cache(async (): Promise<"admin" | "demo" | null> => {
+  if ((await getMyProfile())?.role === "admin") return "admin";
+  return process.env.ADMIN_DEMO === "1" ? "demo" : null;
+});
+const isDemo = async () => (await adminMode()) === "demo";
+
+export async function isAdmin() {
+  return (await adminMode()) !== null;
+}
+
+// names for a set of people: shoppers by their card, clients by their profile
+async function names(supabase: Db, clientIds: string[], shopperIds: string[]) {
+  const [{ data: clients }, { data: shoppers }] = await Promise.all([
+    clientIds.length ? supabase.from("profiles").select("id, display_name").in("id", clientIds) : Promise.resolve({ data: [] as Row[] }),
+    shopperIds.length ? supabase.from("shoppers").select("id, name").in("id", shopperIds) : Promise.resolve({ data: [] as Row[] }),
+  ]);
+  const c = new Map((clients ?? []).map((p) => [p.id as string, (p.display_name as string) || "Client"]));
+  const s = new Map((shoppers ?? []).map((p) => [p.id as string, p.name as string]));
+  return { client: (id: string) => c.get(id) ?? "Client", shopper: (id: string) => s.get(id) ?? "Shopper" };
+}
+
+export type AdminDeal = {
+  id: string;
+  title: string;
+  client: string;
+  shopper: string;
+  stage: string; // Accepted, Sourcing...
+  status: "active" | "completed" | "cancelled" | "refunded";
+  flag: string | null; // what needs our team, if anything
+  total: string | null;
+  at: string;
+};
+
+const STAGE_LABEL: Record<string, string> = { accepted: "Accepted", sourcing: "Sourcing", checked: "Checked", shipped: "Shipped", delivered: "Delivered" };
+
+function flagOf(d: Row) {
+  if (d.payout_hold) return "Problem reported";
+  if (d.escalated_at && !d.escalation_done_at) return "Review waiting";
+  if (d.cancel_requested_at) return "Cancel requested";
+  return null;
+}
+
+async function toDeals(supabase: Db, rows: Row[]): Promise<AdminDeal[]> {
+  const n = await names(
+    supabase,
+    rows.map((d) => d.client_id),
+    rows.map((d) => d.shopper_id),
+  );
+  const { data: quotes } = rows.length
+    ? await supabase.from("quotes").select("id, item_price, shopper_fee, shipping, currency").in("id", rows.map((d) => d.quote_id))
+    : { data: [] as Row[] };
+  const q = new Map((quotes ?? []).map((x) => [x.id as string, x]));
+  return rows.map((d) => {
+    const quote = q.get(d.quote_id);
+    return {
+      id: d.id,
+      title: d.title,
+      client: n.client(d.client_id),
+      shopper: n.shopper(d.shopper_id),
+      stage: STAGE_LABEL[d.stage] ?? d.stage,
+      status: d.status,
+      flag: d.status === "active" ? flagOf(d) : null,
+      total: quote ? money(Number(quote.item_price) + Number(quote.shopper_fee) + Number(quote.shipping), quote.currency) : null,
+      at: d.created_at,
+    };
+  });
+}
+
+// Deals: open ones first (the ones needing us on top), then ended ones
+export async function getAdminDeals() {
+  if (await isDemo()) return demo.deals();
+  const supabase = await createClient();
+  const { data } = await supabase.from("deals").select("*").order("created_at", { ascending: false }).limit(300);
+  const deals = await toDeals(supabase, data ?? []);
+  const open = deals.filter((d) => d.status === "active").sort((a, b) => Number(!!b.flag) - Number(!!a.flag));
+  return { open, ended: deals.filter((d) => d.status !== "active") };
+}
+
+// Reviews: a shopper declined a cancel and the client asked us to look
+export async function getReviews() {
+  if (await isDemo()) return demo.reviews();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("deals")
+    .select("*")
+    .not("escalated_at", "is", null)
+    .is("escalation_done_at", null)
+    .eq("status", "active")
+    .order("escalated_at");
+  const rows = data ?? [];
+  const deals = await toDeals(supabase, rows);
+  // the client's reason and the shopper's answer are in the chat's system lines
+  const { data: lines } = rows.length
+    ? await supabase.from("messages").select("deal_id, body, created_at").in("deal_id", rows.map((d) => d.id)).eq("kind", "system").order("created_at")
+    : { data: [] as Row[] };
+  return deals.map((d, i) => ({
+    ...d,
+    reason: rows[i].cancel_request_reason as string | null,
+    askedAt: rows[i].escalated_at as string,
+    history: (lines ?? []).filter((l) => l.deal_id === d.id).map((l) => l.body as string).slice(-4),
+  }));
+}
+
+export type AdminReport = {
+  id: string;
+  dealId: string;
+  title: string;
+  client: string;
+  shopper: string;
+  kind: string;
+  note: string | null;
+  photos: string[]; // short-lived links
+  status: "open" | "refunded" | "part_refunded" | "rejected";
+  refund: number | null;
+  adminNote: string | null;
+  total: string | null;
+  currency: string;
+  at: string;
+};
+
+// Reports: problems after Shipped. One report, with its photos, when `id` is given.
+export async function getReports(id?: string): Promise<AdminReport[]> {
+  if (await isDemo()) return demo.reports(id);
+  const supabase = await createClient();
+  let query = supabase.from("deal_reports").select("*").order("created_at", { ascending: false }).limit(300);
+  if (id) {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return [];
+    query = query.eq("id", id);
+  }
+  const { data: reports } = await query;
+  const rows = reports ?? [];
+  if (!rows.length) return [];
+  const { data: dealRows } = await supabase.from("deals").select("*").in("id", rows.map((r) => r.deal_id));
+  const deals = new Map((await toDeals(supabase, dealRows ?? [])).map((d) => [d.id, d]));
+  const { data: quotes } = await supabase.from("quotes").select("id, currency").in("id", (dealRows ?? []).map((d) => d.quote_id));
+  const currency = new Map((dealRows ?? []).map((d) => [d.id as string, (quotes ?? []).find((q) => q.id === d.quote_id)?.currency ?? "USD"]));
+
+  return Promise.all(
+    rows.map(async (r) => {
+      const d = deals.get(r.deal_id);
+      let photos: string[] = [];
+      if (id && r.photos?.length) {
+        const { data } = await supabase.storage.from("report-photos").createSignedUrls(r.photos, 3600);
+        photos = (data ?? []).map((p) => p.signedUrl).filter(Boolean) as string[];
+      }
+      return {
+        id: r.id,
+        dealId: r.deal_id,
+        title: d?.title ?? "Deal",
+        client: d?.client ?? "Client",
+        shopper: d?.shopper ?? "Shopper",
+        kind: r.kind,
+        note: r.note ?? null,
+        photos,
+        status: r.status,
+        refund: r.refund_amount === null ? null : Number(r.refund_amount),
+        adminNote: r.admin_note ?? null,
+        total: d?.total ?? null,
+        currency: currency.get(r.deal_id) ?? "USD",
+        at: r.created_at,
+      };
+    }),
+  );
+}
+
+// One deal with its whole chat, read only
+export async function getAdminDeal(id: string) {
+  if (await isDemo()) return demo.deal(id);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: d } = await supabase.from("deals").select("*").eq("id", id).maybeSingle();
+  if (!d) return null;
+  const [[deal], { data: messages }, { data: request }] = await Promise.all([
+    toDeals(supabase, [d]),
+    supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("created_at"),
+    supabase.from("requests").select("brand, size, condition, ship_to").eq("id", d.request_id).maybeSingle(),
+  ]);
+  return {
+    ...deal,
+    clientId: d.client_id as string,
+    shopperId: d.shopper_id as string,
+    stageIndex: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
+    endReason: (d.end_reason as string | null) ?? null,
+    request: request ?? null,
+    messages: (messages ?? []) as ChatMessage[],
+  };
+}
+
+export type AdminShopper = {
+  id: string;
+  name: string;
+  handle: string;
+  city: string;
+  vetted: boolean;
+  flagged: boolean;
+  cantGet: number;
+  rating: number | null;
+  finds: number;
+  applied: boolean; // asked to be vetted
+  strikes: number;
+  suspended: boolean;
+};
+export type AdminClient = { id: string; name: string; city: string; role: "client" | "shopper" | "admin"; since: string };
+
+// Accounts: every shopper card, and everyone's profile
+export async function getAccounts() {
+  if (await isDemo()) return demo.accounts();
+  const supabase = await createClient();
+  const [{ data: shoppers }, { data: people }] = await Promise.all([
+    supabase.from("shoppers").select("*").order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id, display_name, city, role, created_at").order("created_at", { ascending: false }).limit(500),
+  ]);
+  return {
+    shoppers: (shoppers ?? []).map(
+      (s): AdminShopper => ({
+        id: s.id,
+        name: s.name,
+        handle: s.handle,
+        city: s.city,
+        vetted: !!s.vetted,
+        flagged: !!s.flagged,
+        cantGet: s.cant_get_count ?? 0,
+        rating: s.rating_avg === null ? null : Number(s.rating_avg),
+        finds: s.finds ?? 0,
+        applied: !!s.vetting_applied_at,
+        strikes: s.strikes ?? 0,
+        suspended: !!s.suspended,
+      }),
+    ),
+    clients: (people ?? []).map(
+      (p): AdminClient => ({
+        id: p.id,
+        name: p.display_name || "No name",
+        city: p.city ?? "",
+        role: p.role,
+        since: p.created_at,
+      }),
+    ),
+  };
+}
+
+// Home: how many of each thing needs us
+export async function getAdminCounts() {
+  if (await isDemo()) return demo.counts();
+  const supabase = await createClient();
+  const head = { count: "exact" as const, head: true };
+  const [reports, reviews, deals, toVet, flags, appeals] = await Promise.all([
+    supabase.from("deal_reports").select("id", head).eq("status", "open"),
+    supabase.from("deals").select("id", head).not("escalated_at", "is", null).is("escalation_done_at", null).eq("status", "active"),
+    supabase.from("deals").select("id", head).eq("status", "active"),
+    supabase.from("shoppers").select("id", head).eq("vetted", false).not("vetting_applied_at", "is", null),
+    supabase.from("chat_flags").select("id", head).eq("status", "open"),
+    supabase.from("chat_flags").select("id", head).eq("appeal_status", "open"),
+  ]);
+  return {
+    reports: reports.count ?? 0,
+    reviews: reviews.count ?? 0,
+    deals: deals.count ?? 0,
+    toVet: toVet.count ?? 0,
+    flags: (flags.count ?? 0) + (appeals.count ?? 0),
+  };
+}
+
+export type AdminFlag = {
+  id: string;
+  dealId: string;
+  title: string;
+  who: string;
+  isShopper: boolean;
+  original: string;
+  reasons: string[];
+  status: "open" | "dismissed" | "strike";
+  appeal: string | null;
+  appealStatus: "open" | "kept" | "removed" | null;
+  at: string;
+};
+
+// Chat flags: contact details or talk of going outside the app
+export async function getFlags(): Promise<AdminFlag[]> {
+  if (await isDemo()) return demo.flags();
+  const supabase = await createClient();
+  const { data } = await supabase.from("chat_flags").select("*").order("created_at", { ascending: false }).limit(300);
+  const rows = data ?? [];
+  if (!rows.length) return [];
+  const { data: dealRows } = await supabase.from("deals").select("id, title, client_id, shopper_id").in("id", rows.map((f) => f.deal_id));
+  const d = new Map((dealRows ?? []).map((x) => [x.id as string, x]));
+  const n = await names(
+    supabase,
+    (dealRows ?? []).map((x) => x.client_id),
+    (dealRows ?? []).map((x) => x.shopper_id),
+  );
+  return rows.map((f) => {
+    const deal = d.get(f.deal_id);
+    const isShopper = deal?.shopper_id === f.sender_id;
+    return {
+      id: f.id,
+      dealId: f.deal_id,
+      title: deal?.title ?? "Deal",
+      who: isShopper ? n.shopper(f.sender_id) : n.client(f.sender_id),
+      isShopper,
+      original: f.original,
+      reasons: f.reasons ?? [],
+      status: f.status,
+      appeal: f.appeal ?? null,
+      appealStatus: f.appeal_status ?? null,
+      at: f.created_at,
+    };
+  });
+}

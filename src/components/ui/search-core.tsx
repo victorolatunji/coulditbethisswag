@@ -199,7 +199,7 @@ export function SearchBody({ s, onOpen, columns = "grid-cols-2" }: { s: SearchSt
         >
           <span>
             <b className="block text-[12.5px]">Can&apos;t find it?</b>
-            <small className="text-[11px] text-card-muted">Ask a vetted shopper for “{s.fullQuery}”.</small>
+            <small className="text-[11px] text-card-muted">Ask a shopper for “{s.fullQuery}”.</small>
           </span>
           <span className="font-bold text-card-heading" aria-hidden="true">›</span>
         </Link>

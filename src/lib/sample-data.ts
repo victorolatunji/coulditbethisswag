@@ -159,6 +159,7 @@ export type Shopper = {
   bio: string;
   recent: string[]; // SEARCH_ITEMS ids
   photo?: string; // profile picture URL; initials show until there is one
+  vetted?: boolean; // false = New (sample ones are vetted)
 };
 
 export const SHOPPERS: Shopper[] = [

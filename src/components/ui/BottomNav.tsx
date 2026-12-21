@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { hasSearch, SHOPPER_ITEMS, softBlur } from "./nav-items";
+import { ADMIN_ITEMS, hasSearch, SHOPPER_ITEMS, softBlur } from "./nav-items";
 import { SearchPanel } from "./SearchPanel";
 
 const LINKS = [
@@ -20,11 +20,12 @@ const LINKS = [
 // pages. A soft fade sits
 // behind both, so words melt away as they reach the menu instead of
 // running underneath it.
-export function BottomNav({ shopper }: { shopper?: boolean }) {
+export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boolean }) {
   const pathname = usePathname();
-  const showSearch = hasSearch(pathname) && !shopper;
-  const links = shopper ? SHOPPER_ITEMS.filter((i) => !i.isRequest) : LINKS;
-  const request = shopper ? SHOPPER_ITEMS.find((i) => i.isRequest)! : { href: "/request" };
+  const own = admin ? ADMIN_ITEMS : shopper ? SHOPPER_ITEMS : null; // the shopper or admin side's items
+  const showSearch = hasSearch(pathname) && !own;
+  const links = own ? own.filter((i) => !i.isRequest) : LINKS;
+  const request = own ? own.find((i) => i.isRequest)! : { href: "/request" };
   const blur = softBlur(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const [boxHidden, setBoxHidden] = useState(false);
@@ -150,7 +151,7 @@ export function BottomNav({ shopper }: { shopper?: boolean }) {
                 <li>
                   <Link
                     href={request.href}
-                    aria-label={shopper ? "Requests to quote" : "Request a piece"}
+                    aria-label={admin ? "Reviews" : shopper ? "Requests to quote" : "Request a piece"}
                     className="grid size-[40px] place-items-center rounded-full bg-white text-cobalt"
                   >
                     <QuestionMark size={20} />

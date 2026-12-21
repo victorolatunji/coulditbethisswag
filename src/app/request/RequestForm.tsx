@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VettedBadge } from "@/components/ui/VettedBadge";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
@@ -173,7 +174,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
         </span>
         <h1 className="font-display mt-4 text-[22px] text-heading">Request sent</h1>
         <p className="mt-1 max-w-[36ch] text-[13px] text-text">
-          {chosen ? `${chosen.name} has` : "Our vetted shoppers have"} your request for “{piece}”. You&apos;ll get a
+          {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a
           quote in Orders, usually within a day.
         </p>
         <div className="mt-5 flex gap-2">
@@ -329,7 +330,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
                 className="flex w-full items-center justify-between border-b border-line py-2.5 text-left"
               >
                 <span>
-                  <b className="block text-[12.5px] text-heading">Any vetted shopper</b>
+                  <b className="block text-[12.5px] text-heading">Any shopper</b>
                   <small className="text-[11px] text-text">Shoppers can each quote, so you can compare and pick.</small>
                 </span>
                 <span aria-hidden="true" className={`size-4 border ${shopper === null ? "border-heading bg-heading" : "border-line"}`} />
@@ -344,7 +345,9 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
                   className="flex w-full items-center justify-between border-b border-line py-2.5 text-left"
                 >
                   <span>
-                    <b className="block text-[12.5px] text-heading">{s.name}</b>
+                    <b className="flex items-center gap-1.5 text-[12.5px] text-heading">
+                      {s.name} {s.vetted && <VettedBadge on="page" icon />}
+                    </b>
                     <small className="text-[11px] text-text">
                       {s.city} · {s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · {s.finds} finds
                     </small>
@@ -366,7 +369,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
               Only <b className="text-heading">{chosen.name}</b> sees this. One quote.
             </>
           ) : (
-            <>Sent to all vetted shoppers. Pick the best quote.</>
+            <>Sent to all shoppers. Pick the best quote.</>
           )}
         </p>
 

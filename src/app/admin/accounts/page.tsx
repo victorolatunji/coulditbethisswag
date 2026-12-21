@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getAccounts } from "@/lib/admin";
+import { AdminPage, Badge, day, Empty, More, Title } from "../shared";
+import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
+import { MakeShopper, VetButton, VetRequest } from "./AccountActions";
+
+export const metadata: Metadata = { title: "Accounts" };
+
+const TABS = [
+  { id: "shoppers", label: "Shoppers" },
+  { id: "vet", label: "To vet" },
+  { id: "clients", label: "Clients" },
+] as const;
+
+export default function Page({ searchParams }: PageProps<"/admin/accounts">) {
+  return (
+    <AdminPage>
+      <Accounts searchParams={searchParams} />
+    </AdminPage>
+  );
+}
+
+async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/accounts">["searchParams"] }) {
+  const sp = await searchParams;
+  const tab = TABS.find((t) => t.id === sp.tab) ?? TABS[0];
+  const { shoppers, clients } = await getAccounts();
+  const toVet = shoppers.filter((s) => s.applied && !s.vetted);
+  const counts = { shoppers: shoppers.length, vet: toVet.length, clients: clients.length };
+  const list = tab.id === "vet" ? toVet : shoppers;
+
+  return (
+    <>
+      <Title>Accounts</Title>
+      <nav className="mt-4 grid grid-cols-3 border border-line">
+        {TABS.map((t) => (
+          <Link
+            key={t.id}
+            href={t.id === "shoppers" ? "/admin/accounts" : `/admin/accounts?tab=${t.id}`}
+            aria-current={t.id === tab.id ? "page" : undefined}
+            className={`flex h-9 items-center justify-center text-[12.5px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+          >
+            {t.label} ({counts[t.id]})
+          </Link>
+        ))}
+      </nav>
+
+      {tab.id === "clients" ? (
+        clients.length ? (
+          <More
+            items={clients}
+            shown={20}
+            render={(items) => (
+              <ul className="mt-3 space-y-2">
+                {items.map((c) => (
+                  <li key={c.id} className="bg-card p-3.5 text-card-text">
+                    <div className="flex items-start justify-between gap-3">
+                      <b className="min-w-0 truncate text-[14px]">{c.name}</b>
+                      <Badge strong={c.role !== "client"}>{c.role}</Badge>
+                    </div>
+                    <p className="truncate pt-1 text-[11.5px] text-card-muted">{[c.city, `joined ${day(c.since)}`].filter(Boolean).join(" · ")}</p>
+                    {c.role === "client" && <MakeShopper id={c.id} name={c.name} city={c.city} />}
+                  </li>
+                ))}
+              </ul>
+            )}
+          />
+        ) : (
+          <Empty text="No clients yet." />
+        )
+      ) : list.length ? (
+        <More
+          items={list}
+          shown={20}
+          render={(items) => (
+            <ul className="mt-3 space-y-2">
+              {items.map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2">
+                      <b className="truncate text-[14px]">{s.name}</b>
+                      {s.vetted ? <VettedBadge /> : <NewBadge />}
+                      {s.flagged && <Badge strong>Fake</Badge>}
+                      {s.suspended ? <Badge strong>Suspended</Badge> : s.strikes > 0 && <Badge strong>{s.strikes} strike{s.strikes > 1 ? "s" : ""}</Badge>}
+                    </span>
+                    <small className="block truncate pt-0.5 text-[11.5px] text-card-muted">
+                      @{s.handle} · {s.city} · {s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · {s.finds} finds
+                      {s.cantGet ? ` · ${s.cantGet} can't get` : ""}
+                    </small>
+                  </span>
+                  {tab.id === "vet" ? <VetRequest id={s.id} /> : <VetButton id={s.id} vetted={s.vetted} />}
+                </li>
+              ))}
+            </ul>
+          )}
+        />
+      ) : (
+        <Empty text={tab.id === "vet" ? "No requests." : "No shoppers yet."} />
+      )}
+    </>
+  );
+}

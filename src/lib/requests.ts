@@ -16,6 +16,7 @@ export type ShopperCard = {
   rating: number | null;
   ratings: number;
   finds: number;
+  vetted: boolean;
 };
 
 export type Quote = {
@@ -56,6 +57,7 @@ function toCard(s: Row): ShopperCard {
     rating: s.rating_avg === null ? null : Number(s.rating_avg),
     ratings: s.rating_count ?? 0,
     finds: s.finds ?? 0,
+    vetted: !!s.vetted,
   };
 }
 
@@ -95,10 +97,14 @@ async function shopperCards(supabase: Awaited<ReturnType<typeof createClient>>, 
   return new Map((data ?? []).map((s) => [s.id as string, toCard(s)]));
 }
 
-// the vetted shoppers a client can send a request to
+// the shoppers a client can send a request to: vetted first, then by rating
 export async function getVettedShoppers() {
   const supabase = await createClient();
-  const { data } = await supabase.from("shoppers").select("*").eq("vetted", true).order("rating_avg", { ascending: false, nullsFirst: false });
+  const { data } = await supabase
+    .from("shoppers")
+    .select("*")
+    .order("vetted", { ascending: false })
+    .order("rating_avg", { ascending: false, nullsFirst: false });
   return (data ?? []).map(toCard);
 }
 
@@ -169,20 +175,24 @@ export const getMyShopper = cache(async () => {
   return data
     ? {
         ...toCard(data),
-        vetted: !!data.vetted,
         bio: (data.bio as string | null) ?? "",
         worlds: (data.worlds as string[] | null) ?? [],
         replyTime: (data.reply_time as string | null) ?? "",
         since: data.shopping_since ? String(data.shopping_since) : "",
+        portfolio: (data.portfolio as string[] | null) ?? [],
+        applied: !!data.vetting_applied_at,
+        strikes: (data.strikes as number | null) ?? 0,
+        paused: !!data.quoting_paused,
+        suspended: !!data.suspended,
       }
     : null;
 });
 
-// a vetted shopper's public profile, by handle (null if there isn't one)
+// a shopper's public profile, by handle (null if there isn't one)
 export async function getPublicShopper(handle: string) {
   if (!/^[a-z0-9_]{2,30}$/.test(handle)) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("shoppers").select("*").eq("handle", handle).eq("vetted", true).maybeSingle();
+  const { data } = await supabase.from("shoppers").select("*").eq("handle", handle).maybeSingle();
   if (!data) return null;
   return {
     ...toCard(data),
@@ -190,6 +200,7 @@ export async function getPublicShopper(handle: string) {
     worlds: (data.worlds as string[] | null) ?? [],
     replyTime: (data.reply_time as string | null) ?? null,
     since: (data.shopping_since as number | null) ?? null,
+    portfolio: (data.portfolio as string[] | null) ?? [],
     isMe: data.id === (await getUserId()),
   };
 }

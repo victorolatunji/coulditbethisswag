@@ -26,7 +26,7 @@ const QUOTE_STATUS: Record<Quote["status"], string> = {
   withdrawn: "Withdrawn",
 };
 
-// signed in as a vetted shopper? Otherwise the note to show instead.
+// signed in as a shopper? Otherwise the note to show instead.
 export async function shopperGate(next: string): Promise<{ me: ShopperCard; notice: null } | { me: null; notice: React.ReactNode }> {
   if (!(await getUserId())) {
     return { me: null, notice: <Notice text="Sign in with your shopper account." href={`/shopper/login?next=${next}`} link="Shopper sign in" /> };
@@ -35,11 +35,11 @@ export async function shopperGate(next: string): Promise<{ me: ShopperCard; noti
   if (!me) {
     return {
       me: null,
-      notice: <Notice text="For vetted shoppers only." href="/info/become-a-shopper" link="Apply to become a shopper" />,
+      notice: <Notice text="For shoppers only." href="/info/become-a-shopper" link="Become a shopper" />,
     };
   }
-  if (!me.vetted) {
-    return { me: null, notice: <Notice text="Thanks for applying. We'll let you know when you're vetted." href="/" link="Back home" /> };
+  if (me.suspended) {
+    return { me: null, notice: <Notice text="Your shopper account is suspended." href="/info/contact" link="Contact us" /> };
   }
   return { me, notice: null };
 }

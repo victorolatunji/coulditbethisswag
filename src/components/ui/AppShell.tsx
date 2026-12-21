@@ -10,20 +10,21 @@ import { TopNav } from "./TopNav";
 // Web (768px and up): one top bar and pages can use two columns.
 // `shopper`: the same bars with the shopper side's items.
 // `bare`: no menus at all (the shopper sign in: nothing to do before it).
-export function AppShell({ children, fill, shopper, bare }: { children: React.ReactNode; fill?: boolean; shopper?: boolean; bare?: boolean }) {
+// `admin`: the admin side's items.
+export function AppShell({ children, fill, shopper, admin, bare }: { children: React.ReactNode; fill?: boolean; shopper?: boolean; admin?: boolean; bare?: boolean }) {
   if (bare) {
     return <main className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top,0px)] md:max-w-[1200px] md:px-4">{children}</main>;
   }
   return (
     <>
-      <TopNav shopper={shopper} />
-      <PhoneHeader shopper={shopper} />
+      <TopNav shopper={shopper} admin={admin} />
+      <PhoneHeader shopper={shopper} admin={admin} />
       <main
         className={`mx-auto w-full max-w-[480px] md:max-w-[1200px] md:px-4 ${fill ? "" : "pb-[calc(140px+env(safe-area-inset-bottom,0px))] md:pb-16"}`}
       >
         {children}
       </main>
-      <BottomNav shopper={shopper} />
+      <BottomNav shopper={shopper} admin={admin} />
     </>
   );
 }

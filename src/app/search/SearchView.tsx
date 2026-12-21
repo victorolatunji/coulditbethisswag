@@ -97,7 +97,7 @@ export function SearchView() {
         >
           <span>
             <b className="block text-[12.5px]">Can&apos;t find it?</b>
-            <small className="text-[11px] text-card-muted">Send a request. A vetted shopper takes it from there.</small>
+            <small className="text-[11px] text-card-muted">Send a request. A shopper takes it from there.</small>
           </span>
           <span className="font-bold text-card-heading" aria-hidden="true">›</span>
         </Link>
