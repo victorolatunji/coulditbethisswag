@@ -19,7 +19,7 @@ const STATUS: Record<MyRequest["status"], string> = {
 
 const PAST_SHOWN = 5;
 
-// Requests: still taking quotes (active), or done (accepted, cancelled, closed).
+// Requests: still taking quotes (active), or history (cancelled, closed).
 // Orders: a request whose quote was accepted (a deal): in progress, or past.
 const isOpenRequest = (r: MyRequest) => !r.deal && (r.status === "open" || r.status === "quoted");
 const isLiveOrder = (r: MyRequest) => r.deal?.status === "active";
@@ -37,13 +37,13 @@ const outline = "border border-card-accent px-3 py-2 text-[12.5px] font-semibold
 const solid = "bg-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-accent-text disabled:opacity-60";
 
 // Two tabs: Requests (with the quotes to compare and accept) and Orders.
-export function MyRequests({ requests, maxOpen }: { requests: MyRequest[]; maxOpen: number }) {
+export function MyRequests({ requests }: { requests: MyRequest[] }) {
   const [accepting, setAccepting] = useState<{ request: MyRequest; quote: Quote } | null>(null);
   const params = useSearchParams();
   const [tab, setTab] = useState<"requests" | "orders">(params.get("tab") === "orders" ? "orders" : "requests");
 
   const active = requests.filter(isOpenRequest);
-  const doneRequests = requests.filter((r) => !isOpenRequest(r));
+  const doneRequests = requests.filter((r) => !r.deal && !isOpenRequest(r)); // accepted ones live in Orders
   const orders = requests.filter((r) => r.deal);
   const live = orders.filter(isLiveOrder);
   const pastOrders = orders.filter((r) => !isLiveOrder(r));
@@ -86,18 +86,13 @@ export function MyRequests({ requests, maxOpen }: { requests: MyRequest[]; maxOp
         <>
           <h2 className="mt-4 text-[11px] font-medium uppercase text-text">Active</h2>
           {active.length ? <ul className="mt-1.5 space-y-2.5">{active.map(card)}</ul> : empty("No active requests.")}
-          <Past label="Closed" items={doneRequests} render={card} />
+          <Past label="History" items={doneRequests} render={card} />
         </>
       ) : (
         <>
-          <div className="mt-4 flex items-baseline justify-between">
-            <h2 className="text-[11px] font-medium uppercase text-text">In progress</h2>
-            <span className="text-[11px] text-text">
-              {live.length} of {maxOpen} open
-            </span>
-          </div>
+          <h2 className="mt-4 text-[11px] font-medium uppercase text-text">In progress</h2>
           {live.length ? <ul className="mt-1.5 space-y-2.5">{live.map(card)}</ul> : empty("Nothing in progress.")}
-          <Past label="Past" items={pastOrders} render={card} />
+          <Past label="History" items={pastOrders} render={card} />
         </>
       )}
       {accepting && <AcceptBox {...accepting} onClose={() => setAccepting(null)} />}
@@ -153,7 +148,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
           <p className="pt-0.5 text-[11.5px] text-card-muted">
             {r.details ? `${r.details} · ` : ""}Requested {new Date(r.createdAt).toLocaleDateString()}
           </p>
-          <p className="pt-0.5 text-[11.5px] text-card-muted">Sent to {r.toShopper ?? "any shopper"}</p>
+          {live && <p className="pt-0.5 text-[11.5px] text-card-muted">Sent to {r.toShopper ?? "any shopper"}</p>}
         </div>
         <span
           className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${live ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
@@ -188,7 +183,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
             </Link>
           ) : (
             <Link href={`/chats/${r.deal.id}`} className={outline}>
-              View details
+              View
             </Link>
           ))}
         {open &&

@@ -40,7 +40,7 @@ async function Requests() {
       </Link>
     );
   }
-  return <MyRequests requests={requests} maxOpen={MAX_CHATS} />;
+  return <MyRequests requests={requests} />;
 }
 
 // your open deal chats, from Supabase
