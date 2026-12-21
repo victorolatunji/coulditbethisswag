@@ -40,7 +40,9 @@ export type MyRequest = {
   status: "open" | "quoted" | "accepted" | "cancelled" | "closed";
   createdAt: string;
   details: string; // "Supreme · M · Brand new"
-  toShopper: string | null; // the chosen shopper's name, or null for any vetted shopper
+  toShopper: string | null; // the chosen shopper's name, or null for any shopper
+  productId: string | null; // the piece in the app it was started from, if any
+  acceptedFrom: string | null; // the shopper whose quote was accepted
   quotes: Quote[]; // waiting quotes cheapest first, then expired, then withdrawn
   deal: { id: string; status: "active" | "completed" | "cancelled" | "refunded"; endReason: string | null; endedAt: string | null } | null; // once a quote is accepted
 };
@@ -153,6 +155,11 @@ export async function getMyRequests(): Promise<MyRequest[] | null> {
       createdAt: r.created_at,
       details: requestDetails(r),
       toShopper: r.shopper_id ? (cards.get(r.shopper_id)?.name ?? "A shopper") : null,
+      productId: r.product_id ?? null,
+      acceptedFrom: (() => {
+        const a = ((r.quotes ?? []) as Row[]).find((q) => q.status === "accepted");
+        return a ? (cards.get(a.shopper_id)?.name ?? "A shopper") : null;
+      })(),
       quotes,
       deal: (() => {
         const d = deals?.find((d) => d.request_id === r.id);
@@ -215,6 +222,7 @@ export type OpenRequest = {
   currency: string;
   createdAt: string;
   toMe: boolean; // sent to me personally (not to any vetted shopper)
+  productId: string | null; // the piece in the app it was started from
   myQuote: Quote | null;
 };
 
@@ -229,6 +237,7 @@ function toOpenRequest(r: Row, me: string, myQuote: Row | undefined): OpenReques
     currency: r.currency,
     createdAt: r.created_at,
     toMe: r.shopper_id === me,
+    productId: r.product_id ?? null,
     myQuote: myQuote ? toQuote(myQuote, null) : null,
   };
 }
@@ -287,5 +296,41 @@ export async function getRequestForShopper(id: string) {
     notes: (r.notes as string | null) ?? null,
     links: (r.links as string[] | null) ?? [],
     photos,
+  };
+}
+
+// A made-up request with two waiting quotes from two shoppers, shown on
+// Orders while the demo setting (ADMIN_DEMO=1) is on, to try comparing and
+// accepting. Accepting it saves nothing.
+export function sampleRequest(): MyRequest {
+  const now = Date.now();
+  const quote = (id: string, shopper: ShopperCard, itemPrice: number, fee: number, shipping: number, note: string): Quote => ({
+    id,
+    shopper,
+    itemPrice,
+    fee,
+    shipping,
+    total: itemPrice + fee + shipping,
+    currency: "GBP",
+    totalLabel: money(itemPrice + fee + shipping, "GBP"),
+    note,
+    status: "pending",
+    expiresAt: new Date(now + 30 * 3600_000).toISOString(),
+    updated: false,
+  });
+  return {
+    id: "demo-request",
+    title: 'Jordan 4 Retro "Black Cat", UK 9 (sample)',
+    status: "quoted",
+    createdAt: new Date(now - 5 * 3600_000).toISOString(),
+    details: "Air Jordan · UK 9 · Brand new",
+    toShopper: null,
+    productId: "1",
+    acceptedFrom: null,
+    quotes: [
+      quote("demo-quote-1", { id: "demo-s1", handle: "mika", name: "Mika Tanaka", city: "Tokyo", photo: null, rating: 4.9, ratings: 132, finds: 148, vetted: true }, 330, 45, 25, "Deadstock pair in Tokyo. Can buy today."),
+      quote("demo-quote-2", { id: "demo-s2", handle: "sami", name: "Sami Haddad", city: "Dubai", photo: null, rating: 4.7, ratings: 5, finds: 6, vetted: false }, 310, 40, 35, "Found one, checking the box and receipt."),
+    ],
+    deal: null,
   };
 }

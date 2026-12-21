@@ -4,7 +4,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import { Suspense } from "react";
 import { chatTime, initials, MAX_CHATS } from "@/lib/chats";
 import { getOpenChats } from "@/lib/deals";
-import { getMyRequests } from "@/lib/requests";
+import { getMyRequests, sampleRequest } from "@/lib/requests";
 import { MyRequests } from "./MyRequests";
 
 export const metadata: Metadata = { title: "Orders" };
@@ -32,7 +32,9 @@ export default function Page() {
 
 // your requests and their quotes
 async function Requests() {
-  const requests = await getMyRequests();
+  const real = await getMyRequests();
+  const demo = process.env.ADMIN_DEMO === "1"; // a sample request with two quotes, to try it out
+  const requests = demo ? [sampleRequest(), ...(real ?? [])] : real;
   if (requests === null) {
     return (
       <Link href="/login?next=/orders" className="mt-5 flex items-center justify-between bg-card p-3 text-[13px] font-semibold text-card-heading">

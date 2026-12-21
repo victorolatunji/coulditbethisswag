@@ -5,7 +5,8 @@ import { VettedBadge } from "@/components/ui/VettedBadge";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, PROFILE, worldsFor, type World } from "@/lib/sample-data";
+import { ProductArt } from "@/components/ui/ProductArt";
+import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, findProduct, PROFILE, worldsFor, type World } from "@/lib/sample-data";
 import type { ShopperCard } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 import { CityField } from "./CityField";
@@ -41,10 +42,13 @@ const input =
   "h-10 w-full border border-line bg-transparent px-3 text-[13px] text-heading outline-none placeholder:text-text/60 focus:border-heading";
 
 const CONDITION_IDS: Record<string, string> = { "Brand new": "brand_new", "Like new": "like_new", Used: "used", Any: "any" };
-const DRAFT_KEY = "request-draft";
+const DRAFT_KEY = "request-draft"; // kept on this device while you fill it in
+const DRAFT_HOURS = 24; // an unsent draft clears itself after this
 const MAX_PHOTOS = 5;
 
 type Draft = {
+  savedAt?: number;
+  productId?: string | null;
   piece: string;
   world: World | null;
   brand: string;
@@ -65,9 +69,13 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
   const params = useSearchParams();
   const router = useRouter();
   const fromParam = params.get("shopper");
-  const [piece, setPiece] = useState(params.get("q") ?? "");
-  const [world, setWorld] = useState<World | null>(null);
-  const [brand, setBrand] = useState("");
+  // started from a piece in the app: fill in what we know (all still editable)
+  const fromItem = findProduct(params.get("item"));
+  const [productId, setProductId] = useState<string | null>(fromItem?.id ?? null);
+  const item = findProduct(productId);
+  const [piece, setPiece] = useState(fromItem ? fromItem.name : (params.get("q") ?? ""));
+  const [world, setWorld] = useState<World | null>(fromItem?.world ?? null);
+  const [brand, setBrand] = useState(fromItem?.brand ?? "");
   const [size, setSize] = useState("");
   const [condition, setCondition] = useState(CONDITIONS[0]);
   const [budget, setBudget] = useState(BUDGETS[0].id);
@@ -87,14 +95,22 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
 
   const chosen = shoppers.find((s) => s.id === shopper);
 
-  // back from signing in: put back what was typed
+  // an unsent draft (or one kept while signing in) comes back, unless this
+  // visit started from a piece or a search, which starts fresh
+  const [restored, setRestored] = useState(false);
   useEffect(() => {
-    const raw = sessionStorage.getItem(DRAFT_KEY);
+    const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return;
-    sessionStorage.removeItem(DRAFT_KEY);
     try {
       const d: Draft = JSON.parse(raw);
+      const old = !d.savedAt || Date.now() - d.savedAt > DRAFT_HOURS * 3600_000;
+      if (old) return localStorage.removeItem(DRAFT_KEY);
+      const fresh = params.get("item") || params.get("q") || params.get("shopper");
+      const afterSignIn = sessionStorage.getItem(DRAFT_KEY) === "1";
+      sessionStorage.removeItem(DRAFT_KEY);
+      if (fresh && !afterSignIn) return;
       /* eslint-disable react-hooks/set-state-in-effect */
+      setProductId(d.productId ?? null);
       setPiece(d.piece);
       setWorld(d.world);
       setBrand(d.brand);
@@ -107,10 +123,38 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
       setCity(d.city);
       setCityKey((k) => k + 1);
       setShopper(d.shopper);
-      setNotice("Your request is back. Add any photos again, then send.");
+      setRestored(true);
+      setNotice(afterSignIn ? "Your request is back. Add any photos again, then send." : "");
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
-  }, []);
+  }, [params]);
+
+  // save as you type (photos can't be kept)
+  useEffect(() => {
+    if (sent) return;
+    if (!piece.trim() && !brand.trim() && !size.trim() && !notes.trim() && !link.trim()) return;
+    const draft: Draft = { savedAt: Date.now(), productId, piece, world, brand, size, condition, budget, currency, link, notes, city, shopper };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  }, [sent, productId, piece, world, brand, size, condition, budget, currency, link, notes, city, shopper]);
+
+  function clearDraft() {
+    localStorage.removeItem(DRAFT_KEY);
+    setProductId(null);
+    setPiece("");
+    setWorld(null);
+    setBrand("");
+    setSize("");
+    setCondition(CONDITIONS[0]);
+    setBudget(BUDGETS[0].id);
+    setLink("");
+    setNotes("");
+    setCity("");
+    setCityKey((k) => k + 1);
+    setShopper(null);
+    setPhotos([]);
+    setRestored(false);
+    setNotice("");
+  }
 
   async function send() {
     if (!piece.trim()) return setError("Say what you're looking for.");
@@ -121,8 +165,9 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
     // signed out: keep the request, sign in, come back
     const { data: auth } = await supabase.auth.getSession();
     if (!auth.session) {
-      const draft: Draft = { piece, world, brand, size, condition, budget, currency, link, notes, city, shopper };
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      const draft: Draft = { savedAt: Date.now(), productId, piece, world, brand, size, condition, budget, currency, link, notes, city, shopper };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      sessionStorage.setItem(DRAFT_KEY, "1"); // back from signing in: bring it back
       router.push("/login?next=/request");
       return;
     }
@@ -141,6 +186,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
         notes: notes.trim() || null,
         ship_to: city.trim() || null,
         shopper_id: shopper,
+        product_id: productId,
       })
       .select("id")
       .single();
@@ -162,6 +208,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
       if (paths.length) await supabase.from("requests").update({ photos: paths }).eq("id", request.id);
     }
 
+    localStorage.removeItem(DRAFT_KEY);
     setBusy(false);
     setSent(true);
   }
@@ -185,6 +232,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
             type="button"
             onClick={() => {
               setSent(false);
+              setProductId(null);
               setPiece("");
               setBrand("");
               setSize("");
@@ -212,6 +260,23 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
       <div>
         <h1 className="font-display text-[22px] leading-tight text-heading md:text-[26px]">Name it?</h1>
         <p className="text-[13px] text-text">Tell us the piece. A shopper finds it and quotes you.</p>
+
+        {(restored || item) && (
+          <div className="mt-3 flex items-center gap-3 border border-line p-2.5">
+            {item && (
+              <span className="grid size-12 flex-none place-items-center bg-white">
+                <ProductArt kind={item.art} width={44} />
+              </span>
+            )}
+            <span className="min-w-0 flex-1 text-[12px] text-text">
+              {item ? <b className="block truncate text-[12.5px] text-heading">{item.brand} {item.name}</b> : null}
+              {restored ? "Draft saved on this device for 24 hours." : "Change anything you need."}
+            </span>
+            <button type="button" onClick={clearDraft} className="h-8 flex-none border border-line px-2.5 text-[12px] font-semibold text-heading">
+              Clear
+            </button>
+          </div>
+        )}
 
         <Field label="What are you looking for?">
           <input

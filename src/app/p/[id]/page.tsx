@@ -101,7 +101,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
 
           <div className="mt-4 grid gap-2">
             <Link
-              href={`/request?q=${encodeURIComponent(`${item.brand} ${item.name}`)}`}
+              href={`/request?item=${item.id}`}
               className="flex h-11 items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text"
             >
               <QuestionMark size={16} /> Request this

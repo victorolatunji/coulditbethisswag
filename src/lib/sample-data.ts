@@ -264,3 +264,8 @@ export function budgetLabel(b: (typeof BUDGETS)[number], code: string) {
   if (b.max === undefined) return `${fmt(b.min)}+`;
   return `${fmt(b.min)} to ${fmt(b.max)}`;
 }
+
+// a piece in the app by id (for requests started from it)
+export function findProduct(id: string | null | undefined): SearchItem | undefined {
+  return id ? SEARCH_ITEMS.find((i) => i.id === id) : undefined;
+}
