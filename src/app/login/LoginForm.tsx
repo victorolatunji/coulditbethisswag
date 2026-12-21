@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
+import { WordmarkStacked } from "@/components/brand/Wordmark";
 import { createClient } from "@/lib/supabase/client";
 
 const input =
   "h-10 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]";
 const label = "text-[11px] font-medium uppercase text-text";
-const textLink = "font-semibold text-heading underline underline-offset-2";
+const wrap = "px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-14";
+const box = "flex h-10 items-center justify-center gap-1.5 border border-heading text-[13px] font-semibold text-heading";
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD = 8;
@@ -17,8 +19,8 @@ type Mode = "in" | "up" | "forgot";
 
 // Supabase's messages, in plain words
 function friendly(code: string | undefined, message: string) {
-  if (code === "over_email_send_rate_limit") return "Too many emails sent for now. Wait a little, then try again.";
-  if (code === "user_already_exists" || code === "email_exists") return "There's already an account with this email. Sign in instead.";
+  if (code === "over_email_send_rate_limit") return "Too many emails. Try again soon.";
+  if (code === "user_already_exists" || code === "email_exists") return "This email already has an account. Sign in.";
   return message;
 }
 
@@ -90,10 +92,10 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
-    params.get("error") === "link" ? "That link has expired or was already used. Try again below." : "",
+    params.get("error") === "link" ? "That link expired. Try again." : "",
   );
   const [sentTo, setSentTo] = useState<{ email: string; why: "confirm" | "reset" } | null>(null);
-  const [notice, setNotice] = useState(params.get("confirmed") === "1" ? "Email confirmed. Sign in to continue." : "");
+  const [notice, setNotice] = useState(params.get("confirmed") === "1" ? "Email confirmed. Sign in." : "");
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
@@ -125,7 +127,7 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
     if (!EMAIL_OK.test(mail)) return fail("Enter a valid email address.", "email");
     if (mode !== "forgot" && !password) return fail("Enter your password.", "password");
     if (mode === "up" && password.length < MIN_PASSWORD)
-      return fail(`Your password needs at least ${MIN_PASSWORD} characters.`, "password");
+      return fail(`Use at least ${MIN_PASSWORD} characters.`, "password");
 
     setBusy(true);
     setNotice("");
@@ -145,7 +147,7 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
       const { error } = await supabase.auth.signInWithPassword({ email: mail, password });
       setBusy(false);
       if (error) {
-        if (error.code === "email_not_confirmed") return setError("Confirm your email first: open the link we sent you.");
+        if (error.code === "email_not_confirmed") return setError("Confirm your email first. Check your inbox.");
         return fail("Wrong email or password. Try again.", "password");
       }
       router.replace(next);
@@ -172,21 +174,27 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
       await supabase.auth.signOut();
       setMode("in");
       setPassword("");
-      setNotice("Account created. Sign in to continue.");
+      setNotice("Account created. Sign in.");
       return;
     }
     setSentTo({ email: mail, why: "confirm" });
   }
 
+  // the brand on top: wordmark, plus a small SHOPPERS tag on the shopper side
+  const brand = (
+    <div className="flex flex-col items-center pb-6">
+      <WordmarkStacked width={132} />
+      {shopper && <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>}
+    </div>
+  );
+
   if (sentTo) {
     return (
-      <div className="px-4 pt-8 md:mx-auto md:max-w-[400px] md:pt-16">
+      <div className={wrap}>
+        {brand}
         <h1 className="font-display text-[22px] text-heading">Check your email</h1>
         <p className="mt-1 text-[13px] text-text">
-          We sent a link to <b className="text-heading">{sentTo.email}</b>.{" "}
-          {sentTo.why === "confirm"
-            ? "Open it on this device to finish creating your account."
-            : "Open it on this device to choose a new password."}
+          Link sent to <b className="text-heading">{sentTo.email}</b>
         </p>
         <button
           type="button"
@@ -194,7 +202,7 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
             setSentTo(null);
             switchTo("in");
           }}
-          className="mt-5 h-10 border border-line px-4 text-[13px] font-medium text-heading"
+          className="mt-5 h-10 w-full border border-heading text-[13px] font-semibold text-heading"
         >
           Back to sign in
         </button>
@@ -202,18 +210,43 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
     );
   }
 
-  const title = mode === "in" ? (shopper ? "Shopper sign in" : "Sign in") : mode === "up" ? "Create account" : "Forgot password";
-
   return (
-    <div className="px-4 pt-8 md:mx-auto md:max-w-[400px] md:pt-16">
-      <h1 className="font-display text-[22px] text-heading">{title}</h1>
+    <div className={wrap}>
+      {brand}
+
+      {/* Sign in / Sign up as square tabs (shoppers only sign in) */}
+      {mode === "forgot" ? (
+        <>
+          <h1 className="font-display text-[22px] text-heading">Reset password</h1>
+          <p className="mt-0.5 text-[13px] text-text">We&apos;ll email you a link.</p>
+        </>
+      ) : shopper ? (
+        <h1 className="font-display text-[22px] text-heading">Sign in</h1>
+      ) : (
+        <nav className="grid grid-cols-2 border border-line">
+          {(
+            [
+              ["in", "Sign in"],
+              ["up", "Sign up"],
+            ] as const
+          ).map(([m, l]) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => switchTo(m)}
+              aria-pressed={mode === m}
+              className={`h-10 text-[13px] font-semibold ${mode === m ? "bg-accent text-accent-text" : "text-heading"}`}
+            >
+              {l}
+            </button>
+          ))}
+        </nav>
+      )}
+
       {notice && mode === "in" && (
-        <p role="status" className="mt-3 bg-card px-3 py-2 text-[12.5px] font-semibold text-card-heading">
+        <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2 text-[12.5px] font-semibold text-card-heading">
           {notice}
         </p>
-      )}
-      {mode === "forgot" && (
-        <p className="mt-1 text-[13px] text-text">Enter your email and we&apos;ll send you a link to choose a new password.</p>
       )}
 
       <form onSubmit={submit} noValidate className="mt-4 space-y-3">
@@ -242,9 +275,18 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
         </div>
         {mode !== "forgot" && (
           <div>
-            <label htmlFor="password" className={label}>
-              Password
-            </label>
+            <div className="flex items-baseline justify-between">
+              <label htmlFor="password" className={label}>
+                Password
+              </label>
+              {mode === "in" ? (
+                <button type="button" onClick={() => switchTo("forgot")} className="text-[11.5px] font-medium text-text underline underline-offset-2 hover:text-heading">
+                  Forgot?
+                </button>
+              ) : (
+                <span className="text-[11px] text-text/70">{MIN_PASSWORD}+ characters</span>
+              )}
+            </div>
             <PasswordInput
               id="password"
               inputRef={passwordRef}
@@ -252,7 +294,6 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
               onChange={setPassword}
               autoComplete={mode === "in" ? "current-password" : "new-password"}
             />
-            {mode === "up" && <p className="pt-1 text-[11px] text-text/70">At least {MIN_PASSWORD} characters.</p>}
           </div>
         )}
 
@@ -262,48 +303,36 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="h-10 w-full bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60">
-          {busy ? "One moment…" : mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Send reset link"}
+        <button type="submit" disabled={busy} className="h-11 w-full bg-accent text-[13.5px] font-semibold text-accent-text disabled:opacity-60">
+          {busy ? "One moment…" : mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Send link"}
         </button>
-        {mode === "in" && (
-          <div className="text-center">
-            <button type="button" onClick={() => switchTo("forgot")} className="text-[12.5px] font-medium text-text underline underline-offset-2 hover:text-heading">
-              Forgot password?
-            </button>
-          </div>
-        )}
-      </form>
-
-      {/* switch between sign in and sign up */}
-      <p className="mt-6 border-t border-line pt-5 text-center text-[12.5px] text-text">
-        {mode === "in" && shopper ? (
-          <>
-            Want to shop for clients?{" "}
-            <Link href="/info/become-a-shopper" className={textLink}>
-              Apply to become a shopper
-            </Link>
-          </>
-        ) : mode === "in" ? (
-          <>
-            Don&apos;t have an account?{" "}
-            <button type="button" onClick={() => switchTo("up")} className={textLink}>
-              Sign up
-            </button>
-          </>
-        ) : mode === "up" ? (
-          <>
-            Already have an account?{" "}
-            <button type="button" onClick={() => switchTo("in")} className={textLink}>
-              Sign in
-            </button>
-          </>
-        ) : (
-          <button type="button" onClick={() => switchTo("in")} className={textLink}>
+        {mode === "forgot" && (
+          <button type="button" onClick={() => switchTo("in")} className="h-10 w-full border border-heading text-[13px] font-semibold text-heading">
             Back to sign in
           </button>
         )}
-      </p>
-      <p className="mt-3 text-center text-[11px] text-text/60">
+      </form>
+
+      {/* the other side of the app */}
+      {mode !== "forgot" && (
+        <div className="mt-6 border-t border-line pt-5">
+          {shopper ? (
+            <>
+              <Link href="/info/become-a-shopper" className={box}>
+                Become a shopper <span aria-hidden="true">›</span>
+              </Link>
+              <Link href="/login" className="mt-3 block text-center text-[12px] font-medium text-text underline underline-offset-2 hover:text-heading">
+                Shopping for yourself? Client sign in
+              </Link>
+            </>
+          ) : (
+            <Link href="/shopper/login" className={box}>
+              Shopper sign in <span aria-hidden="true">›</span>
+            </Link>
+          )}
+        </div>
+      )}
+      <p className="mt-4 text-center text-[11px] text-text/60">
         By continuing you agree to our{" "}
         <Link href="/info/terms" className="underline underline-offset-2">
           terms

@@ -88,7 +88,7 @@ export function SearchView() {
             ))}
           </div>
         ) : (
-          <p className="px-4 pt-4 text-[13px] text-text">Nothing listed yet. That is exactly what our shoppers are for.</p>
+          <p className="px-4 pt-4 text-[13px] text-text">Nothing listed yet. Ask a shopper.</p>
         )}
 
         <Link

@@ -145,7 +145,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
       .single();
     if (error || !request) {
       setBusy(false);
-      return setError("Couldn't send your request. Check your connection and try again.");
+      return setError("Couldn't send. Try again.");
     }
 
     // photos go in the request's private folder
@@ -210,7 +210,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
     >
       <div>
         <h1 className="font-display text-[22px] leading-tight text-heading md:text-[26px]">Name it?</h1>
-        <p className="text-[13px] text-text">Describe the piece. A vetted shopper sources it, checks it and quotes you.</p>
+        <p className="text-[13px] text-text">Tell us the piece. A shopper finds it and quotes you.</p>
 
         <Field label="What are you looking for?">
           <input
@@ -363,11 +363,10 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
         <p className="mt-4 border border-line px-3 py-2 text-[11.5px] leading-snug text-text">
           {chosen ? (
             <>
-              Only <b className="text-heading">{chosen.name}</b> will see this, so you&apos;ll get one quote. For several
-              quotes to choose from, pick Any vetted shopper.
+              Only <b className="text-heading">{chosen.name}</b> sees this. One quote.
             </>
           ) : (
-            <>Posted to all vetted shoppers. You may get several quotes and choose the one you like.</>
+            <>Sent to all vetted shoppers. Pick the best quote.</>
           )}
         </p>
 
@@ -388,7 +387,7 @@ export function RequestForm({ shoppers }: { shoppers: ShopperCard[] }) {
         >
           <QuestionMark size={16} /> {busy ? "Sending…" : "Send request"}
         </button>
-        <p className="pt-2 text-[11px] text-text">Free to ask. You only pay if you accept a quote. You&apos;ll need an account to send.</p>
+        <p className="pt-2 text-[11px] text-text">Free to ask. Pay only if you accept a quote.</p>
       </aside>
     </form>
   );

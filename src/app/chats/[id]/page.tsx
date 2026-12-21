@@ -33,7 +33,7 @@ async function Chat({ params }: { params: PageProps<"/chats/[id]">["params"] }) 
   if (!chat) {
     return (
       <AppShell fill>
-        <Notice text="This chat isn't available. It may have ended, or it isn't yours." href="/orders" link="Back to Orders" />
+        <Notice text="This chat isn't available." href="/orders" link="Back to Orders" />
       </AppShell>
     );
   }

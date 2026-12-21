@@ -6,6 +6,8 @@ import { DealList, PageTitle, shopperGate } from "../shared";
 
 export const metadata: Metadata = { title: "Deals" };
 
+const SHOWN = 5;
+
 export default function Page() {
   return (
     <AppShell shopper>
@@ -21,11 +23,26 @@ export default function Page() {
 async function Deals() {
   const { me, notice } = await shopperGate("/shopper/deals");
   if (!me) return notice;
-  const chats = await getOpenChats();
+  const [open, ended] = await Promise.all([getOpenChats(), getOpenChats(true)]);
+  const past = (ended ?? []).filter((c) => c.role === "shopper");
   return (
     <>
-      <PageTitle sub="Your open deal chats with clients.">Deals</PageTitle>
-      <DealList deals={(chats ?? []).filter((c) => c.role === "shopper")} />
+      <PageTitle>Deals</PageTitle>
+      <DealList deals={(open ?? []).filter((c) => c.role === "shopper")} />
+      {past.length > 0 && (
+        <>
+          <h2 className="mt-5 text-[11px] font-medium uppercase text-text">Past deals ({past.length})</h2>
+          <DealList deals={past.slice(0, SHOWN)} />
+          {past.length > SHOWN && (
+            <details className="group">
+              <summary className="mt-2 flex h-10 cursor-pointer list-none items-center justify-center border border-line text-[12.5px] font-semibold text-heading group-open:hidden">
+                Show {past.length - SHOWN} more
+              </summary>
+              <DealList deals={past.slice(SHOWN)} />
+            </details>
+          )}
+        </>
+      )}
     </>
   );
 }

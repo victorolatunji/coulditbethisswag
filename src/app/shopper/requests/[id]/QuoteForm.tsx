@@ -16,9 +16,9 @@ const outline = "h-10 border border-heading px-4 text-[13px] font-semibold text-
 const solid = "h-10 bg-accent px-4 text-[13px] font-semibold text-accent-text disabled:opacity-60";
 
 const DONE: Record<string, string> = {
-  accepted: "The client accepted this quote. You'll find the deal chat under Deals.",
-  declined: "This quote was declined. The client chose another quote or cancelled the request.",
-  withdrawn: "You withdrew this quote.",
+  accepted: "Accepted. The deal chat is under Deals.",
+  declined: "Declined.",
+  withdrawn: "Withdrawn.",
 };
 
 // Send, edit, withdraw or renew your quote. Every send needs the rules ticked.
@@ -49,7 +49,7 @@ export function QuoteForm({
     return <p className="mt-5 bg-card p-4 text-[13px] text-card-text">{DONE[status]}</p>;
   }
   if (!requestOpen) {
-    return <p className="mt-5 bg-card p-4 text-[13px] text-card-text">This request is no longer taking quotes.</p>;
+    return <p className="mt-5 bg-card p-4 text-[13px] text-card-text">Closed for quotes.</p>;
   }
 
   const n = (v: string) => (v.trim() === "" ? NaN : Number(v));
@@ -103,10 +103,10 @@ export function QuoteForm({
       <h2 className="text-[15px] font-semibold text-heading">{title}</h2>
       {status === "pending" && quote && (
         <p suppressHydrationWarning className="pt-0.5 text-[12px] text-text">
-          Waiting for the client. Open for {timeLeft(quote.expiresAt, 0)}. Changing the price restarts the 48 hours.
+          Open for {timeLeft(quote.expiresAt, 0)}.
         </p>
       )}
-      {status === "expired" && <p className="pt-0.5 text-[12px] text-text">This quote expired after 48 hours. Check your prices and send it again.</p>}
+      {status === "expired" && <p className="pt-0.5 text-[12px] text-text">Expired. Check your prices and send again.</p>}
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         {(
@@ -175,7 +175,7 @@ export function QuoteForm({
       {confirm ? (
         // ask first, so nobody withdraws by mistake
         <div className="mt-3 border border-line p-3">
-          <p className="text-[13px] text-heading">Withdraw this quote? The client won&apos;t be able to accept it.</p>
+          <p className="text-[13px] text-heading">Withdraw this quote?</p>
           <div className="mt-2.5 flex gap-2">
             <button type="button" onClick={withdraw} disabled={busy} className={`${solid} flex-1`}>
               {busy ? "One moment…" : "Yes, withdraw"}

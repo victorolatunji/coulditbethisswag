@@ -72,7 +72,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
     openLabel = "Cancel deal";
     open = {
       title: "Cancel this deal?",
-      intro: "This ends the deal now and you get a full refund. The chat closes.",
+      intro: "Ends the deal now. Full refund.",
       choices: CLIENT_CANCEL_REASONS,
       confirm: "Cancel deal",
       run: (reason) => supabase.rpc("cancel_deal", { p_deal: chat.id, p_reason: reason }),
@@ -81,7 +81,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
     openLabel = "Request cancel";
     open = {
       title: "Ask to cancel?",
-      intro: `Your shopper has started sourcing, so they need to agree. They have ${ANSWER_HOURS} hours to answer, or the deal cancels automatically with a full refund. If they decline, it carries on. You can ask once per stage.`,
+      intro: `Your shopper has ${ANSWER_HOURS} hours to answer. No answer means a full refund. Once per stage.`,
       choices: CLIENT_CANCEL_REASONS,
       confirm: "Send request",
       run: (reason) => supabase.rpc("request_cancel", { p_deal: chat.id, p_reason: reason }),
@@ -90,7 +90,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
     openLabel = "Can't complete this deal";
     open = {
       title: "End this deal?",
-      intro: "Only for these two reasons. Either way the deal ends and the client gets a full refund.",
+      intro: "The deal ends. The client gets a full refund.",
       choices: SHOPPER_CANCEL_REASONS,
       confirm: "End deal",
       run: (reason) => supabase.rpc("cancel_deal", { p_deal: chat.id, p_reason: reason }),
@@ -100,7 +100,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
     open = {
       title: "Report a problem",
       intro:
-        "Shipped deals can't be cancelled. Tell us what's wrong and our team will review it. The deal is on hold and the shopper isn't paid until we decide.",
+        "Tell us what's wrong. The deal is on hold until we decide.",
       choices: PROBLEM_KINDS,
       confirm: "Send report",
       note: { placeholder: "What happened? (optional)", max: 1000 },
@@ -112,7 +112,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
 
   const decline: Sheet = {
     title: "Decline the cancel request?",
-    intro: "Tell the client why. It's posted in the chat and the deal carries on. The client can ask our team to review it.",
+    intro: "Tell the client why. The deal carries on.",
     choices: DECLINE_REASONS,
     confirm: "Decline",
     note: { placeholder: "A short note for the client (optional)", max: 300 },
@@ -165,7 +165,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
             type="button"
             disabled={busy}
             onClick={() =>
-              act("Withdraw your cancel request? The deal carries on, and you can't ask again at this stage.", () =>
+              act("Withdraw your cancel request? You can't ask again at this stage.", () =>
                 supabase.rpc("withdraw_cancel", { p_deal: chat.id }),
               )
             }
@@ -179,7 +179,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
       {/* our team is reviewing a declined cancel */}
       {reviewing && (
         <p className={`${line} text-card-muted`}>
-          Our team is reviewing the cancel request. The deal is paused until we decide.
+          Our team is reviewing. Deal paused.
         </p>
       )}
 
@@ -191,7 +191,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
             disabled={busy}
             onClick={() =>
               act(
-                "Ask our team to review? The deal is paused while we look at it, and we decide whether it's cancelled. You can only ask once.",
+                "Ask our team to review? The deal pauses until we decide. Once only.",
                 () => supabase.rpc("escalate_cancel", { p_deal: chat.id }),
               )
             }
@@ -210,7 +210,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
         </div>
       )}
       {!open && !waiting && !reviewing && isClient && !shipped && chat.requestedThisStage && (
-        <p className={`${line} text-card-muted`}>You&apos;ve asked to cancel at this stage. You can ask again at the next one.</p>
+        <p className={`${line} text-card-muted`}>Cancel already asked at this stage.</p>
       )}
 
       {/* the report and its photos */}

@@ -248,3 +248,17 @@ input[type="search"]::-webkit-search-cancel-button {
   .swag-splash, .swag-splash svg path, .swag-splash-line::after { animation-duration: 0.01s; animation-delay: 0s; }
   .swag-splash { animation-delay: 0.8s; }
 }
+
+/* only our own eye button in password boxes: hide the browser's extra
+   buttons (Edge's eye and clear X, Safari's key and contacts icons) */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+input::-webkit-credentials-auto-fill-button,
+input::-webkit-contacts-auto-fill-button,
+input::-webkit-strong-password-auto-fill-button {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+}

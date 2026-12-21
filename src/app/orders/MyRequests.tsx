@@ -144,7 +144,7 @@ function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (
         </ul>
       )}
       {open && r.quotes.length === 0 && (
-        <p className="px-4 pt-2.5 text-[12px] text-card-muted">No quotes yet. You&apos;ll see them here to compare.</p>
+        <p className="px-4 pt-2.5 text-[12px] text-card-muted">No quotes yet.</p>
       )}
 
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">

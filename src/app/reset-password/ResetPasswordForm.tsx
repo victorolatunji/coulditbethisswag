@@ -35,7 +35,7 @@ export function ResetPasswordForm() {
     if (error) {
       if (error.code === "same_password") return fail("Choose a password you haven't used before.");
       if (error.code === "weak_password") return fail(error.message);
-      return setError("This reset link has expired. Ask for a new one from the sign-in page.");
+      return setError("This link expired. Ask for a new one.");
     }
     router.replace("/me");
     router.refresh();

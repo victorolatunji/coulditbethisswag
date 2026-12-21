@@ -87,7 +87,7 @@ export function EditProfileForm(p: Props) {
 
       <div className={section}>
         <h2 className="text-[14px] font-semibold text-heading">My sizes</h2>
-        <p className="pt-0.5 text-[12px] text-text">Shoppers see these on your requests, so you type them less.</p>
+        <p className="pt-0.5 text-[12px] text-text">Shoppers see these on your requests.</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {p.sizeFields.map((f) => (
             <label key={f.id} className={label}>

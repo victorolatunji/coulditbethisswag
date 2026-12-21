@@ -15,15 +15,15 @@ import { WishlistButton } from "./WishlistButton";
 const STATUS_NOTES: Record<ItemStatus, { title: string; body: string }> = {
   sourceable: {
     title: "Sourceable",
-    body: "Shoppers can usually find this new or near new. Expect a quote within a day.",
+    body: "Usually easy to find. Quotes within a day.",
   },
   rare: {
     title: "Rare",
-    body: "Few exist or it's long sold out. A shopper will hunt it down through their contacts; it can take a little longer.",
+    body: "Hard to find. Can take a little longer.",
   },
   resale: {
     title: "Resale",
-    body: "Only available on the resale market now. Your shopper finds the best pair or piece and authenticates it first.",
+    body: "Resale only. Checked before it ships.",
   },
 };
 

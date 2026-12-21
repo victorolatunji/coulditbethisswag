@@ -90,7 +90,7 @@ async function Chats() {
           ))}
         </ul>
       )}
-      <p className="pt-1.5 text-[10.5px] text-text/70">A chat opens when you accept a quote and closes when the deal ends.</p>
+      <p className="pt-1.5 text-[10.5px] text-text/70">Chats open when you accept a quote.</p>
     </>
   );
 }

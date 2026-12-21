@@ -7,24 +7,24 @@ import { type MyQuote, PageTitle, QuoteList, shopperGate } from "../shared";
 
 export const metadata: Metadata = { title: "My quotes" };
 
-// three groups: waiting for the client, won, and the rest
+// three groups: waiting, accepted (opens the deal chat), and the rest
 const TABS = [
-  { id: "active", label: "Active", has: (q: MyQuote) => q.status === "pending", empty: "No quotes waiting. Find something to quote under Requests." },
-  { id: "accepted", label: "Accepted", has: (q: MyQuote) => q.status === "accepted", empty: "No accepted quotes yet. When a client accepts one, it shows here." },
+  { id: "active", label: "Active", has: (q: MyQuote) => q.status === "pending", empty: "No active quotes." },
+  { id: "accepted", label: "Accepted", has: (q: MyQuote) => q.status === "accepted", empty: "No accepted quotes yet." },
   {
     id: "closed",
     label: "Closed",
     has: (q: MyQuote) => q.status === "expired" || q.status === "declined" || q.status === "withdrawn",
-    empty: "Nothing here. Expired, declined and withdrawn quotes show here.",
+    empty: "Nothing here.",
   },
 ] as const;
 
 // the line shown after you send, change or withdraw a quote
 const DONE: Record<string, string> = {
-  sent: "Quote sent. The client has 48 hours to accept it.",
-  updated: "Quote updated. The client sees the new prices now.",
-  renewed: "Quote renewed. It's open for another 48 hours.",
-  withdrawn: "Quote withdrawn. The client can no longer accept it.",
+  sent: "Quote sent.",
+  updated: "Quote updated.",
+  renewed: "Quote renewed.",
+  withdrawn: "Quote withdrawn.",
 };
 
 const SHOWN = 5;
@@ -55,7 +55,7 @@ async function Quotes({ searchParams }: { searchParams: PageProps<"/shopper/quot
 
   return (
     <>
-      <PageTitle sub="Each quote is open for 48 hours.">My quotes</PageTitle>
+      <PageTitle>Quotes</PageTitle>
       {done && (
         <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2.5 text-[12.5px] font-semibold text-card-heading">
           {done}

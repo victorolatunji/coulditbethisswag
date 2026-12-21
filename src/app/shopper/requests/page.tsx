@@ -25,7 +25,7 @@ async function Requests() {
   const board = await getShopperDashboard();
   return (
     <>
-      <PageTitle sub="Sent to you, or to any vetted shopper.">Requests</PageTitle>
+      <PageTitle>Requests</PageTitle>
       <RequestList requests={(board?.requests ?? []).filter((r) => !r.myQuote)} />
     </>
   );

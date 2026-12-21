@@ -42,8 +42,9 @@ function holdLabel(d: Record<string, unknown>) {
   return null;
 }
 
-// Orders: my open deal chats, with the latest message of each
-export async function getOpenChats() {
+// Orders: my open deal chats, with the latest message of each.
+// `ended`: the finished, cancelled and refunded ones instead.
+export async function getOpenChats(ended = false) {
   const me = await getUserId();
   if (!me) return null;
   const supabase = await createClient();
@@ -51,7 +52,7 @@ export async function getOpenChats() {
   const { data: deals } = await supabase
     .from("deals")
     .select("*")
-    .eq("status", "active")
+    .filter("status", ended ? "neq" : "eq", "active")
     .or(`client_id.eq.${me},shopper_id.eq.${me}`)
     .order("created_at", { ascending: false });
   if (!deals?.length) return [];
@@ -74,7 +75,8 @@ export async function getOpenChats() {
         title: d.title as string,
         other: await otherPerson(supabase, me, d),
         last: last ? { body: last.body as string, at: last.created_at as string } : null,
-        hold: holdLabel(d),
+        hold: ended ? null : holdLabel(d),
+        status: d.status as "active" | "completed" | "cancelled" | "refunded",
         role: (d.client_id === me ? "client" : "shopper") as "client" | "shopper",
         at: (last?.created_at ?? d.created_at) as string,
       };

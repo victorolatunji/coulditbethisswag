@@ -241,8 +241,8 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           })}
           <li className="pt-2 text-center text-[10.5px] text-text/60">
             {active
-              ? "This chat closes when the deal is finished, cancelled or refunded."
-              : "This deal has ended, so its chat is closed. Here's what happened on the deal."}
+              ? "Chat closes when the deal ends."
+              : "Deal ended. Chat closed."}
           </li>
         </ol>
       </div>

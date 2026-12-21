@@ -61,12 +61,12 @@ export const SHOPPER_CANCEL_REASONS: Choice[] = [
   {
     id: "cant_get",
     label: "I can't get it",
-    outcome: "This ends the deal and the client gets a full refund. It counts on your shopper record.",
+    outcome: "Client gets a full refund. Counts on your record.",
   },
   {
     id: "failed_auth",
     label: "It failed authentication",
-    outcome: "This ends the deal and the client gets a full refund. It doesn't count against you.",
+    outcome: "Client gets a full refund. Doesn't count against you.",
   },
 ];
 
@@ -124,8 +124,8 @@ export function ruleLine(
   if (chat.review === "waiting") return "Paused: our team is reviewing the cancel request.";
   if (chat.report?.status === "open") {
     return chat.myRole === "client"
-      ? "On hold: our team is reviewing your report. The chat stays open until it's resolved."
-      : "On hold: the client reported a problem. Your payout is on hold until our team decides.";
+      ? "On hold: our team is reviewing your report."
+      : "On hold: the client reported a problem.";
   }
   if (chat.stage === 4 && chat.deliveredAt) {
     const end = new Date(new Date(chat.deliveredAt).getTime() + AUTO_FINISH_DAYS * 864e5);
