@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   applicationName: "CouldItBeThisSWAG",
   appleWebApp: {
     capable: true,
-    title: "SWAG?",
+    title: "CouldItBeThisSWAG",
     statusBarStyle: "black-translucent",
   },
 };

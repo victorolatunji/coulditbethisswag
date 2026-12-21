@@ -313,23 +313,12 @@ export function LoginForm({ shopper = false }: { shopper?: boolean }) {
         )}
       </form>
 
-      {/* the other side of the app */}
-      {mode !== "forgot" && (
+      {/* shoppers only: how to join */}
+      {mode !== "forgot" && shopper && (
         <div className="mt-6 border-t border-line pt-5">
-          {shopper ? (
-            <>
-              <Link href="/info/become-a-shopper" className={box}>
-                Become a shopper <span aria-hidden="true">›</span>
-              </Link>
-              <Link href="/login" className="mt-3 block text-center text-[12px] font-medium text-text underline underline-offset-2 hover:text-heading">
-                Shopping for yourself? Client sign in
-              </Link>
-            </>
-          ) : (
-            <Link href="/shopper/login" className={box}>
-              Shopper sign in <span aria-hidden="true">›</span>
-            </Link>
-          )}
+          <Link href="/info/become-a-shopper" className={box}>
+            Become a shopper <span aria-hidden="true">›</span>
+          </Link>
         </div>
       )}
       <p className="mt-4 text-center text-[11px] text-text/60">

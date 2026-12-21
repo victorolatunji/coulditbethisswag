@@ -27,8 +27,8 @@ async function Who() {
           </svg>
         </span>
         <div className="min-w-0">
-          <h1 className="text-[16px] font-semibold text-card-heading">Welcome to SWAG?</h1>
-          <p className="text-[12px] text-card-muted">Sign in to request pieces and follow your orders.</p>
+          <h1 className="text-[16px] font-semibold text-card-heading">Welcome</h1>
+          <p className="text-[12px] text-card-muted">Sign in to request and track orders.</p>
         </div>
         <Link
           href="/login"

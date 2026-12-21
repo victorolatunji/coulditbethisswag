@@ -1,4 +1,4 @@
-import { siInstagram, siTiktok, siX, siYoutube } from "simple-icons";
+import { siInstagram, siPinterest, siTiktok, siX } from "simple-icons";
 
 // The hamburger menu: only things that aren't reachable anywhere else
 // (no Home, Heat, Request, Shoppers or Profile here), plus the short info
@@ -143,7 +143,6 @@ export const MENU_FEATURED: MenuLink[] = [
   { href: "/info/how-it-works", label: "How it works", blurb: "Request, quote, delivered" },
   { href: "/info/authenticity", label: "Authenticity", blurb: "Every piece checked" },
   { href: "/info/become-a-shopper", label: "Become a shopper", blurb: "Source pieces, get paid" },
-  { href: "/shopper", label: "Shopper sign in", blurb: "Your requests, quotes and deals" },
 ];
 
 // Help, as a short list
@@ -169,5 +168,5 @@ export const SOCIALS: { label: string; href: string; icon: string }[] = [
   { label: "Instagram", href: "https://instagram.com/coulditbethisswag", icon: siInstagram.path },
   { label: "TikTok", href: "https://tiktok.com/@coulditbethisswag", icon: siTiktok.path },
   { label: "X", href: "https://x.com/coulditbethisswag", icon: siX.path },
-  { label: "YouTube", href: "https://youtube.com/@coulditbethisswag", icon: siYoutube.path },
+  { label: "Pinterest", href: "https://pinterest.com/coulditbethisswag", icon: siPinterest.path },
 ];

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Runs before each page loads. It keeps your sign-in fresh: Supabase
 // sign-ins expire after a while, and this quietly renews them so you stay
-// signed in from page to page. It doesn't block any page by itself.
+// signed in from page to page. Shopper pages send you to the shopper sign in first.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -25,7 +25,16 @@ export async function proxy(request: NextRequest) {
   );
 
   // checks the sign-in and renews it if needed (keep this line right here)
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // the shopper side: nothing to see before signing in, so go to its sign in
+  const path = request.nextUrl.pathname;
+  if (!data?.claims && path.startsWith("/shopper") && path !== "/shopper/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/shopper/login";
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    return NextResponse.redirect(url);
+  }
 
   return response;
 }

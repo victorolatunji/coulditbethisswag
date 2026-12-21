@@ -9,7 +9,11 @@ import { TopNav } from "./TopNav";
 // `fill`: for screens that hold their own layout (a chat), no bottom space.
 // Web (768px and up): one top bar and pages can use two columns.
 // `shopper`: the same bars with the shopper side's items.
-export function AppShell({ children, fill, shopper }: { children: React.ReactNode; fill?: boolean; shopper?: boolean }) {
+// `bare`: no menus at all (the shopper sign in: nothing to do before it).
+export function AppShell({ children, fill, shopper, bare }: { children: React.ReactNode; fill?: boolean; shopper?: boolean; bare?: boolean }) {
+  if (bare) {
+    return <main className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top,0px)] md:max-w-[1200px] md:px-4">{children}</main>;
+  }
   return (
     <>
       <TopNav shopper={shopper} />
