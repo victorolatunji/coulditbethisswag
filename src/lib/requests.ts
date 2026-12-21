@@ -30,6 +30,7 @@ export type Quote = {
   note: string | null;
   status: "pending" | "accepted" | "declined" | "withdrawn" | "expired";
   expiresAt: string;
+  updated: boolean; // the shopper changed or renewed it after sending
 };
 
 export type MyRequest = {
@@ -39,7 +40,7 @@ export type MyRequest = {
   createdAt: string;
   details: string; // "Supreme · M · Brand new"
   toShopper: string | null; // the chosen shopper's name, or null for any vetted shopper
-  quotes: Quote[]; // waiting quotes, cheapest first
+  quotes: Quote[]; // waiting quotes cheapest first, then expired, then withdrawn
   deal: { id: string; status: "active" | "completed" | "cancelled" | "refunded"; endReason: string | null; endedAt: string | null } | null; // once a quote is accepted
 };
 
@@ -77,6 +78,8 @@ function toQuote(q: Row, shopper: ShopperCard | null): Quote {
     note: q.note ?? null,
     status: expired ? "expired" : q.status,
     expiresAt: q.expires_at,
+    // changed more than a minute after it was first sent
+    updated: q.status === "pending" && new Date(q.updated_at).getTime() - new Date(q.created_at).getTime() > 60_000,
   };
 }
 
@@ -98,6 +101,9 @@ export async function getVettedShoppers() {
   const { data } = await supabase.from("shoppers").select("*").eq("vetted", true).order("rating_avg", { ascending: false, nullsFirst: false });
   return (data ?? []).map(toCard);
 }
+
+// how the client's quotes are ordered: waiting, then expired, then withdrawn
+const ORDER: Record<string, number> = { pending: 0, expired: 1, withdrawn: 2 };
 
 // Orders: my requests with their quotes (null when signed out)
 export async function getMyRequests(): Promise<MyRequest[] | null> {
@@ -132,8 +138,8 @@ export async function getMyRequests(): Promise<MyRequest[] | null> {
   return requests.map((r) => {
     const quotes = ((r.quotes ?? []) as Row[])
       .map((q) => toQuote(q, cards.get(q.shopper_id) ?? null))
-      .filter((q) => q.status === "pending" || q.status === "expired")
-      .sort((a, b) => (a.status === b.status ? a.total - b.total : a.status === "pending" ? -1 : 1));
+      .filter((q) => q.status === "pending" || q.status === "expired" || q.status === "withdrawn")
+      .sort((a, b) => (a.status === b.status ? a.total - b.total : ORDER[a.status] - ORDER[b.status]));
     return {
       id: r.id,
       title: r.title,
@@ -230,7 +236,7 @@ export async function getShopperDashboard() {
       .neq("client_id", me)
       .order("created_at", { ascending: false })
       .limit(50),
-    supabase.from("quotes").select("*, requests(title)").eq("shopper_id", me).order("updated_at", { ascending: false }).limit(200),
+    supabase.from("quotes").select("*, requests(title), deals(id)").eq("shopper_id", me).order("updated_at", { ascending: false }).limit(200),
   ]);
 
   const mine = new Map((quotes ?? []).map((q) => [q.request_id as string, q]));
@@ -240,6 +246,8 @@ export async function getShopperDashboard() {
       ...toQuote(q, null),
       requestId: q.request_id as string,
       requestTitle: (q.requests?.title as string | undefined) ?? "Request closed",
+      // the deal chat, once the client accepted this quote
+      dealId: ((Array.isArray(q.deals) ? q.deals[0] : q.deals)?.id as string | undefined) ?? null,
     })),
   };
 }

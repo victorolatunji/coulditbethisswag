@@ -42,7 +42,7 @@ export function QuoteForm({
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [saved, setSaved] = useState("");
+  const [confirm, setConfirm] = useState(false);
 
   const status = quote?.status;
   if (status && DONE[status]) {
@@ -61,16 +61,18 @@ export function QuoteForm({
     if (!agreed) return setError("Tick the box to agree to the shopper rules.");
     setBusy(true);
     setError("");
-    setSaved("");
     const fields = { item_price: prices[0], shopper_fee: prices[1], shipping: prices[2], currency, note: note.trim() || null };
     const supabase = createClient();
     const { error } = quote
       ? await supabase.from("quotes").update({ ...fields, status: "pending" }).eq("id", quote.id)
       : await supabase.from("quotes").insert({ ...fields, request_id: requestId });
-    setBusy(false);
-    if (error) return setError(error.message || "Couldn't send. Try again.");
-    setSaved(quote ? (status === "expired" ? "Quote renewed. It's open for another 48 hours." : "Quote updated.") : "Quote sent. The client has 48 hours to accept it.");
-    setAgreed(false);
+    if (error) {
+      setBusy(false);
+      return setError(error.message || "Couldn't send. Try again.");
+    }
+    // done: close the form and go to the list of active quotes
+    const done = !quote ? "sent" : status === "expired" ? "renewed" : "updated";
+    router.push(`/shopper/quotes?done=${done}`);
     router.refresh();
   }
 
@@ -79,8 +81,11 @@ export function QuoteForm({
     setBusy(true);
     setError("");
     const { error } = await createClient().from("quotes").update({ status: "withdrawn" }).eq("id", quote.id);
-    setBusy(false);
-    if (error) return setError("Couldn't withdraw. Try again.");
+    if (error) {
+      setBusy(false);
+      return setError("Couldn't withdraw. Try again.");
+    }
+    router.push("/shopper/quotes?done=withdrawn");
     router.refresh();
   }
 
@@ -167,21 +172,31 @@ export function QuoteForm({
           {error}
         </p>
       )}
-      {saved && (
-        <p role="status" className="pt-2 text-[12px] font-semibold text-heading">
-          {saved}
-        </p>
-      )}
-      <div className="mt-3 flex gap-2">
-        <button type="submit" disabled={busy} className={`${solid} flex-1`}>
-          {busy ? "One moment…" : !quote ? "Send quote" : status === "expired" ? "Renew quote" : "Update quote"}
-        </button>
-        {status === "pending" && (
-          <button type="button" onClick={withdraw} disabled={busy} className={outline}>
-            Withdraw
+      {confirm ? (
+        // ask first, so nobody withdraws by mistake
+        <div className="mt-3 border border-line p-3">
+          <p className="text-[13px] text-heading">Withdraw this quote? The client won&apos;t be able to accept it.</p>
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={withdraw} disabled={busy} className={`${solid} flex-1`}>
+              {busy ? "One moment…" : "Yes, withdraw"}
+            </button>
+            <button type="button" onClick={() => setConfirm(false)} disabled={busy} className={outline}>
+              Keep it
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-3 flex gap-2">
+          <button type="submit" disabled={busy} className={`${solid} flex-1`}>
+            {busy ? "One moment…" : !quote ? "Send quote" : status === "expired" ? "Renew quote" : "Update quote"}
           </button>
-        )}
-      </div>
+          {status === "pending" && (
+            <button type="button" onClick={() => setConfirm(true)} disabled={busy} className={outline}>
+              Withdraw
+            </button>
+          )}
+        </div>
+      )}
     </form>
   );
 }

@@ -5,7 +5,7 @@ import { getMyShopper, type OpenRequest, type Quote, type ShopperCard } from "@/
 
 // Pieces shared by the shopper pages.
 
-export type MyQuote = Quote & { requestId: string; requestTitle: string };
+export type MyQuote = Quote & { requestId: string; requestTitle: string; dealId: string | null };
 export type Deal = {
   id: string;
   title: string;
@@ -91,7 +91,7 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
     <ul className="mt-3 space-y-2">
       {quotes.map((q) => (
         <li key={q.id}>
-          <Link href={`/shopper/requests/${q.requestId}`} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
+          <Link href={q.dealId ? `/chats/${q.dealId}` : `/shopper/requests/${q.requestId}`} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
             <span className="min-w-0">
               <b className="block truncate text-[14px]">{q.requestTitle}</b>
               <small className="block text-[11.5px] text-card-muted">
@@ -99,7 +99,7 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
               </small>
             </span>
             <span className="flex-none border border-card-accent px-3 py-1.5 text-[12px] font-semibold text-card-heading">
-              {q.status === "pending" ? "Edit" : q.status === "expired" ? "Renew" : "View"}
+              {q.status === "pending" ? "Open" : q.status === "expired" ? "Renew" : q.dealId ? "Deal chat" : "View"}
             </span>
           </Link>
         </li>

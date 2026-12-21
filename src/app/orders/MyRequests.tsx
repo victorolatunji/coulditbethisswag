@@ -187,6 +187,15 @@ function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (
 function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: boolean; onAccept: () => void }) {
   const expired = q.status === "expired";
   const s = q.shopper;
+  // withdrawn: a faded line instead of vanishing, so the client knows what happened
+  if (q.status === "withdrawn") {
+    return (
+      <li className="flex items-center justify-between gap-2 border border-line px-3 py-2.5 opacity-60">
+        <span className="min-w-0 truncate text-[12.5px] font-semibold">{s?.name ?? "Shopper"}</span>
+        <span className="flex-none text-[11px] text-card-muted">Withdrawn by the shopper</span>
+      </li>
+    );
+  }
   return (
     <li className={`border border-line p-3 ${expired ? "opacity-60" : ""}`}>
       <div className="flex items-center gap-2.5">
@@ -212,7 +221,9 @@ function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: b
         </span>
         <span className="flex-none text-right">
           <b className="block text-[15px] text-card-heading">{q.totalLabel}</b>
-          {cheapest && <small className="block text-[10px] font-bold uppercase text-card-muted">Lowest</small>}
+          {(cheapest || q.updated) && (
+            <small className="block text-[10px] font-bold uppercase text-card-muted">{[q.updated && "Updated", cheapest && "Lowest"].filter(Boolean).join(" · ")}</small>
+          )}
         </span>
       </div>
       <p className="pt-2 text-[11.5px] text-card-muted">
@@ -237,7 +248,7 @@ function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quo
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const others = request.quotes.filter((q) => q.id !== quote.id).length;
+  const others = request.quotes.filter((q) => q.id !== quote.id && q.status !== "withdrawn").length;
 
   async function accept() {
     setBusy(true);
