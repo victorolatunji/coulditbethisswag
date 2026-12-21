@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { chatTime, DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
+import { refreshBadges } from "@/lib/badges";
 import { createClient } from "@/lib/supabase/client";
 import { DealActions } from "./DealActions";
 import { FinishDeal } from "./FinishDeal";
@@ -33,6 +34,12 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
     for (const m of [...chat.messages, ...live]) byId.set(m.id, m);
     return [...byId.values()].sort((a, b) => a.id - b.id);
   }, [chat.messages, live]);
+
+  // opened (and each new message while open): the chat counts as read,
+  // so its red number goes away
+  useEffect(() => {
+    supabase.rpc("mark_read", { p_deal: chat.id }).then(() => refreshBadges());
+  }, [supabase, chat.id, messages.length]);
 
   // live: listen for new messages on this deal
   useEffect(() => {

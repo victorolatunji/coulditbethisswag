@@ -30,6 +30,28 @@ const MESSAGES: Record<string, ChatMessage[]> = {
     { id: 7, sender_id: null, kind: "system", body: "Shopper declined the cancel: Already bought it.", created_at: ago(9) },
     { id: 8, sender_id: null, kind: "system", body: "The client asked our team to review it.", created_at: ago(6) },
   ],
+  "demo-deal-2": [
+    { id: 1, sender_id: null, kind: "system", body: "Deal started. Quote accepted.", created_at: ago(120) },
+    { id: 2, sender_id: S2, kind: "user", body: "Found it in a store in Dubai. Checking it now.", created_at: ago(110) },
+    { id: 3, sender_id: null, kind: "system", body: "Checked. The piece is real.", created_at: ago(90) },
+    { id: 4, sender_id: null, kind: "system", body: "Shipped. Tracking added.", created_at: ago(70) },
+    { id: 5, sender_id: C2, kind: "user", body: "It came, but the chain looks shorter than in the photos.", created_at: ago(21) },
+    { id: 6, sender_id: null, kind: "system", body: "Problem reported: Not as described.", created_at: ago(20) },
+  ],
+  "demo-deal-3": [
+    { id: 1, sender_id: null, kind: "system", body: "Deal started. Quote accepted.", created_at: ago(60) },
+    { id: 2, sender_id: S2, kind: "user", body: "Follow my page ••• for more", created_at: ago(50) },
+    { id: 3, sender_id: null, kind: "system", body: "Keep chats and payments in the app to stay protected. Contact details are hidden.", created_at: ago(50) },
+    { id: 4, sender_id: C1, kind: "user", body: "Can I pay with PayPal?", created_at: ago(49) },
+    { id: 5, sender_id: S2, kind: "user", body: "Payments stay in the app. Got your size in stock, checking it today.", created_at: ago(40) },
+    { id: 6, sender_id: null, kind: "system", body: "Checked. The piece is real.", created_at: ago(8) },
+  ],
+  "demo-deal-4": [
+    { id: 1, sender_id: null, kind: "system", body: "Deal started. Quote accepted.", created_at: ago(420) },
+    { id: 2, sender_id: S1, kind: "user", body: "Got it from a vintage store in Harajuku.", created_at: ago(410) },
+    { id: 3, sender_id: null, kind: "system", body: "Shipped. Tracking added.", created_at: ago(405) },
+    { id: 4, sender_id: null, kind: "system", body: "Delivered. Rated 5★.", created_at: ago(400) },
+  ],
 };
 
 export function deals() {

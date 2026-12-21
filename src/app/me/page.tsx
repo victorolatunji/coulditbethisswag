@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/ui/ProductCard";
 import { PROFILE, WISHLIST, WORLDS } from "@/lib/sample-data";
 import { getMyProfile, SIZE_FIELDS } from "@/lib/profile";
 import { getMyRequests } from "@/lib/requests";
+import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import { NotificationToggles } from "./NotificationToggles";
 import { SignOutButton } from "./SignOutButton";
 
@@ -277,6 +278,7 @@ export default function Page() {
           </Card>
 
           <Card title="Notifications">
+            <AllowAlerts onCard className="mb-2" />
             <NotificationToggles />
           </Card>
 

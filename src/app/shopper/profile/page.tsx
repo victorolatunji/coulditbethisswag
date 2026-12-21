@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { initials } from "@/lib/chats";
 import { SignOutButton } from "@/app/me/SignOutButton";
+import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 import { getMyShopper } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/server";
@@ -51,6 +52,7 @@ async function Profile() {
   return (
     <>
       <PageTitle>Profile</PageTitle>
+      <AllowAlerts className="mt-3" />
       <div className="mt-3 bg-card p-4 text-card-text">
         <div className="flex items-center gap-3">
           <span className="grid size-12 flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[14px] font-bold text-card-accent-text">

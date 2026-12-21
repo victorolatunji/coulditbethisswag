@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
+import { CountBadge } from "./CountBadge";
 import { ADMIN_ITEMS, hasSearch, SHOPPER_ITEMS, softBlur } from "./nav-items";
 import { SearchPanel } from "./SearchPanel";
 
@@ -98,9 +99,10 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
         <Link
           href={href}
           aria-current={active ? "page" : undefined}
-          className={`grid h-11 min-w-11 place-items-center uppercase ${active ? "text-white" : "text-white/50"}`}
+          className={`relative grid h-11 min-w-11 place-items-center uppercase ${active ? "text-white" : "text-white/50"}`}
         >
           {label}
+          <CountBadge href={href} className="-right-2.5 top-0.5" />
         </Link>
       </li>
     );
@@ -152,9 +154,10 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
                   <Link
                     href={request.href}
                     aria-label={admin ? "Reviews" : shopper ? "Requests to quote" : "Request a piece"}
-                    className="grid size-[40px] place-items-center rounded-full bg-white text-cobalt"
+                    className="relative grid size-[40px] place-items-center rounded-full bg-white text-cobalt"
                   >
                     <QuestionMark size={20} />
+                    <CountBadge href={request.href} className="-right-1.5 -top-1.5" />
                   </Link>
                 </li>
                 {item(links[2].href, links[2].label)}

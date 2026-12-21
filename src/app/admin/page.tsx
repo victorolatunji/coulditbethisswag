@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import Link from "next/link";
 import { getAdminCounts, getReports, getReviews } from "@/lib/admin";
 import { AdminPage, Section, Title } from "./shared";
@@ -29,6 +30,7 @@ async function Home() {
   return (
     <>
       <Title>Admin</Title>
+      <AllowAlerts className="mt-3" />
       <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-5">
         {tiles.map((t) => (
           <li key={t.href}>
