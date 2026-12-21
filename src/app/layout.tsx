@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   applicationName: "CouldItBeThisSWAG",
   appleWebApp: {
     capable: true,
-    title: "CouldItBeThisSWAG",
+    title: "CouldItBeThis", // the name under the home screen icon (iPhone cuts longer ones)
     statusBarStyle: "black-translucent",
   },
 };
