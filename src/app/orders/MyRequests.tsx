@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { END_LABELS, initials, timeLeft } from "@/lib/chats";
 import type { MyRequest, Quote } from "@/lib/requests";
@@ -19,11 +19,14 @@ const STATUS: Record<MyRequest["status"], string> = {
 
 const PAST_SHOWN = 5;
 
-// still going: waiting for quotes, or a deal that's open
-const isCurrent = (r: MyRequest) => (r.deal ? r.deal.status === "active" : r.status === "open" || r.status === "quoted");
+// Requests: still taking quotes (active), or done (accepted, cancelled, closed).
+// Orders: a request whose quote was accepted (a deal): in progress, or past.
+const isOpenRequest = (r: MyRequest) => !r.deal && (r.status === "open" || r.status === "quoted");
+const isLiveOrder = (r: MyRequest) => r.deal?.status === "active";
 
-function badge(r: MyRequest) {
+function badge(r: MyRequest, asRequest: boolean) {
   if (!r.deal) return STATUS[r.status];
+  if (asRequest) return "Accepted";
   if (r.deal.status === "active") return "In progress";
   if (r.deal.status === "completed") return "Finished";
   if (r.deal.status === "refunded") return "Refunded";
@@ -33,74 +36,103 @@ function badge(r: MyRequest) {
 const outline = "border border-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-heading disabled:opacity-60";
 const solid = "bg-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-accent-text disabled:opacity-60";
 
-// Your requests, with the quotes shoppers sent to compare and accept.
-export function MyRequests({ requests }: { requests: MyRequest[] }) {
+// Two tabs: Requests (with the quotes to compare and accept) and Orders.
+export function MyRequests({ requests, maxOpen }: { requests: MyRequest[]; maxOpen: number }) {
   const [accepting, setAccepting] = useState<{ request: MyRequest; quote: Quote } | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const params = useSearchParams();
+  const [tab, setTab] = useState<"requests" | "orders">(params.get("tab") === "orders" ? "orders" : "requests");
 
-  if (!requests.length) {
-    return (
-      <p className="mt-1.5 bg-card p-4 text-[12.5px] text-card-muted">
-        No requests yet.{" "}
-        <Link href="/request" className="font-semibold text-card-heading underline underline-offset-2">
-          Request a piece
-        </Link>
-      </p>
-    );
-  }
+  const active = requests.filter(isOpenRequest);
+  const doneRequests = requests.filter((r) => !isOpenRequest(r));
+  const orders = requests.filter((r) => r.deal);
+  const live = orders.filter(isLiveOrder);
+  const pastOrders = orders.filter((r) => !isLiveOrder(r));
+  const asRequest = tab === "requests";
 
-  // current ones first; finished, cancelled and closed ones tucked away below
-  const current = requests.filter(isCurrent);
-  // all past orders, the 5 most recent first, the rest behind "Show more"
-  const past = requests.filter((r) => !isCurrent(r));
+  const empty = (text: string) => (
+    <p className="mt-2 bg-card p-4 text-[12.5px] text-card-muted">
+      {text}{" "}
+      <Link href="/request" className="font-semibold text-card-heading underline underline-offset-2">
+        Request a piece
+      </Link>
+    </p>
+  );
+  const card = (r: MyRequest) => (
+    <RequestCard key={r.id} request={r} asRequest={asRequest} onAccept={(quote) => setAccepting({ request: r, quote })} />
+  );
 
   return (
     <>
-      {current.length ? (
-        <ul className="mt-1.5 space-y-2.5">
-          {current.map((r) => (
-            <RequestCard key={r.id} request={r} onAccept={(quote) => setAccepting({ request: r, quote })} />
-          ))}
-        </ul>
+      <nav className="mt-5 grid grid-cols-2 border border-line">
+        {(
+          [
+            ["requests", `Requests (${active.length})`],
+            ["orders", `Orders (${live.length})`],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={`h-10 text-[12.5px] font-semibold ${tab === id ? "bg-accent text-accent-text" : "text-heading"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === "requests" ? (
+        <>
+          <h2 className="mt-4 text-[11px] font-medium uppercase text-text">Active</h2>
+          {active.length ? <ul className="mt-1.5 space-y-2.5">{active.map(card)}</ul> : empty("No active requests.")}
+          <Past label="Closed" items={doneRequests} render={card} />
+        </>
       ) : (
-        <p className="mt-1.5 bg-card p-4 text-[12.5px] text-card-muted">
-          Nothing in progress.{" "}
-          <Link href="/request" className="font-semibold text-card-heading underline underline-offset-2">
-            Request a piece
-          </Link>
-        </p>
-      )}
-      {past.length > 0 && (
-        <details className="group mt-4">
-          <summary className="flex cursor-pointer list-none items-center justify-between border border-line px-3 py-2.5 text-[12.5px] font-semibold text-heading">
-            Past orders ({past.length})
-            <span className="text-[11px] font-normal text-text group-open:hidden">Show</span>
-            <span className="hidden text-[11px] font-normal text-text group-open:inline">Hide</span>
-          </summary>
-          <ul className="mt-2 space-y-2">
-            {(showAll ? past : past.slice(0, PAST_SHOWN)).map((r) => (
-              <RequestCard key={r.id} request={r} onAccept={() => {}} />
-            ))}
-          </ul>
-          {!showAll && past.length > PAST_SHOWN && (
-            <button type="button" onClick={() => setShowAll(true)} className="mt-2 h-10 w-full border border-line text-[12.5px] font-semibold text-heading">
-              Show {past.length - PAST_SHOWN} more
-            </button>
-          )}
-        </details>
+        <>
+          <div className="mt-4 flex items-baseline justify-between">
+            <h2 className="text-[11px] font-medium uppercase text-text">In progress</h2>
+            <span className="text-[11px] text-text">
+              {live.length} of {maxOpen} open
+            </span>
+          </div>
+          {live.length ? <ul className="mt-1.5 space-y-2.5">{live.map(card)}</ul> : empty("Nothing in progress.")}
+          <Past label="Past" items={pastOrders} render={card} />
+        </>
       )}
       {accepting && <AcceptBox {...accepting} onClose={() => setAccepting(null)} />}
     </>
   );
 }
 
-function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (q: Quote) => void }) {
+// a folded list of finished items, 5 at a time
+function Past({ label, items, render }: { label: string; items: MyRequest[]; render: (r: MyRequest) => React.ReactNode }) {
+  const [showAll, setShowAll] = useState(false);
+  if (!items.length) return null;
+  return (
+    <details className="group mt-4">
+      <summary className="flex cursor-pointer list-none items-center justify-between border border-line px-3 py-2.5 text-[12.5px] font-semibold text-heading">
+        {label} ({items.length})
+        <span className="text-[11px] font-normal text-text group-open:hidden">Show</span>
+        <span className="hidden text-[11px] font-normal text-text group-open:inline">Hide</span>
+      </summary>
+      <ul className="mt-2 space-y-2 opacity-80">{(showAll ? items : items.slice(0, PAST_SHOWN)).map(render)}</ul>
+      {!showAll && items.length > PAST_SHOWN && (
+        <button type="button" onClick={() => setShowAll(true)} className="mt-2 h-10 w-full border border-line text-[12.5px] font-semibold text-heading">
+          Show {items.length - PAST_SHOWN} more
+        </button>
+      )}
+    </details>
+  );
+}
+
+function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; asRequest: boolean; onAccept: (q: Quote) => void }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const open = !r.deal && (r.status === "open" || r.status === "quoted");
-  const live = isCurrent(r);
+  const live = asRequest ? open : isLiveOrder(r);
   const waiting = r.quotes.filter((q) => q.status === "pending");
 
   async function cancel() {
@@ -126,10 +158,10 @@ function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (
         <span
           className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${live ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
         >
-          {badge(r)}
+          {badge(r, asRequest)}
         </span>
       </div>
-      {r.deal && r.deal.status !== "active" && (
+      {!asRequest && r.deal && r.deal.status !== "active" && (
         <p className="px-4 pt-1.5 text-[11.5px] text-card-muted">
           {r.deal.status === "completed" ? "Finished" : `Ended: ${(r.deal.endReason && END_LABELS[r.deal.endReason]) || r.deal.status}`}
           {r.deal.endedAt ? ` · ${new Date(r.deal.endedAt).toLocaleDateString()}` : ""}
@@ -151,8 +183,8 @@ function RequestCard({ request: r, onAccept }: { request: MyRequest; onAccept: (
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">
         {r.deal &&
           (r.deal.status === "active" ? (
-            <Link href={`/chats/${r.deal.id}`} className={solid}>
-              Open deal chat
+            <Link href={`/chats/${r.deal.id}`} className={asRequest ? outline : solid}>
+              Open chat
             </Link>
           ) : (
             <Link href={`/chats/${r.deal.id}`} className={outline}>

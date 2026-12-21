@@ -9,20 +9,19 @@ import { MyRequests } from "./MyRequests";
 
 export const metadata: Metadata = { title: "Orders" };
 
-// Your open deal chats (live), then your requests with the quotes on
-// them, newest first.
+// Your open deal chats (live), then two tabs: Requests (with the quotes on
+// them) and Orders (accepted ones: in progress and past).
 export default function Page() {
   return (
     <AppShell>
       <div className="px-4 pt-3 md:max-w-[720px] md:pt-8">
         <h1 className="font-display text-[22px] text-heading md:text-[26px]">Orders</h1>
 
-        {/* open deal chats (one per accepted quote, up to 3) */}
+        {/* open deal chats (one per accepted quote, up to 5) */}
         <Suspense fallback={<div className="mt-3 h-[84px] bg-dock/60" />}>
           <Chats />
         </Suspense>
 
-        <h2 className="mt-5 text-[11px] font-medium uppercase text-text">Requests</h2>
         <Suspense fallback={<div className="mt-1.5 h-[120px] bg-card/60" />}>
           <Requests />
         </Suspense>
@@ -36,12 +35,12 @@ async function Requests() {
   const requests = await getMyRequests();
   if (requests === null) {
     return (
-      <Link href="/login?next=/orders" className="mt-1.5 flex items-center justify-between bg-card p-3 text-[13px] font-semibold text-card-heading">
+      <Link href="/login?next=/orders" className="mt-5 flex items-center justify-between bg-card p-3 text-[13px] font-semibold text-card-heading">
         Sign in to see your requests and quotes <span aria-hidden="true">›</span>
       </Link>
     );
   }
-  return <MyRequests requests={requests} />;
+  return <MyRequests requests={requests} maxOpen={MAX_CHATS} />;
 }
 
 // your open deal chats, from Supabase
