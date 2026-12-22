@@ -5,10 +5,16 @@ import { useCallback, useEffect, useState } from "react";
 import { useSignInFirst } from "@/lib/sign-in-first";
 import { createClient } from "@/lib/supabase/client";
 
+const LOOKS = {
+  button: "flex h-9 items-center justify-center gap-2 border border-line px-4 text-[12px] font-semibold text-heading",
+  bar: "grid size-9 place-items-center text-[16px] text-heading", // the item page's top bar
+  card: "absolute right-0 top-0 z-20 grid size-8 place-items-center text-[14px] text-surface-text", // on a list card
+};
+
 // Saves to your wishlist. Signed out: sign in first, then it's added when
-// you come back.
-export function WishlistButton({ itemId, saved: initial }: { itemId: string; saved: boolean }) {
-  const back = useSearchParams().get("wish") === "1"; // back from sign in: finish adding it
+// you come back (to the item's page). `look`: a full button, or just the heart.
+export function WishlistButton({ itemId, saved: initial, look = "button" }: { itemId: string; saved: boolean; look?: keyof typeof LOOKS }) {
+  const back = useSearchParams().get("wish") === "1" && look !== "card"; // back from sign in: finish adding it
   const [saved, setSaved] = useState(initial || back);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -47,19 +53,20 @@ export function WishlistButton({ itemId, saved: initial }: { itemId: string; sav
         aria-pressed={saved}
         disabled={busy}
         onClick={async () => {
-          if (!(await signInFirst(`${pathname}?wish=1`))) return;
+          if (!(await signInFirst(`/p/${itemId}?wish=1`))) return;
           setBusy(true);
           setSaved(!saved);
           await save(!saved);
           setBusy(false);
         }}
-        className="flex h-11 items-center justify-center gap-2 border border-line px-4 text-[13px] font-semibold text-heading"
+        aria-label={look === "button" ? undefined : saved ? "On your wishlist" : "Add to wishlist"}
+        className={LOOKS[look]}
       >
         <span aria-hidden="true">{saved ? "♥" : "♡"}</span>
-        {saved ? "On your wishlist" : "Add to wishlist"}
+        {look === "button" && (saved ? "On your wishlist" : "Add to wishlist")}
       </button>
       {failed && (
-        <p role="alert" className="text-[12px] text-down">
+        <p role="alert" className={look === "button" ? "text-[11px] text-down" : "sr-only"}>
           Couldn&apos;t save. Try again.
         </p>
       )}

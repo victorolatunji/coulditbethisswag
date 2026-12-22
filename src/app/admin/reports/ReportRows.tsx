@@ -19,10 +19,10 @@ export function ReportRows({ reports, empty = "No reports." }: { reports: AdminR
         <li key={r.id}>
           <Link href={`/admin/reports/${r.id}`} className={`block bg-card p-3.5 text-card-text ${r.status !== "open" ? "opacity-70" : ""}`}>
             <div className="flex items-start justify-between gap-3">
-              <b className="min-w-0 truncate text-[14px]">{KIND[r.kind] ?? r.kind}</b>
+              <b className="min-w-0 truncate text-[13px]">{KIND[r.kind] ?? r.kind}</b>
               <Badge strong={r.status === "open"}>{OUTCOME[r.status]}</Badge>
             </div>
-            <p className="truncate pt-1 text-[11.5px] text-card-muted">
+            <p className="truncate pt-1 text-[11px] text-card-muted">
               {r.title} · {r.client} → {r.shopper} · {day(r.at)}
             </p>
           </Link>

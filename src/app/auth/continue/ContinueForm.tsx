@@ -27,12 +27,12 @@ export function ContinueForm() {
       <div className="flex justify-center pb-6">
         <WordmarkHorizontal width={220} />
       </div>
-      <h1 className="font-display text-[22px] text-heading">{copy.title}</h1>
-      <p className="mt-1 text-[13px] text-text">One more tap to finish.</p>
+      <h1 className="font-display text-[17px] text-heading">{copy.title}</h1>
+      <p className="mt-1 text-[12px] text-text">One more tap to finish.</p>
       <input type="hidden" name="token_hash" value={params.get("token_hash") ?? ""} />
       <input type="hidden" name="type" value={type} />
       <input type="hidden" name="next" value={params.get("next") ?? ""} />
-      <button type="submit" disabled={busy} className="mt-5 h-10 w-full bg-accent text-[13px] font-semibold text-accent-text">
+      <button type="submit" disabled={busy} className="mt-5 h-9 w-full bg-accent text-[12px] font-semibold text-accent-text">
         {busy ? "One moment…" : copy.button}
       </button>
     </form>

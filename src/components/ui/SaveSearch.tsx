@@ -26,7 +26,7 @@ export function SaveSearch({ query, className = "" }: { query: string; className
       type="button"
       onClick={save}
       disabled={state === "busy" || state === "saved"}
-      className={`text-[11.5px] font-semibold text-heading underline underline-offset-2 disabled:no-underline ${className}`}
+      className={`text-[11px] font-semibold text-heading underline underline-offset-2 disabled:no-underline ${className}`}
     >
       {state === "saved" ? "Search saved ✓" : state === "failed" ? "Couldn't save. Try again" : "Save search"}
     </button>

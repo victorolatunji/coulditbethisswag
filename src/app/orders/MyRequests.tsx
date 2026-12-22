@@ -6,6 +6,7 @@ import { useState } from "react";
 import { END_LABELS, initials, timeLeft } from "@/lib/chats";
 import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
+import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { CLIENT_RULES, RulesBox } from "@/components/ui/RulesBox";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 
@@ -33,8 +34,8 @@ function badge(r: MyRequest, asRequest: boolean) {
   return "Cancelled";
 }
 
-const outline = "border border-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-heading disabled:opacity-60";
-const solid = "bg-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-accent-text disabled:opacity-60";
+const outline = "border border-card-accent px-3 py-2 text-[12px] font-semibold text-card-heading disabled:opacity-60";
+const solid = "bg-card-accent px-3 py-2 text-[12px] font-semibold text-card-accent-text disabled:opacity-60";
 
 // Two tabs: Requests (with the quotes to compare and accept) and Orders.
 export function MyRequests({ requests }: { requests: MyRequest[] }) {
@@ -50,7 +51,7 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
   const asRequest = tab === "requests";
 
   const empty = (text: string) => (
-    <p className="mt-2 bg-card p-4 text-[12.5px] text-card-muted">
+    <p className="mt-2 bg-card p-4 text-[12px] text-card-muted">
       {text}{" "}
       <Link href="/request" className="font-semibold text-card-heading underline underline-offset-2">
         Request a piece
@@ -75,7 +76,7 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
             type="button"
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
-            className={`h-10 text-[12.5px] font-semibold ${tab === id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`h-9 text-[12px] font-semibold ${tab === id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {label}
           </button>
@@ -84,13 +85,13 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
 
       {tab === "requests" ? (
         <>
-          <h2 className="mt-4 text-[11px] font-medium uppercase text-text">Active</h2>
+          <h2 className="mt-4 text-[10px] font-medium uppercase text-text">Active</h2>
           {active.length ? <ul className="mt-1.5 space-y-2.5">{active.map(card)}</ul> : empty("No active requests.")}
           <Past label="History" items={doneRequests} render={card} />
         </>
       ) : (
         <>
-          <h2 className="mt-4 text-[11px] font-medium uppercase text-text">In progress</h2>
+          <h2 className="mt-4 text-[10px] font-medium uppercase text-text">In progress</h2>
           {live.length ? <ul className="mt-1.5 space-y-2.5">{live.map(card)}</ul> : empty("Nothing in progress.")}
           <Past label="History" items={pastOrders} render={card} />
         </>
@@ -106,14 +107,14 @@ function Past({ label, items, render }: { label: string; items: MyRequest[]; ren
   if (!items.length) return null;
   return (
     <details className="group mt-4">
-      <summary className="flex cursor-pointer list-none items-center justify-between border border-line px-3 py-2.5 text-[12.5px] font-semibold text-heading">
+      <summary className="flex cursor-pointer list-none items-center justify-between border border-line px-3 py-2.5 text-[12px] font-semibold text-heading">
         {label} ({items.length})
-        <span className="text-[11px] font-normal text-text group-open:hidden">Show</span>
-        <span className="hidden text-[11px] font-normal text-text group-open:inline">Hide</span>
+        <span className="text-[10px] font-normal text-text group-open:hidden">Show</span>
+        <span className="hidden text-[10px] font-normal text-text group-open:inline">Hide</span>
       </summary>
       <ul className="mt-2 space-y-2 opacity-80">{(showAll ? items : items.slice(0, PAST_SHOWN)).map(render)}</ul>
       {!showAll && items.length > PAST_SHOWN && (
-        <button type="button" onClick={() => setShowAll(true)} className="mt-2 h-10 w-full border border-line text-[12.5px] font-semibold text-heading">
+        <button type="button" onClick={() => setShowAll(true)} className="mt-2 h-9 w-full border border-line text-[12px] font-semibold text-heading">
           Show {items.length - PAST_SHOWN} more
         </button>
       )}
@@ -145,26 +146,25 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
       <div className="flex items-start justify-between gap-3 px-4 pt-3.5">
         {r.photo && (
           // started from an item: show its picture
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={r.photo} alt="" className="size-14 flex-none bg-plate object-cover" />
+          <ItemPhoto src={r.photo} className="size-12 flex-none p-1" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] font-semibold leading-tight">{r.title}</p>
-          <p className="pt-0.5 text-[11.5px] text-card-muted">
+          <p className="text-[13px] font-semibold leading-tight">{r.title}</p>
+          <p className="pt-0.5 text-[11px] text-card-muted">
             {r.details ? `${r.details} · ` : ""}Requested {new Date(r.createdAt).toLocaleDateString()}
           </p>
           {asRequest
-            ? live && <p className="pt-0.5 text-[11.5px] text-card-muted">Sent to {r.toShopper ?? "any shopper"}</p>
-            : r.acceptedFrom && <p className="pt-0.5 text-[11.5px] text-card-muted">Accepted {r.acceptedFrom}&apos;s quote</p>}
+            ? live && <p className="pt-0.5 text-[11px] text-card-muted">Sent to {r.toShopper ?? "any shopper"}</p>
+            : r.acceptedFrom && <p className="pt-0.5 text-[11px] text-card-muted">Accepted {r.acceptedFrom}&apos;s quote</p>}
         </div>
         <span
-          className={`flex-none px-2 py-0.5 text-[10.5px] font-bold uppercase ${live ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
+          className={`flex-none px-2 py-0.5 text-[10px] font-bold uppercase ${live ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
         >
           {badge(r, asRequest)}
         </span>
       </div>
       {!asRequest && r.deal && r.deal.status !== "active" && (
-        <p className="px-4 pt-1.5 text-[11.5px] text-card-muted">
+        <p className="px-4 pt-1.5 text-[11px] text-card-muted">
           {r.deal.status === "completed" ? "Finished" : `Ended: ${(r.deal.endReason && END_LABELS[r.deal.endReason]) || r.deal.status}`}
           {r.deal.endedAt ? ` · ${new Date(r.deal.endedAt).toLocaleDateString()}` : ""}
         </p>
@@ -179,7 +179,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
         </ul>
       )}
       {open && r.quotes.length === 0 && (
-        <p className="px-4 pt-2.5 text-[12px] text-card-muted">No quotes yet.</p>
+        <p className="px-4 pt-2.5 text-[11px] text-card-muted">No quotes yet.</p>
       )}
 
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">
@@ -196,7 +196,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
         {open &&
           (confirm ? (
             <>
-              <span className="text-[12px] text-card-muted">Cancel this request? Waiting quotes will be declined.</span>
+              <span className="text-[11px] text-card-muted">Cancel this request? Waiting quotes will be declined.</span>
               <button type="button" onClick={cancel} disabled={busy} className={solid}>
                 {busy ? "Cancelling…" : "Yes, cancel"}
               </button>
@@ -211,7 +211,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
           ))}
       </div>
       {error && (
-        <p role="alert" className="px-4 pb-3 text-[12px] text-card-down">
+        <p role="alert" className="px-4 pb-3 text-[11px] text-card-down">
           {error}
         </p>
       )}
@@ -226,15 +226,15 @@ function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: b
   if (q.status === "withdrawn") {
     return (
       <li className="flex items-center justify-between gap-2 border border-line px-3 py-2.5 opacity-60">
-        <span className="min-w-0 truncate text-[12.5px] font-semibold">{s?.name ?? "Shopper"}</span>
-        <span className="flex-none text-[11px] text-card-muted">Withdrawn by the shopper</span>
+        <span className="min-w-0 truncate text-[12px] font-semibold">{s?.name ?? "Shopper"}</span>
+        <span className="flex-none text-[10px] text-card-muted">Withdrawn by the shopper</span>
       </li>
     );
   }
   return (
     <li className={`border border-line p-3 ${expired ? "opacity-60" : ""}`}>
       <div className="flex items-center gap-2.5">
-        <span className="grid size-[30px] flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[10.5px] font-bold text-card-accent-text">
+        <span className="grid size-[30px] flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[10px] font-bold text-card-accent-text">
           {s?.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={s.photo} alt="" className="size-full object-cover" />
@@ -244,29 +244,29 @@ function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: b
         </span>
         <span className="min-w-0 flex-1">
           {s ? (
-            <Link href={`/shoppers/${s.handle}`} className="flex items-center gap-1.5 truncate text-[13px] font-semibold text-card-heading">
+            <Link href={`/shoppers/${s.handle}`} className="flex items-center gap-1.5 truncate text-[12px] font-semibold text-card-heading">
               <span className="truncate">{s.name}</span> {s.vetted ? <VettedBadge icon /> : <NewBadge />}
             </Link>
           ) : (
-            <b className="block text-[13px]">Shopper</b>
+            <b className="block text-[12px]">Shopper</b>
           )}
-          <small className="block truncate text-[11px] text-card-muted">
+          <small className="block truncate text-[10px] text-card-muted">
             {s ? `${s.city} · ${s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · ${s.finds} finds` : ""}
           </small>
         </span>
         <span className="flex-none text-right">
-          <b className="block text-[15px] text-card-heading">{q.totalLabel}</b>
+          <b className="block text-[14px] text-card-heading">{q.totalLabel}</b>
           {(cheapest || q.updated) && (
             <small className="block text-[10px] font-bold uppercase text-card-muted">{[q.updated && "Updated", cheapest && "Lowest"].filter(Boolean).join(" · ")}</small>
           )}
         </span>
       </div>
-      <p className="pt-2 text-[11.5px] text-card-muted">
+      <p className="pt-2 text-[11px] text-card-muted">
         Item {q.itemPrice.toFixed(2)} · Fee {q.fee.toFixed(2)} · Shipping {q.shipping.toFixed(2)} {q.currency}
       </p>
-      {q.note && <p className="pt-1 text-[12px]">&ldquo;{q.note}&rdquo;</p>}
+      {q.note && <p className="pt-1 text-[11px]">&ldquo;{q.note}&rdquo;</p>}
       <div className="flex items-center justify-between gap-2 pt-2.5">
-        <span suppressHydrationWarning className="text-[11px] text-card-muted">{expired ? "Expired. The shopper can renew it." : `Open for ${timeLeft(q.expiresAt, 0)}`}</span>
+        <span suppressHydrationWarning className="text-[10px] text-card-muted">{expired ? "Expired. The shopper can renew it." : `Open for ${timeLeft(q.expiresAt, 0)}`}</span>
         {!expired && (
           <button type="button" onClick={onAccept} className={solid}>
             Accept quote
@@ -299,20 +299,20 @@ function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quo
   return (
     <div role="dialog" aria-modal="true" aria-label="Accept quote" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
       <div className="w-full max-w-[400px] bg-card p-5 text-card-text">
-        <h2 className="text-[16px] font-semibold text-card-heading">Accept {quote.shopper?.name ?? "this"}&apos;s quote</h2>
-        <p className="pt-1 text-[12.5px] text-card-muted">
+        <h2 className="text-[14px] font-semibold text-card-heading">Accept {quote.shopper?.name ?? "this"}&apos;s quote</h2>
+        <p className="pt-1 text-[12px] text-card-muted">
           {request.title} · <b className="text-card-heading">{quote.totalLabel}</b>
         </p>
         <div className="mt-3">
           <RulesBox title="Deal rules" rules={CLIENT_RULES} agreed={agreed} onAgree={setAgreed} />
         </div>
         {others > 0 && (
-          <p className="pt-2 text-[11.5px] text-card-muted">
+          <p className="pt-2 text-[11px] text-card-muted">
             Your other {others === 1 ? "quote" : `${others} quotes`} on this request will be declined.
           </p>
         )}
         {error && (
-          <p role="alert" className="pt-2 text-[12px] text-card-down">
+          <p role="alert" className="pt-2 text-[11px] text-card-down">
             {error}
           </p>
         )}

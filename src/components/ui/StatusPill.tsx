@@ -7,6 +7,8 @@ const LABELS: Record<ItemStatus, string> = {
   resale: "Resale",
 };
 
+export const statusLabel = (status: ItemStatus) => LABELS[status];
+
 const STYLES: Record<ItemStatus, string> = {
   // white pill, cobalt text and outline
   sourceable: "bg-white text-cobalt shadow-[inset_0_0_0_1.5px_var(--cobalt)]",
@@ -19,7 +21,7 @@ const STYLES: Record<ItemStatus, string> = {
 export function StatusPill({ status, className = "" }: { status: ItemStatus; className?: string }) {
   return (
     <span
-      className={`inline-flex h-[22px] items-center px-2.5 text-[11px] font-bold ${STYLES[status]} ${className}`}
+      className={`inline-flex h-[18px] items-center px-1.5 text-[10px] font-bold ${STYLES[status]} ${className}`}
     >
       {LABELS[status]}
     </span>

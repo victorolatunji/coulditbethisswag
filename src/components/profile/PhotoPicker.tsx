@@ -61,7 +61,7 @@ export function PhotoPicker({
 
   return (
     <div className="flex items-center gap-4">
-      <span className="grid size-[72px] flex-none place-items-center overflow-hidden rounded-full bg-white text-[20px] font-bold text-cobalt">
+      <span className="grid size-14 flex-none place-items-center overflow-hidden rounded-full bg-white text-[16px] font-bold text-cobalt">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="" className="size-full object-cover" />
@@ -70,7 +70,7 @@ export function PhotoPicker({
         )}
       </span>
       <div className="min-w-0">
-        <label className="inline-flex h-9 cursor-pointer items-center border border-heading px-3 text-[12.5px] font-semibold text-heading">
+        <label className="inline-flex h-8 cursor-pointer items-center border border-heading px-3 text-[12px] font-semibold text-heading">
           <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} />
           {busy ? "Uploading…" : preview ? "Change photo" : "Add photo"}
         </label>
@@ -81,13 +81,13 @@ export function PhotoPicker({
               setPreview(null);
               onChange(null);
             }}
-            className="ml-2 h-9 px-2 text-[12px] text-text underline underline-offset-2"
+            className="ml-2 h-8 px-2 text-[11px] text-text underline underline-offset-2"
           >
             Remove
           </button>
         )}
         {error && (
-          <p role="alert" className="pt-1 text-[11.5px] text-down">
+          <p role="alert" className="pt-1 text-[11px] text-down">
             {error}
           </p>
         )}

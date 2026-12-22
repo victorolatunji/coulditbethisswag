@@ -129,7 +129,7 @@ export function CityField({
                   pick(place);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`cursor-pointer px-3 py-2.5 text-[13px] ${i === active ? "bg-white text-cobalt" : "text-white"}`}
+                className={`cursor-pointer px-3 py-2.5 text-[12px] ${i === active ? "bg-white text-cobalt" : "text-white"}`}
               >
                 {place.other ? <>Other: use “{place.label}”</> : place.label}
               </li>
@@ -146,7 +146,7 @@ export function CityField({
           className="mt-2 h-40 w-full border border-line"
         />
       )}
-      <p className="pt-1.5 text-[11.5px] text-text/80">
+      <p className="pt-1.5 text-[11px] text-text/80">
         Full address comes later, at checkout.
       </p>
     </div>

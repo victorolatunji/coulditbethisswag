@@ -32,8 +32,8 @@ const MAX_PHOTO_MB = 10;
 
 // a clearly-a-button outline button, full width, in its own padded strip
 const outline =
-  "h-9 w-full border border-card-accent text-[12.5px] font-semibold text-card-heading disabled:opacity-60";
-const line = "border-t border-card-muted/15 px-3 py-2 text-[12px]";
+  "h-8 w-full border border-card-accent text-[12px] font-semibold text-card-heading disabled:opacity-60";
+const line = "border-t border-card-muted/15 px-3 py-2 text-[11px]";
 
 // Everything about ending a deal early or reporting a problem, under the
 // pinned deal. Which options show depends on who you are and the stage;
@@ -128,7 +128,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
       {waiting && !isClient && (
         <div className={line}>
           <p className="font-semibold">The client asked to cancel.</p>
-          <p className="text-[11px] text-card-muted">
+          <p className="text-[10px] text-card-muted">
             The deal is paused until you answer. Answer within {left}, or it cancels automatically with a full refund.
           </p>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
@@ -140,7 +140,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
                   supabase.rpc("answer_cancel", { p_deal: chat.id, p_accept: true }),
                 )
               }
-              className="h-8 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60"
+              className="h-7 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60"
             >
               Agree
             </button>
@@ -148,7 +148,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
               type="button"
               disabled={busy}
               onClick={() => setSheet(decline)}
-              className="h-8 border border-card-accent text-[12px] font-semibold text-card-heading disabled:opacity-60"
+              className="h-7 border border-card-accent text-[11px] font-semibold text-card-heading disabled:opacity-60"
             >
               Decline
             </button>
@@ -169,7 +169,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
                 supabase.rpc("withdraw_cancel", { p_deal: chat.id }),
               )
             }
-            className="mt-1.5 h-8 border border-card-accent px-3 text-[12px] font-semibold text-card-heading disabled:opacity-60"
+            className="mt-1.5 h-7 border border-card-accent px-3 text-[11px] font-semibold text-card-heading disabled:opacity-60"
           >
             Withdraw request
           </button>
@@ -269,7 +269,7 @@ function ReportBox({ chat }: { chat: DealChat }) {
       {urls.length > 0 && (
         <div className="mt-1.5 flex gap-1.5">
           {urls.map((u) => (
-            <a key={u} href={u} target="_blank" rel="noreferrer" className="size-12 flex-none overflow-hidden bg-card-muted/15">
+            <a key={u} href={u} target="_blank" rel="noreferrer" className="size-10 flex-none overflow-hidden bg-card-muted/15">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={u} alt="Report photo" className="size-full object-cover" />
             </a>
@@ -358,15 +358,15 @@ function ReasonSheet({
         className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-4 text-card-text"
         style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
       >
-        <h2 className="text-[15px] font-semibold text-card-heading">{sheet.title}</h2>
-        <p className="mt-1 text-[12.5px] text-card-muted">{sheet.intro}</p>
+        <h2 className="text-[14px] font-semibold text-card-heading">{sheet.title}</h2>
+        <p className="mt-1 text-[12px] text-card-muted">{sheet.intro}</p>
 
         <fieldset className="mt-3 space-y-1.5">
-          <legend className="pb-1 text-[10.5px] font-medium uppercase text-card-muted">Reason</legend>
+          <legend className="pb-1 text-[10px] font-medium uppercase text-card-muted">Reason</legend>
           {sheet.choices.map((c) => (
             <label
               key={c.id}
-              className={`flex cursor-pointer items-center gap-2.5 border px-3 py-2 text-[13px] ${reason === c.id ? "border-card-accent" : "border-card-muted/25"}`}
+              className={`flex cursor-pointer items-center gap-2.5 border px-3 py-2 text-[12px] ${reason === c.id ? "border-card-accent" : "border-card-muted/25"}`}
             >
               <input
                 type="radio"
@@ -382,7 +382,7 @@ function ReasonSheet({
         </fieldset>
 
         {/* exactly what this choice means */}
-        {picked?.outcome && <p className="mt-2 bg-surface px-3 py-2 text-[12px] font-medium text-surface-text">{picked.outcome}</p>}
+        {picked?.outcome && <p className="mt-2 bg-surface px-3 py-2 text-[11px] font-medium text-surface-text">{picked.outcome}</p>}
 
         {sheet.note && (
           <textarea
@@ -391,18 +391,18 @@ function ReasonSheet({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={sheet.note.placeholder}
-            className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[16px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[13px]"
+            className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[16px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]"
           />
         )}
 
         {sheet.photos && (
           <div className="mt-2">
-            <p className="text-[10.5px] font-medium uppercase text-card-muted">
+            <p className="text-[10px] font-medium uppercase text-card-muted">
               Photos ({files.length}/{MAX_PHOTOS})
             </p>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {files.map((f, i) => (
-                <div key={f.url} className="relative size-14 overflow-hidden bg-card-muted/15">
+                <div key={f.url} className="relative size-12 overflow-hidden bg-card-muted/15">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={f.url} alt="" className="size-full object-cover" />
                   <button
@@ -412,14 +412,14 @@ function ReasonSheet({
                       URL.revokeObjectURL(f.url);
                       setFiles(files.filter((_, j) => j !== i));
                     }}
-                    className="absolute right-0 top-0 grid size-5 place-items-center bg-black/70 text-[12px] text-white"
+                    className="absolute right-0 top-0 grid size-5 place-items-center bg-black/70 text-[11px] text-white"
                   >
                     ×
                   </button>
                 </div>
               ))}
               {files.length < MAX_PHOTOS && (
-                <label className="grid size-14 cursor-pointer place-items-center border border-dashed border-card-muted/40 text-[20px] text-card-muted">
+                <label className="grid size-12 cursor-pointer place-items-center border border-dashed border-card-muted/40 text-[16px] text-card-muted">
                   +
                   <input
                     type="file"
@@ -435,21 +435,21 @@ function ReasonSheet({
                 </label>
               )}
             </div>
-            <p className="pt-1 text-[11px] text-card-muted">Show the problem clearly: tags, stitching, damage, the box.</p>
+            <p className="pt-1 text-[10px] text-card-muted">Show the problem clearly: tags, stitching, damage, the box.</p>
           </div>
         )}
 
-        {error && <p className="mt-2 text-[12px] text-card-down">{error}</p>}
+        {error && <p className="mt-2 text-[11px] text-card-down">{error}</p>}
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={onClose} className="h-10 border border-card-accent text-[13px] font-semibold text-card-heading">
+          <button type="button" onClick={onClose} className="h-9 border border-card-accent text-[12px] font-semibold text-card-heading">
             Go back
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={confirm}
-            className="h-10 bg-card-accent text-[13px] font-semibold text-card-accent-text disabled:opacity-60"
+            className="h-9 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60"
           >
             {busy ? "One moment…" : sheet.confirm}
           </button>

@@ -16,8 +16,8 @@ export function WorldPicker({ value, onChange }: { value: string[]; onChange: (v
               onClick={() => onChange(on ? value.filter((x) => x !== w.id) : [...value, w.id])}
               className={
                 on
-                  ? "h-8 bg-accent px-3 text-[12px] font-bold text-accent-text"
-                  : "h-8 border border-line px-3 text-[12px] font-medium text-text hover:text-heading"
+                  ? "h-7 bg-accent px-3 text-[11px] font-bold text-accent-text"
+                  : "h-7 border border-line px-3 text-[11px] font-medium text-text hover:text-heading"
               }
             >
               {w.label}

@@ -8,7 +8,7 @@ export function LoadingState({ label = "Finding it…" }: { label?: string }) {
         <span className="swag-pulse text-icy">
           <QuestionMark size={44} />
         </span>
-        <p className="text-[13px] text-text">{label}</p>
+        <p className="text-[12px] text-text">{label}</p>
       </div>
     </div>
   );

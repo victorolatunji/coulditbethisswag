@@ -47,31 +47,31 @@ export function ResetPasswordForm() {
       <div className="flex justify-center pb-6">
         <WordmarkHorizontal width={220} />
       </div>
-      <h1 className="font-display text-[22px] text-heading">Choose a new password</h1>
+      <h1 className="font-display text-[17px] text-heading">Choose a new password</h1>
       <form onSubmit={submit} noValidate className="mt-4 space-y-3">
         <div>
-          <label htmlFor="new-password" className="text-[11px] font-medium uppercase text-text">
+          <label htmlFor="new-password" className="text-[10px] font-medium uppercase text-text">
             New password
           </label>
           <PasswordInput id="new-password" inputRef={firstRef} value={password} onChange={setPassword} autoComplete="new-password" />
-          <p className="pt-1 text-[11px] text-text/70">At least {MIN_PASSWORD} characters.</p>
+          <p className="pt-1 text-[10px] text-text/70">At least {MIN_PASSWORD} characters.</p>
         </div>
         <div>
-          <label htmlFor="new-password-again" className="text-[11px] font-medium uppercase text-text">
+          <label htmlFor="new-password-again" className="text-[10px] font-medium uppercase text-text">
             Type it again
           </label>
           <PasswordInput id="new-password-again" value={again} onChange={setAgain} autoComplete="new-password" />
         </div>
         {error && (
-          <p role="alert" className="text-[12px] text-down">
+          <p role="alert" className="text-[11px] text-down">
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy} className="h-10 w-full bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "One moment…" : "Save new password"}
         </button>
       </form>
-      <p className="mt-5 text-center text-[12.5px] text-text">
+      <p className="mt-5 text-center text-[12px] text-text">
         <Link href="/login" className="font-semibold text-heading underline underline-offset-2">
           Back to sign in
         </Link>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { getAdminItems } from "@/lib/admin";
 import type { ItemState } from "@/lib/items";
 import { WORLDS } from "@/lib/catalog";
@@ -31,7 +32,7 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
     <>
       <div className="flex items-center justify-between gap-3">
         <Title>Items</Title>
-        <Link href="/admin/items/new" className="inline-flex h-9 flex-none items-center bg-accent px-4 text-[13px] font-semibold text-accent-text">
+        <Link href="/admin/items/new" className="inline-flex h-8 flex-none items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
           Add item
         </Link>
       </div>
@@ -41,7 +42,7 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
             key={t.id}
             href={`/admin/items?tab=${t.id}`}
             aria-current={t.id === tab.id ? "page" : undefined}
-            className={`flex h-9 items-center justify-center text-[12.5px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`flex h-8 items-center justify-center text-[12px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {t.label} ({items.filter((i) => i.state === t.id).length})
           </Link>
@@ -59,17 +60,16 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
               {rows.map((i) => (
                 <li key={i.id}>
                   <Link href={`/admin/items/${i.id}`} className="flex items-center gap-3 bg-card p-2.5 text-card-text">
-                    <span className="grid size-14 flex-none place-items-center overflow-hidden bg-plate text-center text-[10px] text-surface-muted">
+                    <span className="grid size-12 flex-none place-items-center overflow-hidden bg-plate text-center text-[10px] text-surface-muted">
                       {i.photos[0] ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={i.photos[0]} alt="" className="size-full object-cover" />
+                        <ItemPhoto src={i.photos[0]} className="size-12 p-1" />
                       ) : (
                         "No photo"
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <b className="block truncate text-[14px]">{i.name}</b>
-                      <small className="block truncate pt-0.5 text-[11.5px] text-card-muted">
+                      <b className="block truncate text-[13px]">{i.name}</b>
+                      <small className="block truncate pt-0.5 text-[11px] text-card-muted">
                         {i.brand} · {WORLDS.find((w) => w.id === i.world)?.label ?? i.world}
                       </small>
                     </span>

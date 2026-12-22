@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { QuestionMark } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductRail } from "@/components/ui/ProductCard";
 import { ShopperCard } from "@/components/ui/ShopperCard";
-import { StatusPill, type ItemStatus } from "@/components/ui/StatusPill";
+import type { ItemStatus } from "@/components/ui/StatusPill";
 import { WORLDS } from "@/lib/catalog";
 import { getItem, getItems, getMyWishlist } from "@/lib/items-server";
 import { getShoppers } from "@/lib/requests";
+import { ItemBar } from "./ItemBar";
 import { Photos } from "./Photos";
+import { PickBar } from "./PickBar";
 import { WishlistButton } from "./WishlistButton";
 
 // What each status means for the client. Still no prices: the quote has them.
@@ -61,11 +62,23 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
   const shoppers = allShoppers.filter((s) => s.worlds.includes(item.world)).slice(0, 8);
   const more = items.filter((i) => i.id !== item.id && i.world === item.world).slice(0, 4);
   const onWishlist = wishlist.some((w) => w.id === item.id);
+  const find = (q: string) => `/search?q=${encodeURIComponent(q)}`;
+  const facts: [label: string, value: string | undefined, href?: string][] = [
+    ["First released", item.released ? String(item.released) : ""],
+    ["Brand", item.brand, find(item.brand)],
+    ["Model", item.model, find(item.model)],
+    ["Designer", item.designer, find(item.designer)],
+    ["Colour", item.colour],
+    ["World", world?.label, world && `/worlds/${world.id}`],
+    ["Status", note.title],
+  ];
 
   return (
     <>
-      {/* breadcrumb */}
-      <nav aria-label="Breadcrumb" className="px-4 pt-3 text-[11.5px] text-text md:pt-6">
+      <ItemBar key={item.id} itemId={item.id} name={`${item.brand} ${item.name}`} saved={onWishlist} />
+
+      {/* breadcrumb: web only, a phone has its back button */}
+      <nav aria-label="Breadcrumb" className="hidden px-4 pt-3 md:block text-[11px] text-text md:pt-6">
         <Link href="/search" className="hover:text-heading">
           Search
         </Link>
@@ -79,59 +92,46 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
         )}
       </nav>
 
-      <div className="md:grid md:grid-cols-[minmax(0,1fr)_380px] md:gap-8 md:pt-3 lg:grid-cols-[minmax(0,1fr)_420px]">
-        {/* photos: swipe through them */}
-        <div className="relative mx-4 mt-2 md:mt-0">
+      {/* phone: one white sheet, like a page in a lookbook. Web: on the cobalt. */}
+      <div className="bg-card pb-5 text-card-text md:grid md:grid-cols-[minmax(0,1fr)_340px] md:gap-8 md:bg-transparent md:pb-0 md:pt-3 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 md:mx-4">
           <Photos photos={item.photos} name={`${item.brand} ${item.name}`} />
-          <StatusPill status={item.status} className="absolute left-3 top-3" />
         </div>
 
-        {/* details */}
         <div className="px-4 pt-4 md:pt-0">
-          <p className="text-[12px] text-text">{item.brand}</p>
-          <h1 className="text-[20px] font-semibold leading-tight text-heading md:text-[24px]">{item.name}</h1>
-          {world && (
-            <Link href={`/worlds/${world.id}`} className="inline-block pt-1 text-[12px] text-text underline underline-offset-2 hover:text-heading">
-              {world.label}
-            </Link>
-          )}
-          {item.description && <p className="whitespace-pre-line pt-3 text-[13px] text-text">{item.description}</p>}
+          <p className="text-[11px] text-card-muted md:text-text">
+            {item.brand} · {note.title}
+          </p>
+          <h1 className="text-[14px] font-semibold leading-tight md:text-[17px] md:text-heading">{item.name}</h1>
+          {item.description && <p className="whitespace-pre-line pt-2.5 text-[12px] md:text-text">{item.description}</p>}
 
-          {item.sizes.length > 0 && (
-            <div className="mt-4">
-              <p className="text-[11px] font-medium uppercase text-text">Sizes you can request</p>
-              <ul className="flex flex-wrap gap-1.5 pt-2">
-                {item.sizes.map((s) => (
-                  <li key={s}>
-                    <Link
-                      href={`/request?item=${item.id}&size=${encodeURIComponent(s)}`}
-                      className="flex h-8 items-center border border-line px-3 text-[12px] font-medium text-heading hover:border-heading"
-                    >
-                      {s}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="mt-4 border border-line p-3">
-            <p className="text-[11px] font-medium uppercase text-text">Status</p>
-            <p className="text-[13.5px] font-semibold text-heading">{note.title}</p>
-            <p className="pt-0.5 text-[12.5px] text-text">{note.body}</p>
-          </div>
-
-          <div className="mt-4 grid gap-2">
-            <Link
-              href={`/request?item=${item.id}`}
-              className="flex h-11 items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text"
-            >
-              <QuestionMark size={16} /> Request this
-            </Link>
+          <PickBar key={item.id} item={{ id: item.id, brand: item.brand, world: item.world, sizes: item.sizes }} />
+          <div className="mt-2 hidden md:grid">
             <WishlistButton key={item.id} itemId={item.id} saved={onWishlist} />
           </div>
 
-          <ul className="mt-4 space-y-1 text-[12px] text-text">
+          <dl className="mt-4 text-[11px]">
+            {facts.map(
+              ([label, value, href]) =>
+                value && (
+                  <div key={label} className="flex items-baseline justify-between gap-4 py-1.5">
+                    <dt className="flex-none text-card-muted md:text-text">{label}</dt>
+                    <dd className="text-right font-semibold md:text-heading">
+                      {href ? (
+                        <Link href={href} className="underline underline-offset-[3px]">
+                          {value}
+                        </Link>
+                      ) : (
+                        value
+                      )}
+                    </dd>
+                  </div>
+                ),
+            )}
+          </dl>
+          <p className="text-right text-[10px] text-card-muted md:text-text">{note.body}</p>
+
+          <ul className="mt-3 space-y-0.5 border-t border-card-muted/20 pt-3 text-[11px] text-card-muted md:border-line md:text-text">
             <li>✓ Authenticated by your shopper before it ships</li>
             <li>✓ Price comes in your personal quote, no surprises</li>
             <li>✓ Tracked delivery worldwide</li>
@@ -142,7 +142,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
       {/* who can find it */}
       {shoppers.length > 0 && (
         <section className="pt-7">
-          <h2 className="font-display px-4 text-[16px] text-heading md:text-[18px]">Shoppers for this</h2>
+          <h2 className="font-display px-4 text-[14px] text-heading md:text-[16px]">Shoppers for this</h2>
           <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
             {shoppers.map((s) => (
               <ShopperCard key={s.handle} shopper={s} />
@@ -154,7 +154,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
       {/* more like this */}
       {more.length > 0 && (
         <section className="pt-7">
-          <h2 className="font-display px-4 text-[16px] text-heading md:text-[18px]">More in {world?.label}</h2>
+          <h2 className="font-display px-4 text-[14px] text-heading md:text-[16px]">More in {world?.label}</h2>
           <ProductRail items={more} />
         </section>
       )}

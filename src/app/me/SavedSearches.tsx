@@ -21,23 +21,23 @@ export function SavedSearches({ searches }: { searches: SavedSearch[] }) {
     router.refresh();
   }
 
-  if (!searches.length) return <p className="text-[12.5px] text-card-muted">No saved searches yet.</p>;
+  if (!searches.length) return <p className="text-[12px] text-card-muted">No saved searches yet.</p>;
   return (
     <>
       <ul>
         {searches.map((s) => (
           <li key={s.id} className="flex items-center">
-            <Link href={`/search?q=${encodeURIComponent(s.query)}`} className="min-w-0 flex-1 truncate py-1.5 text-[13px]">
+            <Link href={`/search?q=${encodeURIComponent(s.query)}`} className="min-w-0 flex-1 truncate py-1.5 text-[12px]">
               {s.query}
             </Link>
-            <button type="button" disabled={busy} onClick={() => remove(s.id)} aria-label={`Remove ${s.query}`} className="grid size-8 flex-none place-items-center text-[16px] text-card-muted">
+            <button type="button" disabled={busy} onClick={() => remove(s.id)} aria-label={`Remove ${s.query}`} className="grid size-8 flex-none place-items-center text-[14px] text-card-muted">
               ×
             </button>
           </li>
         ))}
       </ul>
       {error && (
-        <p role="alert" className="text-[12px] text-card-down">
+        <p role="alert" className="text-[11px] text-card-down">
           {error}
         </p>
       )}

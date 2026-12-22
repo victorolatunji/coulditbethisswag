@@ -24,7 +24,7 @@ export function AllowAlerts({ onCard, className = "" }: { onCard?: boolean; clas
         await refreshBadges();
         location.reload();
       }}
-      className={`flex h-11 w-full items-center justify-between border px-3.5 text-[13px] font-semibold ${onCard ? "border-card-muted/30 text-card-heading" : "border-line text-heading"} ${className}`}
+      className={`flex h-9 w-full items-center justify-between border px-3.5 text-[12px] font-semibold ${onCard ? "border-card-muted/30 text-card-heading" : "border-line text-heading"} ${className}`}
     >
       Turn on alerts <span aria-hidden="true">›</span>
     </button>

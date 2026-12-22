@@ -73,7 +73,7 @@ export function EditProfileForm(p: Props) {
         </label>
         <div>
           <p className={label}>Email</p>
-          <p className="pt-1 text-[13px] text-heading">{p.email}</p>
+          <p className="pt-1 text-[12px] text-heading">{p.email}</p>
         </div>
         <div>
           <p className={label}>City</p>
@@ -92,8 +92,8 @@ export function EditProfileForm(p: Props) {
       </div>
 
       <div className={section}>
-        <h2 className="text-[14px] font-semibold text-heading">My sizes</h2>
-        <p className="pt-0.5 text-[12px] text-text">Shoppers see these on your requests.</p>
+        <h2 className="text-[13px] font-semibold text-heading">My sizes</h2>
+        <p className="pt-0.5 text-[11px] text-text">Shoppers see these on your requests.</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {p.sizeFields.map((f) => (
             <label key={f.id} className={label}>
@@ -111,21 +111,21 @@ export function EditProfileForm(p: Props) {
       </div>
 
       <div className={section}>
-        <h2 className="text-[14px] font-semibold text-heading">Worlds I&apos;m into</h2>
-        <p className="pb-2 pt-0.5 text-[12px] text-text">We&apos;ll show you more from these.</p>
+        <h2 className="text-[13px] font-semibold text-heading">Worlds I&apos;m into</h2>
+        <p className="pb-2 pt-0.5 text-[11px] text-text">We&apos;ll show you more from these.</p>
         <WorldPicker value={worlds} onChange={setWorlds} />
       </div>
 
       {error && (
-        <p role="alert" className="text-[12px] text-down">
+        <p role="alert" className="text-[11px] text-down">
           {error}
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="h-11 flex-1 bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-9 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
-        <Link href="/me" className="grid h-11 place-items-center border border-heading px-5 text-[13px] font-semibold text-heading">
+        <Link href="/me" className="grid h-9 place-items-center border border-heading px-5 text-[12px] font-semibold text-heading">
           Cancel
         </Link>
       </div>

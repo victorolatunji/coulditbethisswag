@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-const small = "h-8 flex-1 text-[12px] font-semibold disabled:opacity-60";
+const small = "h-7 flex-1 text-[11px] font-semibold disabled:opacity-60";
 
 // An open flag: give the shopper a strike, or dismiss it.
 // An open appeal: remove the strike, or keep it.
@@ -38,7 +38,7 @@ export function FlagDecision({ id, appeal, canStrike }: { id: string; appeal: bo
         </button>
       </div>
       {error && (
-        <p role="alert" className="pt-1.5 text-[12px] text-card-down">
+        <p role="alert" className="pt-1.5 text-[11px] text-card-down">
           {error}
         </p>
       )}

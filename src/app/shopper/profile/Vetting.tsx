@@ -23,12 +23,12 @@ export function ApplyButton({ ready }: { ready: boolean }) {
         type="button"
         onClick={apply}
         disabled={!ready || busy}
-        className="mt-3 h-10 w-full bg-card-accent text-[13px] font-semibold text-card-accent-text disabled:opacity-40"
+        className="mt-3 h-9 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-40"
       >
         {busy ? "One moment…" : "Apply to be vetted"}
       </button>
       {error && (
-        <p role="alert" className="pt-1.5 text-[12px] text-card-down">
+        <p role="alert" className="pt-1.5 text-[11px] text-card-down">
           {error}
         </p>
       )}
@@ -53,7 +53,7 @@ export function AppealForm({ flagId }: { flagId: string }) {
   }
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-1.5 h-8 border border-card-accent px-3 text-[12px] font-semibold text-card-heading">
+      <button type="button" onClick={() => setOpen(true)} className="mt-1.5 h-7 border border-card-accent px-3 text-[11px] font-semibold text-card-heading">
         Appeal
       </button>
     );
@@ -66,18 +66,18 @@ export function AppealForm({ flagId }: { flagId: string }) {
         onChange={(e) => setText(e.target.value)}
         maxLength={500}
         placeholder="What happened?"
-        className="w-full border border-card-muted/30 bg-transparent px-2.5 py-2 text-[16px] text-card-text outline-none focus:border-card-accent md:text-[13px]"
+        className="w-full border border-card-muted/30 bg-transparent px-2.5 py-2 text-[16px] text-card-text outline-none focus:border-card-accent md:text-[12px]"
       />
       {error && (
-        <p role="alert" className="text-[12px] text-card-down">
+        <p role="alert" className="text-[11px] text-card-down">
           {error}
         </p>
       )}
       <div className="mt-1 flex gap-2">
-        <button type="button" onClick={send} disabled={busy} className="h-8 flex-1 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60">
+        <button type="button" onClick={send} disabled={busy} className="h-7 flex-1 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60">
           {busy ? "Sending…" : "Send appeal"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="h-8 border border-card-accent px-3 text-[12px] font-semibold text-card-heading">
+        <button type="button" onClick={() => setOpen(false)} className="h-7 border border-card-accent px-3 text-[11px] font-semibold text-card-heading">
           Cancel
         </button>
       </div>

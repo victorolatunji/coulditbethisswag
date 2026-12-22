@@ -47,8 +47,8 @@ export async function shopperGate(next: string): Promise<{ me: ShopperCard; noti
 export function Notice({ text, href, link }: { text: string; href: string; link: string }) {
   return (
     <div className="pt-7 md:mx-auto md:max-w-[400px]">
-      <p className="text-[14px] text-heading">{text}</p>
-      <Link href={href} className="mt-4 inline-flex h-10 items-center bg-accent px-4 text-[13px] font-semibold text-accent-text">
+      <p className="text-[13px] text-heading">{text}</p>
+      <Link href={href} className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
         {link}
       </Link>
     </div>
@@ -58,14 +58,14 @@ export function Notice({ text, href, link }: { text: string; href: string; link:
 export function PageTitle({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
     <>
-      <h1 className="font-display text-[22px] text-heading md:text-[26px]">{children}</h1>
-      {sub && <p className="pt-0.5 text-[12px] text-text">{sub}</p>}
+      <h1 className="font-display text-[17px] text-heading md:text-[20px]">{children}</h1>
+      {sub && <p className="pt-0.5 text-[11px] text-text">{sub}</p>}
     </>
   );
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="mt-3 bg-card p-4 text-[12.5px] text-card-muted">{text}</p>;
+  return <p className="mt-3 bg-card p-4 text-[12px] text-card-muted">{text}</p>;
 }
 
 export function RequestList({ requests, empty = "No open requests right now." }: { requests: OpenRequest[]; empty?: string }) {
@@ -76,11 +76,11 @@ export function RequestList({ requests, empty = "No open requests right now." }:
         <li key={r.id}>
           <Link href={`/shopper/requests/${r.id}`} className="block bg-card p-3.5 text-card-text">
             <div className="flex items-start justify-between gap-3">
-              <b className="text-[14px] leading-tight">{r.title}</b>
+              <b className="text-[13px] leading-tight">{r.title}</b>
               {r.toMe && <span className="flex-none bg-card-accent px-2 py-0.5 text-[10px] font-bold uppercase text-card-accent-text">For you</span>}
             </div>
-            <p className="pt-1 text-[11.5px] text-card-muted">{[r.world, r.details, r.shipTo && `to ${r.shipTo}`].filter(Boolean).join(" · ")}</p>
-            <span className="mt-2.5 inline-block border border-card-accent px-3 py-1.5 text-[12px] font-semibold text-card-heading">Send a quote</span>
+            <p className="pt-1 text-[11px] text-card-muted">{[r.world, r.details, r.shipTo && `to ${r.shipTo}`].filter(Boolean).join(" · ")}</p>
+            <span className="mt-2.5 inline-block border border-card-accent px-3 py-1.5 text-[11px] font-semibold text-card-heading">Send a quote</span>
           </Link>
         </li>
       ))}
@@ -96,12 +96,12 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
         <li key={q.id}>
           <Link href={q.dealId ? `/chats/${q.dealId}` : `/shopper/requests/${q.requestId}`} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
             <span className="min-w-0">
-              <b className="block truncate text-[14px]">{q.requestTitle}</b>
-              <small className="block text-[11.5px] text-card-muted">
+              <b className="block truncate text-[13px]">{q.requestTitle}</b>
+              <small className="block text-[11px] text-card-muted">
                 {q.totalLabel} · {q.status === "pending" ? `${timeLeft(q.expiresAt, 0)} left` : QUOTE_STATUS[q.status]}
               </small>
             </span>
-            <span className="flex-none border border-card-accent px-3 py-1.5 text-[12px] font-semibold text-card-heading">
+            <span className="flex-none border border-card-accent px-3 py-1.5 text-[11px] font-semibold text-card-heading">
               {q.status === "pending" ? "Open" : q.status === "expired" ? "Renew" : q.dealId ? "Deal chat" : "View"}
             </span>
           </Link>
@@ -118,7 +118,7 @@ export function DealList({ deals }: { deals: Deal[] }) {
       {deals.map((c) => (
         <li key={c.id}>
           <Link href={`/chats/${c.id}`} className={`flex items-center gap-3 bg-dock p-3 text-white ${c.status !== "active" ? "opacity-70" : ""}`}>
-            <span className="grid size-[38px] flex-none place-items-center overflow-hidden rounded-full bg-white text-[11px] font-bold text-cobalt">
+            <span className="grid size-[38px] flex-none place-items-center overflow-hidden rounded-full bg-white text-[10px] font-bold text-cobalt">
               {c.other.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={c.other.photo} alt="" className="size-full object-cover" />
@@ -127,8 +127,8 @@ export function DealList({ deals }: { deals: Deal[] }) {
               )}
             </span>
             <span className="min-w-0 flex-1">
-              <b className="block truncate text-[13px]">{c.title}</b>
-              <small className={`block truncate text-[11.5px] ${c.hold ? "font-semibold text-white" : "text-white/60"}`}>
+              <b className="block truncate text-[12px]">{c.title}</b>
+              <small className={`block truncate text-[11px] ${c.hold ? "font-semibold text-white" : "text-white/60"}`}>
                 {c.status !== "active" ? `${DEAL_END[c.status]} · with ${c.other.name}` : (c.hold ?? c.last?.body ?? `with ${c.other.name}`)}
               </small>
             </span>

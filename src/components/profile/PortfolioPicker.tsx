@@ -42,7 +42,7 @@ export function PortfolioPicker({ userId, value, onChange }: { userId: string; v
 
   return (
     <div>
-      <ul className="grid grid-cols-3 gap-1.5">
+      <ul className="grid grid-cols-4 gap-1.5">
         {value.map((p) => (
           <li key={p} className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -51,7 +51,7 @@ export function PortfolioPicker({ userId, value, onChange }: { userId: string; v
               type="button"
               onClick={() => onChange(value.filter((x) => x !== p))}
               aria-label="Remove photo"
-              className="absolute right-0 top-0 grid size-7 place-items-center bg-black/60 text-[15px] text-white"
+              className="absolute right-0 top-0 grid size-7 place-items-center bg-black/60 text-[14px] text-white"
             >
               ×
             </button>
@@ -59,18 +59,18 @@ export function PortfolioPicker({ userId, value, onChange }: { userId: string; v
         ))}
         {value.length < PORTFOLIO_MAX && (
           <li>
-            <label className="grid aspect-square w-full cursor-pointer place-items-center border border-dashed border-line text-[26px] font-light text-heading">
-              {busy ? <span className="text-[12px]">Uploading…</span> : "+"}
+            <label className="grid aspect-square w-full cursor-pointer place-items-center border border-dashed border-line text-[20px] font-light text-heading">
+              {busy ? <span className="text-[11px]">Uploading…</span> : "+"}
               <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(e) => add(e.target.files)} />
             </label>
           </li>
         )}
       </ul>
-      <p className="pt-1 text-[11px] text-text/70">
+      <p className="pt-1 text-[10px] text-text/70">
         {value.length}/{PORTFOLIO_MAX}
       </p>
       {error && (
-        <p role="alert" className="text-[12px] text-down">
+        <p role="alert" className="text-[11px] text-down">
           {error}
         </p>
       )}

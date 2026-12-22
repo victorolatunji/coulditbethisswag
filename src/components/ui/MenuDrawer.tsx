@@ -40,9 +40,9 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className={`grid size-9 flex-none place-items-center rounded-full text-heading hover:bg-white/10 ${className}`}
+        className={`grid size-8 flex-none place-items-center rounded-full text-heading hover:bg-white/10 ${className}`}
       >
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
           <path
             d="M3 6h14M3 10h14M3 14h9"
             stroke="currentColor"
@@ -67,12 +67,12 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
               style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
             >
               <div className="flex items-center justify-between px-5 pb-2 pt-4">
-                <span className="font-display text-[16px]">Menu</span>
+                <span className="font-display text-[14px]">Menu</span>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close menu"
-                  className="grid size-9 place-items-center rounded-full bg-white/10 text-[20px] leading-none"
+                  className="grid size-8 place-items-center rounded-full bg-white/10 text-[16px] leading-none"
                 >
                   ×
                 </button>
@@ -84,23 +84,23 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                     <Link
                       key={l.href}
                       href={l.href}
-                      className={`flex justify-between bg-white p-3 text-cobalt ${i === 2 ? "col-span-2 h-14 flex-row items-center" : "min-h-[88px] flex-col"}`}
+                      className={`flex justify-between bg-white p-3 text-cobalt ${i === 2 ? "col-span-2 h-12 flex-row items-center" : "min-h-[72px] flex-col"}`}
                     >
-                      <b className="text-[13.5px] leading-tight">{l.label}</b>
-                      <small className="text-[11px] text-cobalt/70">{l.blurb}</small>
+                      <b className="text-[12px] leading-tight">{l.label}</b>
+                      <small className="text-[10px] text-cobalt/70">{l.blurb}</small>
                     </Link>
                   ))}
                 </div>
 
                 {/* help */}
-                <p className="pb-1 pt-5 text-[11px] font-medium uppercase text-white/50">Help</p>
+                <p className="pb-1 pt-5 text-[10px] font-medium uppercase text-white/50">Help</p>
                 <ul className="border-t border-white/10">
                   {MENU_HELP.map((l) => (
                     <li key={l.href}>
                       <Link
                         href={l.href}
                         aria-current={pathname === l.href ? "page" : undefined}
-                        className="flex items-center justify-between border-b border-white/10 py-2.5 text-[13.5px] hover:text-white/70"
+                        className="flex items-center justify-between border-b border-white/10 py-2.5 text-[12px] hover:text-white/70"
                       >
                         {l.label}
                         <span aria-hidden="true" className="text-white/40">›</span>
@@ -110,7 +110,7 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                 </ul>
 
                 {/* follow us */}
-                <p className="pb-2 pt-5 text-[11px] font-medium uppercase text-white/50">Follow us</p>
+                <p className="pb-2 pt-5 text-[10px] font-medium uppercase text-white/50">Follow us</p>
                 <ul className="grid grid-cols-4 gap-2">
                   {SOCIALS.map((s) => (
                     <li key={s.label}>
@@ -119,19 +119,19 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${s.label} (opens in a new tab)`}
-                        className="flex h-12 items-center justify-center bg-white/10 hover:bg-white/15"
+                        className="flex h-10 items-center justify-center bg-white/10 hover:bg-white/15"
                       >
-                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">
                           <path d={s.icon} />
                         </svg>
                       </a>
                     </li>
                   ))}
                 </ul>
-                <p className="pt-2 text-[11px] text-white/45">@coulditbethis</p>
+                <p className="pt-2 text-[10px] text-white/45">@coulditbethis</p>
 
                 {/* the small print */}
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-5 text-[12px] text-white/55">
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-5 text-[11px] text-white/55">
                   {MENU_SMALL.map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} className="hover:text-white">

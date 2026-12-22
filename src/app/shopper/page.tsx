@@ -42,16 +42,16 @@ async function Home() {
         {tiles.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="block bg-card p-3 text-card-text">
-              <b className="block text-[22px] leading-none text-card-heading">{t.n}</b>
-              <small className="block pt-1 text-[11px] text-card-muted">{t.label}</small>
+              <b className="block text-[17px] leading-none text-card-heading">{t.n}</b>
+              <small className="block pt-1 text-[10px] text-card-muted">{t.label}</small>
             </Link>
           </li>
         ))}
       </ul>
-      <h2 className="mt-5 text-[11px] font-medium uppercase text-text">Newest requests</h2>
+      <h2 className="mt-5 text-[10px] font-medium uppercase text-text">Newest requests</h2>
       <RequestList requests={toQuote.slice(0, 3)} />
       {toQuote.length > 3 && (
-        <Link href="/shopper/requests" className="mt-2 block text-[12.5px] font-semibold text-heading underline underline-offset-2">
+        <Link href="/shopper/requests" className="mt-2 block text-[12px] font-semibold text-heading underline underline-offset-2">
           See all {toQuote.length} requests
         </Link>
       )}

@@ -56,7 +56,7 @@ export function SearchPanel({ open, inputRef, onClose }: Props) {
                 type="button"
                 onClick={close}
                 aria-label="Close search"
-                className="ml-auto grid size-9 place-items-center rounded-full bg-dock text-[20px] leading-none text-white"
+                className="ml-auto grid size-8 place-items-center rounded-full bg-dock text-[16px] leading-none text-white"
               >
                 ×
               </button>
@@ -70,7 +70,7 @@ export function SearchPanel({ open, inputRef, onClose }: Props) {
 
         {/* the search field, right on top of the keyboard */}
         <div className="border-t border-line bg-bg px-4 py-2.5">
-          <SearchField s={s} inputRef={inputRef} className="h-11 rounded-[14px] bg-dock" />
+          <SearchField s={s} inputRef={inputRef} className="h-9 rounded-[14px] bg-dock" />
         </div>
       </div>
     </div>

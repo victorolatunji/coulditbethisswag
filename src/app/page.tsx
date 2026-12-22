@@ -23,9 +23,9 @@ export default function Home() {
           </Suspense>
 
           {/* greeting */}
-          <p className="px-4 pt-3 text-[14px] font-medium text-heading md:pt-5">
+          <p className="px-4 pt-3 text-[13px] font-medium text-heading md:pt-5">
             Hey there
-            <span className="block text-[12px] font-normal text-text">Here is what is moving today.</span>
+            <span className="block text-[11px] font-normal text-text">Here is what is moving today.</span>
           </p>
 
           <Suspense>
@@ -35,8 +35,8 @@ export default function Home() {
           {/* On the radar: swipe rail on phone, grid from tablet up */}
           <section className="pt-4 md:pt-6">
             <div className="flex items-baseline justify-between px-4">
-              <h2 className="font-display text-[16px] text-heading md:text-[18px]">On the radar</h2>
-              <Link href="/search" className="text-[11.5px] opacity-75 hover:opacity-100">
+              <h2 className="font-display text-[14px] text-heading md:text-[16px]">On the radar</h2>
+              <Link href="/search" className="text-[11px] opacity-75 hover:opacity-100">
                 See all
               </Link>
             </div>
@@ -52,8 +52,8 @@ export default function Home() {
 
         {/* Heat Chart: under the page on phone, outlined side card on desktop */}
         <aside className="pt-5 md:mx-4 md:mt-1.5 md:self-start md:border md:border-line md:pb-4 md:pt-4">
-          <h2 className="px-4 font-display text-[16px] text-heading md:text-[18px]">Heat Chart</h2>
-          <Suspense fallback={<div className="h-10" />}>
+          <h2 className="px-4 font-display text-[14px] text-heading md:text-[16px]">Heat Chart</h2>
+          <Suspense fallback={<div className="h-9" />}>
             <Heat />
           </Suspense>
         </aside>
@@ -68,7 +68,7 @@ async function Worlds() {
   return (
     <nav aria-label="Worlds" className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pt-1.5 md:flex-wrap">
       {worldsFor(me?.worlds ?? []).map((w) => (
-        <Link key={w.id} href={`/worlds/${w.id}`} className="flex h-8 flex-none items-center border border-line px-3.5 text-[12px] font-medium text-text hover:text-heading">
+        <Link key={w.id} href={`/worlds/${w.id}`} className="flex h-7 flex-none items-center border border-line px-3 text-[11px] font-medium text-text hover:text-heading">
           {w.label}
         </Link>
       ))}
@@ -83,10 +83,10 @@ async function OpenRequest() {
   const quoted = r.quotes.some((q) => q.status === "pending");
   return (
     <Link href="/orders" className="mx-4 mt-3 flex items-center gap-2.5 bg-card p-2.5 text-card-text md:max-w-[460px]">
-      <ItemPhoto src={r.photo ?? undefined} className="size-10 flex-none" />
+      <ItemPhoto src={r.photo ?? undefined} className="size-9 flex-none p-0.5" />
       <span className="min-w-0">
-        <b className="block truncate text-[12.5px]">{r.title}</b>
-        <small className="text-[11px] text-card-muted">{quoted ? "Quote ready · tap to review" : "Waiting for quotes"}</small>
+        <b className="block truncate text-[12px]">{r.title}</b>
+        <small className="text-[10px] text-card-muted">{quoted ? "Quote ready · tap to review" : "Waiting for quotes"}</small>
       </span>
       <span className="ml-auto font-bold text-card-heading" aria-hidden="true">›</span>
     </Link>
@@ -104,23 +104,23 @@ async function Radar() {
 // the items ticked "Show on Heat", without ranks until the weekly chart starts
 async function Heat() {
   const items = (await getItems()).filter((i) => i.onHeat).slice(0, 5);
-  if (!items.length) return <p className="px-4 pt-1 text-[12.5px] text-text">The first chart is coming.</p>;
+  if (!items.length) return <p className="px-4 pt-1 text-[12px] text-text">The first chart is coming.</p>;
   return (
     <>
       <ul className="pt-1">
         {items.map((i) => (
           <li key={i.id}>
             <Link href={`/p/${i.id}`} className="flex items-center gap-2.5 px-4 py-1.5">
-              <ItemPhoto src={i.photos[0]} className="size-10 flex-none" />
-              <span className="min-w-0 text-[12.5px] font-semibold leading-tight text-heading">
+              <ItemPhoto src={i.photos[0]} className="size-9 flex-none p-0.5" />
+              <span className="min-w-0 text-[12px] font-semibold leading-tight text-heading">
                 <span className="block truncate">{i.name}</span>
-                <span className="block truncate text-[11px] font-normal text-text">{i.brand}</span>
+                <span className="block truncate text-[10px] font-normal text-text">{i.brand}</span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
-      <Link href="/heat" className="mx-4 mt-1 inline-block text-[11.5px] text-text underline-offset-2 hover:underline">
+      <Link href="/heat" className="mx-4 mt-1 inline-block text-[11px] text-text underline-offset-2 hover:underline">
         See all
       </Link>
     </>
@@ -133,8 +133,8 @@ async function Shoppers() {
   return (
     <section className="pt-5 md:pt-6">
       <div className="flex items-baseline justify-between px-4">
-        <h2 className="font-display text-[16px] text-heading md:text-[18px]">Shoppers</h2>
-        <Link href="/shoppers" className="text-[11.5px] opacity-75 hover:opacity-100">
+        <h2 className="font-display text-[14px] text-heading md:text-[16px]">Shoppers</h2>
+        <Link href="/shoppers" className="text-[11px] opacity-75 hover:opacity-100">
           Meet them
         </Link>
       </div>

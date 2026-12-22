@@ -35,12 +35,12 @@ async function InfoDetail({ params }: { params: PageProps<"/info/[slug]">["param
 
   return (
     <article className="px-4 pt-4 md:max-w-[680px] md:pt-10">
-      <h1 className="font-display text-[22px] leading-tight text-heading md:text-[26px]">{page.title}</h1>
-      <p className="pt-1 text-[13.5px] text-text">{page.intro}</p>
+      <h1 className="font-display text-[17px] leading-tight text-heading md:text-[20px]">{page.title}</h1>
+      <p className="pt-1 text-[12px] text-text">{page.intro}</p>
       <ol className="mt-5 space-y-2">
         {page.points.map((point, i) => (
-          <li key={point} className="flex gap-3 bg-card p-3.5 text-[13px] text-card-text">
-            <span className="font-display text-[15px] text-card-heading">{i + 1}</span>
+          <li key={point} className="flex gap-3 bg-card p-3.5 text-[12px] text-card-text">
+            <span className="font-display text-[14px] text-card-heading">{i + 1}</span>
             {point}
           </li>
         ))}
@@ -51,8 +51,8 @@ async function InfoDetail({ params }: { params: PageProps<"/info/[slug]">["param
             <li key={e.address}>
               <a href={`mailto:${e.address}`} className="flex items-center justify-between gap-3 bg-card px-4 py-3 text-card-text">
                 <span className="min-w-0">
-                  <span className="block text-[11px] uppercase text-card-muted">{e.label}</span>
-                  <span className="block truncate text-[13.5px] font-semibold">{e.address}</span>
+                  <span className="block text-[10px] uppercase text-card-muted">{e.label}</span>
+                  <span className="block truncate text-[12px] font-semibold">{e.address}</span>
                 </span>
                 <span aria-hidden="true" className="text-card-muted">›</span>
               </a>
@@ -61,11 +61,11 @@ async function InfoDetail({ params }: { params: PageProps<"/info/[slug]">["param
         </ul>
       )}
       {page.slug === "become-a-shopper" ? (
-        <p className="pt-5 text-[12.5px] text-text">Applications open soon. Sign-up comes with accounts.</p>
+        <p className="pt-5 text-[12px] text-text">Applications open soon. Sign-up comes with accounts.</p>
       ) : (
         <Link
           href="/request"
-          className="mt-6 inline-flex h-10 items-center bg-accent px-5 text-[13px] font-semibold text-accent-text"
+          className="mt-6 inline-flex h-9 items-center bg-accent px-5 text-[12px] font-semibold text-accent-text"
         >
           Request a piece
         </Link>

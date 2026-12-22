@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { VettedBadge } from "@/components/ui/VettedBadge";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -19,8 +20,8 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       onClick={onClick}
       className={
         on
-          ? "h-7 flex-none bg-accent px-2.5 text-[11px] font-bold text-accent-text md:h-8 md:px-3 md:text-[12px]"
-          : "h-7 flex-none border border-line px-2.5 text-[11px] font-medium text-text hover:text-heading md:h-8 md:px-3 md:text-[12px]"
+          ? "h-7 flex-none bg-accent px-2.5 text-[10px] font-bold text-accent-text md:h-7 md:px-3 md:text-[11px]"
+          : "h-7 flex-none border border-line px-2.5 text-[10px] font-medium text-text hover:text-heading md:h-7 md:px-3 md:text-[11px]"
       }
     >
       {children}
@@ -31,15 +32,15 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="pt-4 md:pt-5">
-      <p className="text-[11px] font-medium uppercase text-text">{label}</p>
-      {hint && <p className="text-[11.5px] text-text/80">{hint}</p>}
+      <p className="text-[10px] font-medium uppercase text-text">{label}</p>
+      {hint && <p className="text-[11px] text-text/80">{hint}</p>}
       <div className="pt-2">{children}</div>
     </div>
   );
 }
 
 const input =
-  "h-10 w-full border border-line bg-transparent px-3 text-[13px] text-heading outline-none placeholder:text-text/60 focus:border-heading";
+  "h-9 w-full border border-line bg-transparent px-3 text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading";
 
 const CONDITION_IDS: Record<string, string> = { "Brand new": "brand_new", "Like new": "like_new", Used: "used", Any: "any" };
 const DRAFT_KEY = "request-draft"; // kept on this device while you fill it in
@@ -78,7 +79,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   const [world, setWorld] = useState<World | null>((fromItem?.world as World | undefined) ?? null);
   const [brand, setBrand] = useState(fromItem?.brand ?? "");
   const [size, setSize] = useState(fromItem ? (params.get("size") ?? "").slice(0, 40) : "");
-  const [condition, setCondition] = useState(CONDITIONS[0]);
+  const [condition, setCondition] = useState(CONDITIONS.find((c) => c === params.get("condition")) ?? CONDITIONS[0]);
   const [budget, setBudget] = useState(BUDGETS[0].id);
   const [currency, setCurrency] = useState("USD");
   const [link, setLink] = useState("");
@@ -217,16 +218,16 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   if (sent) {
     return (
       <div className="flex min-h-[60dvh] flex-col items-start justify-center px-4 md:items-center md:text-center">
-        <span className="grid size-14 place-items-center rounded-full bg-white text-cobalt">
-          <QuestionMark size={26} />
+        <span className="grid size-12 place-items-center rounded-full bg-white text-cobalt">
+          <QuestionMark size={20} />
         </span>
-        <h1 className="font-display mt-4 text-[22px] text-heading">Request sent</h1>
-        <p className="mt-1 max-w-[36ch] text-[13px] text-text">
+        <h1 className="font-display mt-4 text-[17px] text-heading">Request sent</h1>
+        <p className="mt-1 max-w-[36ch] text-[12px] text-text">
           {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a
           quote in Orders, usually within a day.
         </p>
         <div className="mt-5 flex gap-2">
-          <Link href="/orders" className="inline-flex h-10 items-center bg-accent px-4 text-[13px] font-semibold text-accent-text">
+          <Link href="/orders" className="inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
             Go to Orders
           </Link>
           <button
@@ -241,7 +242,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
               setNotes("");
               setPhotos([]);
             }}
-            className="h-10 border border-line px-4 text-[13px] font-medium text-heading"
+            className="h-9 border border-line px-4 text-[12px] font-medium text-heading"
           >
             New request
           </button>
@@ -259,20 +260,17 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
       className="px-4 pb-6 pt-4 md:grid md:grid-cols-[minmax(0,1fr)_320px] md:gap-10 md:pt-8"
     >
       <div>
-        <h1 className="font-display text-[22px] leading-tight text-heading md:text-[26px]">Name it?</h1>
-        <p className="text-[13px] text-text">Tell us the piece. A shopper finds it and quotes you.</p>
+        <h1 className="font-display text-[17px] leading-tight text-heading md:text-[20px]">Name it?</h1>
+        <p className="text-[12px] text-text">Tell us the piece. A shopper finds it and quotes you.</p>
 
         {(restored || item) && (
           <div className="mt-3 flex items-center gap-3 border border-line p-2.5">
-            {item?.photos[0] && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.photos[0]} alt="" className="size-12 flex-none bg-plate object-cover" />
-            )}
-            <span className="min-w-0 flex-1 text-[12px] text-text">
-              {item ? <b className="block truncate text-[12.5px] text-heading">{item.brand} {item.name}</b> : null}
+            {item && <ItemPhoto src={item.photos[0]} className="size-10 flex-none p-0.5" />}
+            <span className="min-w-0 flex-1 text-[11px] text-text">
+              {item ? <b className="block truncate text-[12px] text-heading">{item.brand} {item.name}</b> : null}
               {restored ? "Draft saved on this device for 24 hours." : "Change anything you need."}
             </span>
-            <button type="button" onClick={clearDraft} className="h-8 flex-none border border-line px-2.5 text-[12px] font-semibold text-heading">
+            <button type="button" onClick={clearDraft} className="h-7 flex-none border border-line px-2.5 text-[11px] font-semibold text-heading">
               Clear
             </button>
           </div>
@@ -321,10 +319,10 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           <div className="flex flex-wrap items-center gap-1.5">
             {/* small label on top; the real (invisible) list sits over it so
                 phones open their own picker without zooming */}
-            <label className="relative flex h-7 flex-none items-center gap-1 border border-line px-2 text-[11px] font-semibold text-heading md:h-8 md:text-[12px]">
+            <label className="relative flex h-7 flex-none items-center gap-1 border border-line px-2 text-[10px] font-semibold text-heading md:h-7 md:text-[11px]">
               <span className="sr-only">Currency</span>
               {currency}
-              <span aria-hidden="true" className="text-[9px] text-text">▼</span>
+              <span aria-hidden="true" className="text-[10px] text-text">▼</span>
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
@@ -341,11 +339,11 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
               </Chip>
             ))}
           </div>
-          {currency !== "USD" && <p className="pt-1.5 text-[10.5px] text-text/70">Rough conversion from US dollars.</p>}
+          {currency !== "USD" && <p className="pt-1.5 text-[10px] text-text/70">Rough conversion from US dollars.</p>}
         </Field>
 
         <Field label="Photos or links" hint="Anything that shows the exact piece.">
-          <label className="flex h-14 md:h-20 cursor-pointer items-center justify-center border border-dashed border-line text-[12.5px] text-text hover:text-heading">
+          <label className="flex h-12 md:h-14 cursor-pointer items-center justify-center border border-dashed border-line text-[12px] text-text hover:text-heading">
             <input
               type="file"
               accept="image/*"
@@ -360,7 +358,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
             {photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""} added (up to ${MAX_PHOTOS})` : "+ Add photos"}
           </label>
           {photos.length > 0 && (
-            <button type="button" onClick={() => setPhotos([])} className="mt-1 text-[11.5px] text-text underline underline-offset-2">
+            <button type="button" onClick={() => setPhotos([])} className="mt-1 text-[11px] text-text underline underline-offset-2">
               Remove photos
             </button>
           )}
@@ -395,8 +393,8 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
                 className="flex w-full items-center justify-between border-b border-line py-2.5 text-left"
               >
                 <span>
-                  <b className="block text-[12.5px] text-heading">Any shopper</b>
-                  <small className="text-[11px] text-text">Shoppers can each quote, so you can compare and pick.</small>
+                  <b className="block text-[12px] text-heading">Any shopper</b>
+                  <small className="text-[10px] text-text">Shoppers can each quote, so you can compare and pick.</small>
                 </span>
                 <span aria-hidden="true" className={`size-4 border ${shopper === null ? "border-heading bg-heading" : "border-line"}`} />
               </button>
@@ -410,10 +408,10 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
                   className="flex w-full items-center justify-between border-b border-line py-2.5 text-left"
                 >
                   <span>
-                    <b className="flex items-center gap-1.5 text-[12.5px] text-heading">
+                    <b className="flex items-center gap-1.5 text-[12px] text-heading">
                       {s.name} {s.vetted && <VettedBadge on="page" icon />}
                     </b>
-                    <small className="text-[11px] text-text">
+                    <small className="text-[10px] text-text">
                       {s.city} · {s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · {s.finds} finds
                     </small>
                   </span>
@@ -422,13 +420,13 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
               </li>
             ))}
           </ul>
-          <Link href="/shoppers" className="mt-2 inline-block text-[11.5px] text-text underline-offset-2 hover:underline">
+          <Link href="/shoppers" className="mt-2 inline-block text-[11px] text-text underline-offset-2 hover:underline">
             Meet the shoppers
           </Link>
         </Field>
 
         {/* what the choice above means, right before sending */}
-        <p className="mt-4 border border-line px-3 py-2 text-[11.5px] leading-snug text-text">
+        <p className="mt-4 border border-line px-3 py-2 text-[11px] leading-snug text-text">
           {chosen ? (
             <>
               Only <b className="text-heading">{chosen.name}</b> sees this. One quote.
@@ -439,23 +437,23 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
         </p>
 
         {notice && !error && (
-          <p role="status" className="mt-3 text-[12px] font-semibold text-heading">
+          <p role="status" className="mt-3 text-[11px] font-semibold text-heading">
             {notice}
           </p>
         )}
         {error && (
-          <p role="alert" className="mt-3 text-[12px] text-down">
+          <p role="alert" className="mt-3 text-[11px] text-down">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={busy}
-          className="mt-3 flex h-11 w-full items-center justify-center gap-2 bg-accent text-[14px] font-semibold text-accent-text disabled:opacity-60"
+          className="mt-3 flex h-9 w-full items-center justify-center gap-2 bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60"
         >
-          <QuestionMark size={16} /> {busy ? "Sending…" : "Send request"}
+          <QuestionMark size={13} /> {busy ? "Sending…" : "Send request"}
         </button>
-        <p className="pt-2 text-[11px] text-text">Free to ask. Pay only if you accept a quote.</p>
+        <p className="pt-2 text-[10px] text-text">Free to ask. Pay only if you accept a quote.</p>
       </aside>
     </form>
   );

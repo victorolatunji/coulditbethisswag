@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Deal" };
 export default function Page({ params }: PageProps<"/admin/deals/[id]">) {
   return (
     <AdminPage>
-      <Link href="/admin/deals" className="text-[12px] font-medium text-text underline underline-offset-2">
+      <Link href="/admin/deals" className="text-[11px] font-medium text-text underline underline-offset-2">
         ‹ Deals
       </Link>
       <Deal params={params} />
@@ -22,7 +22,7 @@ export default function Page({ params }: PageProps<"/admin/deals/[id]">) {
 async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params"] }) {
   const { id } = await params;
   const d = await getAdminDeal(id);
-  if (!d) return <p className="pt-6 text-[14px] text-heading">Deal not found.</p>;
+  if (!d) return <p className="pt-6 text-[13px] text-heading">Deal not found.</p>;
   const facts: [string, string | null][] = [
     ["Client", d.client],
     ["Shopper", d.shopper],
@@ -57,17 +57,17 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
           .filter(([, v]) => v)
           .map(([k, v]) => (
             <div key={k} className="min-w-0">
-              <dt className="text-[10.5px] font-medium uppercase text-card-muted">{k}</dt>
-              <dd className="truncate text-[13px]">{v}</dd>
+              <dt className="text-[10px] font-medium uppercase text-card-muted">{k}</dt>
+              <dd className="truncate text-[12px]">{v}</dd>
             </div>
           ))}
       </dl>
 
-      <h2 className="mt-5 text-[11px] font-medium uppercase text-text">Chat ({d.messages.length})</h2>
+      <h2 className="mt-5 text-[10px] font-medium uppercase text-text">Chat ({d.messages.length})</h2>
       <ol className="mt-2 space-y-1.5">
         {d.messages.map((m) =>
           m.kind === "system" ? (
-            <li key={m.id} className="py-1 text-center text-[11px] text-text/70">
+            <li key={m.id} className="py-1 text-center text-[10px] text-text/70">
               {m.body}
             </li>
           ) : (
@@ -75,7 +75,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
               <small className="block text-[10px] font-semibold uppercase opacity-60">
                 {who(m.sender_id)} · {chatTime(m.created_at)}
               </small>
-              <p className="whitespace-pre-wrap text-[13px]">{m.body}</p>
+              <p className="whitespace-pre-wrap text-[12px]">{m.body}</p>
             </li>
           ),
         )}

@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { AskCard } from "@/components/ui/AskCard";
-import { ProductGrid } from "@/components/ui/ProductCard";
+import { ItemList } from "@/components/ui/ItemList";
 import { ShopperCard } from "@/components/ui/ShopperCard";
 import { WORLDS } from "@/lib/catalog";
-import { getItems } from "@/lib/items-server";
+import { getItems, getMyWishlist } from "@/lib/items-server";
 import { getShoppers } from "@/lib/requests";
 
 export function generateStaticParams() {
@@ -39,8 +39,8 @@ async function World({ params }: { params: PageProps<"/worlds/[world]">["params"
   return (
     <>
       <div className="px-4 pt-4 md:pt-8">
-        <h1 className="font-display text-[26px] leading-none text-heading md:text-[32px]">{world.label}</h1>
-        <p className="pt-1.5 text-[13px] text-text">{world.mood}</p>
+        <h1 className="font-display text-[20px] leading-none text-heading md:text-[22px]">{world.label}</h1>
+        <p className="pt-1.5 text-[12px] text-text">{world.mood}</p>
       </div>
       <Suspense fallback={<div className="h-[300px]" />}>
         <Pieces id={id} />
@@ -50,14 +50,14 @@ async function World({ params }: { params: PageProps<"/worlds/[world]">["params"
 }
 
 async function Pieces({ id }: { id: string }) {
-  const [all, shoppers] = await Promise.all([getItems(), getShoppers()]);
+  const [all, shoppers, wishlist] = await Promise.all([getItems(), getShoppers(), getMyWishlist()]);
   const items = all.filter((i) => i.world === id);
   const here = shoppers.filter((s) => s.worlds.includes(id));
   return (
     <>
       {items.length > 0 ? (
         <>
-          <ProductGrid items={items} />
+          <ItemList items={items} saved={wishlist.map((w) => w.id)} />
           <AskCard className="mx-4 mt-5" />
         </>
       ) : (
@@ -65,7 +65,7 @@ async function Pieces({ id }: { id: string }) {
       )}
       {here.length > 0 && (
         <section className="pt-7">
-          <h2 className="font-display px-4 text-[16px] text-heading md:text-[18px]">Shoppers</h2>
+          <h2 className="font-display px-4 text-[14px] text-heading md:text-[16px]">Shoppers</h2>
           <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
             {here.map((s) => (
               <ShopperCard key={s.id} shopper={s} />

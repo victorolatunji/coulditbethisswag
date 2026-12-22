@@ -21,20 +21,20 @@ export function RulesBox({
         <span className="grid size-6 flex-none place-items-center rounded-full bg-card-accent text-card-accent-text">
           <QuestionMark size={12} />
         </span>
-        <h3 className="text-[11px] font-bold uppercase tracking-wide text-card-heading">{title}</h3>
+        <h3 className="text-[10px] font-bold uppercase tracking-wide text-card-heading">{title}</h3>
       </div>
       <ol className="divide-y divide-card-muted/15">
         {rules.map((r, i) => (
           <li key={r.title} className="flex gap-3 px-3.5 py-2.5">
-            <span className="grid size-5 flex-none place-items-center bg-card-accent text-[10.5px] font-bold text-card-accent-text">{i + 1}</span>
+            <span className="grid size-5 flex-none place-items-center bg-card-accent text-[10px] font-bold text-card-accent-text">{i + 1}</span>
             <span className="min-w-0">
-              <b className="block text-[12.5px] leading-tight text-card-heading">{r.title}</b>
-              <small className="block pt-0.5 text-[11.5px] leading-snug text-card-muted">{r.text}</small>
+              <b className="block text-[12px] leading-tight text-card-heading">{r.title}</b>
+              <small className="block pt-0.5 text-[11px] leading-snug text-card-muted">{r.text}</small>
             </span>
           </li>
         ))}
       </ol>
-      <label className="flex cursor-pointer items-center gap-2.5 border-t border-card-muted/15 bg-card-muted/5 px-3.5 py-3 text-[12.5px] font-semibold text-card-heading">
+      <label className="flex cursor-pointer items-center gap-2.5 border-t border-card-muted/15 bg-card-muted/5 px-3.5 py-3 text-[12px] font-semibold text-card-heading">
         <input type="checkbox" checked={agreed} onChange={(e) => onAgree(e.target.checked)} className="size-4 flex-none accent-[#0A1F5C]" />
         I&apos;ve read the rules and agree
       </label>

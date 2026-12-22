@@ -22,7 +22,7 @@ export function FinishDeal({ chat, onFinished }: { chat: DealChat; onFinished: (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="h-10 w-full bg-card-accent text-[13px] font-semibold text-card-accent-text"
+        className="h-9 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text"
       >
         Item arrived: rate and finish
       </button>
@@ -77,8 +77,8 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
       <div className="w-full max-w-[440px] bg-card p-4 text-card-text" style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}>
         {done ? (
           <>
-            <h2 className="text-[15px] font-semibold text-card-heading">Thanks!</h2>
-            <p className="mt-1 text-[12.5px] text-card-muted">
+            <h2 className="text-[14px] font-semibold text-card-heading">Thanks!</h2>
+            <p className="mt-1 text-[12px] text-card-muted">
               {gave ? `You gave ${chat.other.name} ${gave} ${gave === 1 ? "star" : "stars"}. ` : ""}
               The deal is finished and your shopper has been paid.
             </p>
@@ -86,20 +86,20 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
               href={GOOGLE_REVIEW_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 flex h-10 w-full items-center justify-center border border-card-accent text-[13px] font-semibold text-card-heading"
+              className="mt-3 flex h-9 w-full items-center justify-center border border-card-accent text-[12px] font-semibold text-card-heading"
             >
               Review us on Google
             </a>
-            <button type="button" onClick={close} className="mt-3 h-10 w-full bg-card-accent text-[13px] font-semibold text-card-accent-text">
+            <button type="button" onClick={close} className="mt-3 h-9 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text">
               Close
             </button>
           </>
         ) : (
         <>
-        <h2 className="text-[15px] font-semibold text-card-heading">
+        <h2 className="text-[14px] font-semibold text-card-heading">
           {needsRating ? `How was ${chat.other.name}?` : "Finish this deal?"}
         </h2>
-        <p className="mt-1 text-[12.5px] text-card-muted">
+        <p className="mt-1 text-[12px] text-card-muted">
           Finishing confirms the piece arrived as described. Your shopper gets paid and the chat closes. You can&apos;t report a
           problem after this.
         </p>
@@ -118,13 +118,13 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
                     setError("");
                   }}
                   onMouseEnter={() => setHover(n)}
-                  className={`grid size-11 place-items-center border text-[20px] ${n <= shown ? "border-card-accent bg-card-accent text-card-accent-text" : "border-card-muted/30 text-card-muted"}`}
+                  className={`grid size-9 place-items-center border text-[16px] ${n <= shown ? "border-card-accent bg-card-accent text-card-accent-text" : "border-card-muted/30 text-card-muted"}`}
                 >
                   ★
                 </button>
               ))}
             </div>
-            <p className="pt-1.5 text-[12px] font-medium text-card-muted">
+            <p className="pt-1.5 text-[11px] font-medium text-card-muted">
               {WORDS[shown]} <span className="font-normal">· required</span>
             </p>
             <textarea
@@ -133,22 +133,22 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Add feedback (optional)"
-              className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[16px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[13px]"
+              className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[16px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]"
             />
           </>
         )}
 
-        {error && <p className="mt-2 text-[12px] text-card-down">{error}</p>}
+        {error && <p className="mt-2 text-[11px] text-card-down">{error}</p>}
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={close} className="h-10 border border-card-accent text-[13px] font-semibold text-card-heading">
+          <button type="button" onClick={close} className="h-9 border border-card-accent text-[12px] font-semibold text-card-heading">
             Not yet
           </button>
           <button
             type="button"
             disabled={busy || (needsRating && !stars)}
             onClick={submit}
-            className="h-10 bg-card-accent text-[13px] font-semibold text-card-accent-text disabled:opacity-50"
+            className="h-9 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-50"
           >
             {busy ? "One moment…" : needsRating ? "Rate and finish" : "Finish deal"}
           </button>

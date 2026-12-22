@@ -134,10 +134,10 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
         <div className="flex items-center gap-3">
           <Link
             href={chat.myRole === "shopper" ? "/shopper/deals" : "/orders?tab=orders"}
-            aria-label={chat.myRole === "shopper" ? "Back to deals" : "Back to Orders"} className="-ml-2 grid size-8 flex-none place-items-center text-[22px] text-heading">
+            aria-label={chat.myRole === "shopper" ? "Back to deals" : "Back to Orders"} className="-ml-2 grid size-8 flex-none place-items-center text-[17px] text-heading">
             ‹
           </Link>
-          <span className="grid size-9 flex-none place-items-center overflow-hidden rounded-full bg-white text-[11px] font-bold text-cobalt">
+          <span className="grid size-8 flex-none place-items-center overflow-hidden rounded-full bg-white text-[10px] font-bold text-cobalt">
             {chat.other.photo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={chat.other.photo} alt="" className="size-full object-cover" />
@@ -146,8 +146,8 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[14.5px] font-semibold leading-tight text-heading">{chat.title}</h1>
-            <p className="truncate text-[11.5px] text-text">
+            <h1 className="truncate text-[13px] font-semibold leading-tight text-heading">{chat.title}</h1>
+            <p className="truncate text-[11px] text-text">
               with {chat.other.name}
               {chat.other.city && `, ${chat.other.city}`}
             </p>
@@ -163,10 +163,10 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             className="flex w-full items-center gap-3 px-3 py-2 text-left"
           >
             <span className="flex-none text-[10px] font-bold uppercase text-card-muted">Deal</span>
-            <span className="min-w-0 flex-1 truncate text-[12px] font-semibold">
+            <span className="min-w-0 flex-1 truncate text-[11px] font-semibold">
               {!active ? ended : reportOpen ? `${stageName} · On hold` : `${stageName} · step ${chat.stage + 1} of ${DEAL_STAGES.length}`}
             </span>
-            <span className="flex-none border border-card-accent px-2 py-0.5 text-[11px] font-semibold text-card-heading">
+            <span className="flex-none border border-card-accent px-2 py-0.5 text-[10px] font-semibold text-card-heading">
               {open ? "Hide" : "Details"}
             </span>
           </button>
@@ -177,12 +177,12 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             ))}
           </div>
           {/* what can still be cancelled, for where the deal is now */}
-          {rule && <p className="px-3 pb-2 text-[10.5px] text-card-muted">{rule}</p>}
+          {rule && <p className="px-3 pb-2 text-[10px] text-card-muted">{rule}</p>}
           {open && (
             <>
               <ol className="grid grid-cols-5 border-t border-card-muted/15 text-center">
                 {DEAL_STAGES.map((s, i) => (
-                  <li key={s} className={`py-1.5 text-[9.5px] font-semibold uppercase ${i <= chat.stage ? "text-card-heading" : "text-card-muted/70"}`}>
+                  <li key={s} className={`py-1.5 text-[10px] font-semibold uppercase ${i <= chat.stage ? "text-card-heading" : "text-card-muted/70"}`}>
                     {s}
                   </li>
                 ))}
@@ -191,7 +191,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
                 {chat.details.map((d) => (
                   <div key={d.label} className="bg-card px-3 py-2 odd:last:col-span-2">
                     <dt className="text-[10px] uppercase text-card-muted">{d.label}</dt>
-                    <dd className="text-[12.5px] font-semibold">{d.value}</dd>
+                    <dd className="text-[12px] font-semibold">{d.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -204,7 +204,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
                 type="button"
                 disabled={acting}
                 onClick={nextStage}
-                className="h-9 w-full bg-card-accent text-[12.5px] font-semibold text-card-accent-text disabled:opacity-60"
+                className="h-8 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60"
               >
                 Mark as {DEAL_STAGES[chat.stage + 1]}
               </button>
@@ -215,7 +215,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               open while the chat reloads as ended) */}
           {(canFinish || finishedHere) && <FinishDeal chat={chat} onFinished={() => setFinishedHere(true)} />}
           {active && chat.myRole === "client" && delivered && reportOpen && (
-            <p className="border-t border-card-muted/15 px-3 py-2 text-[12px] text-card-muted">
+            <p className="border-t border-card-muted/15 px-3 py-2 text-[11px] text-card-muted">
               Finishing is paused while our team reviews your report.
             </p>
           )}
@@ -231,7 +231,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             const time = chatTime(m.created_at);
             if (m.kind === "system") {
               return (
-                <li key={m.id} className="py-1 text-center text-[11px] text-text/80">
+                <li key={m.id} className="py-1 text-center text-[10px] text-text/80">
                   {m.body} <span className="text-text/50">· {time}</span>
                 </li>
               );
@@ -239,14 +239,14 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             const mine = m.sender_id === chat.me;
             return (
               <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[80%] whitespace-pre-wrap break-words px-3 py-2 text-[13px] leading-snug ${mine ? "bg-white text-cobalt" : "bg-dock text-white"}`}>
+                <div className={`max-w-[80%] whitespace-pre-wrap break-words px-3 py-2 text-[12px] leading-snug ${mine ? "bg-white text-cobalt" : "bg-dock text-white"}`}>
                   {m.body}
                   <span className={`block pt-0.5 text-right text-[10px] ${mine ? "text-cobalt/60" : "text-white/50"}`}>{time}</span>
                 </div>
               </li>
             );
           })}
-          <li className="pt-2 text-center text-[10.5px] text-text/60">
+          <li className="pt-2 text-center text-[10px] text-text/60">
             {active
               ? "Chat closes when the deal ends."
               : "Deal ended. Chat closed."}
@@ -265,7 +265,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           style={{ paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
         >
           {error && (
-            <p role="alert" className="pb-2 text-[12px] text-down">
+            <p role="alert" className="pb-2 text-[11px] text-down">
               {error}
             </p>
           )}
@@ -277,12 +277,12 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               aria-label="Message"
               enterKeyHint="send"
               maxLength={2000}
-              className="h-10 min-w-0 flex-1 border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
+              className="h-9 min-w-0 flex-1 border border-line bg-transparent px-3 text-[16px] md:text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
             />
             <button
               type="submit"
               disabled={sending || !text.trim()}
-              className="h-10 flex-none bg-accent px-4 text-[13px] font-semibold text-accent-text disabled:opacity-60"
+              className="h-9 flex-none bg-accent px-4 text-[12px] font-semibold text-accent-text disabled:opacity-60"
             >
               Send
             </button>

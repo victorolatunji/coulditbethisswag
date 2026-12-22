@@ -89,8 +89,9 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
     panelInput.current?.focus();
   }
 
-  // chats have their own send box at the bottom, so the menu steps aside
-  if (pathname.startsWith("/chats/")) return null;
+  // chats have their own send box at the bottom, and an item its Request
+  // bar, so the menu steps aside
+  if (pathname.startsWith("/chats/") || pathname.startsWith("/p/")) return null;
 
   const item = (href: string, label: string) => {
     const active = pathname === href;
@@ -119,7 +120,7 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
             aria-hidden="true"
             className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 ${blur ? "backdrop-blur-[2px]" : ""}`}
             style={{
-              height: `calc(${showSearch && !boxHidden ? 128 : 76}px + env(safe-area-inset-bottom, 0px))`,
+              height: `calc(${showSearch && !boxHidden ? 110 : 68}px + env(safe-area-inset-bottom, 0px))`,
               background: "linear-gradient(to bottom, transparent, var(--bg) 62%)",
               maskImage: "linear-gradient(to bottom, transparent, black 45%)",
               WebkitMaskImage: "linear-gradient(to bottom, transparent, black 45%)",
@@ -133,30 +134,30 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
             {/* one floating panel: search field on top, menu below */}
             {showSearch && (
               <div
-                className={`overflow-hidden px-2.5 transition-all duration-200 ${boxHidden ? "max-h-0 pt-0 opacity-0" : "max-h-14 pt-2.5 opacity-100"}`}
+                className={`overflow-hidden px-2 transition-all duration-200 ${boxHidden ? "max-h-0 pt-0 opacity-0" : "max-h-14 pt-2 opacity-100"}`}
               >
                 <button
                   type="button"
                   onClick={openSearch}
                   aria-label="Search"
                   tabIndex={boxHidden ? -1 : 0}
-                  className="flex h-11 w-full items-center gap-2 rounded-[14px] bg-dock-field px-3.5 text-left text-[13px] text-white/60"
+                  className="flex h-9 w-full items-center gap-2 rounded-[14px] bg-dock-field px-3.5 text-left text-[12px] text-white/60"
                 >
                   <span aria-hidden="true">⌕</span> Search
                 </button>
               </div>
             )}
             <nav aria-label="Main" className="px-2">
-              <ul className="flex h-[52px] items-center justify-around text-[11px] font-medium">
+              <ul className="flex h-11 items-center justify-around text-[10px] font-medium">
                 {item(links[0].href, links[0].label)}
                 {item(links[1].href, links[1].label)}
                 <li>
                   <Link
                     href={request.href}
                     aria-label={admin ? "Reviews" : shopper ? "Requests to quote" : "Request a piece"}
-                    className="relative grid size-[40px] place-items-center rounded-full bg-white text-cobalt"
+                    className="relative grid size-8 place-items-center rounded-full bg-white text-cobalt"
                   >
-                    <QuestionMark size={20} />
+                    <QuestionMark size={16} />
                     <CountBadge href={request.href} className="-right-1.5 -top-1.5" />
                   </Link>
                 </li>

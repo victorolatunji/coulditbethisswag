@@ -5,8 +5,8 @@ export function AskCard({ title = "Can't find it?", text = "Ask a shopper to fin
   return (
     <Link href={href} className={`flex items-center justify-between bg-card p-3 text-card-text md:max-w-[460px] ${className}`}>
       <span>
-        <b className="block text-[12.5px]">{title}</b>
-        <small className="text-[11px] text-card-muted">{text}</small>
+        <b className="block text-[12px]">{title}</b>
+        <small className="text-[10px] text-card-muted">{text}</small>
       </span>
       <span className="font-bold text-card-heading" aria-hidden="true">›</span>
     </Link>

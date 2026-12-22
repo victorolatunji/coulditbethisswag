@@ -12,10 +12,10 @@ export default function Page() {
   return (
     <AppShell shopper>
       <div className="px-4 pt-3 md:mx-auto md:max-w-[560px] md:pt-8">
-        <Link href="/shopper/profile" className="text-[12px] font-medium text-text underline underline-offset-2">
+        <Link href="/shopper/profile" className="text-[11px] font-medium text-text underline underline-offset-2">
           ‹ Back to profile
         </Link>
-        <h1 className="mt-3 font-display text-[22px] text-heading">Edit profile</h1>
+        <h1 className="mt-3 font-display text-[17px] text-heading">Edit profile</h1>
         <Suspense fallback={<div className="mt-4 h-[400px] bg-card/10" />}>
           <Form />
         </Suspense>

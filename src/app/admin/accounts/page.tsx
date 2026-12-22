@@ -39,7 +39,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
             key={t.id}
             href={t.id === "shoppers" ? "/admin/accounts" : `/admin/accounts?tab=${t.id}`}
             aria-current={t.id === tab.id ? "page" : undefined}
-            className={`flex h-9 items-center justify-center text-[12.5px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`flex h-8 items-center justify-center text-[12px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {t.label} ({counts[t.id]})
           </Link>
@@ -58,8 +58,8 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                     <div className="flex items-center gap-3">
                       <ShopperAvatar shopper={c} size={40} className="bg-card-accent text-card-accent-text" />
                       <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[14px]">{c.name}</b>
-                        <small className="block truncate pt-0.5 text-[11.5px] text-card-muted">{[c.city, `joined ${day(c.since)}`].filter(Boolean).join(" · ")}</small>
+                        <b className="block truncate text-[13px]">{c.name}</b>
+                        <small className="block truncate pt-0.5 text-[11px] text-card-muted">{[c.city, `joined ${day(c.since)}`].filter(Boolean).join(" · ")}</small>
                       </span>
                     </div>
                     <MakeShopper id={c.id} name={c.name} city={c.city} />
@@ -82,12 +82,12 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                   <ShopperAvatar shopper={s} size={40} className="bg-card-accent text-card-accent-text" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <b className="truncate text-[14px]">{s.name}</b>
+                      <b className="truncate text-[13px]">{s.name}</b>
                       {s.vetted ? <VettedBadge /> : <NewBadge />}
                       {s.flagged && <Badge strong>Fake</Badge>}
                       {s.suspended ? <Badge strong>Suspended</Badge> : s.strikes > 0 && <Badge strong>{s.strikes} strike{s.strikes > 1 ? "s" : ""}</Badge>}
                     </span>
-                    <small className="block truncate pt-0.5 text-[11.5px] text-card-muted">
+                    <small className="block truncate pt-0.5 text-[11px] text-card-muted">
                       @{s.handle} · {s.city} · {s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · {s.finds} finds
                       {s.cantGet ? ` · ${s.cantGet} can't get` : ""}
                     </small>

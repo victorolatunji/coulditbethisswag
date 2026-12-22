@@ -44,11 +44,11 @@ export function PhoneHeader({ shopper, admin }: { shopper?: boolean; admin?: boo
         }}
       />
       {(isHome || showWordmark) && (
-        <div className="relative flex h-[52px] items-center gap-2 px-3">
+        <div className="relative flex h-11 items-center gap-2 px-3">
           {isHome && <MenuDrawer />}
           {showWordmark && (
             <Link href={admin ? "/admin" : shopper ? "/shopper" : "/"} aria-label="Home" className={isHome ? "" : "pl-1"}>
-              <WordmarkHorizontal width={160} />
+              <WordmarkHorizontal width={130} />
             </Link>
           )}
         </div>

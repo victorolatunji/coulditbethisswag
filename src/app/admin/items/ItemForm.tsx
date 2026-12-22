@@ -15,8 +15,8 @@ const STATUSES: { id: ItemStatus; label: string }[] = [
   { id: "resale", label: "Resale" },
 ];
 
-const outline = "h-11 border border-line text-[13px] font-semibold text-heading disabled:opacity-60";
-const solid = "h-11 bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60";
+const outline = "h-9 border border-line text-[12px] font-semibold text-heading disabled:opacity-60";
+const solid = "h-9 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60";
 
 // the file's path in storage, from its public link
 const pathOf = (url: string) => url.split("/object/public/items/")[1];
@@ -38,6 +38,10 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
   const [status, setStatus] = useState<ItemStatus>(item?.status ?? "sourceable");
   const [sizes, setSizes] = useState((item?.sizes ?? []).join(", "));
   const [description, setDescription] = useState(item?.description ?? "");
+  const [released, setReleased] = useState(item?.released ? String(item.released) : "");
+  const [model, setModel] = useState(item?.model ?? "");
+  const [designer, setDesigner] = useState(item?.designer ?? "");
+  const [colour, setColour] = useState(item?.colour ?? "");
   const [onHome, setOnHome] = useState(item?.onHome ?? false);
   const [onHeat, setOnHeat] = useState(item?.onHeat ?? false);
   const [uploading, setUploading] = useState(false);
@@ -66,6 +70,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
     if (!brand.trim()) return setError("Add the brand.");
     if (!world) return setError("Pick a world.");
     if (sizeList.length > SIZES_MAX) return setError(`Up to ${SIZES_MAX} sizes.`);
+    if (released.trim() && !/^(18|19|20)\d\d$/.test(released.trim())) return setError("Year looks like 1989.");
     if (next === "published" && !photos.length) return setError("Add a photo to publish.");
     if (next === "published" && !photosOk) return setError("Tick that you can use these photos.");
     setSaving(true);
@@ -78,6 +83,10 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
       status,
       sizes: sizeList,
       description: description.trim() || null,
+      released: released.trim() ? Number(released) : null,
+      model: model.trim() || null,
+      designer: designer.trim() || null,
+      colour: colour.trim() || null,
       photos,
       photos_ok: photosOk,
       on_home: onHome,
@@ -129,7 +138,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
       <div>
         <p className={`${label} pb-1`}>Photos</p>
         <ItemPhotos value={photos} onChange={setPhotos} onBusy={setUploading} />
-        <label className="mt-2 flex items-start gap-2 text-[12.5px] text-heading">
+        <label className="mt-2 flex items-start gap-2 text-[12px] text-heading">
           <input type="checkbox" checked={photosOk} onChange={(e) => setPhotosOk(e.target.checked)} className="mt-0.5 size-4 flex-none accent-cobalt" />
           I took these photos or have permission to use them
         </label>
@@ -164,7 +173,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
               type="button"
               aria-pressed={status === s.id}
               onClick={() => setStatus(s.id)}
-              className={`h-10 text-[12.5px] font-semibold ${status === s.id ? "bg-accent text-accent-text" : "text-heading"}`}
+              className={`h-9 text-[12px] font-semibold ${status === s.id ? "bg-accent text-accent-text" : "text-heading"}`}
             >
               {s.label}
             </button>
@@ -183,20 +192,38 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={1000}
-          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none focus:border-heading md:text-[14px]"
+          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none focus:border-heading md:text-[13px]"
         />
       </label>
-      <label className="flex items-center gap-2 text-[12.5px] text-heading">
+      <div className="grid grid-cols-2 gap-3">
+        <label className={`${label} block`}>
+          Year released
+          <input value={released} onChange={(e) => setReleased(e.target.value)} inputMode="numeric" maxLength={4} className={`${input} mt-1 normal-case`} />
+        </label>
+        <label className={`${label} block`}>
+          Colour
+          <input value={colour} onChange={(e) => setColour(e.target.value)} maxLength={80} className={`${input} mt-1 normal-case`} />
+        </label>
+        <label className={`${label} block`}>
+          Model
+          <input value={model} onChange={(e) => setModel(e.target.value)} maxLength={80} className={`${input} mt-1 normal-case`} />
+        </label>
+        <label className={`${label} block`}>
+          Designer
+          <input value={designer} onChange={(e) => setDesigner(e.target.value)} maxLength={80} className={`${input} mt-1 normal-case`} />
+        </label>
+      </div>
+      <label className="flex items-center gap-2 text-[12px] text-heading">
         <input type="checkbox" checked={onHome} onChange={(e) => setOnHome(e.target.checked)} className="size-4 flex-none accent-cobalt" />
         Show on Home
       </label>
-      <label className="flex items-center gap-2 text-[12.5px] text-heading">
+      <label className="flex items-center gap-2 text-[12px] text-heading">
         <input type="checkbox" checked={onHeat} onChange={(e) => setOnHeat(e.target.checked)} className="size-4 flex-none accent-cobalt" />
         Show on Heat
       </label>
 
       {error && (
-        <p role="alert" className="text-[12.5px] text-down">
+        <p role="alert" className="text-[12px] text-down">
           {error}
         </p>
       )}
@@ -223,7 +250,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
         )}
       </div>
       {item && (
-        <button type="button" disabled={busy} onClick={remove} className="text-[12px] font-medium text-down underline underline-offset-2 disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={remove} className="text-[11px] font-medium text-down underline underline-offset-2 disabled:opacity-60">
           Delete item
         </button>
       )}

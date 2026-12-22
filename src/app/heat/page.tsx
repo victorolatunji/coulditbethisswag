@@ -28,8 +28,8 @@ async function Heat() {
   return (
     <>
       <div className="px-4 pt-4 md:pt-8">
-        <h1 className="font-display text-[22px] leading-tight text-heading md:text-[26px]">Heat Chart</h1>
-        <p className="text-[13px] text-text">Our picks. Weekly ranks are coming.</p>
+        <h1 className="font-display text-[17px] leading-tight text-heading md:text-[20px]">Heat Chart</h1>
+        <p className="text-[12px] text-text">Our picks. Weekly ranks are coming.</p>
       </div>
       <ProductGrid items={items} />
     </>

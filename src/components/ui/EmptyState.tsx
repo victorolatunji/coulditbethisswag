@@ -12,15 +12,15 @@ type Props = {
 export function EmptyState({ title, body, actionLabel = "Request a piece", actionHref = "/request" }: Props) {
   return (
     <div className="flex min-h-[60dvh] flex-col items-center justify-center px-8 text-center">
-      <span className="grid size-16 place-items-center rounded-full border border-line text-icy">
-        <QuestionMark size={28} />
+      <span className="grid size-12 place-items-center rounded-full border border-line text-icy">
+        <QuestionMark size={20} />
       </span>
-      <h2 className="font-display mt-4 text-[20px] leading-tight text-heading">{title}</h2>
-      <p className="mt-1.5 max-w-[30ch] text-[13px] text-text">{body}</p>
+      <h2 className="font-display mt-4 text-[16px] leading-tight text-heading">{title}</h2>
+      <p className="mt-1.5 max-w-[30ch] text-[12px] text-text">{body}</p>
       {actionHref && (
         <Link
           href={actionHref}
-          className="mt-5 inline-flex h-11 items-center bg-accent px-6 text-[14px] font-semibold text-accent-text"
+          className="mt-5 inline-flex h-9 items-center bg-accent px-6 text-[13px] font-semibold text-accent-text"
         >
           {actionLabel}
         </Link>

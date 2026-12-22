@@ -20,7 +20,7 @@ export function NotificationToggles() {
       {OPTIONS.map((o) => (
         <li key={o.id} className="flex flex-col justify-between gap-2 bg-card px-3.5 py-3">
           <span>
-            <span className="block text-[12.5px] font-semibold leading-tight">{o.label}</span>
+            <span className="block text-[12px] font-semibold leading-tight">{o.label}</span>
           </span>
           <button
             type="button"

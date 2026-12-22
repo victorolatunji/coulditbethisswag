@@ -17,7 +17,7 @@ export function initials(name: string) {
 const REPLIES: Record<string, string> = { "Within an hour": "1 hour", "Within a few hours": "Few hrs", "Within a day": "1 day" };
 
 // Round profile picture; shows initials until the shopper adds a photo.
-export function ShopperAvatar({ shopper, size = 48, className = "" }: { shopper: { name: string; photo?: string | null }; size?: number; className?: string }) {
+export function ShopperAvatar({ shopper, size = 36, className = "" }: { shopper: { name: string; photo?: string | null }; size?: number; className?: string }) {
   return (
     <span
       className={`grid flex-none place-items-center overflow-hidden rounded-full font-bold ${className}`}
@@ -40,37 +40,37 @@ export function ShopperCard({ shopper }: { shopper: Shopper }) {
   return (
     <Link
       href={`/shoppers/${shopper.handle}`}
-      className="flex w-[232px] flex-none flex-col bg-card text-card-text md:w-auto"
+      className="flex w-[204px] flex-none flex-col bg-card text-card-text md:w-auto"
     >
-      <span className="flex items-start gap-3 p-3.5 pb-3">
+      <span className="flex items-start gap-2.5 p-3 pb-2.5">
         <ShopperAvatar shopper={shopper} className="bg-card-accent text-card-accent-text" />
         <span className="min-w-0 flex-1">
-          <b className="block truncate text-[14px] leading-tight">{shopper.name}</b>
-          <small className="block text-[11.5px] text-card-muted">{shopper.city}</small>
+          <b className="block truncate text-[13px] leading-tight">{shopper.name}</b>
+          <small className="block text-[11px] text-card-muted">{shopper.city}</small>
           <span className="mt-1 block">{shopper.vetted ? <VettedBadge /> : <NewBadge />}</span>
         </span>
       </span>
       <span className="grid grid-cols-3 border-y border-card-muted/15 text-center">
-        <span className="py-2">
-          <b className="block text-[13px]">{shopper.rating === null ? "New" : `★ ${shopper.rating.toFixed(1)}`}</b>
+        <span className="py-1.5">
+          <b className="block text-[12px]">{shopper.rating === null ? "New" : `★ ${shopper.rating.toFixed(1)}`}</b>
           <small className="text-[10px] uppercase text-card-muted">Rating</small>
         </span>
-        <span className="border-x border-card-muted/15 py-2">
-          <b className="block text-[13px]">{shopper.finds}</b>
+        <span className="border-x border-card-muted/15 py-1.5">
+          <b className="block text-[12px]">{shopper.finds}</b>
           <small className="text-[10px] uppercase text-card-muted">Finds</small>
         </span>
-        <span className="py-2">
-          <b className="block text-[13px]">{shopper.replyTime ? (REPLIES[shopper.replyTime] ?? shopper.replyTime) : "–"}</b>
+        <span className="py-1.5">
+          <b className="block text-[12px]">{shopper.replyTime ? (REPLIES[shopper.replyTime] ?? shopper.replyTime) : "–"}</b>
           <small className="text-[10px] uppercase text-card-muted">Replies</small>
         </span>
       </span>
-      <span className="flex flex-wrap gap-1 p-3.5 pt-3">
+      <span className="flex flex-wrap gap-1 p-3 pt-2.5">
         {worlds.slice(0, 3).map((w) => (
-          <span key={w} className="bg-surface px-2 py-0.5 text-[11px] font-medium text-surface-text">
+          <span key={w} className="bg-surface px-2 py-0.5 text-[10px] font-medium text-surface-text">
             {w}
           </span>
         ))}
-        {worlds.length > 3 && <span className="px-1 py-0.5 text-[11px] text-card-muted">+{worlds.length - 3}</span>}
+        {worlds.length > 3 && <span className="px-1 py-0.5 text-[10px] text-card-muted">+{worlds.length - 3}</span>}
       </span>
     </Link>
   );

@@ -10,10 +10,10 @@ import { RulesBox, SHOPPER_RULES } from "@/components/ui/RulesBox";
 
 // same boxes as the rest of the app: clear, with a thin line and white text
 const input =
-  "h-10 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[14px]";
-const label = "text-[11px] font-medium uppercase text-text";
-const outline = "h-10 border border-heading px-4 text-[13px] font-semibold text-heading disabled:opacity-60";
-const solid = "h-10 bg-accent px-4 text-[13px] font-semibold text-accent-text disabled:opacity-60";
+  "h-9 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]";
+const label = "text-[10px] font-medium uppercase text-text";
+const outline = "h-9 border border-heading px-4 text-[12px] font-semibold text-heading disabled:opacity-60";
+const solid = "h-9 bg-accent px-4 text-[12px] font-semibold text-accent-text disabled:opacity-60";
 
 const DONE: Record<string, string> = {
   accepted: "Accepted. The deal chat is under Deals.",
@@ -46,10 +46,10 @@ export function QuoteForm({
 
   const status = quote?.status;
   if (status && DONE[status]) {
-    return <p className="mt-5 bg-card p-4 text-[13px] text-card-text">{DONE[status]}</p>;
+    return <p className="mt-5 bg-card p-4 text-[12px] text-card-text">{DONE[status]}</p>;
   }
   if (!requestOpen) {
-    return <p className="mt-5 bg-card p-4 text-[13px] text-card-text">Closed for quotes.</p>;
+    return <p className="mt-5 bg-card p-4 text-[12px] text-card-text">Closed for quotes.</p>;
   }
 
   const n = (v: string) => (v.trim() === "" ? NaN : Number(v));
@@ -100,13 +100,13 @@ export function QuoteForm({
       }}
       className="mt-5 border-t border-line pt-4"
     >
-      <h2 className="text-[15px] font-semibold text-heading">{title}</h2>
+      <h2 className="text-[14px] font-semibold text-heading">{title}</h2>
       {status === "pending" && quote && (
-        <p suppressHydrationWarning className="pt-0.5 text-[12px] text-text">
+        <p suppressHydrationWarning className="pt-0.5 text-[11px] text-text">
           Open for {timeLeft(quote.expiresAt, 0)}.
         </p>
       )}
-      {status === "expired" && <p className="pt-0.5 text-[12px] text-text">Expired. Check your prices and send again.</p>}
+      {status === "expired" && <p className="pt-0.5 text-[11px] text-text">Expired. Check your prices and send again.</p>}
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         {(
@@ -147,7 +147,7 @@ export function QuoteForm({
             ))}
           </select>
         </label>
-        <p className="flex-1 pb-2.5 text-right text-[14px] text-heading">
+        <p className="flex-1 pb-2.5 text-right text-[13px] text-heading">
           Client pays <b>{total.toFixed(2)} {currency}</b>
         </p>
       </div>
@@ -159,7 +159,7 @@ export function QuoteForm({
           onChange={(e) => setNote(e.target.value)}
           maxLength={1000}
           placeholder="Where you'll buy it, how long it takes..."
-          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[14px]"
+          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]"
         />
       </label>
 
@@ -168,14 +168,14 @@ export function QuoteForm({
       </div>
 
       {error && (
-        <p role="alert" className="pt-2 text-[12px] text-down">
+        <p role="alert" className="pt-2 text-[11px] text-down">
           {error}
         </p>
       )}
       {confirm ? (
         // ask first, so nobody withdraws by mistake
         <div className="mt-3 border border-line p-3">
-          <p className="text-[13px] text-heading">Withdraw this quote?</p>
+          <p className="text-[12px] text-heading">Withdraw this quote?</p>
           <div className="mt-2.5 flex gap-2">
             <button type="button" onClick={withdraw} disabled={busy} className={`${solid} flex-1`}>
               {busy ? "One moment…" : "Yes, withdraw"}

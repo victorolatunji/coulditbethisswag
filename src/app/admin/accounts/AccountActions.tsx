@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-const small = "h-8 px-3 text-[12px] font-semibold disabled:opacity-60";
+const small = "h-7 px-3 text-[11px] font-semibold disabled:opacity-60";
 
 // Vet a shopper (they can quote), or take it away
 export function VetButton({ id, vetted }: { id: string; vetted: boolean }) {
@@ -30,7 +30,7 @@ export function VetButton({ id, vetted }: { id: string; vetted: boolean }) {
   );
 }
 
-const field = "h-9 w-full border border-card-muted/30 bg-transparent px-2.5 text-[16px] text-card-text outline-none focus:border-card-accent md:text-[13px]";
+const field = "h-8 w-full border border-card-muted/30 bg-transparent px-2.5 text-[16px] text-card-text outline-none focus:border-card-accent md:text-[12px]";
 
 // Turn a client account into a shopper (New; they apply to be vetted): a shopper card plus the role
 export function MakeShopper({ id, name, city }: { id: string; name: string; city: string }) {
@@ -73,7 +73,7 @@ export function MakeShopper({ id, name, city }: { id: string; name: string; city
       <input value={shopperName} onChange={(e) => setShopperName(e.target.value)} placeholder="Name" className={field} />
       <input value={shopperCity} onChange={(e) => setShopperCity(e.target.value)} placeholder="City" className={field} />
       {error && (
-        <p role="alert" className="col-span-3 text-[12px] text-card-down">
+        <p role="alert" className="col-span-3 text-[11px] text-card-down">
           {error}
         </p>
       )}

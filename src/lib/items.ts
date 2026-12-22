@@ -13,6 +13,11 @@ export type Item = {
   world: string;
   status: ItemStatus;
   description: string;
+  // facts for the item page, each optional
+  released: number | null; // the year it first came out
+  model: string;
+  designer: string;
+  colour: string;
   sizes: string[];
   photos: string[]; // public links, cover first
   photosOk: boolean; // our own photos, or we have permission
@@ -34,6 +39,10 @@ export function toItem(r: Row): Item {
     world: r.world,
     status: r.status,
     description: r.description ?? "",
+    released: r.released ?? null,
+    model: r.model ?? "",
+    designer: r.designer ?? "",
+    colour: r.colour ?? "",
     sizes: r.sizes ?? [],
     photos: r.photos ?? [],
     photosOk: !!r.photos_ok,
@@ -48,9 +57,9 @@ export function parseSizes(text: string) {
   return [...new Set(text.split(",").map((s) => s.trim()).filter(Boolean))];
 }
 
-// every word has to be in the brand, name or world
+// every word has to be in the brand, name, world or facts
 export function itemMatches(item: Item, query: string) {
-  const text = `${item.brand} ${item.name} ${worldLabel(item.world)}`.toLowerCase();
+  const text = `${item.brand} ${item.name} ${worldLabel(item.world)} ${item.model} ${item.designer} ${item.colour}`.toLowerCase();
   return query
     .toLowerCase()
     .split(/\s+/)

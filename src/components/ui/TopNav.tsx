@@ -23,13 +23,13 @@ export function TopNav({ shopper, admin }: { shopper?: boolean; admin?: boolean 
 
   return (
     <header className="sticky top-0 z-40 hidden border-b border-line bg-bg/80 backdrop-blur-md md:block">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 px-6 lg:gap-8 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 px-6 lg:gap-8 lg:px-8">
         {pathname === "/" && client && <MenuDrawer className="-ml-2" />}
         <Link href={home} aria-label="Home" className="flex-none">
-          <WordmarkHorizontal width={170} />
+          <WordmarkHorizontal width={140} />
         </Link>
         <nav aria-label="Main">
-          <ul className="flex items-center text-[12px] font-medium">
+          <ul className="flex items-center text-[11px] font-medium">
             {links.map((item) => {
               const active = pathname === item.href;
               return (
@@ -55,9 +55,9 @@ export function TopNav({ shopper, admin }: { shopper?: boolean; admin?: boolean 
         <Link
           href={request.href}
           aria-label={admin ? "Reviews" : shopper ? "Requests to quote" : "Request a piece"}
-          className="relative grid size-10 flex-none place-items-center rounded-full bg-white text-cobalt"
+          className="relative grid size-9 flex-none place-items-center rounded-full bg-white text-cobalt"
         >
-          <QuestionMark size={18} />
+          <QuestionMark size={16} />
           <CountBadge href={request.href} className="-right-1.5 -top-1.5" />
         </Link>
       </div>

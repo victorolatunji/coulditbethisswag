@@ -31,8 +31,8 @@ export function MoveMark({ dir, label, onCard }: ReturnType<typeof heatMove> & {
       aria-label={label}
       className={
         dir === "new"
-          ? `px-1 text-[9px] font-bold leading-[14px] ${onCard ? "bg-card-accent text-card-accent-text" : "bg-white text-cobalt"}`
-          : `text-[11px] font-bold leading-none ${colour[dir]}`
+          ? `px-1 text-[10px] font-bold leading-[14px] ${onCard ? "bg-card-accent text-card-accent-text" : "bg-white text-cobalt"}`
+          : `text-[10px] font-bold leading-none ${colour[dir]}`
       }
     >
       {text}
@@ -51,22 +51,22 @@ export function HeatRow({ row }: { row: HeatEntry }) {
         className={`grid grid-cols-[34px_44px_minmax(0,1fr)_auto] items-center gap-2.5 px-3 md:grid-cols-[44px_56px_minmax(0,1fr)_auto] md:gap-3 py-2.5 ${top ? "bg-card text-card-text" : "border-b border-line text-heading"}`}
       >
         <span className="flex flex-col items-center gap-1">
-          <span className={`font-display leading-none ${top ? "text-[32px] text-card-heading" : "text-[24px]"}`}>{row.rank}</span>
+          <span className={`font-display leading-none ${top ? "text-[22px] text-card-heading" : "text-[20px]"}`}>{row.rank}</span>
           <MoveMark {...heatMove(row.rank, row.lastWeek)} onCard={top} />
         </span>
-        <ItemPhoto src={row.item.photos[0]} className="h-11 w-full md:h-12" />
+        <ItemPhoto src={row.item.photos[0]} className="h-9 w-full p-0.5 md:h-10" />
         <span className="min-w-0">
-          <b className="line-clamp-2 text-[13px] leading-tight md:text-[13.5px]">{row.item.name}</b>
-          <small className={`block truncate text-[11.5px] ${top ? "text-card-muted" : "text-text"}`}>{row.item.brand}</small>
+          <b className="line-clamp-2 text-[12px] leading-tight md:text-[12px]">{row.item.name}</b>
+          <small className={`block truncate text-[11px] ${top ? "text-card-muted" : "text-text"}`}>{row.item.brand}</small>
         </span>
-        <span className={`grid grid-cols-3 gap-1 text-center text-[12px] md:gap-2.5 font-semibold ${top ? "" : "text-heading"}`}>
+        <span className={`grid grid-cols-3 gap-1 text-center text-[11px] md:gap-2.5 font-semibold ${top ? "" : "text-heading"}`}>
           {[
             { k: "LW", v: row.lastWeek ?? "–" },
             { k: "Peak", v: row.peak },
             { k: "Wks", v: row.weeks },
           ].map((s) => (
             <span key={s.k} className="w-7 md:w-8">
-              <span className={`block text-[9px] font-medium uppercase ${top ? "text-card-muted" : "text-text/70"}`}>{s.k}</span>
+              <span className={`block text-[10px] font-medium uppercase ${top ? "text-card-muted" : "text-text/70"}`}>{s.k}</span>
               {s.v}
             </span>
           ))}

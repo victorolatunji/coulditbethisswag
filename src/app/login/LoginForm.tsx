@@ -7,11 +7,11 @@ import { WordmarkStacked } from "@/components/brand/Wordmark";
 import { createClient } from "@/lib/supabase/client";
 
 const input =
-  "h-10 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]";
-const label = "text-[11px] font-medium uppercase text-text";
+  "h-9 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]";
+const label = "text-[10px] font-medium uppercase text-text";
 const LINK_EXPIRED = "That link didn't work. Type your email, then";
 const wrap = "px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-14";
-const box = "flex h-10 items-center justify-center gap-1.5 border border-heading text-[13px] font-semibold text-heading";
+const box = "flex h-9 items-center justify-center gap-1.5 border border-heading text-[12px] font-semibold text-heading";
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD = 8;
@@ -225,8 +225,8 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
     return (
       <div className={wrap}>
         {brand}
-        <h1 className="font-display text-[22px] text-heading">Check your email</h1>
-        <p className="mt-1 text-[13px] text-text">
+        <h1 className="font-display text-[17px] text-heading">Check your email</h1>
+        <p className="mt-1 text-[12px] text-text">
           {sentTo.why === "reset" ? (
             <>
               If <b className="text-heading">{sentTo.email}</b> has an account, a reset link is on its way.
@@ -237,19 +237,19 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
             </>
           )}
         </p>
-        <p className="mt-2 text-[12px] text-text">Can&apos;t see it? Check your spam or junk folder.</p>
+        <p className="mt-2 text-[11px] text-text">Can&apos;t see it? Check your spam or junk folder.</p>
         {inboxFor(sentTo.email) && (
           <a
             href={inboxFor(sentTo.email)!}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 flex h-10 w-full items-center justify-center bg-accent text-[13px] font-semibold text-accent-text"
+            className="mt-5 flex h-9 w-full items-center justify-center bg-accent text-[12px] font-semibold text-accent-text"
           >
             Open inbox
           </a>
         )}
         {sentTo.why === "confirm" && (
-          <p className="mt-4 text-[12px] text-text">
+          <p className="mt-4 text-[11px] text-text">
             {resent === "sent" ? (
               "Sent again. Check spam too."
             ) : resent === "wait" ? (
@@ -271,7 +271,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
             setResent("");
             switchTo("in");
           }}
-          className="mt-5 h-10 w-full border border-heading text-[13px] font-semibold text-heading"
+          className="mt-5 h-9 w-full border border-heading text-[12px] font-semibold text-heading"
         >
           Back to sign in
         </button>
@@ -286,11 +286,11 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
       {/* Sign in / Sign up as square tabs (shoppers only sign in) */}
       {mode === "forgot" ? (
         <>
-          <h1 className="font-display text-[22px] text-heading">Reset password</h1>
-          <p className="mt-0.5 text-[13px] text-text">We&apos;ll email you a link.</p>
+          <h1 className="font-display text-[17px] text-heading">Reset password</h1>
+          <p className="mt-0.5 text-[12px] text-text">We&apos;ll email you a link.</p>
         </>
       ) : shopper || admin ? (
-        <h1 className="font-display text-[22px] text-heading">Sign in</h1>
+        <h1 className="font-display text-[17px] text-heading">Sign in</h1>
       ) : (
         <nav className="grid grid-cols-2 border border-line">
           {(
@@ -304,7 +304,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
               type="button"
               onClick={() => switchTo(m)}
               aria-pressed={mode === m}
-              className={`h-10 text-[13px] font-semibold ${mode === m ? "bg-accent text-accent-text" : "text-heading"}`}
+              className={`h-9 text-[12px] font-semibold ${mode === m ? "bg-accent text-accent-text" : "text-heading"}`}
             >
               {l}
             </button>
@@ -313,7 +313,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
       )}
 
       {notice && mode === "in" && (
-        <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2 text-[12.5px] font-semibold text-card-heading">
+        <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2 text-[12px] font-semibold text-card-heading">
           {notice}
         </p>
       )}
@@ -349,11 +349,11 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
                 Password
               </label>
               {mode === "in" ? (
-                <button type="button" onClick={() => switchTo("forgot")} className="text-[11.5px] font-medium text-text underline underline-offset-2 hover:text-heading">
+                <button type="button" onClick={() => switchTo("forgot")} className="text-[11px] font-medium text-text underline underline-offset-2 hover:text-heading">
                   Forgot?
                 </button>
               ) : (
-                <span className="text-[11px] text-text/70">{MIN_PASSWORD}+ characters</span>
+                <span className="text-[10px] text-text/70">{MIN_PASSWORD}+ characters</span>
               )}
             </div>
             <PasswordInput
@@ -367,7 +367,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
         )}
 
         {error && (
-          <p role="alert" className="text-[12px] text-down">
+          <p role="alert" className="text-[11px] text-down">
             {error}
             {linkExpired && (
               <>
@@ -380,11 +380,11 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="h-11 w-full bg-accent text-[13.5px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "One moment…" : mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Send link"}
         </button>
         {mode === "forgot" && (
-          <button type="button" onClick={() => switchTo("in")} className="h-10 w-full border border-heading text-[13px] font-semibold text-heading">
+          <button type="button" onClick={() => switchTo("in")} className="h-9 w-full border border-heading text-[12px] font-semibold text-heading">
             Back to sign in
           </button>
         )}
@@ -398,7 +398,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
           </Link>
         </div>
       )}
-      <p className="mt-4 text-center text-[11px] text-text/60">
+      <p className="mt-4 text-center text-[10px] text-text/60">
         By continuing you agree to our{" "}
         <Link href="/info/terms" className="underline underline-offset-2">
           terms

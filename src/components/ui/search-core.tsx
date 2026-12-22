@@ -119,10 +119,10 @@ function MiniCard({ item, onOpen }: { item: Item; onOpen: () => void }) {
     <Link
       href={`/p/${item.id}`}
       onClick={onOpen}
-      className="flex h-[68px] items-center gap-2 bg-surface px-2 text-surface-text hover:outline-2 hover:outline-white"
+      className="flex h-14 items-center gap-2 bg-surface px-2 text-surface-text hover:outline-2 hover:outline-white"
     >
-      <ItemPhoto src={item.photos[0]} className="size-12 flex-none" />
-      <span className="line-clamp-3 text-[11.5px] font-medium leading-tight">{item.name}</span>
+      <ItemPhoto src={item.photos[0]} className="size-10 flex-none p-0.5" />
+      <span className="line-clamp-3 text-[11px] font-medium leading-tight">{item.name}</span>
     </Link>
   );
 }
@@ -138,7 +138,7 @@ export function SearchTabs({ s, end }: { s: SearchState; end?: React.ReactNode }
           aria-pressed={s.tab === t}
           onMouseDown={keepFocus}
           onClick={() => s.setTab(t)}
-          className={`h-8 px-3.5 text-[12px] font-semibold capitalize ${s.tab === t ? "bg-accent text-accent-text" : "border border-line text-text hover:text-heading"}`}
+          className={`h-7 px-3 text-[11px] font-semibold capitalize ${s.tab === t ? "bg-accent text-accent-text" : "border border-line text-text hover:text-heading"}`}
         >
           {t}
         </button>
@@ -156,7 +156,7 @@ export function SearchBody({ s, onOpen, columns = "grid-cols-2" }: { s: SearchSt
       type="button"
       onMouseDown={keepFocus}
       onClick={() => s.addTag(label)}
-      className="h-8 flex-none border border-line px-3 text-[12px] text-heading hover:border-heading"
+      className="h-7 flex-none border border-line px-3 text-[11px] text-heading hover:border-heading"
     >
       {label}
     </button>
@@ -177,17 +177,17 @@ export function SearchBody({ s, onOpen, columns = "grid-cols-2" }: { s: SearchSt
             type="button"
             onMouseDown={keepFocus}
             onClick={s.clearRecents}
-            className="mt-2 text-[11.5px] font-medium text-text underline underline-offset-2 hover:text-heading"
+            className="mt-2 text-[11px] font-medium text-text underline underline-offset-2 hover:text-heading"
           >
             Clear recent
           </button>
         </>
       ) : (
-        <p className="text-[12.5px] text-text">No recent searches yet.</p>
+        <p className="text-[12px] text-text">No recent searches yet.</p>
       )}
 
       <div className="flex items-baseline justify-between gap-3 pb-2 pt-5">
-        <p className="text-[11px] font-medium uppercase text-text">
+        <p className="text-[10px] font-medium uppercase text-text">
           {s.state === "loading"
             ? "Loading…"
             : s.state === "failed"
@@ -239,14 +239,14 @@ export function SearchField({
     >
       <span aria-hidden="true" className="pl-1 text-white/60">⌕</span>
       {s.tags.map((t) => (
-        <span key={t} className="flex h-7 flex-none items-center gap-1 bg-white pl-2.5 pr-1 text-[12px] font-medium text-cobalt">
+        <span key={t} className="flex h-7 flex-none items-center gap-1 bg-white pl-2.5 pr-1 text-[11px] font-medium text-cobalt">
           <span className="max-w-[110px] truncate">{t}</span>
           <button
             type="button"
             aria-label={`Remove ${t}`}
             onMouseDown={keepFocus}
             onClick={() => s.setTags(s.tags.filter((x) => x !== t))}
-            className="grid size-5 place-items-center text-[14px] leading-none"
+            className="grid size-5 place-items-center text-[13px] leading-none"
           >
             ×
           </button>
@@ -266,10 +266,10 @@ export function SearchField({
           if (e.key === "Backspace" && !s.text && s.tags.length) s.setTags(s.tags.slice(0, -1));
           if (e.key === "Escape") onEscape?.();
         }}
-        className="h-full w-full min-w-0 bg-transparent pl-1 text-[13px] outline-none placeholder:text-white/55"
+        className="h-full w-full min-w-0 bg-transparent pl-1 text-[12px] outline-none placeholder:text-white/55"
       />
       {(s.text || s.tags.length > 0) && (
-        <button type="button" onMouseDown={keepFocus} onClick={s.reset} className="flex-none text-[12px] text-white/60 hover:text-white">
+        <button type="button" onMouseDown={keepFocus} onClick={s.reset} className="flex-none text-[11px] text-white/60 hover:text-white">
           Clear
         </button>
       )}

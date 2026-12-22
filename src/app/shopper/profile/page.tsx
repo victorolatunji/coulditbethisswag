@@ -55,7 +55,7 @@ async function Profile() {
       <AllowAlerts className="mt-3" />
       <div className="mt-3 bg-card p-4 text-card-text">
         <div className="flex items-center gap-3">
-          <span className="grid size-12 flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[14px] font-bold text-card-accent-text">
+          <span className="grid size-10 flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[13px] font-bold text-card-accent-text">
             {me.photo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={me.photo} alt="" className="size-full object-cover" />
@@ -64,10 +64,10 @@ async function Profile() {
             )}
           </span>
           <span className="min-w-0">
-            <b className="flex items-center gap-2 text-[15px] text-card-heading">
+            <b className="flex items-center gap-2 text-[14px] text-card-heading">
               {me.name} {me.vetted ? <VettedBadge /> : <NewBadge />}
             </b>
-            <small className="block text-[12px] text-card-muted">
+            <small className="block text-[11px] text-card-muted">
               @{me.handle} · {me.city}
             </small>
           </span>
@@ -80,30 +80,30 @@ async function Profile() {
           ].map(([k, v]) => (
             <div key={k} className="border border-line py-2">
               <dt className="text-[10px] uppercase text-card-muted">{k}</dt>
-              <dd className="text-[14px] font-semibold text-card-heading">{v}</dd>
+              <dd className="text-[13px] font-semibold text-card-heading">{v}</dd>
             </div>
           ))}
         </dl>
-        <Link href={`/shoppers/${me.handle}`} className="mt-3 flex h-10 items-center justify-center border border-card-accent text-[13px] font-semibold text-card-heading">
+        <Link href={`/shoppers/${me.handle}`} className="mt-3 flex h-9 items-center justify-center border border-card-accent text-[12px] font-semibold text-card-heading">
           See my public profile
         </Link>
-        <Link href="/shopper/profile/edit" className="mt-2 flex h-10 items-center justify-center bg-card-accent text-[13px] font-semibold text-card-accent-text">
+        <Link href="/shopper/profile/edit" className="mt-2 flex h-9 items-center justify-center bg-card-accent text-[12px] font-semibold text-card-accent-text">
           Edit profile
         </Link>
       </div>
       {/* strikes, with an appeal each */}
       {strikes.length > 0 && (
         <div className="mt-3 bg-card p-4 text-card-text">
-          <h2 className="text-[14px] font-semibold text-card-heading">
+          <h2 className="text-[13px] font-semibold text-card-heading">
             Strikes: {me.strikes}/3{me.paused && !me.suspended ? " · quoting paused" : ""}
           </h2>
           <ul className="mt-2 space-y-3">
             {strikes.map((f) => (
               <li key={f.id} className="border-l-2 border-card-down pl-2.5">
-                <p className="text-[12.5px]">&ldquo;{f.original}&rdquo;</p>
-                {f.appeal_status === "open" && <p className="pt-1 text-[11.5px] text-card-muted">Appeal sent.</p>}
-                {f.appeal_status === "kept" && <p className="pt-1 text-[11.5px] text-card-muted">Appeal declined.</p>}
-                {f.appeal_status === "removed" && <p className="pt-1 text-[11.5px] text-card-muted">Strike removed.</p>}
+                <p className="text-[12px]">&ldquo;{f.original}&rdquo;</p>
+                {f.appeal_status === "open" && <p className="pt-1 text-[11px] text-card-muted">Appeal sent.</p>}
+                {f.appeal_status === "kept" && <p className="pt-1 text-[11px] text-card-muted">Appeal declined.</p>}
+                {f.appeal_status === "removed" && <p className="pt-1 text-[11px] text-card-muted">Strike removed.</p>}
                 {!f.appeal_status && <AppealForm flagId={f.id} />}
               </li>
             ))}
@@ -114,12 +114,12 @@ async function Profile() {
       {/* getting vetted */}
       {!me.vetted && (
         <div className="mt-3 bg-card p-4 text-card-text">
-          <h2 className="flex items-center gap-2 text-[14px] font-semibold text-card-heading">
+          <h2 className="flex items-center gap-2 text-[13px] font-semibold text-card-heading">
             Get <VettedBadge />
           </h2>
           <ul className="mt-2 space-y-1.5">
             {checks.map(([label, ok]) => (
-              <li key={label} className="flex items-center gap-2 text-[12.5px]">
+              <li key={label} className="flex items-center gap-2 text-[12px]">
                 <span
                   aria-hidden="true"
                   className={`grid size-4 flex-none place-items-center text-[10px] font-bold ${ok ? "bg-card-accent text-card-accent-text" : "border border-card-muted/50"}`}
@@ -129,13 +129,13 @@ async function Profile() {
                 <span className={ok ? "" : "text-card-muted"}>{label}</span>
               </li>
             ))}
-            <li className="flex items-center gap-2 text-[12.5px] text-card-muted">
+            <li className="flex items-center gap-2 text-[12px] text-card-muted">
               <span aria-hidden="true" className="size-4 flex-none border border-dashed border-card-muted/50" />
               ID check and payouts (soon)
             </li>
           </ul>
           {me.applied ? (
-            <p className="mt-3 border border-card-accent px-3 py-2 text-[12.5px] font-semibold text-card-heading">Applied. We&apos;ll let you know.</p>
+            <p className="mt-3 border border-card-accent px-3 py-2 text-[12px] font-semibold text-card-heading">Applied. We&apos;ll let you know.</p>
           ) : (
             <ApplyButton ready={ready} />
           )}

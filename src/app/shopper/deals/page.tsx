@@ -31,11 +31,11 @@ async function Deals() {
       <DealList deals={(open ?? []).filter((c) => c.role === "shopper")} />
       {past.length > 0 && (
         <>
-          <h2 className="mt-5 text-[11px] font-medium uppercase text-text">Past deals ({past.length})</h2>
+          <h2 className="mt-5 text-[10px] font-medium uppercase text-text">Past deals ({past.length})</h2>
           <DealList deals={past.slice(0, SHOWN)} />
           {past.length > SHOWN && (
             <details className="group">
-              <summary className="mt-2 flex h-10 cursor-pointer list-none items-center justify-center border border-line text-[12.5px] font-semibold text-heading group-open:hidden">
+              <summary className="mt-2 flex h-9 cursor-pointer list-none items-center justify-center border border-line text-[12px] font-semibold text-heading group-open:hidden">
                 Show {past.length - SHOWN} more
               </summary>
               <DealList deals={past.slice(SHOWN)} />

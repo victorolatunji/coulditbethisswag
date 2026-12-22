@@ -19,7 +19,7 @@ async function Edit({ params }: { params: PageProps<"/admin/items/[id]">["params
   const item = await getAdminItem(id);
   return (
     <>
-      <Link href={`/admin/items?tab=${item?.state ?? "draft"}`} className="text-[12px] font-medium text-text underline underline-offset-2">
+      <Link href={`/admin/items?tab=${item?.state ?? "draft"}`} className="text-[11px] font-medium text-text underline underline-offset-2">
         ‹ Items
       </Link>
       {item ? (
@@ -30,7 +30,7 @@ async function Edit({ params }: { params: PageProps<"/admin/items/[id]">["params
           <ItemForm key={item.id} item={item} />
         </>
       ) : (
-        <p className="pt-6 text-[14px] text-heading">Item not found.</p>
+        <p className="pt-6 text-[13px] text-heading">Item not found.</p>
       )}
     </>
   );

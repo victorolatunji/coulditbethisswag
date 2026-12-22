@@ -47,8 +47,8 @@ async function Chat({ params }: { params: PageProps<"/chats/[id]">["params"] }) 
 function Notice({ text, href, link }: { text: string; href: string; link: string }) {
   return (
     <div className="px-4 pt-10 md:mx-auto md:max-w-[400px]">
-      <p className="text-[14px] text-heading">{text}</p>
-      <Link href={href} className="mt-4 inline-flex h-10 items-center bg-accent px-4 text-[13px] font-semibold text-accent-text">
+      <p className="text-[13px] text-heading">{text}</p>
+      <Link href={href} className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
         {link}
       </Link>
     </div>

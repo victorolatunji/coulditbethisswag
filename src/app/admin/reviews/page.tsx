@@ -25,23 +25,23 @@ async function Reviews() {
         {reviews.map((r) => (
           <li key={r.id} className="bg-card p-3.5 text-card-text">
             <div className="flex items-start justify-between gap-3">
-              <b className="min-w-0 truncate text-[14px]">{r.title}</b>
+              <b className="min-w-0 truncate text-[13px]">{r.title}</b>
               <Badge>{r.stage}</Badge>
             </div>
-            <p className="truncate pt-1 text-[11.5px] text-card-muted">
+            <p className="truncate pt-1 text-[11px] text-card-muted">
               {r.client} → {r.shopper}
               {r.total ? ` · ${r.total}` : ""} · asked {day(r.askedAt)}
             </p>
             {r.history.length > 0 && (
               <ul className="mt-2 space-y-1 border-l-2 border-card-accent pl-2.5">
                 {r.history.map((h, i) => (
-                  <li key={i} className="text-[12px]">
+                  <li key={i} className="text-[11px]">
                     {h}
                   </li>
                 ))}
               </ul>
             )}
-            <Link href={`/admin/deals/${r.id}`} className="mt-2 inline-block text-[12px] font-semibold text-card-heading underline underline-offset-2">
+            <Link href={`/admin/deals/${r.id}`} className="mt-2 inline-block text-[11px] font-semibold text-card-heading underline underline-offset-2">
               Read the chat
             </Link>
             <ReviewDecision dealId={r.id} />

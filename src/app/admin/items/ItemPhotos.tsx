@@ -44,26 +44,26 @@ export function ItemPhotos({ value, onChange, onBusy }: { value: string[]; onCha
 
   return (
     <div>
-      <ul className="grid grid-cols-3 gap-1.5">
+      <ul className="grid grid-cols-4 gap-1.5">
         {value.map((p, i) => (
           <li key={p} className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p} alt={`Photo ${i + 1}`} className="aspect-square w-full bg-plate object-cover" />
+            <img src={p} alt={`Photo ${i + 1}`} className="aspect-square w-full bg-plate object-contain" />
             <button
               type="button"
               onClick={() => onChange((v) => v.filter((x) => x !== p))}
               aria-label={`Remove photo ${i + 1}`}
-              className="absolute right-0 top-0 grid size-8 place-items-center bg-black/60 text-[15px] text-white"
+              className="absolute right-0 top-0 grid size-8 place-items-center bg-black/60 text-[14px] text-white"
             >
               ×
             </button>
             {i === 0 ? (
-              <span className="absolute bottom-0 left-0 bg-cobalt px-2 py-1 text-[10.5px] font-bold text-white">Cover</span>
+              <span className="absolute bottom-0 left-0 bg-cobalt px-2 py-1 text-[10px] font-bold text-white">Cover</span>
             ) : (
               <button
                 type="button"
                 onClick={() => onChange((v) => [p, ...v.filter((x) => x !== p)])}
-                className="absolute bottom-0 left-0 bg-black/60 px-2 py-1 text-[10.5px] font-semibold text-white"
+                className="absolute bottom-0 left-0 bg-black/60 px-2 py-1 text-[10px] font-semibold text-white"
               >
                 Make cover
               </button>
@@ -72,8 +72,8 @@ export function ItemPhotos({ value, onChange, onBusy }: { value: string[]; onCha
         ))}
         {value.length < PHOTOS_MAX && (
           <li>
-            <label className="grid aspect-square w-full cursor-pointer place-items-center border border-dashed border-line text-[26px] font-light text-heading focus-within:border-heading">
-              {busy ? <span className="text-[12px]">Uploading…</span> : "+"}
+            <label className="grid aspect-square w-full cursor-pointer place-items-center border border-dashed border-line text-[20px] font-light text-heading focus-within:border-heading">
+              {busy ? <span className="text-[11px]">Uploading…</span> : "+"}
               <input
                 type="file"
                 accept={TYPES.join(",")}
@@ -92,7 +92,7 @@ export function ItemPhotos({ value, onChange, onBusy }: { value: string[]; onCha
         )}
       </ul>
       {error && (
-        <p role="alert" className="pt-1 text-[12px] text-down">
+        <p role="alert" className="pt-1 text-[11px] text-down">
           {error}
         </p>
       )}
