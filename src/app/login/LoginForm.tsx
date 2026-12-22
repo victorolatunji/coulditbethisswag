@@ -148,7 +148,8 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
       const { error } = await supabase.auth.signInWithPassword({ email: mail, password });
       setBusy(false);
       if (error) {
-        if (error.code === "email_not_confirmed") return setError("Confirm your email first. Check your inbox.");
+        // not confirmed yet: show the check-your-email screen, with a resend
+        if (error.code === "email_not_confirmed") return setSentTo({ email: mail, why: "confirm" });
         return fail("Wrong email or password. Try again.", "password");
       }
       router.replace(next);
@@ -181,6 +182,19 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
     setSentTo({ email: mail, why: "confirm" });
   }
 
+  // send the confirm link again (Supabase allows one about every minute)
+  const [resent, setResent] = useState<"" | "sending" | "sent" | "wait">("");
+  async function resend() {
+    if (!sentTo || resent === "sending") return;
+    setResent("sending");
+    const { error } = await createClient().auth.resend({
+      type: "signup",
+      email: sentTo.email,
+      options: { emailRedirectTo: `${window.location.origin}/auth/confirm?flow=signup&next=${encodeURIComponent(next)}` },
+    });
+    setResent(error ? "wait" : "sent");
+  }
+
   // the brand on top: wordmark, plus a small SHOPPERS tag on the shopper side
   const brand = (
     <div className="flex flex-col items-center pb-6">
@@ -207,10 +221,37 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
             </>
           )}
         </p>
+        {inboxFor(sentTo.email) && (
+          <a
+            href={inboxFor(sentTo.email)!}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 flex h-10 w-full items-center justify-center bg-accent text-[13px] font-semibold text-accent-text"
+          >
+            Open inbox
+          </a>
+        )}
+        {sentTo.why === "confirm" && (
+          <p className="mt-4 text-[12px] text-text">
+            {resent === "sent" ? (
+              "Sent again. Check spam too."
+            ) : resent === "wait" ? (
+              "Wait a minute, then try again."
+            ) : (
+              <>
+                No email?{" "}
+                <button type="button" onClick={resend} disabled={resent === "sending"} className="font-semibold text-heading underline">
+                  {resent === "sending" ? "Sending…" : "Send it again"}
+                </button>
+              </>
+            )}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => {
             setSentTo(null);
+            setResent("");
             switchTo("in");
           }}
           className="mt-5 h-10 w-full border border-heading text-[13px] font-semibold text-heading"
@@ -341,4 +382,16 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
       </p>
     </div>
   );
+}
+
+// the web inbox for common email providers, so "Open inbox" lands in the right place
+function inboxFor(email: string): string | null {
+  const d = email.split("@")[1]?.toLowerCase() ?? "";
+  if (d === "gmail.com" || d === "googlemail.com") return "https://mail.google.com/mail/u/0/#inbox";
+  if (/^(outlook|hotmail|live|msn)\./.test(d)) return "https://outlook.live.com/mail/0/inbox";
+  if (/^yahoo\./.test(d) || d === "ymail.com") return "https://mail.yahoo.com";
+  if (d === "icloud.com" || d === "me.com" || d === "mac.com") return "https://www.icloud.com/mail";
+  if (d === "proton.me" || d === "protonmail.com") return "https://mail.proton.me";
+  if (d === "aol.com") return "https://mail.aol.com";
+  return null;
 }
