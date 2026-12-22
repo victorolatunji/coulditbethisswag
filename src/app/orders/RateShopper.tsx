@@ -6,7 +6,7 @@ const WORDS = ["", "Poor", "Okay", "Good", "Great", "Perfect"];
 
 // After a deal is delivered, the client rates their shopper (1 to 5 stars,
 // plus an optional note). `onSend` saves it; it returns an error message
-// if saving failed. Without it (sample orders) nothing is saved.
+// if saving failed.
 export function RateShopper({
   name,
   onSend,

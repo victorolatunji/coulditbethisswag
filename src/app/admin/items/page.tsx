@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminItems } from "@/lib/admin";
 import type { ItemState } from "@/lib/items";
-import { WORLDS } from "@/lib/sample-data";
+import { WORLDS } from "@/lib/catalog";
 import { AdminPage, Badge, Empty, More, Title } from "../shared";
 
 export const metadata: Metadata = { title: "Items" };

@@ -1,13 +1,20 @@
 import Link from "next/link";
-import { HEAT_CHART, SEARCH_ITEMS, heatMove } from "@/lib/sample-data";
-import { ProductArt } from "./ProductArt";
+import type { Item } from "@/lib/items";
+import { ItemPhoto } from "./ItemPhoto";
 
-export const HEAT_ROWS = HEAT_CHART.map((row, i) => ({
-  ...row,
-  rank: i + 1,
-  item: SEARCH_ITEMS.find((it) => it.id === row.id)!,
-  move: heatMove(i + 1, row.lastWeek),
-}));
+// Pieces of the weekly Heat Chart, ranked like a music chart. The chart
+// itself starts once there's real activity to rank.
+export type HeatEntry = { item: Item; rank: number; lastWeek: number | null; peak: number; weeks: number };
+
+// How a piece moved: "up", "down", "same" or "new", with a short label.
+export function heatMove(rank: number, lastWeek: number | null) {
+  if (lastWeek === null) return { dir: "new" as const, label: "New" };
+  if (lastWeek === rank) return { dir: "same" as const, label: "No change" };
+  const n = Math.abs(lastWeek - rank);
+  return lastWeek > rank
+    ? { dir: "up" as const, label: `Up ${n} ${n === 1 ? "place" : "places"}` }
+    : { dir: "down" as const, label: `Down ${n} ${n === 1 ? "place" : "places"}` };
+}
 
 // The little movement marker, like a music chart: ▲ up, ▼ down, = same, NEW.
 export function MoveMark({ dir, label, onCard }: ReturnType<typeof heatMove> & { onCard?: boolean }) {
@@ -33,36 +40,9 @@ export function MoveMark({ dir, label, onCard }: ReturnType<typeof heatMove> & {
   );
 }
 
-// Compact list for the Home page: top 5, then a link to the full chart.
-export function HeatMini() {
-  return (
-    <>
-      <ol className="pt-1">
-        {HEAT_ROWS.slice(0, 5).map((row) => (
-          <li key={row.id}>
-            <Link href={`/p/${row.item.id}`} className="flex items-center gap-2.5 px-4 py-1.5">
-              <span className="flex w-6 flex-none flex-col items-center gap-0.5">
-                <span className="font-display text-[18px] leading-none text-heading">{row.rank}</span>
-                <MoveMark {...row.move} />
-              </span>
-              <span className="min-w-0 text-[12.5px] font-semibold leading-tight text-heading">
-                <span className="block truncate">{row.item.name}</span>
-                <i className="block text-[11px] font-normal not-italic text-text">{row.move.label}</i>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-      <Link href="/heat" className="mx-4 mt-1 inline-block text-[11.5px] text-text underline-offset-2 hover:underline">
-        Full chart
-      </Link>
-    </>
-  );
-}
-
 // One row of the full chart: rank and movement, the piece, then
 // last week / peak / weeks on chart, like a music chart.
-export function HeatRow({ row }: { row: (typeof HEAT_ROWS)[number] }) {
+export function HeatRow({ row }: { row: HeatEntry }) {
   const top = row.rank === 1;
   return (
     <li>
@@ -72,11 +52,9 @@ export function HeatRow({ row }: { row: (typeof HEAT_ROWS)[number] }) {
       >
         <span className="flex flex-col items-center gap-1">
           <span className={`font-display leading-none ${top ? "text-[32px] text-card-heading" : "text-[24px]"}`}>{row.rank}</span>
-          <MoveMark {...row.move} onCard={top} />
+          <MoveMark {...heatMove(row.rank, row.lastWeek)} onCard={top} />
         </span>
-        <span className="grid h-11 place-items-center bg-plate md:h-12">
-          <ProductArt kind={row.item.art} width={38} />
-        </span>
+        <ItemPhoto src={row.item.photos[0]} className="h-11 w-full md:h-12" />
         <span className="min-w-0">
           <b className="line-clamp-2 text-[13px] leading-tight md:text-[13.5px]">{row.item.name}</b>
           <small className={`block truncate text-[11.5px] ${top ? "text-card-muted" : "text-text"}`}>{row.item.brand}</small>

@@ -10,7 +10,7 @@ type Props = { open: boolean; inputRef: RefObject<HTMLInputElement | null>; onCl
 // search field sits at the bottom, right on top of the keyboard.
 // Never leaves the page until you tap a result.
 export function SearchPanel({ open, inputRef, onClose }: Props) {
-  const s = useSearch(inputRef);
+  const s = useSearch(inputRef, open);
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
 
   // Fit to the part of the screen the keyboard leaves free, and freeze the

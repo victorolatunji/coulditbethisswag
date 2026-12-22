@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { timeLeft } from "@/lib/chats";
 import type { Quote } from "@/lib/requests";
-import { CURRENCIES } from "@/lib/sample-data";
+import { CURRENCIES } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
 import { RulesBox, SHOPPER_RULES } from "@/components/ui/RulesBox";
 

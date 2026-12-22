@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { DEMO_NOTE, useDemo } from "../demo";
 
 const small = "h-8 px-3 text-[12px] font-semibold disabled:opacity-60";
 
@@ -11,9 +10,7 @@ const small = "h-8 px-3 text-[12px] font-semibold disabled:opacity-60";
 export function VetButton({ id, vetted }: { id: string; vetted: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const demo = useDemo();
   async function toggle() {
-    if (demo) return alert(DEMO_NOTE);
     if (vetted && !confirm("Remove vetted? They can't quote until vetted again.")) return;
     setBusy(true);
     const { error } = await createClient().from("shoppers").update({ vetted: !vetted }).eq("id", id);
@@ -44,10 +41,8 @@ export function MakeShopper({ id, name, city }: { id: string; name: string; city
   const [shopperCity, setShopperCity] = useState(city);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const demo = useDemo();
 
   async function save() {
-    if (demo) return setError(DEMO_NOTE);
     const h = handle.trim().toLowerCase();
     if (!/^[a-z0-9_]{2,30}$/.test(h)) return setError("Handle: letters, numbers or _ only.");
     if (!shopperName.trim() || !shopperCity.trim()) return setError("Add a name and city.");
@@ -96,9 +91,7 @@ export function MakeShopper({ id, name, city }: { id: string; name: string; city
 export function VetRequest({ id }: { id: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const demo = useDemo();
   async function decide(ok: boolean) {
-    if (demo) return alert(DEMO_NOTE);
     setBusy(true);
     const { error } = await createClient()
       .from("shoppers")

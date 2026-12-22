@@ -1,34 +1,26 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { ProductCard } from "@/components/ui/ProductCard";
-import { ProductArt } from "@/components/ui/ProductArt";
+import { AskCard } from "@/components/ui/AskCard";
+import { ItemPhoto } from "@/components/ui/ItemPhoto";
+import { ProductRail } from "@/components/ui/ProductCard";
 import { ShopperCard } from "@/components/ui/ShopperCard";
-import { HeatMini } from "@/components/ui/HeatChart";
-import { CATEGORIES, FEATURED, SHOPPERS } from "@/lib/sample-data";
+import { worldsFor } from "@/lib/catalog";
+import { getItems } from "@/lib/items-server";
+import { getMyProfile } from "@/lib/profile";
+import { getMyRequests, getShoppers } from "@/lib/requests";
+
+const HOME_MAX = 8;
 
 export default function Home() {
   return (
     <AppShell>
       {/* desktop: main column + Heat Chart side column. Phone: one column. */}
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_260px] md:gap-6 md:pt-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
-        <div>
-          {/* category pills */}
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pt-1.5">
-            {CATEGORIES.map((c, i) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={i === 0}
-                className={
-                  i === 0
-                    ? "h-8 flex-none bg-accent px-3.5 text-[12px] font-bold text-accent-text"
-                    : "h-8 flex-none border border-line px-3.5 text-[12px] font-medium text-text"
-                }
-              >
-                {c}
-              </button>
-            ))}
-          </div>
+        <div className="min-w-0">
+          <Suspense fallback={<div className="h-[38px]" />}>
+            <Worlds />
+          </Suspense>
 
           {/* greeting */}
           <p className="px-4 pt-3 text-[14px] font-medium text-heading md:pt-5">
@@ -36,59 +28,93 @@ export default function Home() {
             <span className="block text-[12px] font-normal text-text">Here is what is moving today.</span>
           </p>
 
-          {/* active request */}
-          <Link
-            href="/orders"
-            className="mx-4 mt-3 flex items-center gap-2.5 bg-card p-2.5 text-card-text md:max-w-[460px]"
-          >
-            <span className="grid size-10 flex-none place-items-center bg-plate">
-              <ProductArt kind="shoe" width={36} />
-            </span>
-            <span>
-              <b className="block text-[12.5px]">Jordan 4 &quot;Black Cat&quot;</b>
-              <small className="text-[11px] text-card-muted">Quote ready · tap to review</small>
-            </span>
-            <span className="ml-auto font-bold text-card-heading" aria-hidden="true">›</span>
-          </Link>
+          <Suspense>
+            <OpenRequest />
+          </Suspense>
 
           {/* On the radar: swipe rail on phone, grid from tablet up */}
           <section className="pt-4 md:pt-6">
             <div className="flex items-baseline justify-between px-4">
               <h2 className="font-display text-[16px] text-heading md:text-[18px]">On the radar</h2>
-              <span className="text-[11.5px] opacity-75">See all</span>
-            </div>
-            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
-              {FEATURED.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </section>
-
-          {/* vetted shoppers */}
-          <section className="pt-5 md:pt-6">
-            <div className="flex items-baseline justify-between px-4">
-              <h2 className="font-display text-[16px] text-heading md:text-[18px]">Shoppers</h2>
-              <Link href="/shoppers" className="text-[11.5px] opacity-75 hover:opacity-100">
-                Meet them
+              <Link href="/search" className="text-[11.5px] opacity-75 hover:opacity-100">
+                See all
               </Link>
             </div>
-            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
-              {SHOPPERS.map((s) => (
-                <ShopperCard key={s.handle} shopper={s} />
-              ))}
-            </div>
+            <Suspense fallback={<div className="h-[230px]" />}>
+              <Radar />
+            </Suspense>
           </section>
+
+          <Suspense>
+            <Shoppers />
+          </Suspense>
         </div>
 
-        {/* Heat Chart: list on phone, outlined side card on desktop */}
-        <aside className="pt-4 md:mx-4 md:mt-1.5 md:self-start md:border md:border-line md:pb-3 md:pt-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-4">
-            <h2 className="font-display text-[16px] text-heading md:text-[18px]">Heat Chart</h2>
-            <span className="text-[11.5px] opacity-75">All worlds · this week</span>
-          </div>
-          <HeatMini />
+        {/* Heat Chart: under the page on phone, outlined side card on desktop */}
+        <aside className="pt-5 md:mx-4 md:mt-1.5 md:self-start md:border md:border-line md:pb-4 md:pt-4">
+          <h2 className="px-4 font-display text-[16px] text-heading md:text-[18px]">Heat Chart</h2>
+          <p className="px-4 pt-1 text-[12.5px] text-text">The first chart is coming.</p>
         </aside>
       </div>
     </AppShell>
+  );
+}
+
+// every world opens its page, the ones you're into first
+async function Worlds() {
+  const me = await getMyProfile();
+  return (
+    <nav aria-label="Worlds" className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pt-1.5 md:flex-wrap">
+      {worldsFor(me?.worlds ?? []).map((w) => (
+        <Link key={w.id} href={`/worlds/${w.id}`} className="flex h-8 flex-none items-center border border-line px-3.5 text-[12px] font-medium text-text hover:text-heading">
+          {w.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+// your newest request that's still taking quotes
+async function OpenRequest() {
+  const r = (await getMyRequests())?.find((r) => !r.deal && (r.status === "open" || r.status === "quoted"));
+  if (!r) return null;
+  const quoted = r.quotes.some((q) => q.status === "pending");
+  return (
+    <Link href="/orders" className="mx-4 mt-3 flex items-center gap-2.5 bg-card p-2.5 text-card-text md:max-w-[460px]">
+      <ItemPhoto src={r.photo ?? undefined} className="size-10 flex-none" />
+      <span className="min-w-0">
+        <b className="block truncate text-[12.5px]">{r.title}</b>
+        <small className="text-[11px] text-card-muted">{quoted ? "Quote ready · tap to review" : "Waiting for quotes"}</small>
+      </span>
+      <span className="ml-auto font-bold text-card-heading" aria-hidden="true">›</span>
+    </Link>
+  );
+}
+
+// the items ticked "Show on Home", or the newest ones if none are
+async function Radar() {
+  const items = await getItems();
+  const picked = items.filter((i) => i.onHome);
+  if (!items.length) return <AskCard title="Nothing here yet" text="Name a piece and a shopper will find it." className="mx-4 mt-3" />;
+  return <ProductRail items={(picked.length ? picked : items).slice(0, HOME_MAX)} />;
+}
+
+async function Shoppers() {
+  const shoppers = await getShoppers();
+  if (!shoppers.length) return null;
+  return (
+    <section className="pt-5 md:pt-6">
+      <div className="flex items-baseline justify-between px-4">
+        <h2 className="font-display text-[16px] text-heading md:text-[18px]">Shoppers</h2>
+        <Link href="/shoppers" className="text-[11.5px] opacity-75 hover:opacity-100">
+          Meet them
+        </Link>
+      </div>
+      <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
+        {shoppers.slice(0, HOME_MAX).map((s) => (
+          <ShopperCard key={s.id} shopper={s} />
+        ))}
+      </div>
+    </section>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { WORLDS, type Shopper } from "@/lib/sample-data";
+import { worldLabel } from "@/lib/catalog";
+import type { ShopperCard as Shopper } from "@/lib/requests";
 import { NewBadge, VettedBadge } from "./VettedBadge";
 
 export function initials(name: string) {
@@ -12,12 +13,11 @@ export function initials(name: string) {
     .toUpperCase();
 }
 
-export function worldLabels(shopper: Shopper) {
-  return shopper.worlds.map((id) => WORLDS.find((w) => w.id === id)?.label ?? id);
-}
+// short enough for the card
+const REPLIES: Record<string, string> = { "Within an hour": "1 hour", "Within a few hours": "Few hrs", "Within a day": "1 day" };
 
 // Round profile picture; shows initials until the shopper adds a photo.
-export function ShopperAvatar({ shopper, size = 48, className = "" }: { shopper: Pick<Shopper, "name" | "photo">; size?: number; className?: string }) {
+export function ShopperAvatar({ shopper, size = 48, className = "" }: { shopper: { name: string; photo?: string | null }; size?: number; className?: string }) {
   return (
     <span
       className={`grid flex-none place-items-center overflow-hidden rounded-full font-bold ${className}`}
@@ -36,7 +36,7 @@ export function ShopperAvatar({ shopper, size = 48, className = "" }: { shopper:
 // Shopper card: used on the shoppers list and on Home.
 // Photo and name up top, three quick numbers, then the worlds they cover.
 export function ShopperCard({ shopper }: { shopper: Shopper }) {
-  const worlds = worldLabels(shopper);
+  const worlds = shopper.worlds.map(worldLabel);
   return (
     <Link
       href={`/shoppers/${shopper.handle}`}
@@ -47,12 +47,12 @@ export function ShopperCard({ shopper }: { shopper: Shopper }) {
         <span className="min-w-0 flex-1">
           <b className="block truncate text-[14px] leading-tight">{shopper.name}</b>
           <small className="block text-[11.5px] text-card-muted">{shopper.city}</small>
-          <span className="mt-1 block">{shopper.vetted === false ? <NewBadge /> : <VettedBadge />}</span>
+          <span className="mt-1 block">{shopper.vetted ? <VettedBadge /> : <NewBadge />}</span>
         </span>
       </span>
       <span className="grid grid-cols-3 border-y border-card-muted/15 text-center">
         <span className="py-2">
-          <b className="block text-[13px]">★ {shopper.rating.toFixed(1)}</b>
+          <b className="block text-[13px]">{shopper.rating === null ? "New" : `★ ${shopper.rating.toFixed(1)}`}</b>
           <small className="text-[10px] uppercase text-card-muted">Rating</small>
         </span>
         <span className="border-x border-card-muted/15 py-2">
@@ -60,7 +60,7 @@ export function ShopperCard({ shopper }: { shopper: Shopper }) {
           <small className="text-[10px] uppercase text-card-muted">Finds</small>
         </span>
         <span className="py-2">
-          <b className="block text-[13px]">{shopper.replies.replace("under ", "<")}</b>
+          <b className="block text-[13px]">{shopper.replyTime ? (REPLIES[shopper.replyTime] ?? shopper.replyTime) : "–"}</b>
           <small className="text-[10px] uppercase text-card-muted">Replies</small>
         </span>
       </span>

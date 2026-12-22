@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { adminMode } from "@/lib/admin";
-import { DemoProvider } from "./demo";
+import { isAdmin } from "@/lib/admin";
 
 // Pieces shared by the admin pages.
 
@@ -20,8 +19,7 @@ export function AdminPage({ children, wide }: { children: React.ReactNode; wide?
 }
 
 async function Gate({ children }: { children: React.ReactNode }) {
-  const mode = await adminMode();
-  if (!mode) {
+  if (!(await isAdmin())) {
     return (
       <div className="pt-7">
         <p className="text-[14px] text-heading">Admins only.</p>
@@ -31,14 +29,7 @@ async function Gate({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  return (
-    <DemoProvider on={mode === "demo"}>
-      {mode === "demo" && (
-        <p className="mb-3 border border-line px-3 py-2 text-[12px] font-semibold text-heading">Demo with sample data. Nothing is saved.</p>
-      )}
-      {children}
-    </DemoProvider>
-  );
+  return <>{children}</>;
 }
 
 export function Title({ children }: { children: React.ReactNode }) {

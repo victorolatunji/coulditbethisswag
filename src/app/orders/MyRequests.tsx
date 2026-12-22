@@ -8,8 +8,6 @@ import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 import { CLIENT_RULES, RulesBox } from "@/components/ui/RulesBox";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
-import { ProductArt } from "@/components/ui/ProductArt";
-import { findProduct } from "@/lib/sample-data";
 
 const STATUS: Record<MyRequest["status"], string> = {
   open: "Waiting for quotes",
@@ -131,10 +129,8 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
   const open = !r.deal && (r.status === "open" || r.status === "quoted");
   const live = asRequest ? open : isLiveOrder(r);
   const waiting = r.quotes.filter((q) => q.status === "pending");
-  const item = findProduct(r.productId); // started from a piece in the app: show its picture
 
   async function cancel() {
-    if (r.id.startsWith("demo-")) return setError("Sample request: nothing is saved.");
     setBusy(true);
     setError("");
     const { error } = await createClient().from("requests").update({ status: "cancelled" }).eq("id", r.id);
@@ -147,10 +143,10 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
   return (
     <li className="bg-card text-card-text">
       <div className="flex items-start justify-between gap-3 px-4 pt-3.5">
-        {item && (
-          <span className="grid size-14 flex-none place-items-center bg-white">
-            <ProductArt kind={item.art} width={50} />
-          </span>
+        {r.photo && (
+          // started from an item: show its picture
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={r.photo} alt="" className="size-14 flex-none bg-plate object-cover" />
         )}
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold leading-tight">{r.title}</p>
@@ -290,7 +286,6 @@ function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quo
   const others = request.quotes.filter((q) => q.id !== quote.id && q.status !== "withdrawn").length;
 
   async function accept() {
-    if (quote.id.startsWith("demo-")) return setError("Sample quote: nothing is saved.");
     setBusy(true);
     setError("");
     const { data, error } = await createClient().rpc("accept_quote", { p_quote: quote.id });

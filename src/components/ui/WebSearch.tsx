@@ -11,8 +11,8 @@ import { SearchBody, SearchField, SearchTabs, useSearch } from "./search-core";
 export function WebSearch({ className = "" }: { className?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
-  const s = useSearch(inputRef);
   const [open, setOpen] = useState(false);
+  const s = useSearch(inputRef, open);
 
   // close when the page changes
   const pathname = usePathname();

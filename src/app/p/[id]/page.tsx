@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { AppShell } from "@/components/ui/AppShell";
-import { ProductArt } from "@/components/ui/ProductArt";
-import { ProductCard } from "@/components/ui/ProductCard";
+import { ProductRail } from "@/components/ui/ProductCard";
 import { ShopperCard } from "@/components/ui/ShopperCard";
 import { StatusPill, type ItemStatus } from "@/components/ui/StatusPill";
-import { SEARCH_ITEMS, SHOPPERS, WISHLIST, WORLDS } from "@/lib/sample-data";
+import { WORLDS } from "@/lib/catalog";
+import { getItem, getItems, getMyWishlist } from "@/lib/items-server";
+import { getShoppers } from "@/lib/requests";
+import { Photos } from "./Photos";
 import { WishlistButton } from "./WishlistButton";
 
 // What each status means for the client. Still no prices: the quote has them.
@@ -27,20 +29,13 @@ const STATUS_NOTES: Record<ItemStatus, { title: string; body: string }> = {
   },
 };
 
-function findItem(id: string) {
-  return SEARCH_ITEMS.find((i) => i.id === id);
-}
-
-export function generateStaticParams() {
-  return SEARCH_ITEMS.map((i) => ({ id: i.id }));
-}
-
 export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promise<Metadata> {
-  const item = findItem((await params).id);
+  const item = await getItem((await params).id);
   return item
     ? {
         title: `${item.name}, ${item.brand}`,
         description: `Request the ${item.brand} ${item.name}. A personal shopper finds it, checks it's real and delivers it to you.`,
+        openGraph: { images: [item.photos[0]] },
       }
     : { title: "Piece" };
 }
@@ -57,17 +52,15 @@ export default function Page({ params }: PageProps<"/p/[id]">) {
 
 // Reads the URL, so it streams in behind Suspense (keeps navigation instant).
 async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"] }) {
-  const item = findItem((await params).id);
+  const item = await getItem((await params).id);
   if (!item) notFound();
 
+  const [items, allShoppers, wishlist] = await Promise.all([getItems(), getShoppers(), getMyWishlist()]);
   const world = WORLDS.find((w) => w.id === item.world);
   const note = STATUS_NOTES[item.status];
-  const shoppers = SHOPPERS.filter((s) => s.worlds.includes(item.world));
-  const related = SEARCH_ITEMS.filter((i) => i.id !== item.id && i.world === item.world).slice(0, 4);
-  const more = related.length
-    ? related
-    : SEARCH_ITEMS.filter((i) => i.id !== item.id && i.status === item.status).slice(0, 4);
-  const onWishlist = WISHLIST.some((w) => w.id === item.id);
+  const shoppers = allShoppers.filter((s) => s.worlds.includes(item.world)).slice(0, 8);
+  const more = items.filter((i) => i.id !== item.id && i.world === item.world).slice(0, 4);
+  const onWishlist = wishlist.some((w) => w.id === item.id);
 
   return (
     <>
@@ -79,24 +72,48 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
         {world && (
           <>
             {" / "}
-            <span>{world.label}</span>
+            <Link href={`/worlds/${world.id}`} className="hover:text-heading">
+              {world.label}
+            </Link>
           </>
         )}
       </nav>
 
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_380px] md:gap-8 md:pt-3 lg:grid-cols-[minmax(0,1fr)_420px]">
-        {/* picture */}
-        <div className="relative mx-4 mt-2 grid aspect-square place-items-center bg-plate md:mt-0 md:aspect-[4/3]">
+        {/* photos: swipe through them */}
+        <div className="relative mx-4 mt-2 md:mt-0">
+          <Photos photos={item.photos} name={`${item.brand} ${item.name}`} />
           <StatusPill status={item.status} className="absolute left-3 top-3" />
-          <ProductArt kind={item.art} width={220} />
-          <p className="absolute bottom-3 right-3 text-[10.5px] text-surface-muted">Photo comes from your shopper</p>
         </div>
 
         {/* details */}
         <div className="px-4 pt-4 md:pt-0">
           <p className="text-[12px] text-text">{item.brand}</p>
           <h1 className="text-[20px] font-semibold leading-tight text-heading md:text-[24px]">{item.name}</h1>
-          {world && <p className="pt-1 text-[12px] text-text">{world.label} · {world.mood}</p>}
+          {world && (
+            <Link href={`/worlds/${world.id}`} className="inline-block pt-1 text-[12px] text-text underline underline-offset-2 hover:text-heading">
+              {world.label}
+            </Link>
+          )}
+          {item.description && <p className="whitespace-pre-line pt-3 text-[13px] text-text">{item.description}</p>}
+
+          {item.sizes.length > 0 && (
+            <div className="mt-4">
+              <p className="text-[11px] font-medium uppercase text-text">Sizes you can request</p>
+              <ul className="flex flex-wrap gap-1.5 pt-2">
+                {item.sizes.map((s) => (
+                  <li key={s}>
+                    <Link
+                      href={`/request?item=${item.id}&size=${encodeURIComponent(s)}`}
+                      className="flex h-8 items-center border border-line px-3 text-[12px] font-medium text-heading hover:border-heading"
+                    >
+                      {s}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="mt-4 border border-line p-3">
             <p className="text-[11px] font-medium uppercase text-text">Status</p>
@@ -111,7 +128,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
             >
               <QuestionMark size={16} /> Request this
             </Link>
-            <WishlistButton saved={onWishlist} />
+            <WishlistButton key={item.id} itemId={item.id} saved={onWishlist} />
           </div>
 
           <ul className="mt-4 space-y-1 text-[12px] text-text">
@@ -137,14 +154,8 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
       {/* more like this */}
       {more.length > 0 && (
         <section className="pt-7">
-          <h2 className="font-display px-4 text-[16px] text-heading md:text-[18px]">
-            {related.length ? `More in ${world?.label}` : "You might also like"}
-          </h2>
-          <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
-            {more.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <h2 className="font-display px-4 text-[16px] text-heading md:text-[18px]">More in {world?.label}</h2>
+          <ProductRail items={more} />
         </section>
       )}
     </>

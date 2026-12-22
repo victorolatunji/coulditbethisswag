@@ -5,9 +5,8 @@ import { useState } from "react";
 import { input, label } from "@/components/profile/form";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { parseSizes, SIZES_MAX, type Item, type ItemState } from "@/lib/items";
-import { WORLDS } from "@/lib/sample-data";
+import { WORLDS } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
-import { DEMO_NOTE, useDemo } from "../demo";
 import { ItemPhotos } from "./ItemPhotos";
 
 const STATUSES: { id: ItemStatus; label: string }[] = [
@@ -25,7 +24,6 @@ const pathOf = (url: string) => url.split("/object/public/items/")[1];
 // Add or edit an item. Nothing shows in the app until it's published.
 export function ItemForm({ item }: { item?: Item }) {
   const router = useRouter();
-  const demo = useDemo();
   const [photos, setPhotos] = useState(item?.photos ?? []);
   const [photosOk, setPhotosOk] = useState(item?.photosOk ?? false);
   const [name, setName] = useState(item?.name ?? "");
@@ -49,7 +47,6 @@ export function ItemForm({ item }: { item?: Item }) {
     if (sizeList.length > SIZES_MAX) return setError(`Up to ${SIZES_MAX} sizes.`);
     if (next === "published" && !photos.length) return setError("Add a photo to publish.");
     if (next === "published" && !photosOk) return setError("Tick that you can use these photos.");
-    if (demo) return setError(DEMO_NOTE);
     setSaving(true);
     setError("");
     const supabase = createClient();
@@ -82,7 +79,6 @@ export function ItemForm({ item }: { item?: Item }) {
 
   async function remove() {
     if (!item) return;
-    if (demo) return setError(DEMO_NOTE);
     if (!confirm("Delete this item for good? To take it down for now, use Hide.")) return;
     setSaving(true);
     setError("");

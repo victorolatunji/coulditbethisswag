@@ -1,4 +1,5 @@
 import type { ItemStatus } from "@/components/ui/StatusPill";
+import { worldLabel } from "@/lib/catalog";
 
 // Pieces people can request. Admins add them at /admin/items; the
 // database only shows drafts and hidden ones to admins.
@@ -43,4 +44,13 @@ export function toItem(r: Row): Item {
 // "UK 6, UK 7, UK 7" -> ["UK 6", "UK 7"]
 export function parseSizes(text: string) {
   return [...new Set(text.split(",").map((s) => s.trim()).filter(Boolean))];
+}
+
+// every word has to be in the brand, name or world
+export function itemMatches(item: Item, query: string) {
+  const text = `${item.brand} ${item.name} ${worldLabel(item.world)}`.toLowerCase();
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
 }

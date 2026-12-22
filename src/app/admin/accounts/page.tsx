@@ -61,9 +61,8 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                         <b className="block truncate text-[14px]">{c.name}</b>
                         <small className="block truncate pt-0.5 text-[11.5px] text-card-muted">{[c.city, `joined ${day(c.since)}`].filter(Boolean).join(" · ")}</small>
                       </span>
-                      <Badge strong={c.role !== "client"}>{c.role}</Badge>
                     </div>
-                    {c.role === "client" && <MakeShopper id={c.id} name={c.name} city={c.city} />}
+                    <MakeShopper id={c.id} name={c.name} city={c.city} />
                   </li>
                 ))}
               </ul>

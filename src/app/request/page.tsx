@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { getVettedShoppers } from "@/lib/requests";
+import { getItem } from "@/lib/items-server";
+import { getMyProfile } from "@/lib/profile";
+import { getShoppers } from "@/lib/requests";
 import { RequestForm } from "./RequestForm";
 
 export const metadata: Metadata = {
@@ -9,17 +11,18 @@ export const metadata: Metadata = {
   description: "Name the piece you want. Shoppers find it, check it's real and send you a quote.",
 };
 
-// the vetted shoppers come from the database, so the form waits for them
-async function Form() {
-  const shoppers = await getVettedShoppers();
-  return <RequestForm shoppers={shoppers} />;
+// the shoppers, and the item it was started from, come from the database
+async function Form({ searchParams }: { searchParams: PageProps<"/request">["searchParams"] }) {
+  const { item: id } = await searchParams;
+  const [shoppers, item, me] = await Promise.all([getShoppers(), typeof id === "string" ? getItem(id) : null, getMyProfile()]);
+  return <RequestForm key={item?.id ?? "blank"} shoppers={shoppers} fromItem={item} myWorlds={me?.worlds ?? []} />;
 }
 
-export default function Page() {
+export default function Page({ searchParams }: PageProps<"/request">) {
   return (
     <AppShell>
       <Suspense>
-        <Form />
+        <Form searchParams={searchParams} />
       </Suspense>
     </AppShell>
   );

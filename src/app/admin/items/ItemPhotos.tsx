@@ -4,7 +4,6 @@ import { useState } from "react";
 import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 import { PHOTOS_MAX } from "@/lib/items";
-import { DEMO_NOTE, useDemo } from "../demo";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -13,11 +12,9 @@ const TYPES = ["image/jpeg", "image/png", "image/webp"];
 export function ItemPhotos({ value, onChange, onBusy }: { value: string[]; onChange: (update: (v: string[]) => string[]) => void; onBusy: (busy: boolean) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const demo = useDemo();
 
   async function add(files: File[]) {
     if (!files.length) return;
-    if (demo) return setError(DEMO_NOTE);
     if (files.length > PHOTOS_MAX - value.length) return setError(`Up to ${PHOTOS_MAX} photos.`);
     if (files.some((f) => !TYPES.includes(f.type))) return setError("Use JPG, PNG or WebP photos.");
     if (files.some((f) => f.size > PHOTO_MAX_MB * 1024 * 1024)) return setError(`Each photo must be under ${PHOTO_MAX_MB} MB.`);

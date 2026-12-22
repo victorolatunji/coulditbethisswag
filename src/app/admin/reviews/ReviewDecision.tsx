@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { DEMO_NOTE, useDemo } from "../demo";
 
 // Cancel with a refund, or the deal carries on. Posted in the deal chat.
 export function ReviewDecision({ dealId }: { dealId: string }) {
@@ -11,10 +10,8 @@ export function ReviewDecision({ dealId }: { dealId: string }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const demo = useDemo();
 
   async function decide(cancel: boolean) {
-    if (demo) return setError(DEMO_NOTE);
     setBusy(true);
     setError("");
     const { error } = await createClient().rpc("resolve_escalation", { p_deal: dealId, p_cancel: cancel, p_note: note });

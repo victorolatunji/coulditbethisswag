@@ -4,8 +4,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getUserId } from "@/lib/deals";
 import { getMyShopper, getRequestForShopper } from "@/lib/requests";
-import { ProductArt } from "@/components/ui/ProductArt";
-import { BUDGETS, budgetLabel, findProduct } from "@/lib/sample-data";
+import { BUDGETS, budgetLabel, worldLabel } from "@/lib/catalog";
 import { QuoteForm } from "./QuoteForm";
 
 export const metadata: Metadata = { title: "Send a quote" };
@@ -36,9 +35,8 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
   if (!r) return <Notice text="This request isn't available any more." href="/shopper" link="Back to dashboard" />;
 
   const band = BUDGETS.find((b) => b.id === r.budget);
-  const item = findProduct(r.productId);
   const facts: [string, string | null][] = [
-    ["World", r.world],
+    ["World", r.world && worldLabel(r.world)],
     ["Details", r.details || null],
     ["Budget", band ? budgetLabel(band, r.currency) : null],
     ["Ship to", r.shipTo],
@@ -46,10 +44,9 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
 
   return (
     <>
-      {item && (
-        <div className="mt-3 grid h-36 place-items-center bg-white">
-          <ProductArt kind={item.art} width={130} />
-        </div>
+      {r.itemPhoto && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={r.itemPhoto} alt="" className="mt-3 h-48 w-full bg-plate object-contain" />
       )}
       <h1 className="mt-3 font-display text-[22px] leading-tight text-heading">{r.title}</h1>
       {r.toMe && <p className="pt-1 text-[12px] font-semibold text-heading">Sent to you personally.</p>}

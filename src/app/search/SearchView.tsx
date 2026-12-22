@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ProductCard } from "@/components/ui/ProductCard";
+import { AskCard } from "@/components/ui/AskCard";
+import { ProductGrid } from "@/components/ui/ProductCard";
+import { SaveSearch } from "@/components/ui/SaveSearch";
 import type { ItemStatus } from "@/components/ui/StatusPill";
-import { PROFILE, SEARCH_ITEMS, WORLDS, worldsFor, type World } from "@/lib/sample-data";
+import { WORLDS, worldsFor, type World } from "@/lib/catalog";
+import { itemMatches, type Item } from "@/lib/items";
 
 const STATUSES: { id: ItemStatus; label: string }[] = [
   { id: "sourceable", label: "Sourceable" },
@@ -32,17 +34,16 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 
 // Results and filters. The search bar lives in the top bar (web);
 // phones search in the pop-up from the floating search box.
-// Sample items for now; real items come from Supabase later.
-export function SearchView() {
-  const q = (useSearchParams().get("q") ?? "").trim().toLowerCase();
+export function SearchView({ items, myWorlds }: { items: Item[]; myWorlds: string[] }) {
+  const q = (useSearchParams().get("q") ?? "").trim();
   const [world, setWorld] = useState<World | null>(null);
   const [status, setStatus] = useState<ItemStatus | null>(null);
 
-  const results = SEARCH_ITEMS.filter(
+  const results = items.filter(
     (item) =>
       (!world || item.world === world) &&
       (!status || item.status === status) &&
-      (!q || `${item.brand} ${item.name} ${item.world}`.toLowerCase().includes(q)),
+      (!q || itemMatches(item, q)),
   );
   const current = WORLDS.find((w) => w.id === world);
 
@@ -53,7 +54,7 @@ export function SearchView() {
         <p className="hidden pb-2 text-[11px] font-medium uppercase text-text md:block">Worlds</p>
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 md:flex-col md:items-start md:px-0">
           <Chip on={world === null} onClick={() => setWorld(null)}>All</Chip>
-          {worldsFor(PROFILE.worlds).map((w) => (
+          {worldsFor(myWorlds).map((w) => (
             <Chip key={w.id} on={world === w.id} onClick={() => setWorld(world === w.id ? null : w.id)}>
               {w.label}
             </Chip>
@@ -79,28 +80,16 @@ export function SearchView() {
             {results.length} {results.length === 1 ? "piece" : "pieces"}
           </span>
         </div>
+        {q && <SaveSearch key={q} query={q} className="px-4 pt-1" />}
         {current && <p className="px-4 pt-0.5 text-[12px] text-text">{current.mood}</p>}
 
         {results.length > 0 ? (
-          <div className="grid grid-cols-2 gap-2.5 px-4 pt-3 md:grid-cols-3 md:gap-3 lg:grid-cols-4 [&>article]:h-auto [&>article]:w-auto">
-            {results.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <ProductGrid items={results} />
         ) : (
           <p className="px-4 pt-4 text-[13px] text-text">Nothing listed yet. Ask a shopper.</p>
         )}
 
-        <Link
-          href="/request"
-          className="mx-4 mt-5 flex items-center justify-between bg-card p-3 text-card-text md:max-w-[460px]"
-        >
-          <span>
-            <b className="block text-[12.5px]">Can&apos;t find it?</b>
-            <small className="text-[11px] text-card-muted">Send a request. A shopper takes it from there.</small>
-          </span>
-          <span className="font-bold text-card-heading" aria-hidden="true">›</span>
-        </Link>
+        <AskCard href={q ? `/request?q=${encodeURIComponent(q)}` : "/request"} className="mx-4 mt-5" />
       </section>
     </div>
   );

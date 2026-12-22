@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { ProductCard } from "@/components/ui/ProductCard";
-import { PROFILE, WISHLIST, WORLDS } from "@/lib/sample-data";
+import { ProductRail } from "@/components/ui/ProductCard";
+import { WORLDS } from "@/lib/catalog";
+import { getMySearches, getMyWishlist } from "@/lib/items-server";
 import { getMyProfile, SIZE_FIELDS } from "@/lib/profile";
 import { getMyRequests } from "@/lib/requests";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
+import { SavedSearches } from "./SavedSearches";
 import { NotificationToggles } from "./NotificationToggles";
 import { SignOutButton } from "./SignOutButton";
 
@@ -82,6 +84,20 @@ async function RequestCount() {
   return <>{requests?.length ?? 0}</>;
 }
 
+async function WishlistCount() {
+  return <>{(await getMyWishlist()).length}</>;
+}
+
+async function SearchCount() {
+  return <>{(await getMySearches()).length}</>;
+}
+
+// pieces you saved with the heart
+async function Wishlist() {
+  const items = await getMyWishlist();
+  return items.length ? <ProductRail items={items} /> : <p className="mx-4 bg-card p-4 text-[12.5px] text-card-muted">No saved pieces yet.</p>;
+}
+
 const STATE: Record<string, string> = {
   open: "Waiting for quotes",
   quoted: "Quotes in",
@@ -114,13 +130,12 @@ async function Currency() {
   return <>{me?.currency ?? "USD"}</>;
 }
 
-// sizes and worlds you've set (sample ones while signed out)
+// sizes, worlds and saved searches (only once you're signed in)
 async function MyStyle() {
-  const me = await getMe();
-  const sizes = me
-    ? SIZE_FIELDS.map((f) => ({ label: f.label, value: me.sizes[f.id] || "–" }))
-    : PROFILE.sizes;
-  const worlds = WORLDS.filter((w) => (me ? me.worlds : PROFILE.worlds).includes(w.id));
+  const [me, searches] = await Promise.all([getMe(), getMySearches()]);
+  if (!me) return null;
+  const sizes = SIZE_FIELDS.map((f) => ({ label: f.label, value: me.sizes[f.id] || "–" }));
+  const worlds = WORLDS.filter((w) => me.worlds.includes(w.id));
   return (
     <Card title="My style">
       <div className="grid grid-cols-2">
@@ -136,8 +151,10 @@ async function MyStyle() {
         {worlds.length ? (
           <ul className="flex flex-wrap gap-1.5">
             {worlds.map((w) => (
-              <li key={w.id} className="bg-surface px-3 py-1 text-[12px] font-medium text-surface-text">
-                {w.label}
+              <li key={w.id}>
+                <Link href={`/worlds/${w.id}`} className="block bg-surface px-3 py-1 text-[12px] font-medium text-surface-text">
+                  {w.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -149,12 +166,7 @@ async function MyStyle() {
       </div>
       <div className="border-t border-card-muted/15 px-4 py-3">
         <p className="pb-1 text-[10.5px] uppercase text-card-muted">Saved searches</p>
-        {PROFILE.savedSearches.map((s) => (
-          <Link key={s} href={`/search?q=${encodeURIComponent(s)}`} className="flex justify-between py-1.5 text-[13px]">
-            {s}
-            <span aria-hidden="true" className="text-card-heading">›</span>
-          </Link>
-        ))}
+        <SavedSearches searches={searches} />
       </div>
     </Card>
   );
@@ -202,8 +214,6 @@ function Row({ label, value, tag, href }: { label: string; value?: string; tag?:
 
 // Profile: everything about you, as white square cards and grids. Help, policies and contact
 // live in the ☰ menu, so they aren't repeated here.
-// Your name, photo, requests, sizes, worlds and currency are real;
-// wishlist and saved searches are still sample data.
 export default function Page() {
   return (
     <AppShell>
@@ -220,8 +230,8 @@ export default function Page() {
               <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
                 {[
                   { label: "Requests", value: <Suspense fallback="–"><RequestCount /></Suspense> },
-                  { label: "Wishlist", value: WISHLIST.length },
-                  { label: "Saved", value: PROFILE.savedSearches.length },
+                  { label: "Wishlist", value: <Suspense fallback="–"><WishlistCount /></Suspense> },
+                  { label: "Saved", value: <Suspense fallback="–"><SearchCount /></Suspense> },
                 ].map((s) => (
                   <div key={s.label} className="bg-surface py-2 text-surface-text">
                     <dd className="font-display text-[20px] leading-tight">{s.value}</dd>
@@ -235,11 +245,9 @@ export default function Page() {
           {/* wishlist */}
           <section className="pt-6">
             <h2 className="px-4 pb-2 font-display text-[15px] text-heading md:text-[17px]">Wishlist</h2>
-            <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
-              {WISHLIST.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
+            <Suspense fallback={<div className="h-24" />}>
+              <Wishlist />
+            </Suspense>
           </section>
 
           {/* requests */}

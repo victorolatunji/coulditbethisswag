@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { CONDITIONS, getUserId, money } from "@/lib/deals";
+import { getItemsById } from "@/lib/items-server";
 
 // Requests and quotes, read on the server. The database's rules decide
 // what each person can see: clients their own requests and the quotes on
@@ -17,6 +18,8 @@ export type ShopperCard = {
   ratings: number;
   finds: number;
   vetted: boolean;
+  worlds: string[];
+  replyTime: string | null;
 };
 
 export type Quote = {
@@ -41,7 +44,7 @@ export type MyRequest = {
   createdAt: string;
   details: string; // "Supreme · M · Brand new"
   toShopper: string | null; // the chosen shopper's name, or null for any shopper
-  productId: string | null; // the piece in the app it was started from, if any
+  photo: string | null; // the picture of the item it was started from, if any
   acceptedFrom: string | null; // the shopper whose quote was accepted
   quotes: Quote[]; // waiting quotes cheapest first, then expired, then withdrawn
   deal: { id: string; status: "active" | "completed" | "cancelled" | "refunded"; endReason: string | null; endedAt: string | null } | null; // once a quote is accepted
@@ -60,6 +63,8 @@ function toCard(s: Row): ShopperCard {
     ratings: s.rating_count ?? 0,
     finds: s.finds ?? 0,
     vetted: !!s.vetted,
+    worlds: s.worlds ?? [],
+    replyTime: s.reply_time ?? null,
   };
 }
 
@@ -99,12 +104,13 @@ async function shopperCards(supabase: Awaited<ReturnType<typeof createClient>>, 
   return new Map((data ?? []).map((s) => [s.id as string, toCard(s)]));
 }
 
-// the shoppers a client can send a request to: vetted first, then by rating
-export async function getVettedShoppers() {
+// every shopper clients can pick: vetted first, then by rating
+export async function getShoppers() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("shoppers")
     .select("*")
+    .eq("suspended", false)
     .order("vetted", { ascending: false })
     .order("rating_avg", { ascending: false, nullsFirst: false });
   return (data ?? []).map(toCard);
@@ -114,7 +120,7 @@ export async function getVettedShoppers() {
 const ORDER: Record<string, number> = { pending: 0, expired: 1, withdrawn: 2 };
 
 // Orders: my requests with their quotes (null when signed out)
-export async function getMyRequests(): Promise<MyRequest[] | null> {
+export const getMyRequests = cache(async (): Promise<MyRequest[] | null> => {
   const me = await getUserId();
   if (!me) return null;
   const supabase = await createClient();
@@ -132,8 +138,9 @@ export async function getMyRequests(): Promise<MyRequest[] | null> {
     if (r.shopper_id) shopperIds.add(r.shopper_id);
     for (const q of r.quotes ?? []) shopperIds.add(q.shopper_id);
   }
-  const [cards, { data: deals }] = await Promise.all([
+  const [cards, items, { data: deals }] = await Promise.all([
     shopperCards(supabase, [...shopperIds]),
+    getItemsById(requests.map((r) => r.product_id)),
     supabase
       .from("deals")
       .select("*")
@@ -155,7 +162,7 @@ export async function getMyRequests(): Promise<MyRequest[] | null> {
       createdAt: r.created_at,
       details: requestDetails(r),
       toShopper: r.shopper_id ? (cards.get(r.shopper_id)?.name ?? "A shopper") : null,
-      productId: r.product_id ?? null,
+      photo: items.get(r.product_id)?.photos[0] ?? null,
       acceptedFrom: (() => {
         const a = ((r.quotes ?? []) as Row[]).find((q) => q.status === "accepted");
         return a ? (cards.get(a.shopper_id)?.name ?? "A shopper") : null;
@@ -167,7 +174,7 @@ export async function getMyRequests(): Promise<MyRequest[] | null> {
       })(),
     };
   });
-}
+});
 
 // ------------------------------------------------------------------
 // Shoppers
@@ -196,7 +203,7 @@ export const getMyShopper = cache(async () => {
 });
 
 // a shopper's public profile, by handle (null if there isn't one)
-export async function getPublicShopper(handle: string) {
+export const getPublicShopper = cache(async (handle: string) => {
   if (!/^[a-z0-9_]{2,30}$/.test(handle)) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("shoppers").select("*").eq("handle", handle).maybeSingle();
@@ -210,7 +217,7 @@ export async function getPublicShopper(handle: string) {
     portfolio: (data.portfolio as string[] | null) ?? [],
     isMe: data.id === (await getUserId()),
   };
-}
+});
 
 export type OpenRequest = {
   id: string;
@@ -222,7 +229,7 @@ export type OpenRequest = {
   currency: string;
   createdAt: string;
   toMe: boolean; // sent to me personally (not to any vetted shopper)
-  productId: string | null; // the piece in the app it was started from
+  productId: string | null; // the item it was started from
   myQuote: Quote | null;
 };
 
@@ -296,41 +303,6 @@ export async function getRequestForShopper(id: string) {
     notes: (r.notes as string | null) ?? null,
     links: (r.links as string[] | null) ?? [],
     photos,
-  };
-}
-
-// A made-up request with two waiting quotes from two shoppers, shown on
-// Orders while the demo setting (ADMIN_DEMO=1) is on, to try comparing and
-// accepting. Accepting it saves nothing.
-export function sampleRequest(): MyRequest {
-  const now = Date.now();
-  const quote = (id: string, shopper: ShopperCard, itemPrice: number, fee: number, shipping: number, note: string): Quote => ({
-    id,
-    shopper,
-    itemPrice,
-    fee,
-    shipping,
-    total: itemPrice + fee + shipping,
-    currency: "GBP",
-    totalLabel: money(itemPrice + fee + shipping, "GBP"),
-    note,
-    status: "pending",
-    expiresAt: new Date(now + 30 * 3600_000).toISOString(),
-    updated: false,
-  });
-  return {
-    id: "demo-request",
-    title: 'Jordan 4 Retro "Black Cat", UK 9 (sample)',
-    status: "quoted",
-    createdAt: new Date(now - 5 * 3600_000).toISOString(),
-    details: "Air Jordan · UK 9 · Brand new",
-    toShopper: null,
-    productId: "1",
-    acceptedFrom: null,
-    quotes: [
-      quote("demo-quote-1", { id: "demo-s1", handle: "mika", name: "Mika Tanaka", city: "Tokyo", photo: null, rating: 4.9, ratings: 132, finds: 148, vetted: true }, 330, 45, 25, "Deadstock pair in Tokyo. Can buy today."),
-      quote("demo-quote-2", { id: "demo-s2", handle: "sami", name: "Sami Haddad", city: "Dubai", photo: null, rating: 4.7, ratings: 5, finds: 6, vetted: false }, 310, 40, 35, "Found one, checking the box and receipt."),
-    ],
-    deal: null,
+    itemPhoto: (await getItemsById([r.product_id])).get(r.product_id)?.photos[0] ?? null,
   };
 }

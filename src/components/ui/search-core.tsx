@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, type RefObject } from "react";
-import { SEARCH_ITEMS, SEARCH_SUGGESTIONS, WORLDS, type SearchItem } from "@/lib/sample-data";
-import { ProductArt } from "./ProductArt";
+import { itemMatches, type Item } from "@/lib/items";
+import { useLiveItems } from "@/lib/live-items";
+import { AskCard } from "./AskCard";
+import { ItemPhoto } from "./ItemPhoto";
+import { SaveSearch } from "./SaveSearch";
 
 // Shared search: used by the phone search screen (SearchPanel) and the
 // web top-bar search (WebSearch), so both behave the same way.
@@ -45,16 +48,16 @@ const NO_RECENTS: string[] = [];
 
 /* ---------- search state ---------- */
 
-// popular tags: the suggested searches plus every brand we list
-export const POPULAR_TAGS = [...SEARCH_SUGGESTIONS, ...new Set(SEARCH_ITEMS.map((i) => i.brand))];
-
-function matches(item: SearchItem, terms: string[]) {
-  const world = WORLDS.find((w) => w.id === item.world)?.label ?? "";
-  const text = `${item.brand} ${item.name} ${world}`.toLowerCase();
-  return terms.every((t) => t.split(/\s+/).every((word) => text.includes(word)));
+// popular tags: the brands we list the most pieces from
+function topBrands(items: Item[]) {
+  const count = new Map<string, number>();
+  for (const i of items) count.set(i.brand, (count.get(i.brand) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([brand]) => brand);
 }
 
-export function useSearch(inputRef: RefObject<HTMLInputElement | null>) {
+// `open`: the search is showing, so load the items
+export function useSearch(inputRef: RefObject<HTMLInputElement | null>, open: boolean) {
+  const { items, state } = useLiveItems(open);
   const [text, setText] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [tab, setTab] = useState<"popular" | "recent">("popular");
@@ -78,7 +81,7 @@ export function useSearch(inputRef: RefObject<HTMLInputElement | null>) {
 
   const terms = [...tags, text].map((t) => t.trim().toLowerCase()).filter(Boolean);
   const searching = terms.length > 0;
-  const results = searching ? SEARCH_ITEMS.filter((i) => matches(i, terms)) : SEARCH_ITEMS.slice(0, 6);
+  const results = searching ? items.filter((i) => terms.every((t) => itemMatches(i, t))) : items.slice(0, 6);
   const fullQuery = [...tags, text.trim()].filter(Boolean).join(" ");
 
   return {
@@ -94,6 +97,8 @@ export function useSearch(inputRef: RefObject<HTMLInputElement | null>) {
     addTag,
     searching,
     results,
+    brands: topBrands(items),
+    state,
     fullQuery,
     reset: () => {
       setText("");
@@ -109,16 +114,14 @@ export type SearchState = ReturnType<typeof useSearch>;
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
 // A small square result: picture on the left, name on the right.
-function MiniCard({ item, onOpen }: { item: SearchItem; onOpen: () => void }) {
+function MiniCard({ item, onOpen }: { item: Item; onOpen: () => void }) {
   return (
     <Link
       href={`/p/${item.id}`}
       onClick={onOpen}
       className="flex h-[68px] items-center gap-2 bg-surface px-2 text-surface-text hover:outline-2 hover:outline-white"
     >
-      <span className="grid h-12 w-14 flex-none place-items-center bg-plate">
-        <ProductArt kind={item.art} width={46} />
-      </span>
+      <ItemPhoto src={item.photos[0]} className="size-12 flex-none" />
       <span className="line-clamp-3 text-[11.5px] font-medium leading-tight">{item.name}</span>
     </Link>
   );
@@ -166,7 +169,7 @@ export function SearchBody({ s, onOpen, columns = "grid-cols-2" }: { s: SearchSt
   return (
     <>
       {s.tab === "popular" ? (
-        <div className="flex flex-wrap gap-1.5">{POPULAR_TAGS.map((t) => tag(t))}</div>
+        <div className="flex flex-wrap gap-1.5">{s.brands.map((t) => tag(t))}</div>
       ) : s.recents.length ? (
         <>
           <div className="flex flex-wrap gap-1.5">{s.recents.map((r) => tag(r))}</div>
@@ -183,26 +186,29 @@ export function SearchBody({ s, onOpen, columns = "grid-cols-2" }: { s: SearchSt
         <p className="text-[12.5px] text-text">No recent searches yet.</p>
       )}
 
-      <p className="pb-2 pt-5 text-[11px] font-medium uppercase text-text">
-        {s.searching ? `${s.results.length} ${s.results.length === 1 ? "piece" : "pieces"}` : "Trending"}
-      </p>
+      <div className="flex items-baseline justify-between gap-3 pb-2 pt-5">
+        <p className="text-[11px] font-medium uppercase text-text">
+          {s.state === "loading"
+            ? "Loading…"
+            : s.state === "failed"
+              ? "Couldn't load the pieces"
+              : s.searching
+                ? `${s.results.length} ${s.results.length === 1 ? "piece" : "pieces"}`
+                : s.results.length
+                  ? "New in"
+                  : "Nothing listed yet"}
+        </p>
+        {s.searching && <SaveSearch key={s.fullQuery} query={s.fullQuery} />}
+      </div>
       <div className={`grid gap-2 ${columns}`}>
         {s.results.map((item) => (
           <MiniCard key={item.id} item={item} onOpen={open} />
         ))}
       </div>
       {s.searching && (
-        <Link
-          href={`/request?q=${encodeURIComponent(s.fullQuery)}`}
-          onClick={open}
-          className="mt-3 flex items-center justify-between bg-card p-3 text-card-text"
-        >
-          <span>
-            <b className="block text-[12.5px]">Can&apos;t find it?</b>
-            <small className="text-[11px] text-card-muted">Ask a shopper for “{s.fullQuery}”.</small>
-          </span>
-          <span className="font-bold text-card-heading" aria-hidden="true">›</span>
-        </Link>
+        <div onClick={open}>
+          <AskCard href={`/request?q=${encodeURIComponent(s.fullQuery)}`} text={`Ask a shopper for “${s.fullQuery}”.`} className="mt-3 md:max-w-none" />
+        </div>
       )}
     </>
   );

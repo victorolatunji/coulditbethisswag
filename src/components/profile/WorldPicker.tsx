@@ -1,6 +1,6 @@
 "use client";
 
-import { WORLDS } from "@/lib/sample-data";
+import { WORLDS } from "@/lib/catalog";
 
 // tap the worlds you're into (or shop in); tap again to remove
 export function WorldPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {

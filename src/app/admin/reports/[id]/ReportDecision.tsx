@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { DEMO_NOTE, useDemo } from "../../demo";
 
 const CHOICES = [
   { id: "refunded", label: "Full refund" },
@@ -21,13 +20,11 @@ export function ReportDecision({ id, currency }: { id: string; currency: string 
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const demo = useDemo();
 
   async function decide() {
     if (!pick) return setError("Pick one.");
     const n = Number(amount);
     if (pick === "part_refunded" && !(n > 0)) return setError("Enter the amount.");
-    if (demo) return setError(DEMO_NOTE);
     setBusy(true);
     setError("");
     const { error } = await createClient().rpc("resolve_report", {

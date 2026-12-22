@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { DEMO_NOTE, useDemo } from "../demo";
 
 const small = "h-8 flex-1 text-[12px] font-semibold disabled:opacity-60";
 
@@ -13,10 +12,8 @@ export function FlagDecision({ id, appeal, canStrike }: { id: string; appeal: bo
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const demo = useDemo();
 
   async function run(yes: boolean) {
-    if (demo) return setError(DEMO_NOTE);
     setBusy(true);
     setError("");
     const supabase = createClient();

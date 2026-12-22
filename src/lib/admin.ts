@@ -1,7 +1,6 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import * as demo from "@/lib/admin-demo";
 import { money } from "@/lib/deals";
 import { toItem, type Item } from "@/lib/items";
 import { getMyProfile } from "@/lib/profile";
@@ -13,17 +12,7 @@ import { STAGE_KEYS, type ChatMessage } from "@/lib/chats";
 type Db = Awaited<ReturnType<typeof createClient>>;
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-// "admin": a signed-in admin. "demo": anyone, with sample data, when the
-// ADMIN_DEMO=1 setting is on (to look around before admin accounts exist).
-export const adminMode = cache(async (): Promise<"admin" | "demo" | null> => {
-  if ((await getMyProfile())?.role === "admin") return "admin";
-  return process.env.ADMIN_DEMO === "1" ? "demo" : null;
-});
-const isDemo = async () => (await adminMode()) === "demo";
-
-export async function isAdmin() {
-  return (await adminMode()) !== null;
-}
+export const isAdmin = cache(async () => (await getMyProfile())?.role === "admin");
 
 // names for a set of people: shoppers by their card, clients by their profile
 async function names(supabase: Db, clientIds: string[], shopperIds: string[]) {
@@ -85,7 +74,6 @@ async function toDeals(supabase: Db, rows: Row[]): Promise<AdminDeal[]> {
 
 // Deals: open ones first (the ones needing us on top), then ended ones
 export async function getAdminDeals() {
-  if (await isDemo()) return demo.deals();
   const supabase = await createClient();
   const { data } = await supabase.from("deals").select("*").order("created_at", { ascending: false }).limit(300);
   const deals = await toDeals(supabase, data ?? []);
@@ -95,7 +83,6 @@ export async function getAdminDeals() {
 
 // Reviews: a shopper declined a cancel and the client asked us to look
 export async function getReviews() {
-  if (await isDemo()) return demo.reviews();
   const supabase = await createClient();
   const { data } = await supabase
     .from("deals")
@@ -137,7 +124,6 @@ export type AdminReport = {
 
 // Reports: problems after Shipped. One report, with its photos, when `id` is given.
 export async function getReports(id?: string): Promise<AdminReport[]> {
-  if (await isDemo()) return demo.reports(id);
   const supabase = await createClient();
   let query = supabase.from("deal_reports").select("*").order("created_at", { ascending: false }).limit(300);
   if (id) {
@@ -182,7 +168,6 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
 
 // One deal with its whole chat, read only
 export async function getAdminDeal(id: string) {
-  if (await isDemo()) return demo.deal(id);
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
   const { data: d } = await supabase.from("deals").select("*").eq("id", id).maybeSingle();
@@ -218,11 +203,10 @@ export type AdminShopper = {
   suspended: boolean;
   photo?: string;
 };
-export type AdminClient = { id: string; name: string; photo?: string; city: string; role: "client" | "shopper" | "admin"; since: string };
+export type AdminClient = { id: string; name: string; photo?: string; city: string; since: string };
 
-// Accounts: every shopper card, and everyone's profile
+// Accounts: every shopper card, and every client (no admins, no one with a shopper card)
 export async function getAccounts() {
-  if (await isDemo()) return demo.accounts();
   const supabase = await createClient();
   const [{ data: shoppers }, { data: people }] = await Promise.all([
     supabase.from("shoppers").select("*").order("created_at", { ascending: false }),
@@ -247,29 +231,29 @@ export async function getAccounts() {
         photo: s.photo_url ?? undefined,
       }),
     ),
-    clients: (people ?? []).map(
-      (p): AdminClient => ({
-        id: p.id,
-        name: p.display_name || "No name",
-        photo: p.avatar_url ?? undefined,
-        city: p.city ?? "",
-        role: p.role === "client" && cards.has(p.id) ? "shopper" : p.role, // has a shopper card: they're a shopper
-        since: p.created_at,
-      }),
-    ),
+    clients: (people ?? [])
+      .filter((p) => p.role !== "admin" && !cards.has(p.id))
+      .map(
+        (p): AdminClient => ({
+          id: p.id,
+          name: p.display_name || "No name",
+          photo: p.avatar_url ?? undefined,
+          city: p.city ?? "",
+          since: p.created_at,
+        }),
+      ),
   };
 }
 
 // Items: every piece, newest change first (only admins get drafts and hidden ones)
 export async function getAdminItems(): Promise<{ items: Item[]; failed: boolean }> {
-  if (await isDemo()) return { items: [], failed: false };
   const supabase = await createClient();
   const { data, error } = await supabase.from("items").select("*").order("updated_at", { ascending: false }).limit(500);
   return { items: (data ?? []).map(toItem), failed: !!error };
 }
 
 export async function getAdminItem(id: string): Promise<Item | null> {
-  if ((await isDemo()) || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("items").select("*").eq("id", id).maybeSingle();
   return data ? toItem(data) : null;
@@ -277,7 +261,6 @@ export async function getAdminItem(id: string): Promise<Item | null> {
 
 // Home: how many of each thing needs us
 export async function getAdminCounts() {
-  if (await isDemo()) return demo.counts();
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
   const [reports, reviews, deals, toVet, flags, appeals, drafts] = await Promise.all([
@@ -315,7 +298,6 @@ export type AdminFlag = {
 
 // Chat flags: contact details or talk of going outside the app
 export async function getFlags(): Promise<AdminFlag[]> {
-  if (await isDemo()) return demo.flags();
   const supabase = await createClient();
   const { data } = await supabase.from("chat_flags").select("*").order("created_at", { ascending: false }).limit(300);
   const rows = data ?? [];

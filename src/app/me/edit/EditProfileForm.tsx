@@ -7,7 +7,7 @@ import { PhotoPicker } from "@/components/profile/PhotoPicker";
 import { WorldPicker } from "@/components/profile/WorldPicker";
 import { input, label, section } from "@/components/profile/form";
 import { CityField } from "@/app/request/CityField";
-import { CURRENCIES } from "@/lib/sample-data";
+import { CURRENCIES } from "@/lib/catalog";
 import { clearOldAvatars } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 
