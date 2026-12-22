@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Inter } from "next/font/google";
 import { WordmarkSlogan } from "@/components/brand/Wordmark";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const anton = Anton({
@@ -17,18 +18,37 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "CouldItBeThis",
+    default: "CouldItBeThis · You name it, we find it",
     template: "%s · CouldItBeThis",
   },
-  description:
-    "You name it, we find it. Vetted personal shoppers source, authenticate and deliver luxury, streetwear, rare collabs and sports pieces worldwide.",
-  applicationName: "CouldItBeThis",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["personal shopper", "sourcing", "sneakers", "streetwear", "luxury", "rare collabs", "authenticated", "worldwide delivery"],
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en", description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image" },
   appleWebApp: {
     capable: true,
     title: "CouldItBeThis", // the name under the home screen icon (iPhone cuts longer ones)
     statusBarStyle: "black-translucent",
   },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.svg`,
+      slogan: "SWAG?",
+      email: "hello@coulditbethis.com",
+      sameAs: ["https://instagram.com/coulditbethis", "https://tiktok.com/@coulditbethis", "https://x.com/coulditbethis", "https://pinterest.com/coulditbethis"],
+    },
+    { "@type": "WebSite", name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION },
+  ],
 };
 
 // Browser bar colour follows the device's light/dark setting.
@@ -55,6 +75,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: SPLASH_CHECK }} />
       </head>
       <body className="min-h-dvh bg-bg text-text">
+        {/* who we are, for search engines */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
         <div aria-hidden="true" className="swag-splash">
           <WordmarkSlogan width={200} />
           <span className="swag-splash-line" />

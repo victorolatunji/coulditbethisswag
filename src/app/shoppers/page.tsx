@@ -3,7 +3,10 @@ import { AppShell } from "@/components/ui/AppShell";
 import { ShopperCard } from "@/components/ui/ShopperCard";
 import { SHOPPERS } from "@/lib/sample-data";
 
-export const metadata: Metadata = { title: "Shoppers" };
+export const metadata: Metadata = {
+  title: "Shoppers",
+  description: "Personal shoppers in cities worldwide, rated by clients. Pick one, or let the best match take your request.",
+};
 
 export default function Page() {
   return (

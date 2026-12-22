@@ -16,7 +16,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/shoppers/[handle]">): Promise<Metadata> {
   const { handle } = await params;
   const shopper = SHOPPERS.find((s) => s.handle === handle);
-  return { title: shopper ? `${shopper.name}, shopper` : "Shopper" };
+  return shopper
+    ? { title: `${shopper.name}, shopper in ${shopper.city}`, description: `Request a piece from ${shopper.name}, a personal shopper in ${shopper.city}.` }
+    : { title: "Shopper" };
 }
 
 // Public shopper profile: who they are, what they shop, what they've found.

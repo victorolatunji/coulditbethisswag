@@ -37,7 +37,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promise<Metadata> {
   const item = findItem((await params).id);
-  return item ? { title: `${item.name}, ${item.brand}` } : { title: "Piece" };
+  return item
+    ? {
+        title: `${item.name}, ${item.brand}`,
+        description: `Request the ${item.brand} ${item.name}. A personal shopper finds it, checks it's real and delivers it to you.`,
+      }
+    : { title: "Piece" };
 }
 
 export default function Page({ params }: PageProps<"/p/[id]">) {

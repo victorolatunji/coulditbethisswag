@@ -3,7 +3,10 @@ import { AppShell } from "@/components/ui/AppShell";
 import { HEAT_ROWS, HeatRow } from "@/components/ui/HeatChart";
 import { HEAT_WEEK } from "@/lib/sample-data";
 
-export const metadata: Metadata = { title: "Heat Chart" };
+export const metadata: Metadata = {
+  title: "Heat Chart",
+  description: "The most requested pieces this week: sneakers, streetwear, luxury, rare collabs and more.",
+};
 
 // The weekly Heat Chart: the most requested pieces across every world,
 // ranked like a music chart. Sample data until real requests are counted.

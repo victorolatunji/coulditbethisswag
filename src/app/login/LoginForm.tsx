@@ -197,7 +197,15 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
         {brand}
         <h1 className="font-display text-[22px] text-heading">Check your email</h1>
         <p className="mt-1 text-[13px] text-text">
-          Link sent to <b className="text-heading">{sentTo.email}</b>
+          {sentTo.why === "reset" ? (
+            <>
+              If <b className="text-heading">{sentTo.email}</b> has an account, a reset link is on its way.
+            </>
+          ) : (
+            <>
+              Tap the link sent to <b className="text-heading">{sentTo.email}</b> to finish signing up.
+            </>
+          )}
         </p>
         <button
           type="button"

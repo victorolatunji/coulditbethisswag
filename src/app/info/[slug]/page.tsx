@@ -15,7 +15,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/info/[slug]">): Promise<Metadata> {
   const page = findPage((await params).slug);
-  return { title: page?.title ?? "Info" };
+  return { title: page?.title ?? "Info", description: page?.intro };
 }
 
 // Short info pages opened from the hamburger menu (help, policies, etc.).
