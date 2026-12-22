@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Inter } from "next/font/google";
-import { WordmarkHorizontal } from "@/components/brand/Wordmark";
+import { WordmarkSlogan } from "@/components/brand/Wordmark";
 import "./globals.css";
 
 const anton = Anton({
@@ -18,12 +18,12 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "CouldItBeThisSWAG",
-    template: "%s · CouldItBeThisSWAG",
+    default: "CouldItBeThis",
+    template: "%s · CouldItBeThis",
   },
   description:
     "You name it, we find it. Vetted personal shoppers source, authenticate and deliver luxury, streetwear, rare collabs and sports pieces worldwide.",
-  applicationName: "CouldItBeThisSWAG",
+  applicationName: "CouldItBeThis",
   appleWebApp: {
     capable: true,
     title: "CouldItBeThis", // the name under the home screen icon (iPhone cuts longer ones)
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-dvh bg-bg text-text">
         <div aria-hidden="true" className="swag-splash">
-          <WordmarkHorizontal width={200} />
+          <WordmarkSlogan width={200} />
           <span className="swag-splash-line" />
         </div>
         {children}

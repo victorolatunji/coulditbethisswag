@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   CouldItBeThisSWAG brand tokens
+   CouldItBeThis brand tokens
    One cobalt only: Midnight Cobalt #0A1F5C. No lighter cobalts. No bone.
    Light mode = cobalt surface, cool grey cards, white accents.
    Dark mode  = deep ink surface, cobalt only in filled shapes.
@@ -43,7 +43,7 @@
   --card-down: #d12f2f;
   --card-same: #6b7280;
   --wm-letters: var(--white);
-  --wm-mark: #a7aebb; /* cool grey for "SWAG?" */
+  --wm-mark: #a7aebb; /* cool grey for the "?" (and "SWAG?" on the splash) */
 
   color-scheme: light;
 }
@@ -72,7 +72,7 @@
     --card-down: #ff6b6b;
     --card-same: #a7aebb;
     --wm-letters: var(--white);
-    --wm-mark: #a7aebb; /* cool grey for "SWAG?" */
+    --wm-mark: #a7aebb; /* cool grey for the "?" (and "SWAG?" on the splash) */
 
     color-scheme: dark;
   }

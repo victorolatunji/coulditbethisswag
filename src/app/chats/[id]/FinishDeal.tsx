@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 
 // Placeholder until the Google Business Profile exists: then swap in its
 // "Ask for reviews" link (g.page/r/...). Shopper ratings stay in the app.
-const GOOGLE_REVIEW_URL = "https://www.google.com/search?q=CouldItBeThisSWAG+reviews";
+const GOOGLE_REVIEW_URL = "https://www.google.com/search?q=CouldItBeThis+reviews";
 
 const WORDS = ["Tap a star", "Poor", "Okay", "Good", "Great", "Perfect"];
 

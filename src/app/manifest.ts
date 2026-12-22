@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 // Makes the site installable as an app (PWA) from the phone's browser.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CouldItBeThisSWAG",
+    name: "CouldItBeThis",
     short_name: "CouldItBeThis", // under the home screen icon
     description: "You name it, we find it.",
     start_url: "/",

@@ -101,10 +101,10 @@ export const INFO_PAGES: InfoPage[] = [
     points: ["Live chat opens at launch. Until then, email is the quickest way to reach us."],
     // placeholder addresses until the company mailboxes are set up
     emails: [
-      { label: "General", address: "hello@coulditbethisswag.com" },
-      { label: "Help with an order", address: "support@coulditbethisswag.com" },
-      { label: "Shoppers", address: "shoppers@coulditbethisswag.com" },
-      { label: "Press and partnerships", address: "press@coulditbethisswag.com" },
+      { label: "General", address: "hello@coulditbethis.com" },
+      { label: "Help with an order", address: "support@coulditbethis.com" },
+      { label: "Shoppers", address: "shoppers@coulditbethis.com" },
+      { label: "Press and partnerships", address: "press@coulditbethis.com" },
     ],
   },
   {
@@ -119,7 +119,7 @@ export const INFO_PAGES: InfoPage[] = [
   {
     slug: "terms",
     title: "Terms of service",
-    intro: "The rules for using CouldItBeThisSWAG.",
+    intro: "The rules for using CouldItBeThis.",
     points: ["Full terms will be published before launch."],
   },
   {
@@ -165,8 +165,8 @@ export const MENU_SMALL: MenuLink[] = [
 // Social handles, with each app's own icon (Simple Icons, free to use).
 // Placeholders: swap in the real profile links once the accounts are claimed.
 export const SOCIALS: { label: string; href: string; icon: string }[] = [
-  { label: "Instagram", href: "https://instagram.com/coulditbethisswag", icon: siInstagram.path },
-  { label: "TikTok", href: "https://tiktok.com/@coulditbethisswag", icon: siTiktok.path },
-  { label: "X", href: "https://x.com/coulditbethisswag", icon: siX.path },
-  { label: "Pinterest", href: "https://pinterest.com/coulditbethisswag", icon: siPinterest.path },
+  { label: "Instagram", href: "https://instagram.com/coulditbethis", icon: siInstagram.path },
+  { label: "TikTok", href: "https://tiktok.com/@coulditbethis", icon: siTiktok.path },
+  { label: "X", href: "https://x.com/coulditbethis", icon: siX.path },
+  { label: "Pinterest", href: "https://pinterest.com/coulditbethis", icon: siPinterest.path },
 ];

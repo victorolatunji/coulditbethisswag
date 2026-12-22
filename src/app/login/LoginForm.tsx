@@ -184,7 +184,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
   // the brand on top: wordmark, plus a small SHOPPERS tag on the shopper side
   const brand = (
     <div className="flex flex-col items-center pb-6">
-      <WordmarkStacked width={132} />
+      <WordmarkStacked width={220} />
       {(shopper || admin) && (
         <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">{admin ? "Admin" : "Shoppers"}</span>
       )}
