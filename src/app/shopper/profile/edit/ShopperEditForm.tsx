@@ -8,6 +8,7 @@ import { PortfolioPicker } from "@/components/profile/PortfolioPicker";
 import { WorldPicker } from "@/components/profile/WorldPicker";
 import { input, label, section } from "@/components/profile/form";
 import { CityField } from "@/app/request/CityField";
+import { clearOldAvatars } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 
 const REPLY_TIMES = ["Within an hour", "Within a few hours", "Within a day"];
@@ -56,6 +57,7 @@ export function ShopperEditForm(p: Props) {
       // the photo lives on your profile and is copied to your shopper card
       supabase.from("profiles").update({ avatar_url: photo }).eq("id", p.userId),
     ]);
+    if (!b.error && photo !== p.photo) await clearOldAvatars(supabase, p.userId, photo);
     setBusy(false);
     if (a.error || b.error) return setError("Couldn't save. Try again.");
     router.push("/shopper/profile");

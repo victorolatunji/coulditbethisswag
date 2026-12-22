@@ -8,6 +8,7 @@ import { WorldPicker } from "@/components/profile/WorldPicker";
 import { input, label, section } from "@/components/profile/form";
 import { CityField } from "@/app/request/CityField";
 import { CURRENCIES } from "@/lib/sample-data";
+import { clearOldAvatars } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = {
@@ -39,12 +40,17 @@ export function EditProfileForm(p: Props) {
     setBusy(true);
     setError("");
     const cleanSizes = Object.fromEntries(Object.entries(sizes).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim().slice(0, 30)]));
-    const { error } = await createClient()
+    const supabase = createClient();
+    const { error } = await supabase
       .from("profiles")
       .update({ display_name: name.trim(), avatar_url: photo, city: city.trim() || null, currency, sizes: cleanSizes, worlds })
       .eq("id", p.userId);
+    if (error) {
+      setBusy(false);
+      return setError("Couldn't save. Try again.");
+    }
+    if (photo !== p.photo) await clearOldAvatars(supabase, p.userId, photo);
     setBusy(false);
-    if (error) return setError("Couldn't save. Try again.");
     router.push("/me");
     router.refresh();
   }

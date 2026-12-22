@@ -182,5 +182,5 @@ export function accounts(): { shoppers: AdminShopper[]; clients: AdminClient[] }
 }
 
 export function counts() {
-  return { reports: 1, reviews: 1, deals: 3, toVet: 1, flags: 2 };
+  return { reports: 1, reviews: 1, deals: 3, toVet: 1, flags: 2, drafts: 0 };
 }

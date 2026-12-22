@@ -25,13 +25,14 @@ async function Home() {
     { href: "/admin/reviews", n: n.reviews, label: "Reviews" },
     { href: "/admin/deals", n: n.deals, label: "Open deals" },
     { href: "/admin/accounts?tab=vet", n: n.toVet, label: "To vet" },
+    { href: "/admin/items", n: n.drafts, label: "Items: drafts" },
   ];
   const open = reports.filter((r) => r.status === "open");
   return (
     <>
       <Title>Admin</Title>
       <AllowAlerts className="mt-3" />
-      <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-5">
+      <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-6">
         {tiles.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="block bg-card p-3 text-card-text">

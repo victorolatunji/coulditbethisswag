@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import * as demo from "@/lib/admin-demo";
 import { money } from "@/lib/deals";
+import { toItem, type Item } from "@/lib/items";
 import { getMyProfile } from "@/lib/profile";
 import { STAGE_KEYS, type ChatMessage } from "@/lib/chats";
 
@@ -215,8 +216,9 @@ export type AdminShopper = {
   applied: boolean; // asked to be vetted
   strikes: number;
   suspended: boolean;
+  photo?: string;
 };
-export type AdminClient = { id: string; name: string; city: string; role: "client" | "shopper" | "admin"; since: string };
+export type AdminClient = { id: string; name: string; photo?: string; city: string; role: "client" | "shopper" | "admin"; since: string };
 
 // Accounts: every shopper card, and everyone's profile
 export async function getAccounts() {
@@ -224,8 +226,9 @@ export async function getAccounts() {
   const supabase = await createClient();
   const [{ data: shoppers }, { data: people }] = await Promise.all([
     supabase.from("shoppers").select("*").order("created_at", { ascending: false }),
-    supabase.from("profiles").select("id, display_name, city, role, created_at").order("created_at", { ascending: false }).limit(500),
+    supabase.from("profiles").select("id, display_name, avatar_url, city, role, created_at").order("created_at", { ascending: false }).limit(500),
   ]);
+  const cards = new Set((shoppers ?? []).map((s) => s.id));
   return {
     shoppers: (shoppers ?? []).map(
       (s): AdminShopper => ({
@@ -241,18 +244,35 @@ export async function getAccounts() {
         applied: !!s.vetting_applied_at,
         strikes: s.strikes ?? 0,
         suspended: !!s.suspended,
+        photo: s.photo_url ?? undefined,
       }),
     ),
     clients: (people ?? []).map(
       (p): AdminClient => ({
         id: p.id,
         name: p.display_name || "No name",
+        photo: p.avatar_url ?? undefined,
         city: p.city ?? "",
-        role: p.role,
+        role: p.role === "client" && cards.has(p.id) ? "shopper" : p.role, // has a shopper card: they're a shopper
         since: p.created_at,
       }),
     ),
   };
+}
+
+// Items: every piece, newest change first (only admins get drafts and hidden ones)
+export async function getAdminItems(): Promise<{ items: Item[]; failed: boolean }> {
+  if (await isDemo()) return { items: [], failed: false };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("items").select("*").order("updated_at", { ascending: false }).limit(500);
+  return { items: (data ?? []).map(toItem), failed: !!error };
+}
+
+export async function getAdminItem(id: string): Promise<Item | null> {
+  if ((await isDemo()) || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("items").select("*").eq("id", id).maybeSingle();
+  return data ? toItem(data) : null;
 }
 
 // Home: how many of each thing needs us
@@ -260,13 +280,14 @@ export async function getAdminCounts() {
   if (await isDemo()) return demo.counts();
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [reports, reviews, deals, toVet, flags, appeals] = await Promise.all([
+  const [reports, reviews, deals, toVet, flags, appeals, drafts] = await Promise.all([
     supabase.from("deal_reports").select("id", head).eq("status", "open"),
     supabase.from("deals").select("id", head).not("escalated_at", "is", null).is("escalation_done_at", null).eq("status", "active"),
     supabase.from("deals").select("id", head).eq("status", "active"),
     supabase.from("shoppers").select("id", head).eq("vetted", false).not("vetting_applied_at", "is", null),
     supabase.from("chat_flags").select("id", head).eq("status", "open"),
     supabase.from("chat_flags").select("id", head).eq("appeal_status", "open"),
+    supabase.from("items").select("id", head).eq("state", "draft"),
   ]);
   return {
     reports: reports.count ?? 0,
@@ -274,6 +295,7 @@ export async function getAdminCounts() {
     deals: deals.count ?? 0,
     toVet: toVet.count ?? 0,
     flags: (flags.count ?? 0) + (appeals.count ?? 0),
+    drafts: drafts.count ?? 0,
   };
 }
 

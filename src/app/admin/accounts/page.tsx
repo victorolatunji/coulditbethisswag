@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAccounts } from "@/lib/admin";
 import { AdminPage, Badge, day, Empty, More, Title } from "../shared";
+import { ShopperAvatar } from "@/components/ui/ShopperCard";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 import { MakeShopper, VetButton, VetRequest } from "./AccountActions";
 
@@ -54,11 +55,14 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
               <ul className="mt-3 space-y-2">
                 {items.map((c) => (
                   <li key={c.id} className="bg-card p-3.5 text-card-text">
-                    <div className="flex items-start justify-between gap-3">
-                      <b className="min-w-0 truncate text-[14px]">{c.name}</b>
+                    <div className="flex items-center gap-3">
+                      <ShopperAvatar shopper={c} size={40} className="bg-card-accent text-card-accent-text" />
+                      <span className="min-w-0 flex-1">
+                        <b className="block truncate text-[14px]">{c.name}</b>
+                        <small className="block truncate pt-0.5 text-[11.5px] text-card-muted">{[c.city, `joined ${day(c.since)}`].filter(Boolean).join(" · ")}</small>
+                      </span>
                       <Badge strong={c.role !== "client"}>{c.role}</Badge>
                     </div>
-                    <p className="truncate pt-1 text-[11.5px] text-card-muted">{[c.city, `joined ${day(c.since)}`].filter(Boolean).join(" · ")}</p>
                     {c.role === "client" && <MakeShopper id={c.id} name={c.name} city={c.city} />}
                   </li>
                 ))}
@@ -76,7 +80,8 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
             <ul className="mt-3 space-y-2">
               {items.map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
-                  <span className="min-w-0">
+                  <ShopperAvatar shopper={s} size={40} className="bg-card-accent text-card-accent-text" />
+                  <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <b className="truncate text-[14px]">{s.name}</b>
                       {s.vetted ? <VettedBadge /> : <NewBadge />}

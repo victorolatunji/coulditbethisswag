@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AVATAR_SIZE, PHOTO_MAX_MB, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 
 // Your profile photo: tap to pick, it uploads to your own folder and the
@@ -35,16 +36,21 @@ export function PhotoPicker({
   async function pick(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith("image/")) return setError("Pick a photo.");
-    if (file.size > 5 * 1024 * 1024) return setError("That photo is over 5 MB. Pick a smaller one.");
+    if (file.size > PHOTO_MAX_MB * 1024 * 1024) return setError(`That photo is over ${PHOTO_MAX_MB} MB. Pick a smaller one.`);
     setError("");
     setBusy(true);
     if (local.current) URL.revokeObjectURL(local.current);
     local.current = URL.createObjectURL(file);
     setPreview(local.current);
-    const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+    const small = await shrinkPhoto(file, AVATAR_SIZE).catch(() => null);
+    if (!small) {
+      setBusy(false);
+      setPreview(photo);
+      return setError("Couldn't open that photo. Try a JPG or PNG.");
+    }
+    const path = `${userId}/${crypto.randomUUID()}.jpg`;
     const storage = createClient().storage.from("avatars");
-    const { error } = await storage.upload(path, file, { contentType: file.type });
+    const { error } = await storage.upload(path, small, { contentType: "image/jpeg" });
     setBusy(false);
     if (error) {
       setPreview(photo);
