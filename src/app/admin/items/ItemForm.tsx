@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { input, label } from "@/components/profile/form";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { parseSizes, SIZES_MAX, type Item, type ItemState } from "@/lib/items";
@@ -23,7 +23,13 @@ const pathOf = (url: string) => url.split("/object/public/items/")[1];
 
 // Add or edit an item. Nothing shows in the app until it's published.
 export function ItemForm({ item }: { item?: Item }) {
+  const [round, setRound] = useState(0); // a new number starts an empty form
+  return <Fields key={round} item={item} onAdded={() => setRound((n) => n + 1)} />;
+}
+
+function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
   const router = useRouter();
+  const saved = useRef(false);
   const [photos, setPhotos] = useState(item?.photos ?? []);
   const [photosOk, setPhotosOk] = useState(item?.photosOk ?? false);
   const [name, setName] = useState(item?.name ?? "");
@@ -39,6 +45,20 @@ export function ItemForm({ item }: { item?: Item }) {
   const [error, setError] = useState("");
   const busy = uploading || saving;
   const state = item?.state ?? "draft";
+  const isNew = !item;
+
+  // Next keeps a page you leave in memory, with everything typed in it. So
+  // after a save: empty the Add form, and wake up the buttons on Edit.
+  useLayoutEffect(
+    () => () => {
+      if (!saved.current) return;
+      saved.current = false;
+      if (isNew) onAdded();
+      else setSaving(false);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when leaving the page
+    [],
+  );
 
   async function save(next: ItemState) {
     const sizeList = parseSizes(sizes);
@@ -75,6 +95,7 @@ export function ItemForm({ item }: { item?: Item }) {
     // clear out photos that were taken off
     const gone = (item?.photos ?? []).filter((p) => !photos.includes(p)).map(pathOf).filter(Boolean);
     if (gone.length) await supabase.storage.from("items").remove(gone);
+    saved.current = true;
     router.push(`/admin/items?tab=${next}`);
     router.refresh();
   }
