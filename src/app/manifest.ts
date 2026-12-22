@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "CouldItBeThis",
     short_name: "CouldItBeThis", // under the home screen icon
-    description: "You name it, we find it.",
+    description: "You name the SWAG, we find it.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

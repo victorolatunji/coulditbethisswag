@@ -20,7 +20,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "CouldItBeThis · You name it, we find it",
+    default: "CouldItBeThis · You name the SWAG, we find it",
     template: "%s · CouldItBeThis",
   },
   description: SITE_DESCRIPTION,
