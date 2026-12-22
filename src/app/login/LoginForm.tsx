@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 const input =
   "h-10 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]";
 const label = "text-[11px] font-medium uppercase text-text";
+const LINK_EXPIRED = "That link didn't work. Type your email, then";
 const wrap = "px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-14";
 const box = "flex h-10 items-center justify-center gap-1.5 border border-heading text-[13px] font-semibold text-heading";
 
@@ -93,7 +94,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
-    params.get("error") === "link" ? "That link expired. Try again." : "",
+    params.get("error") === "link" ? LINK_EXPIRED : "",
   );
   const [sentTo, setSentTo] = useState<{ email: string; why: "confirm" | "reset" } | null>(null);
   const [notice, setNotice] = useState(params.get("confirmed") === "1" ? "Email confirmed. Sign in." : "");
@@ -182,6 +183,21 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
     setSentTo({ email: mail, why: "confirm" });
   }
 
+  // an email link that didn't work: send a fresh sign up link to the email typed
+  const linkExpired = error === LINK_EXPIRED;
+  async function newLink() {
+    const mail = email.trim();
+    if (!EMAIL_OK.test(mail)) return emailRef.current?.focus();
+    await createClient().auth.resend({
+      type: "signup",
+      email: mail,
+      options: { emailRedirectTo: `${window.location.origin}/auth/confirm?flow=signup&next=${encodeURIComponent(next)}` },
+    });
+    setError("");
+    setResent("sent");
+    setSentTo({ email: mail, why: "confirm" });
+  }
+
   // send the confirm link again (Supabase allows one about every minute)
   const [resent, setResent] = useState<"" | "sending" | "sent" | "wait">("");
   async function resend() {
@@ -221,6 +237,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
             </>
           )}
         </p>
+        <p className="mt-2 text-[12px] text-text">Can&apos;t see it? Check your spam or junk folder.</p>
         {inboxFor(sentTo.email) && (
           <a
             href={inboxFor(sentTo.email)!}
@@ -352,6 +369,14 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
         {error && (
           <p role="alert" className="text-[12px] text-down">
             {error}
+            {linkExpired && (
+              <>
+                {" "}
+                <button type="button" onClick={newLink} className="font-semibold text-heading underline">
+                  send a new link
+                </button>
+              </>
+            )}
           </p>
         )}
 
