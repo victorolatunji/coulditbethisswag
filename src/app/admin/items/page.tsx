@@ -74,6 +74,7 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
                       </small>
                     </span>
                     {i.onHome && <Badge>Home</Badge>}
+                    {i.onHeat && <Badge>Heat</Badge>}
                     <span className="font-bold text-card-heading" aria-hidden="true">›</span>
                   </Link>
                 </li>

@@ -24,13 +24,13 @@ export function ItemPhotos({ value, onChange, onBusy }: { value: string[]; onCha
     const storage = createClient().storage.from("items");
     const added: string[] = [];
     for (const file of files) {
-      const small = await shrinkPhoto(file, PIECE_SIZE).catch(() => null);
+      const small = await shrinkPhoto(file, PIECE_SIZE, true).catch(() => null);
       if (!small) {
         setError("Couldn't open a photo. Try another one.");
         break;
       }
-      const path = `${crypto.randomUUID()}.jpg`;
-      const { error } = await storage.upload(path, small, { contentType: "image/jpeg" });
+      const path = `${crypto.randomUUID()}.${small.type === "image/jpeg" ? "jpg" : small.type.split("/")[1]}`;
+      const { error } = await storage.upload(path, small, { contentType: small.type });
       if (error) {
         setError("A photo didn't upload. Try again.");
         break;

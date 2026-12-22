@@ -173,6 +173,12 @@ body {
   }
 }
 
+/* open dropdown lists: without this they show white text on a white list */
+option {
+  background-color: var(--card);
+  color: var(--card-text);
+}
+
 /* our search fields have their own Clear, so hide the browser's built-in one */
 input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;

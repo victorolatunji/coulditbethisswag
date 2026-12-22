@@ -53,7 +53,9 @@ export default function Home() {
         {/* Heat Chart: under the page on phone, outlined side card on desktop */}
         <aside className="pt-5 md:mx-4 md:mt-1.5 md:self-start md:border md:border-line md:pb-4 md:pt-4">
           <h2 className="px-4 font-display text-[16px] text-heading md:text-[18px]">Heat Chart</h2>
-          <p className="px-4 pt-1 text-[12.5px] text-text">The first chart is coming.</p>
+          <Suspense fallback={<div className="h-10" />}>
+            <Heat />
+          </Suspense>
         </aside>
       </div>
     </AppShell>
@@ -97,6 +99,32 @@ async function Radar() {
   const picked = items.filter((i) => i.onHome);
   if (!items.length) return <AskCard title="Nothing here yet" text="Name a piece and a shopper will find it." className="mx-4 mt-3" />;
   return <ProductRail items={(picked.length ? picked : items).slice(0, HOME_MAX)} />;
+}
+
+// the items ticked "Show on Heat", without ranks until the weekly chart starts
+async function Heat() {
+  const items = (await getItems()).filter((i) => i.onHeat).slice(0, 5);
+  if (!items.length) return <p className="px-4 pt-1 text-[12.5px] text-text">The first chart is coming.</p>;
+  return (
+    <>
+      <ul className="pt-1">
+        {items.map((i) => (
+          <li key={i.id}>
+            <Link href={`/p/${i.id}`} className="flex items-center gap-2.5 px-4 py-1.5">
+              <ItemPhoto src={i.photos[0]} className="size-10 flex-none" />
+              <span className="min-w-0 text-[12.5px] font-semibold leading-tight text-heading">
+                <span className="block truncate">{i.name}</span>
+                <span className="block truncate text-[11px] font-normal text-text">{i.brand}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href="/heat" className="mx-4 mt-1 inline-block text-[11.5px] text-text underline-offset-2 hover:underline">
+        See all
+      </Link>
+    </>
+  );
 }
 
 async function Shoppers() {

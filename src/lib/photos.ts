@@ -9,7 +9,9 @@ export const PHOTO_MAX_MB = 25; // the photo they pick; what we save is far smal
 
 // The photo as a JPG no bigger than `max` on its longest side. Throws if
 // the browser can't open it (HEIC photos outside Safari, for example).
-export async function shrinkPhoto(file: File, max: number): Promise<Blob> {
+// `keepClear`: a cut-out keeps its see-through background (saved as WebP,
+// or PNG where the browser can't make WebP).
+export async function shrinkPhoto(file: File, max: number, keepClear = false): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -18,13 +20,24 @@ export async function shrinkPhoto(file: File, max: number): Promise<Blob> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no canvas");
   ctx.imageSmoothingQuality = "high";
-  ctx.fillStyle = "#fff"; // see-through photos get a white background
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+  const clear = keepClear && file.type !== "image/jpeg" && hasClearPixels(ctx, canvas.width, canvas.height);
+  if (!clear) {
+    // see-through photos get a white background, painted behind them
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, clear ? "image/webp" : "image/jpeg", 0.85));
   if (!blob) throw new Error("no photo");
   return blob;
+}
+
+function hasClearPixels(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const { data } = ctx.getImageData(0, 0, width, height);
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 250) return true;
+  return false;
 }
 
 // After a new profile photo is saved: clear every other photo out of the

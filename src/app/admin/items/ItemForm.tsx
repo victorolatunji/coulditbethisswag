@@ -33,6 +33,7 @@ export function ItemForm({ item }: { item?: Item }) {
   const [sizes, setSizes] = useState((item?.sizes ?? []).join(", "));
   const [description, setDescription] = useState(item?.description ?? "");
   const [onHome, setOnHome] = useState(item?.onHome ?? false);
+  const [onHeat, setOnHeat] = useState(item?.onHeat ?? false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -60,6 +61,7 @@ export function ItemForm({ item }: { item?: Item }) {
       photos,
       photos_ok: photosOk,
       on_home: onHome,
+      on_heat: onHeat,
       state: next,
     };
     // select() so a save the database quietly refused counts as failed
@@ -166,6 +168,10 @@ export function ItemForm({ item }: { item?: Item }) {
       <label className="flex items-center gap-2 text-[12.5px] text-heading">
         <input type="checkbox" checked={onHome} onChange={(e) => setOnHome(e.target.checked)} className="size-4 flex-none accent-cobalt" />
         Show on Home
+      </label>
+      <label className="flex items-center gap-2 text-[12.5px] text-heading">
+        <input type="checkbox" checked={onHeat} onChange={(e) => setOnHeat(e.target.checked)} className="size-4 flex-none accent-cobalt" />
+        Show on Heat
       </label>
 
       {error && (

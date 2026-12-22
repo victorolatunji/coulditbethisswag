@@ -17,6 +17,7 @@ export type Item = {
   photos: string[]; // public links, cover first
   photosOk: boolean; // our own photos, or we have permission
   onHome: boolean;
+  onHeat: boolean; // picked by hand for the Heat page
   state: ItemState;
 };
 
@@ -37,6 +38,7 @@ export function toItem(r: Row): Item {
     photos: r.photos ?? [],
     photosOk: !!r.photos_ok,
     onHome: !!r.on_home,
+    onHeat: !!r.on_heat,
     state: r.state,
   };
 }
