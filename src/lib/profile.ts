@@ -22,6 +22,21 @@ export type MyProfile = {
   since: number | null;
 };
 
+// the notification switches; the names are the columns of notify_settings
+export type NotifySettings = Record<"quotes" | "messages" | "drops" | "news" | "requests" | "deals" | "shopper_news", boolean>;
+const NOTIFY_DEFAULTS: NotifySettings = { quotes: true, messages: true, drops: true, news: false, requests: true, deals: true, shopper_news: false };
+
+export async function getNotifySettings(): Promise<NotifySettings> {
+  const me = await getMyProfile();
+  if (!me) return NOTIFY_DEFAULTS;
+  const { data } = await (await createClient())
+    .from("notify_settings")
+    .select("quotes, messages, drops, news, requests, deals, shopper_news")
+    .eq("user_id", me.id)
+    .maybeSingle();
+  return data ?? NOTIFY_DEFAULTS;
+}
+
 // the signed-in person's own profile (null when signed out)
 export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const supabase = await createClient();

@@ -1,33 +1,52 @@
 "use client";
 
 import { useState } from "react";
+import type { Side } from "@/lib/home-screen";
+import type { NotifySettings } from "@/lib/profile";
 import { useSignInFirst } from "@/lib/sign-in-first";
+import { createClient } from "@/lib/supabase/client";
 
-const OPTIONS = [
-  { id: "quotes", label: "Quotes and orders" },
-  { id: "drops", label: "Drops in my worlds" },
-  { id: "messages", label: "Shopper messages" },
-  { id: "news", label: "News and offers" },
-];
+const OPTIONS: Record<Side, { id: keyof NotifySettings; label: string }[]> = {
+  client: [
+    { id: "quotes", label: "Quotes and orders" },
+    { id: "drops", label: "Drops in my worlds" },
+    { id: "messages", label: "Shopper messages" },
+    { id: "news", label: "News and offers" },
+  ],
+  shopper: [
+    { id: "requests", label: "New requests" },
+    { id: "deals", label: "Messages and deals" },
+    { id: "shopper_news", label: "News and offers" },
+  ],
+};
 
-// Sliding on/off switches, like a phone's settings. Saved to the account once sign-in exists.
-export function NotificationToggles() {
-  const [on, setOn] = useState<Record<string, boolean>>({ quotes: true, drops: true, messages: true, news: false });
+// Sliding on/off switches, like a phone's settings: which alerts this person
+// wants. Saved to the account, so they count on every device.
+export function NotificationToggles({ side, settings }: { side: Side; settings: NotifySettings }) {
+  const [on, setOn] = useState(settings);
   const signInFirst = useSignInFirst();
+
+  async function flip(id: keyof NotifySettings) {
+    if (!(await signInFirst("/me"))) return;
+    const next = !on[id];
+    setOn((o) => ({ ...o, [id]: next }));
+    const supabase = createClient();
+    const { data } = await supabase.auth.getSession();
+    const { error } = await supabase.from("notify_settings").upsert({ user_id: data.session?.user.id, [id]: next });
+    if (error) setOn((o) => ({ ...o, [id]: !next })); // not saved: show it as it really is
+  }
 
   return (
     <ul className="grid grid-cols-2 gap-px bg-card-muted/15">
-      {OPTIONS.map((o) => (
-        <li key={o.id} className="flex flex-col justify-between gap-2 bg-card px-3.5 py-3">
-          <span>
-            <span className="block text-[12px] font-semibold leading-tight">{o.label}</span>
-          </span>
+      {OPTIONS[side].map((o) => (
+        <li key={o.id} className="flex flex-col justify-between gap-2 bg-card px-3.5 py-3 last:odd:col-span-2">
+          <span className="block text-[12px] font-semibold leading-tight">{o.label}</span>
           <button
             type="button"
             role="switch"
             aria-checked={on[o.id]}
             aria-label={o.label}
-            onClick={async () => (await signInFirst("/me")) && setOn({ ...on, [o.id]: !on[o.id] })}
+            onClick={() => flip(o.id)}
             className={`relative h-[30px] w-[50px] flex-none self-start rounded-full transition-colors duration-200 ${on[o.id] ? "bg-card-accent" : "bg-card-muted/30"}`}
           >
             <span

@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-const PAGES_FIRST = 4; // look around first: the pop-up waits for this many pages
+export const PAGES_FIRST = 4; // look around first: the pop-up waits for this many pages
 const AGAIN_AFTER = 30 * 24 * 3600_000; // "Not now" keeps it away for 30 days
 
 // private browsing can block storage; the pop-up then just stays away
@@ -33,6 +33,7 @@ function write(key: string, value: string) {
 const answerKey = (side: Side) => `swag-home-${side}`; // "added", or when they said not now
 const pagesKey = (side: Side) => `swag-home-pages-${side}`;
 
+export const pagesSeen = (side: Side) => Number(read(pagesKey(side)) ?? 0);
 export const markAdded = (side: Side) => write(answerKey(side), "added");
 const markNotNow = (side: Side) => write(answerKey(side), String(Date.now()));
 
@@ -54,7 +55,11 @@ export const canAdd = () => phoneKind() !== null && !inHomeApp();
 // ---- the pop-up: open or not, and on which page it was opened ----
 let open: { view: View; at: string } | null = null;
 const listeners = new Set<() => void>();
+let closedAt = 0;
+// the pop-up only just went away: give people a moment before the alerts one
+export const justClosed = () => Date.now() - closedAt < 2 * 60_000;
 function set(next: typeof open) {
+  if (open && !next) closedAt = Date.now();
   open = next;
   listeners.forEach((l) => l());
 }
@@ -81,7 +86,7 @@ export function countPage(side: Side, path: string) {
 
 // after a few pages
 export function askLater(side: Side, path: string) {
-  if (Number(read(pagesKey(side)) ?? 0) >= PAGES_FIRST) askNow(side, path);
+  if (pagesSeen(side) >= PAGES_FIRST) askNow(side, path);
 }
 // at a good moment, like a request just sent
 export function askNow(side: Side, path: string) {

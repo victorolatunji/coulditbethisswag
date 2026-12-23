@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { clearSeen } from "@/lib/push";
+import { clearSeen, isOff } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
 
 // Red number badges: what needs your attention. One small database call
@@ -79,9 +79,20 @@ export function useBadges() {
   );
 }
 
+export type BadgeSide = keyof typeof ICON_KEYS;
+export const ADMIN_OFF = "swag-icon-off-admin"; // the admin's switch, on this device
+export function showIconNumber(side: BadgeSide) {
+  if (!loaded) return; // just opened: leave the icon's number until we've counted
+  const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+  if (!nav.setAppBadge) return;
+  const off = side === "admin" ? localStorage.getItem(ADMIN_OFF) !== null : isOff(side);
+  const total = off ? 0 : ICON_KEYS[side].reduce((n, k) => n + (counts[k] ?? 0), 0);
+  (total > 0 ? nav.setAppBadge(total) : nav.clearAppBadge?.())?.catch(() => {});
+}
+
 // Runs once in the app shell: keeps the counts fresh and puts the total for
 // this side on the phone's app icon (where the phone supports it).
-export function useBadgeRefresher(side: "client" | "shopper" | "admin") {
+export function useBadgeRefresher(side: BadgeSide) {
   const pathname = usePathname();
   const c = useBadges();
 
@@ -92,9 +103,13 @@ export function useBadgeRefresher(side: "client" | "shopper" | "admin") {
   useEffect(() => {
     const supabase = createClient();
     let t: ReturnType<typeof setTimeout> | undefined;
+    let seen: ReturnType<typeof setTimeout> | undefined;
     const soon = () => {
       clearTimeout(t);
       t = setTimeout(refreshBadges, 800);
+      // its alert lands about now: take it away if it's about the page on screen
+      clearTimeout(seen);
+      if (side !== "admin") seen = setTimeout(() => clearSeen(side, false).catch(() => {}), 5000);
     };
     const onShow = () => document.visibilityState === "visible" && refreshBadges();
     document.addEventListener("visibilitychange", onShow);
@@ -107,11 +122,12 @@ export function useBadgeRefresher(side: "client" | "shopper" | "admin") {
       .subscribe();
     return () => {
       clearTimeout(t);
+      clearTimeout(seen);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onShow);
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [side]);
 
   // seen ones leave the phone's notification list: on a new page, on coming
   // back to the app, and when the numbers change
@@ -123,11 +139,11 @@ export function useBadgeRefresher(side: "client" | "shopper" | "admin") {
     return () => document.removeEventListener("visibilitychange", clear);
   }, [c, side, pathname]);
 
+  // the icon's number: when the numbers change, and once more as you leave the app
   useEffect(() => {
-    if (!loaded) return; // just opened: leave the icon's number until we've counted
-    const total = ICON_KEYS[side].reduce((n, k) => n + (c[k] ?? 0), 0);
-    const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
-    if (!nav.setAppBadge) return;
-    (total > 0 ? nav.setAppBadge(total) : nav.clearAppBadge?.())?.catch(() => {});
+    const show = () => showIconNumber(side);
+    show();
+    document.addEventListener("visibilitychange", show);
+    return () => document.removeEventListener("visibilitychange", show);
   }, [c, side]);
 }

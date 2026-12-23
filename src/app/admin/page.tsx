@@ -31,7 +31,7 @@ async function Home() {
   return (
     <>
       <Title>Admin</Title>
-      <AllowAlerts className="mt-3" />
+      <AllowAlerts side="admin" className="mt-3" />
       <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-6">
         {tiles.map((t) => (
           <li key={t.href}>

@@ -97,6 +97,9 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
   const chats = await Promise.all(
     deals.map(async (d) => {
       const last = msgs?.find((m) => m.deal_id === d.id);
+      // messages from the other side (or the app) since I last opened it, newest first
+      const readAt = Date.parse(reads?.find((r) => r.deal_id === d.id)?.read_at ?? "1970-01-01");
+      const fresh = ended ? [] : (msgs ?? []).filter((m) => m.deal_id === d.id && m.sender_id !== me && Date.parse(m.created_at) > readAt);
       return {
         id: d.id as string,
         title: d.title as string,
@@ -104,11 +107,8 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
         last: last ? { body: last.body as string, at: last.created_at as string } : null,
         hold: ended ? null : holdLabel(d),
         stage: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
-        unread:
-          !ended &&
-          !!msgs?.some(
-            (m) => m.deal_id === d.id && m.sender_id !== me && Date.parse(m.created_at) > Date.parse(reads?.find((r) => r.deal_id === d.id)?.read_at ?? "1970-01-01"),
-          ),
+        unread: fresh.length,
+        newest: (fresh[0]?.body as string | undefined) ?? null,
         picture: pictures.get(d.request_id as string) ?? null,
         status: d.status as "active" | "completed" | "cancelled" | "refunded",
         role: (d.client_id === me ? "client" : "shopper") as "client" | "shopper",

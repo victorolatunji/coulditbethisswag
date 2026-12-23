@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { VettedBadge } from "@/components/ui/VettedBadge";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Motto } from "@/components/brand/Motto";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, worldsFor, type World } from "@/lib/catalog";
@@ -116,7 +116,19 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   const [restored, setRestored] = useState(false);
   useEffect(() => {
     const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return;
+    if (!raw) {
+      // from the reminder, on another device than it was started on: at least its name
+      if (!params.get("left")) return;
+      let here = true;
+      createClient()
+        .from("request_drafts")
+        .select("piece")
+        .maybeSingle()
+        .then(({ data }) => here && data && setPiece((p) => p || data.piece));
+      return () => {
+        here = false;
+      };
+    }
     try {
       const d: Draft = JSON.parse(raw);
       const old = !d.savedAt || Date.now() - d.savedAt > DRAFT_HOURS * 3600_000;
@@ -153,8 +165,22 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
   }, [sent, item, piece, world, brand, size, condition, budget, currency, link, notes, city, shopper]);
 
+  // once you've changed something: remember its name on the account too, for
+  // one reminder if you don't send it (never for a form you only opened)
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!touched.current || sent || busy) return;
+    const t = setTimeout(async () => {
+      const supabase = createClient();
+      const { data } = await supabase.auth.getSession();
+      if (data.session) await supabase.rpc("save_draft", { p_piece: piece });
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [sent, busy, piece, world, brand, size, condition, budget, link, notes, city, shopper]);
+
   function clearDraft() {
     localStorage.removeItem(DRAFT_KEY);
+    touched.current = true; // an empty name clears the reminder
     setItem(null);
     setPiece("");
     setWorld(null);
@@ -286,6 +312,8 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
         e.preventDefault();
         send();
       }}
+      onInput={() => (touched.current = true)}
+      onClick={() => (touched.current = true)}
       className="px-4 pb-6 pt-4 md:grid md:grid-cols-[minmax(0,1fr)_320px] md:gap-10 md:pt-8"
     >
       <div>

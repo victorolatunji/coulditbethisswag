@@ -4,6 +4,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import { Suspense } from "react";
 import { MAX_CHATS } from "@/lib/chats";
 import { getOpenChats } from "@/lib/deals";
+import { AskToAdd } from "@/components/ui/AddToHome";
 import { OrderTracker } from "@/components/ui/OrderTracker";
 import { getMyRequests } from "@/lib/requests";
 import { MyRequests } from "./MyRequests";
@@ -41,7 +42,13 @@ async function Requests() {
       </Link>
     );
   }
-  return <MyRequests requests={requests} />;
+  return (
+    <>
+      {/* a quote is waiting: the moment to offer alerts on the phone */}
+      {requests.some((r) => !r.deal && r.quotes.some((q) => q.status === "pending")) && <AskToAdd side="client" />}
+      <MyRequests requests={requests} />
+    </>
+  );
 }
 
 // your open deal chats, from Supabase

@@ -5,7 +5,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import { ProductRail } from "@/components/ui/ProductCard";
 import { WORLDS } from "@/lib/catalog";
 import { getMyRequestedItemIds, getMySearches, getMyWishlist } from "@/lib/items-server";
-import { getMyProfile, SIZE_FIELDS } from "@/lib/profile";
+import { getMyProfile, getNotifySettings, SIZE_FIELDS } from "@/lib/profile";
 import { getMyRequests } from "@/lib/requests";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
@@ -173,6 +173,11 @@ async function MyStyle() {
   );
 }
 
+async function Toggles() {
+  const [me, settings] = await Promise.all([getMe(), getNotifySettings()]);
+  return <NotificationToggles key={me?.id ?? "guest"} side="client" settings={settings} />;
+}
+
 // Sign out when signed in; nothing when signed out (the top card has Sign in).
 async function SignOut() {
   const me = await getMe();
@@ -287,8 +292,10 @@ export default function Page() {
           </Card>
 
           <Card title="Notifications">
-            <AllowAlerts side="client" onCard className="mb-2" />
-            <NotificationToggles />
+            <AllowAlerts side="client" onCard />
+            <Suspense fallback={<div className="h-[164px]" />}>
+              <Toggles />
+            </Suspense>
           </Card>
 
           <div className="px-4 pt-6 empty:hidden">

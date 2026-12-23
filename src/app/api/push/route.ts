@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 // words and the phones come from the database (see the phone_alerts
 // migration), so a call from anyone else has nothing to send.
 type Phone = { endpoint: string; keys: { p256dh: string; auth: string } };
-type Job = { side: "client" | "shopper"; title: string; body: string; path: string; tag: string; photo: string | null; badge: number; phones: Phone[] };
+type Job = { side: "client" | "shopper"; title: string; body: string; path: string; tag: string; photo: string | null; face: string | null; badge: number; phones: Phone[] };
 
 export async function POST(request: Request) {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -24,19 +24,26 @@ export async function POST(request: Request) {
   const job = data as Job | null;
   if (!job) return Response.json({ ok: false }, { status: 404 });
 
-  // This shape is Apple's own: newer iPhones can show it even if our worker
-  // (public/sw.js) doesn't run. The worker reads the same thing.
+  // small copies of our own photos only
+  const ours = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
+  const small = (url: string | null, w: number) => (url?.startsWith(ours) ? `${SITE_URL}/_next/image?url=${encodeURIComponent(url)}&w=${w}&q=75` : undefined);
+  const url = `${SITE_URL}${job.path}`;
+
+  // This shape is Apple's own: newer iPhones show it themselves, without our
+  // worker (public/sw.js), and only read the icon's number when it's outside
+  // `notification`. Other phones hand the same thing to the worker.
   const message = JSON.stringify({
     web_push: 8030,
+    app_badge: String(job.badge),
     notification: {
       title: job.title,
       body: job.body,
-      navigate: `${SITE_URL}${job.path}`,
+      navigate: url,
       tag: job.tag,
-      // Android shows the item's picture; iPhones only show our icon and the words
-      ...(job.photo && { image: `${SITE_URL}/_next/image?url=${encodeURIComponent(job.photo)}&w=640&q=75` }),
-      app_badge: String(job.badge),
-      data: { side: job.side },
+      // Android shows the sender's photo and the item; iPhones only our icon and the words
+      icon: small(job.face, 256),
+      image: small(job.photo, 640),
+      data: { side: job.side, url },
     },
   });
   const gone: string[] = [];

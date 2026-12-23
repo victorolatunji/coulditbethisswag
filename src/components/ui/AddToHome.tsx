@@ -12,8 +12,8 @@ const QUIET_PAGES = ["/", "/heat", "/shoppers", "/orders", "/shopper", "/shopper
 export const quiet = (path: string) => QUIET_PAGES.includes(path) || path.startsWith("/worlds/");
 
 const WORDS: Record<Side, { title: string; text: string }> = {
-  client: { title: "Keep us one tap away", text: "Add it to your home screen" },
-  shopper: { title: "Your deals, one tap away", text: "Add it to your home screen" },
+  client: { title: "Get quotes on your phone", text: "Add the app to your home screen" },
+  shopper: { title: "Get requests on your phone", text: "Add the app to your home screen" },
 };
 
 // The small card that offers to put the app on the home screen (phones only).

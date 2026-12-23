@@ -3,10 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { initials } from "@/lib/chats";
+import { NotificationToggles } from "@/app/me/NotificationToggles";
 import { SignOutButton } from "@/app/me/SignOutButton";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
+import { getNotifySettings } from "@/lib/profile";
 import { getMyShopper } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle, shopperGate } from "../shared";
@@ -53,7 +55,10 @@ async function Profile() {
   return (
     <>
       <PageTitle>Profile</PageTitle>
-      <AllowAlerts side="shopper" className="mt-3" />
+      <div className="mt-3 overflow-hidden bg-card text-card-text">
+        <AllowAlerts side="shopper" onCard />
+        <NotificationToggles side="shopper" settings={await getNotifySettings()} />
+      </div>
       <AddToHomeRow side="shopper" className="mt-3" />
       <Link href="/shopper/faq" className="mt-2 inline-block text-[12px] font-semibold text-heading underline underline-offset-2">
         Shopper FAQ

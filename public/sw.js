@@ -6,14 +6,15 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => e.waitUntil(show(e.data)));
 
 async function show(data) {
-  let n = {};
+  let message = {};
   try {
-    n = data.json().notification || {};
+    message = data.json();
   } catch {}
+  const n = message.notification || {};
   const side = n.data && n.data.side === "shopper" ? "shopper" : "client";
   const url = n.navigate || (side === "shopper" ? "/shopper" : "/");
-  const count = Number(n.app_badge) || 0;
-  if (self.navigator.setAppBadge) await self.navigator.setAppBadge(count).catch(() => {});
+  // not waited for: iPhones can leave this one hanging, and the alert must show
+  if (message.app_badge && self.navigator.setAppBadge) self.navigator.setAppBadge(Number(message.app_badge) || 0).catch(() => {});
 
   // Always show it: app open, minimized or closed. The one exception is that
   // exact chat on screen right now. Android only: iPhones stop notifications
@@ -27,7 +28,7 @@ async function show(data) {
     body: n.body || "",
     tag: n.tag,
     renotify: Boolean(n.tag),
-    icon: side === "shopper" ? "/icons/shopper-192" : "/icons/192",
+    icon: n.icon || (side === "shopper" ? "/icons/shopper-192" : "/icons/192"),
     badge: "/icons/badge",
     image: n.image,
     data: { url, side },

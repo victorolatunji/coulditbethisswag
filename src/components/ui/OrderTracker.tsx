@@ -14,7 +14,8 @@ export type TrackedDeal = {
   hold: string | null;
   picture: { src: string; cutOut: boolean } | null;
   other: { name: string };
-  unread: boolean; // a message since you last opened it
+  unread: number; // messages since you last opened it
+  newest: string | null; // the newest of them
 };
 
 // what happens next, for each stage, as each side sees it
@@ -74,11 +75,17 @@ export function OrderTracker({ deals, side, base }: { deals: TrackedDeal[]; side
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <b className="block truncate text-[12px]">{d.title}</b>
-                  <small className="block truncate text-[10px] text-white/60">with {d.other.name}</small>
+                  <span className="flex items-center gap-1.5">
+                    <b className="truncate text-[12px]">{d.title}</b>
+                    {d.unread > 0 && <MessageCount n={d.unread} />}
+                  </span>
+                  {d.unread > 0 && d.newest ? (
+                    <small className="block truncate text-[10px] font-semibold text-white">{d.newest}</small>
+                  ) : (
+                    <small className="block truncate text-[10px] text-white/60">with {d.other.name}</small>
+                  )}
                 </span>
                 <span className="flex flex-none items-center gap-1.5 text-[10px] font-bold uppercase">
-                  {d.unread && <span className="size-2 rounded-full bg-[#E5262B]" aria-label="New message" />}
                   <LiveLight deal={d} />
                   {DEAL_STAGES[d.stage]}
                 </span>
@@ -122,7 +129,10 @@ export function HomeOrderStrip({ deals }: { deals: TrackedDeal[] }) {
             ) : null}
           </span>
           <span className="min-w-0 flex-1">
-            <b className="block truncate text-[12px]">{d.title}</b>
+            <span className="flex items-center gap-1.5">
+              <b className="truncate text-[12px]">{d.title}</b>
+              {d.unread > 0 && <MessageCount n={d.unread} />}
+            </span>
             <small className={`flex items-center gap-1.5 truncate text-[10px] ${d.hold ? "font-semibold text-white" : "text-white/60"}`}>
               <LiveLight deal={d} />
               <span className="truncate">
@@ -130,7 +140,6 @@ export function HomeOrderStrip({ deals }: { deals: TrackedDeal[] }) {
               </span>
             </small>
           </span>
-          {d.unread && <span className="size-2 flex-none rounded-full bg-[#E5262B]" aria-label="New message" />}
           <span className="font-bold" aria-hidden="true">›</span>
         </span>
         <span className="mt-1.5 grid grid-cols-5 gap-0.5" aria-hidden="true">
@@ -160,5 +169,19 @@ function LiveLight({ deal }: { deal: TrackedDeal }) {
       className={`size-1.5 flex-none rounded-full bg-current ${deal.hold ? "text-white/40" : LIGHT[deal.stage]} ${moving ? "live-light" : ""}`}
       aria-label={moving ? "Live" : undefined}
     />
+  );
+}
+
+// new messages since you last opened the chat: a small red speech bubble
+// with how many, so it can't be read as a new item or order
+function MessageCount({ n }: { n: number }) {
+  const label = `${n} new message${n === 1 ? "" : "s"}`;
+  return (
+    <span className="flex flex-none items-center gap-0.5 bg-[#E5262B] px-1 py-0.5 text-[9px] font-bold leading-none text-white" aria-label={label} title={label}>
+      <svg viewBox="0 0 12 12" className="size-2.5" aria-hidden="true">
+        <path d="M1 1.5h10v7H5l-2.5 2.2V8.5H1z" fill="currentColor" />
+      </svg>
+      {n > 9 ? "9+" : n}
+    </span>
   );
 }
