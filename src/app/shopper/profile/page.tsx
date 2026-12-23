@@ -53,7 +53,7 @@ async function Profile() {
   return (
     <>
       <PageTitle>Profile</PageTitle>
-      <AllowAlerts className="mt-3" />
+      <AllowAlerts side="shopper" className="mt-3" />
       <AddToHomeRow side="shopper" className="mt-3" />
       <Link href="/shopper/faq" className="mt-2 inline-block text-[12px] font-semibold text-heading underline underline-offset-2">
         Shopper FAQ

@@ -38,10 +38,16 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
     return [...byId.values()].sort((a, b) => a.id - b.id);
   }, [chat.messages, live]);
 
-  // opened (and each new message while open): the chat counts as read,
-  // so its red number goes away
+  // opened (and each new message while it's on screen): the chat counts as
+  // read, so its red number goes away. Not while the app is minimized: then
+  // it waits until you're back.
   useEffect(() => {
-    supabase.rpc("mark_read", { p_deal: chat.id }).then(() => refreshBadges());
+    const read = () => {
+      if (document.visibilityState === "visible") supabase.rpc("mark_read", { p_deal: chat.id }).then(() => refreshBadges());
+    };
+    read();
+    document.addEventListener("visibilitychange", read);
+    return () => document.removeEventListener("visibilitychange", read);
   }, [supabase, chat.id, messages.length]);
 
   // live: listen for new messages on this deal

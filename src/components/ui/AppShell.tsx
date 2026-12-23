@@ -1,4 +1,5 @@
 import { AddToHome } from "./AddToHome";
+import { AlertsAsk } from "./AlertsAsk";
 import { BottomNav } from "./BottomNav";
 import { FreshOnReturn } from "./FreshOnReturn";
 import { PhoneHeader } from "./PhoneHeader";
@@ -29,6 +30,7 @@ export function AppShell({ children, fill, shopper, admin, bare }: { children: R
       </main>
       <BottomNav shopper={shopper} admin={admin} />
       {!admin && <AddToHome side={shopper ? "shopper" : "client"} />}
+      {!admin && <AlertsAsk side={shopper ? "shopper" : "client"} />}
     </>
   );
 }

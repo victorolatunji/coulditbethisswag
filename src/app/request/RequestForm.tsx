@@ -14,6 +14,7 @@ import { fullName, type Item } from "@/lib/items";
 import type { ShopperCard } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 import { AskToAdd } from "@/components/ui/AddToHome";
+import { AskForAlerts } from "@/components/ui/AlertsAsk";
 import { useOnLeave } from "@/lib/use-on-leave";
 import { CityField } from "./CityField";
 
@@ -244,6 +245,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           <Motto>You named the SWAG. Now we find it.</Motto>
         </p>
         <AskToAdd side="client" />
+        <AskForAlerts />
         <p className="mt-1 max-w-[36ch] text-[12px] text-text">
           {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a
           quote in Orders, usually within a day.

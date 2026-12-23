@@ -287,7 +287,7 @@ export default function Page() {
           </Card>
 
           <Card title="Notifications">
-            <AllowAlerts onCard className="mb-2" />
+            <AllowAlerts side="client" onCard className="mb-2" />
             <NotificationToggles />
           </Card>
 

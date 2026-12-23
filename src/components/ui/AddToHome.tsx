@@ -9,7 +9,7 @@ import { hasSearch } from "./nav-items";
 // It only pops up by itself where nobody is in the middle of something
 // (never on forms, chats or an item).
 const QUIET_PAGES = ["/", "/heat", "/shoppers", "/orders", "/shopper", "/shopper/quotes", "/shopper/requests", "/shopper/deals"];
-const quiet = (path: string) => QUIET_PAGES.includes(path) || path.startsWith("/worlds/");
+export const quiet = (path: string) => QUIET_PAGES.includes(path) || path.startsWith("/worlds/");
 
 const WORDS: Record<Side, { title: string; text: string }> = {
   client: { title: "Keep us one tap away", text: "Add it to your home screen" },
@@ -100,7 +100,7 @@ export function AddToHomeRow({ side, onCard, className = "" }: { side: Side; onC
 }
 
 // the icon as it will look on the phone (same as lib/brand-icon.tsx)
-function AppIcon({ side }: { side: Side }) {
+export function AppIcon({ side }: { side: Side }) {
   return (
     <span
       aria-hidden="true"

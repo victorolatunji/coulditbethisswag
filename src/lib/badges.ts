@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
+import { clearSeen } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
 
 // Red number badges: what needs your attention. One small database call
@@ -111,6 +112,16 @@ export function useBadgeRefresher(side: "client" | "shopper" | "admin") {
       supabase.removeChannel(channel);
     };
   }, []);
+
+  // seen ones leave the phone's notification list: on a new page, on coming
+  // back to the app, and when the numbers change
+  useEffect(() => {
+    if (side === "admin") return;
+    const clear = () => clearSeen(side, loaded && ICON_KEYS[side].every((k) => !counts[k])).catch(() => {});
+    clear();
+    document.addEventListener("visibilitychange", clear);
+    return () => document.removeEventListener("visibilitychange", clear);
+  }, [c, side, pathname]);
 
   useEffect(() => {
     if (!loaded) return; // just opened: leave the icon's number until we've counted

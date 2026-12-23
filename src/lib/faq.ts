@@ -60,7 +60,7 @@ export const FAQ: FaqGroup[] = [
       { q: "Why are some words in my chat hidden?", a: "Phone numbers, emails, links and social handles are hidden as •••. Keeping talk and payment in the app is what protects you if something goes wrong." },
       { q: "What happens to the chat when a deal ends?", a: "It stays as view only. You can read the whole chat any time from Orders, History, but nobody can send new messages." },
       { q: "Can I rate my shopper?", a: "Yes. When your piece arrives, tap Item arrived in your deal chat, give a star rating and it finishes the deal. If it finishes by itself after 3 days, no rating is given." },
-      { q: "What are the red numbers?", a: "Things waiting for you: new quotes, new messages and deal updates. Add the app to your home screen and tap Turn on alerts in Profile to see the number on the app icon too. It updates while the app is open." },
+      { q: "What are the red numbers?", a: "Things waiting for you: new quotes, new messages and deal updates. To get them on your phone, add the app to your home screen and tap Turn on alerts in Profile." },
     ],
   },
   {
