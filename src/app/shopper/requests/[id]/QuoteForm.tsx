@@ -26,8 +26,32 @@ const DONE: Record<string, string> = {
 
 // The quote or request changed while this page was open (first come, first
 // served): say what happened instead of a vague error.
-function Done({ status }: { status: string }) {
+function Done({ status, quote }: { status: string; quote?: Quote | null }) {
+  const money = (n: number) => `${quote?.currency ?? ""} ${n.toFixed(2)}`.trim();
   return (
+    <>
+    {/* the quote as it was sent, for accepted and declined quotes */}
+    {quote && (status === "accepted" || status === "declined") && (
+      <dl className="mt-4 grid grid-cols-2 gap-px bg-line text-[12px]">
+        {[
+          ["Item", money(quote.itemPrice)],
+          ["Your fee", money(quote.fee)],
+          ["Shipping", money(quote.shipping)],
+          ["Total", quote.totalLabel],
+        ].map(([k, v]) => (
+          <div key={k} className="bg-bg px-3 py-2">
+            <dt className="text-[10px] uppercase text-text">{k}</dt>
+            <dd className="font-semibold text-heading">{v}</dd>
+          </div>
+        ))}
+        {quote.note && (
+          <div className="col-span-2 bg-bg px-3 py-2">
+            <dt className="text-[10px] uppercase text-text">Your note</dt>
+            <dd className="whitespace-pre-line text-heading">{quote.note}</dd>
+          </div>
+        )}
+      </dl>
+    )}
     <div className="mt-4 flex items-center justify-between gap-3 border border-line px-3 py-2">
       <p className="text-[12px] text-heading">{DONE[status]}</p>
       {status === "accepted" && (
@@ -36,6 +60,7 @@ function Done({ status }: { status: string }) {
         </Link>
       )}
     </div>
+    </>
   );
 }
 
@@ -68,8 +93,8 @@ export function QuoteForm({
   });
 
   const status = quote?.status;
-  if (gone) return <Done status={gone} />;
-  if (status && DONE[status]) return <Done status={status} />;
+  if (gone) return <Done status={gone} quote={quote} />;
+  if (status && DONE[status]) return <Done status={status} quote={quote} />;
   if (!requestOpen) return <Done status="closed" />;
 
   // a save failed: was it because the client got there first?

@@ -107,15 +107,16 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
             </small>
           </span>
         );
+        // accepted: the quote's details (the chat is under Deals);
         // declined or withdrawn: nothing left to open, so just the line
-        const href = q.dealId ? `/shopper/chats/${q.dealId}` : q.status === "pending" || q.status === "expired" ? `/shopper/requests/${q.requestId}` : null;
+        const href = q.status === "pending" || q.status === "expired" || q.status === "accepted" ? `/shopper/requests/${q.requestId}` : null;
         return (
           <li key={q.id}>
             {href ? (
               <Link href={href} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
                 {text}
                 <span className="flex-none border border-card-accent px-3 py-1.5 text-[11px] font-semibold text-card-heading">
-                  {q.status === "pending" ? "Open" : q.status === "expired" ? "Renew" : "Deal chat"}
+                  {q.status === "pending" ? "Open" : q.status === "expired" ? "Renew" : "View details"}
                 </span>
               </Link>
             ) : (
@@ -149,7 +150,12 @@ export function DealList({ deals }: { deals: Deal[] }) {
                 {c.status !== "active" ? `${DEAL_END[c.status]} · with ${c.other.name}` : (c.hold ?? c.last?.body ?? `with ${c.other.name}`)}
               </small>
             </span>
-            <span className="flex-none text-[10px] text-white/50"><LocalTime iso={c.at} /></span>
+            {c.status !== "active" ? (
+              // ended: read-only chat, said plainly
+              <span className="flex-none border border-white/40 px-2.5 py-1 text-[10px] font-semibold text-white">View chat</span>
+            ) : (
+              <span className="flex-none text-[10px] text-white/50"><LocalTime iso={c.at} /></span>
+            )}
           </Link>
         </li>
       ))}
