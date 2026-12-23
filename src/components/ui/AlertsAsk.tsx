@@ -7,6 +7,9 @@ import { askForAlerts, getAsk, keepOn, notNow, subscribe, turnOn } from "@/lib/p
 import { AppIcon, quiet } from "./AddToHome";
 import { hasSearch } from "./nav-items";
 
+const noop = () => () => {};
+const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+
 const TITLE: Record<Side, string> = { client: "Know when a quote lands", shopper: "Never miss a deal" };
 
 // The small card that offers phone notifications. Same look and place as
@@ -15,6 +18,7 @@ export function AlertsAsk({ side }: { side: Side }) {
   const pathname = usePathname();
   const openAt = useSyncExternalStore(subscribe, getAsk, () => null);
   const home = useSyncExternalStore(subscribeHome, getOpen, () => null);
+  const touch = useSyncExternalStore(noop, isTouch, () => true);
 
   useEffect(() => {
     keepOn(side);
@@ -35,7 +39,7 @@ export function AlertsAsk({ side }: { side: Side }) {
         <AppIcon side={side} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-[13px] leading-tight text-card-heading">{TITLE[side]}</h2>
-          <p className="truncate text-[10px] text-card-muted">Alerts on your phone</p>
+          <p className="truncate text-[10px] text-card-muted">Alerts on {touch ? "your phone" : "this computer"}</p>
         </div>
         <button type="button" onClick={() => turnOn(side)} className="h-8 flex-none bg-card-accent px-3 text-[11px] font-semibold text-card-accent-text">
           Turn on

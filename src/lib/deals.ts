@@ -107,7 +107,7 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
         unread:
           !ended &&
           !!msgs?.some(
-            (m) => m.deal_id === d.id && m.sender_id !== me && m.created_at > (reads?.find((r) => r.deal_id === d.id)?.read_at ?? ""),
+            (m) => m.deal_id === d.id && m.sender_id !== me && Date.parse(m.created_at) > Date.parse(reads?.find((r) => r.deal_id === d.id)?.read_at ?? "1970-01-01"),
           ),
         picture: pictures.get(d.request_id as string) ?? null,
         status: d.status as "active" | "completed" | "cancelled" | "refunded",

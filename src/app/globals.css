@@ -190,6 +190,15 @@ body {
   .swag-pulse { animation: none; }
 }
 
+/* the live light on an order card: a slow, soft breath */
+@keyframes live-light {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); }
+  50% { opacity: 0.55; box-shadow: 0 0 0 3px transparent; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-light { animation: live-light 2.2s ease-in-out infinite; }
+}
+
 /* open dropdown lists: without this they show white text on a white list */
 option {
   background-color: var(--card);
