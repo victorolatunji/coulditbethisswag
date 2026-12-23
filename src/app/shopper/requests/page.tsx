@@ -24,7 +24,7 @@ async function Requests() {
   if (!me) return notice;
   const board = await getShopperDashboard();
   const open = (board?.requests ?? []).filter((r) => !r.myQuote);
-  // your worlds first; the rest stay one tap away
+  // your worlds first; the rest one tap away (already open if that's all there is)
   const mine = open.filter((r) => r.inMyWorlds);
   const other = open.filter((r) => !r.inMyWorlds);
   return (
@@ -32,7 +32,7 @@ async function Requests() {
       <PageTitle>Requests</PageTitle>
       <RequestList requests={mine} empty="No open requests in your worlds right now." />
       {other.length > 0 && (
-        <details className="mt-5">
+        <details className="mt-5" open={!mine.length}>
           <summary className="cursor-pointer text-[12px] font-semibold text-heading underline underline-offset-2">
             Other worlds ({other.length})
           </summary>

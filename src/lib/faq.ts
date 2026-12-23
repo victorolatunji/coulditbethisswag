@@ -98,7 +98,7 @@ export const SHOPPER_FAQ: FaqGroup[] = [
     items: [
       { q: "Why can't I pick more than 3 worlds?", a: "New shoppers pick up to 3, so you build your record where you're strongest. Once you're vetted you can pick up to 9." },
       { q: "Can I change my worlds?", a: "Yes, any time. At your limit, drop one first, then pick another." },
-      { q: "Which requests do I see?", a: "Requests sent to you, and requests sent to all shoppers. Ones in your worlds come first and count in your red number. The rest are under Other worlds, and you can quote on those too." },
+      { q: "Which requests do I see?", a: "Requests sent to you, and requests sent to all shoppers. All of them count in your red number. Ones in your worlds come first. The rest are under Other worlds, and you can quote on those too." },
       { q: "Why can't I quote on my own request?", a: "Your own requests never show on the shopper side. You can't quote yourself." },
     ],
   },
