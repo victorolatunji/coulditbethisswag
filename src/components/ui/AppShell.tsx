@@ -16,7 +16,7 @@ import { TopNav } from "./TopNav";
 // `admin`: the admin side's items.
 export function AppShell({ children, fill, shopper, admin, bare }: { children: React.ReactNode; fill?: boolean; shopper?: boolean; admin?: boolean; bare?: boolean }) {
   if (bare) {
-    return <main className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top,0px)] md:max-w-[1200px] md:px-4">{children}</main>;
+    return <main className="mx-auto w-full max-w-[480px] pt-[var(--safe-top)] md:max-w-[1200px] md:px-4">{children}</main>;
   }
   return (
     <>

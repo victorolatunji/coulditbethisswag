@@ -40,7 +40,7 @@ export function PhotoViewer({ photos, alt, className }: { photos: string[]; alt:
         <div role="dialog" aria-modal="true" aria-label={alt} onClick={() => setOpen(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photos[open]} alt={alt} onClick={(e) => e.stopPropagation()} className="max-h-[85dvh] max-w-full object-contain" />
-          <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 grid size-9 place-items-center text-[20px] text-white" style={{ marginTop: "env(safe-area-inset-top, 0px)" }}>
+          <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 grid size-9 place-items-center text-[20px] text-white" style={{ marginTop: "var(--safe-top)" }}>
             ✕
           </button>
           {photos.length > 1 && (

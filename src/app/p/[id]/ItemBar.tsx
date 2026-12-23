@@ -20,7 +20,7 @@ export function ItemBar({ itemId, name, saved }: { itemId: string; name: string;
   }
 
   return (
-    <div className="sticky top-[env(safe-area-inset-top,0px)] z-40 flex h-11 items-center bg-bg px-2 text-heading md:hidden">
+    <div className="sticky top-[var(--safe-top)] z-40 flex h-11 items-center bg-bg px-2 text-heading before:absolute before:inset-x-0 before:bottom-full before:h-[var(--safe-top)] before:bg-bg md:hidden">
       <button type="button" aria-label="Back" onClick={() => (history.length > 1 ? router.back() : router.push("/search"))} className="grid size-9 place-items-center">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <path d="M10 3 5 8l5 5" />

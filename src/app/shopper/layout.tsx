@@ -6,7 +6,7 @@ import { NO_INDEX, SHOPPER_APP_NAME } from "@/lib/site";
 export const metadata: Metadata = {
   ...NO_INDEX,
   manifest: "/shopper.webmanifest",
-  appleWebApp: { capable: true, title: SHOPPER_APP_NAME, statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: SHOPPER_APP_NAME, statusBarStyle: "default" },
   icons: { icon: "/icon.svg", apple: { url: "/icons/shopper-180", sizes: "180x180", type: "image/png" } },
 };
 

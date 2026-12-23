@@ -33,7 +33,9 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "CouldItBeThis", // the name under the home screen icon (iPhone cuts longer ones)
-    statusBarStyle: "black-translucent",
+    // "default": the app starts below the status bar, so iOS 26 has nothing
+    // of ours to blur up there (takes effect when the app is added again)
+    statusBarStyle: "default",
   },
 };
 

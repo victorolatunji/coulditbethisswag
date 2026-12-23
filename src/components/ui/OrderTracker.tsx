@@ -149,8 +149,8 @@ export function HomeOrderStrip({ deals }: { deals: TrackedDeal[] }) {
         </span>
       </Link>
       {deals.length > 1 && (
-        <Link href="/orders" className="mt-1 inline-block text-[10px] text-text underline underline-offset-2">
-          {deals.length - 1} more in Orders
+        <Link href="/orders?tab=orders" className="mt-1 inline-block text-[10px] text-text underline underline-offset-2">
+          +{deals.length - 1} more {deals.length === 2 ? "order" : "orders"}
         </Link>
       )}
     </div>

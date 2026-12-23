@@ -16,7 +16,8 @@ import { createClient } from "@/lib/supabase/client";
 import { AskToAdd } from "@/components/ui/AddToHome";
 import { AskForAlerts } from "@/components/ui/AlertsAsk";
 import { useOnLeave } from "@/lib/use-on-leave";
-import { CityField } from "./CityField";
+import { CityField, hasCountry } from "./CityField";
+import { FITS, guessFit, guessKind, kindFromWorld, kindOf, KINDS, needsFit, type Fit, type Kind } from "@/lib/kinds";
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -35,12 +36,20 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({ label, hint, optional, error, id, children }: { label: string; hint?: string; optional?: boolean; error?: string; id?: string; children: React.ReactNode }) {
   return (
-    <div className="pt-3 md:pt-4">
-      <p className="text-[10px] font-medium uppercase text-text">{label}</p>
+    <div id={id} className="scroll-mt-20 pt-3 md:pt-4">
+      <p className={`text-[10px] font-medium uppercase ${error ? "text-down" : "text-text"}`}>
+        {label}
+        {optional && <span className="ml-1 normal-case text-text/60">optional</span>}
+      </p>
       {hint && <p className="text-[11px] text-text/80">{hint}</p>}
       <div className="pt-1.5">{children}</div>
+      {error && (
+        <p role="alert" className="pt-1 text-[11px] text-down">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -54,13 +63,28 @@ const DRAFT_HOURS = 24; // an unsent draft clears itself after this
 const MAX_PHOTOS = 5;
 
 // the item a request was started from
-type Piece = Pick<Item, "id" | "name" | "brand" | "photos">;
+type Piece = Pick<Item, "id" | "name" | "brand" | "photos"> & Partial<Pick<Item, "kind" | "sizes" | "world">>;
+
+// what the piece is: the item's own, or a guess for drafts saved before items had one
+const pieceKind = (p: Piece): Kind => p.kind ?? guessKind(p.name, p.world);
+
+// the boxes Send checks, in the order they're on the page
+type Need = "piece" | "kind" | "fit" | "size" | "when" | "city";
+
+// today, as the date box wants it (on this device)
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 type Draft = {
   savedAt?: number;
   item?: Piece | null;
   piece: string;
   world: World | null;
+  kind?: Kind | null;
+  fit?: Fit | null;
+  needBy?: string | null; // a date, or null for no rush
   brand: string;
   size: string;
   condition: string;
@@ -83,6 +107,9 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   const [item, setItem] = useState<Piece | null>(fromItem);
   const [piece, setPiece] = useState(fromItem ? fromItem.name : (params.get("q") ?? ""));
   const [world, setWorld] = useState<World | null>((fromItem?.world as World | undefined) ?? null);
+  const [kind, setKindRaw] = useState<Kind | null>(fromItem?.kind ?? null); // asked only when starting from scratch
+  const [fit, setFit] = useState<Fit | null>(fromItem ? guessFit(fromItem.name) : null);
+  const [needBy, setNeedBy] = useState<string | null>(null); // null = no rush
   const [brand, setBrand] = useState(fromItem?.brand ?? "");
   const [size, setSize] = useState(fromItem ? (params.get("size") ?? "").slice(0, 40) : "");
   const [condition, setCondition] = useState(CONDITIONS.find((c) => c === params.get("condition")) ?? CONDITIONS[0]);
@@ -98,6 +125,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   const [photos, setPhotos] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [need, setNeed] = useState<{ at: Need; say: string } | null>(null); // the first box still missing
   const [notice, setNotice] = useState("");
   const [sent, setSent] = useState(false);
   const [lostPhotos, setLostPhotos] = useState(0); // didn't upload with the request
@@ -110,6 +138,14 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   });
 
   const chosen = shoppers.find((s) => s.id === shopper);
+  // a new type never keeps the old one's size (no shoe size on a bag)
+  const setKind = (k: Kind | null) => {
+    if (k !== kind) setSize("");
+    setKindRaw(k);
+    if (need?.at === "kind") setNeed(null);
+  };
+  const type = kindOf(item ? pieceKind(item) : kind); // what sets the size box
+  const itemSizes = item?.sizes ?? [];
 
   // an unsent draft (or one kept while signing in) comes back, unless this
   // visit started from a piece or a search, which starts fresh
@@ -141,6 +177,9 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
       setItem(d.item ?? null);
       setPiece(d.piece);
       setWorld(d.world);
+      setKindRaw(d.kind ?? (d.item ? pieceKind(d.item) : null));
+      setFit(d.fit ?? null);
+      setNeedBy(d.needBy && d.needBy >= today() ? d.needBy : null);
       setBrand(d.brand);
       setSize(d.size);
       setCondition(d.condition);
@@ -161,9 +200,9 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   useEffect(() => {
     if (sent) return;
     if (!piece.trim() && !brand.trim() && !size.trim() && !notes.trim() && !link.trim()) return;
-    const draft: Draft = { savedAt: Date.now(), item, piece, world, brand, size, condition, budget, currency, link, notes, city, shopper };
+    const draft: Draft = { savedAt: Date.now(), item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  }, [sent, item, piece, world, brand, size, condition, budget, currency, link, notes, city, shopper]);
+  }, [sent, item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper]);
 
   // once you've changed something: remember its name on the account too, for
   // one reminder if you don't send it (never for a form you only opened)
@@ -184,8 +223,12 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
     setItem(null);
     setPiece("");
     setWorld(null);
+    setKindRaw(null);
+    setFit(null);
+    setNeedBy(null);
     setBrand("");
     setSize("");
+    setNeed(null);
     setCondition(CONDITIONS[0]);
     setBudget(BUDGETS[0].id);
     setLink("");
@@ -198,8 +241,27 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
     setNotice("");
   }
 
+  // the first box still missing: say so there and go to it
+  function missing(): { at: Need; say: string } | null {
+    if (!piece.trim()) return { at: "piece", say: "Say what you're looking for." };
+    if (!type) return { at: "kind", say: "Pick what it is." };
+    if (needsFit(type.id) && !fit) return { at: "fit", say: "Pick men's, women's, unisex or kids." };
+    if (type.needsSize && !size.trim()) return { at: "size", say: "Add your size." };
+    if (needBy !== null && (!needBy || needBy < today())) return { at: "when", say: "Pick a date from today on, or No rush." };
+    if (!hasCountry(city)) return { at: "city", say: city.trim() ? "Pick the town from the list, with its country." : "Add where it's going." };
+    return null;
+  }
+
   async function send() {
-    if (!piece.trim()) return setError("Say what you're looking for.");
+    const gap = missing();
+    setNeed(gap);
+    if (gap) {
+      setError("");
+      const box = document.getElementById(`need-${gap.at}`);
+      box?.scrollIntoView({ behavior: "smooth", block: "center" });
+      box?.querySelector<HTMLElement>("input, button")?.focus({ preventScroll: true });
+      return;
+    }
     setBusy(true);
     setError("");
     const supabase = createClient();
@@ -207,7 +269,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
     // signed out: keep the request, sign in, come back
     const { data: auth } = await supabase.auth.getSession();
     if (!auth.session) {
-      const draft: Draft = { savedAt: Date.now(), item, piece, world, brand, size, condition, budget, currency, link, notes, city, shopper };
+      const draft: Draft = { savedAt: Date.now(), item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
       sessionStorage.setItem(DRAFT_KEY, "1"); // back from signing in: bring it back
       router.push("/login?next=/request");
@@ -219,8 +281,11 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
       .insert({
         title: piece.trim().slice(0, 200),
         world,
+        kind: type?.id ?? null,
+        fit: type && needsFit(type.id) ? fit : null,
+        need_by: needBy || null,
         brand: brand.trim() || null,
-        size: size.trim() || null,
+        size: type?.id === "other" ? null : size.trim() || null,
         condition: CONDITION_IDS[condition] ?? "any",
         budget,
         currency,
@@ -291,6 +356,9 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
               setSent(false);
               setItem(null);
               setPiece("");
+              setKindRaw(null);
+              setFit(null);
+              setNeedBy(null);
               setBrand("");
               setSize("");
               setLink("");
@@ -333,34 +401,106 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           </div>
         )}
 
-        <Field label="What are you looking for?">
+        <Field label="What are you looking for?" id="need-piece" error={need?.at === "piece" ? need.say : undefined}>
           <input
-            required
             value={piece}
-            onChange={(e) => setPiece(e.target.value)}
+            onChange={(e) => {
+              setPiece(e.target.value);
+              if (need?.at === "piece") setNeed(null);
+            }}
             placeholder="e.g. Jordan 4 Black Cat"
             className={input}
           />
         </Field>
 
-        <Field label="World">
+        {/* from scratch only: what it is sets the size box (an item already knows) */}
+        {!item && (
+          <Field label="What is it?" id="need-kind" error={need?.at === "kind" ? need.say : undefined}>
+            <div className={`flex flex-wrap gap-1.5 ${need?.at === "kind" ? "outline outline-1 outline-offset-2 outline-down" : ""}`}>
+              {KINDS.map((k) => (
+                <Chip key={k.id} on={kind === k.id} onClick={() => setKind(k.id)}>
+                  {k.label}
+                </Chip>
+              ))}
+            </div>
+          </Field>
+        )}
+
+        <Field label="World" optional>
           <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
             {worldsFor(myWorlds).map((w) => (
-              <Chip key={w.id} on={world === w.id} onClick={() => setWorld(world === w.id ? null : w.id)}>
+              <Chip
+                key={w.id}
+                on={world === w.id}
+                onClick={() => {
+                  const next = world === w.id ? null : w.id;
+                  setWorld(next);
+                  // a world that settles it (Sneakers are shoes) fills an empty type
+                  if (!item && !kind && kindFromWorld(next)) setKind(kindFromWorld(next));
+                }}
+              >
                 {w.label}
               </Chip>
             ))}
           </div>
         </Field>
 
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Brand">
+        {/* men's or women's: their sizes differ */}
+        {type && needsFit(type.id) && (
+          <Field label="Fit" id="need-fit" error={need?.at === "fit" ? need.say : undefined}>
+            <div className="flex flex-wrap gap-1.5">
+              {FITS.map((f) => (
+                <Chip
+                  key={f.id}
+                  on={fit === f.id}
+                  onClick={() => {
+                    setFit(f.id);
+                    if (need?.at === "fit") setNeed(null);
+                  }}
+                >
+                  {f.label}
+                </Chip>
+              ))}
+            </div>
+          </Field>
+        )}
+
+        <div className={type && type.id !== "other" ? "grid grid-cols-2 gap-3" : ""}>
+          <Field label="Brand" optional>
             <input value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={80} placeholder="e.g. Nike" className={input} />
           </Field>
-          <Field label="Size">
-            <input value={size} onChange={(e) => setSize(e.target.value)} maxLength={40} placeholder="e.g. US 10" className={input} />
-          </Field>
+          {type && type.id !== "other" && (
+            <Field label="Size" optional={!type.needsSize} id="need-size" error={need?.at === "size" ? need.say : undefined}>
+              <input
+                value={size}
+                onChange={(e) => {
+                  setSize(e.target.value);
+                  if (need?.at === "size") setNeed(null);
+                }}
+                maxLength={40}
+                placeholder={itemSizes.length ? "Pick or type" : type.size}
+                className={input}
+              />
+            </Field>
+          )}
         </div>
+        {/* the item's own sizes, one tap */}
+        {type && type.id !== "other" && itemSizes.length > 0 && (
+          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pt-1.5 md:mx-0 md:flex-wrap md:px-0">
+            {itemSizes.map((sz) => (
+              <Chip
+                key={sz}
+                on={size === sz}
+                onClick={() => {
+                  setSize(size === sz ? "" : sz);
+                  if (need?.at === "size") setNeed(null);
+                }}
+              >
+                {sz}
+              </Chip>
+            ))}
+          </div>
+        )}
 
         <Field label="Condition">
           <div className="flex flex-wrap gap-1.5">
@@ -399,7 +539,31 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           {currency !== "USD" && <p className="pt-1.5 text-[10px] text-text/70">Rough conversion from US dollars.</p>}
         </Field>
 
-        <Field label="Photos or links" hint="Anything that shows the exact piece.">
+        <Field label="When do you need it?" id="need-when" error={need?.at === "when" ? need.say : undefined}>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Chip on={needBy === null} onClick={() => setNeedBy(null)}>
+              No rush
+            </Chip>
+            <Chip on={needBy !== null} onClick={() => needBy === null && setNeedBy("")}>
+              By a date
+            </Chip>
+            {needBy !== null && (
+              <input
+                type="date"
+                aria-label="Needed by"
+                min={today()}
+                value={needBy}
+                onChange={(e) => {
+                  setNeedBy(e.target.value);
+                  if (need?.at === "when") setNeed(null);
+                }}
+                className="h-7 border border-line bg-transparent px-2 text-[13px] text-heading outline-none [color-scheme:dark] focus:border-heading md:text-[11px]"
+              />
+            )}
+          </div>
+        </Field>
+
+        <Field label="Photos or links" optional hint={item ? "Anything that shows the exact piece." : "A photo gets you faster quotes."}>
           <div className="grid grid-cols-2 gap-3">
             <label className="flex h-8 cursor-pointer items-center justify-center border border-dashed border-line text-[12px] text-text hover:text-heading">
               <input
@@ -424,7 +588,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           )}
         </Field>
 
-        <Field label="Anything else?">
+        <Field label="Anything else?" optional>
           <textarea
             rows={2}
             value={notes}
@@ -435,8 +599,16 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           />
         </Field>
 
-        <Field label="Where's it going?">
-          <CityField key={cityKey} className={input} defaultValue={city} onChange={setCity} />
+        <Field label="Where's it going?" id="need-city" error={need?.at === "city" ? need.say : undefined}>
+          <CityField
+            key={cityKey}
+            className={input}
+            defaultValue={city}
+            onChange={(v) => {
+              setCity(v);
+              if (need?.at === "city") setNeed(null);
+            }}
+          />
         </Field>
       </div>
 

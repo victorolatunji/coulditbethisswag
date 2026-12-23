@@ -47,6 +47,13 @@
   --wm-mark: #a7aebb; /* cool grey for the "?" */
 
   color-scheme: light;
+
+  /* Room at the top. In a home screen app that draws under the status bar
+     (older installs), iPhones from iOS 26 blur roughly the top 25pt below
+     the bar, so headers sit a little lower there. Everywhere else (browsers,
+     Android, newer installs that start below the bar) the inset is 0, and so
+     is the extra. */
+  --safe-top: calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px), 26px));
 }
 
 @media (prefers-color-scheme: dark) {

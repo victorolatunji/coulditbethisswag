@@ -64,7 +64,7 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
             <nav
               aria-label="More"
               className="absolute inset-y-2 left-2 flex w-[min(320px,calc(100vw-48px))] flex-col overflow-hidden bg-dock text-white shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
-              style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+              style={{ paddingTop: "var(--safe-top)" }}
             >
               <div className="flex items-center justify-between px-5 pb-2 pt-4">
                 <span className="font-display text-[14px]">Menu</span>

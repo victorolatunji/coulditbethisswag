@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { fullName } from "@/lib/items";
 import { STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
+import { kindLine, needByLine } from "@/lib/kinds";
 
 // Reading deal chats from Supabase, on the server. The database's own
 // rules make sure you only ever get deals you're on.
@@ -134,7 +135,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   if (!deal || (deal.client_id !== me && deal.shopper_id !== me)) return null;
 
   const [{ data: request }, { data: quote }, { data: messages }, { data: rating }, { data: report }, other] = await Promise.all([
-    supabase.from("requests").select("title, brand, size, condition, ship_to, product_id, photos").eq("id", deal.request_id).maybeSingle(),
+    supabase.from("requests").select("*").eq("id", deal.request_id).maybeSingle(),
     supabase.from("quotes").select("item_price, shopper_fee, shipping, currency").eq("id", deal.quote_id).maybeSingle(),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones; the chat sorts them
     supabase.from("ratings").select("deal_id").eq("deal_id", id).maybeSingle(),
@@ -156,6 +157,8 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   const details: { label: string; value: string }[] = [];
   if (request) {
     details.push({ label: "Piece", value: fullName({ brand: request.brand ?? "", name: request.title }) });
+    const what = kindLine(request.kind, request.fit);
+    if (what) details.push({ label: "Type", value: what });
     if (request.size) details.push({ label: "Size", value: request.size });
     details.push({ label: "Condition", value: CONDITIONS[request.condition] ?? request.condition });
   }
@@ -164,6 +167,8 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     details.push({ label: "Agreed quote", value: `${money(total, quote.currency)} incl. shipping` });
   }
   if (request?.ship_to) details.push({ label: "Delivery", value: request.ship_to });
+  const by = needByLine(request?.need_by);
+  if (by) details.push({ label: "Timing", value: by.replace("Needed by", "By") });
 
   return {
     id: deal.id,

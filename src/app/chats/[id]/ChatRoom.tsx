@@ -156,7 +156,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       style={box ? { top: box.top, height: box.height } : undefined}
     >
       {/* top: who and what, then the deal */}
-      <div className="max-h-[60%] flex-none overflow-y-auto border-b border-line px-4 pb-3 pt-[calc(8px+env(safe-area-inset-top,0px))] md:max-h-none md:pt-5">
+      <div className="max-h-[60%] flex-none overflow-y-auto border-b border-line px-4 pb-3 pt-[calc(8px+var(--safe-top))] md:max-h-none md:pt-5">
         <div className="flex items-center gap-3">
           <Link
             href={chat.myRole === "shopper" ? "/shopper/deals" : "/orders?tab=orders"}

@@ -103,18 +103,28 @@ async function LiveOrder() {
 }
 
 async function OpenRequest() {
-  const r = (await getMyRequests())?.find((r) => !r.deal && (r.status === "open" || r.status === "quoted"));
-  if (!r) return null;
-  const quoted = r.quotes.some((q) => q.status === "pending");
+  const open = ((await getMyRequests().catch(() => null)) ?? []).filter((r) => !r.deal && (r.status === "open" || r.status === "quoted"));
+  if (!open.length) return null;
+  // a quote ready comes before one still waiting
+  const ready = (r: (typeof open)[number]) => r.quotes.some((q) => q.status === "pending");
+  const r = open.find(ready) ?? open[0];
+  const quoted = ready(r);
   return (
-    <Link href="/orders" className="mx-4 mt-3 flex items-center gap-2.5 border border-line px-2.5 py-1.5 text-heading hover:border-heading md:max-w-[460px]">
-      <ItemPhoto src={r.photo ?? undefined} px={48} className="size-9 flex-none" />
-      <span className="min-w-0">
-        <b className="block truncate text-[12px]">{r.title}</b>
-        <small className="block text-[10px] text-text">{quoted ? "Quote ready · tap to review" : "Waiting for quotes"}</small>
-      </span>
-      <span className="ml-auto font-bold text-heading" aria-hidden="true">›</span>
-    </Link>
+    <div className="mx-4 mt-3 md:max-w-[460px]">
+      <Link href="/orders" className="flex items-center gap-2.5 border border-line px-2.5 py-1.5 text-heading hover:border-heading">
+        <ItemPhoto src={r.photo ?? undefined} px={48} className="size-9 flex-none" />
+        <span className="min-w-0">
+          <b className="block truncate text-[12px]">{r.title}</b>
+          <small className="block text-[10px] text-text">{quoted ? "Quote ready · tap to review" : "Waiting for quotes"}</small>
+        </span>
+        <span className="ml-auto font-bold text-heading" aria-hidden="true">›</span>
+      </Link>
+      {open.length > 1 && (
+        <Link href="/orders?tab=requests" className="mt-1 inline-block text-[10px] text-text underline underline-offset-2">
+          +{open.length - 1} more {open.length === 2 ? "request" : "requests"}
+        </Link>
+      )}
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { CONDITIONS, getUserId, money } from "@/lib/deals";
 import { getItemsById } from "@/lib/items-server";
+import { kindLine, needByLine } from "@/lib/kinds";
 
 // Requests and quotes, read on the server. The database's rules decide
 // what each person can see: clients their own requests and the quotes on
@@ -93,7 +94,7 @@ function toQuote(q: Row, shopper: ShopperCard | null): Quote {
 }
 
 export function requestDetails(r: Row) {
-  return [r.brand, r.size, r.condition && r.condition !== "any" ? CONDITIONS[r.condition] : null]
+  return [kindLine(r.kind, r.fit), r.brand, r.size, r.condition && r.condition !== "any" ? CONDITIONS[r.condition] : null, needByLine(r.need_by)]
     .filter(Boolean)
     .join(" · ");
 }

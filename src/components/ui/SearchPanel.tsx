@@ -48,7 +48,7 @@ export function SearchPanel({ open, inputRef, onClose }: Props) {
       className={`fixed inset-0 z-50 bg-bg md:hidden ${open ? "block" : "hidden"}`}
     >
       <div className="absolute inset-x-0 flex flex-col" style={box ? { top: box.top, height: box.height } : { top: 0, bottom: 0 }}>
-        <div className="px-4 pb-3" style={{ paddingTop: "calc(12px + env(safe-area-inset-top, 0px))" }}>
+        <div className="px-4 pb-3" style={{ paddingTop: "calc(12px + var(--safe-top))" }}>
           <SearchTabs
             s={s}
             end={

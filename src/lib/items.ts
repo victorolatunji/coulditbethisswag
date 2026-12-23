@@ -1,3 +1,4 @@
+import { guessKind, kindOf, type Kind } from "@/lib/kinds";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { worldLabel } from "@/lib/catalog";
 
@@ -20,6 +21,8 @@ export type Item = {
   designer: string;
   colour: string;
   sizes: string[];
+  kind: Kind; // shoes, clothing, bag...: set in admin, else guessed from the name and world
+  kindSet: boolean; // set by hand in admin
   photos: string[]; // public links, cover first
   photosOk: boolean; // our own photos, or we have permission
   onHome: boolean;
@@ -46,6 +49,8 @@ export function toItem(r: Row): Item {
     designer: r.designer ?? "",
     colour: r.colour ?? "",
     sizes: r.sizes ?? [],
+    kind: kindOf(r.kind)?.id ?? guessKind(r.name ?? "", r.world, r.worlds ?? []),
+    kindSet: !!kindOf(r.kind),
     photos: r.photos ?? [],
     photosOk: !!r.photos_ok,
     onHome: !!r.on_home,

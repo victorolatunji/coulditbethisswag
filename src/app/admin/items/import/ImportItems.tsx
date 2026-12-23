@@ -1,5 +1,6 @@
 "use client";
 
+import { kindOf } from "@/lib/kinds";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ItemStatus } from "@/components/ui/StatusPill";
@@ -24,6 +25,7 @@ type PackItem = {
   model: string | null;
   designer: string | null;
   colour: string | null;
+  kind: string | null; // only if the pack says; otherwise guessed from the name and world
   photo: string; // "data:image/webp;base64,..."
 };
 type Step = "ready" | "have" | "saving" | "saved" | "failed";
@@ -60,6 +62,7 @@ function read(raw: unknown): PackItem | null {
     model: text(r.model, 80),
     designer: text(r.designer, 80),
     colour: text(r.colour, 80),
+    kind: kindOf(typeof r.kind === "string" ? r.kind : null)?.id ?? null,
     photo: r.photo,
   };
 }

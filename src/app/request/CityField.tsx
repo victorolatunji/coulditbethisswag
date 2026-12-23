@@ -1,28 +1,37 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { cityCountry, matchCities } from "@/lib/cities";
+import { cityCountry, countryList, matchCities, ukCode } from "@/lib/cities";
 
-type Place = { label: string; lat?: number; lon?: number; other?: boolean };
+// region: shown in the list only, to tell same-name towns in one country apart
+type Place = { label: string; region?: string; lat?: number; lon?: number; other?: boolean };
 
-// Free worldwide city lookup (OpenStreetMap data via Photon). Fine while we
+// Free worldwide town lookup (OpenStreetMap data via Photon). Fine while we
 // build; for launch, swap in Google Places or Mapbox with an API key.
 async function lookupCities(q: string, signal: AbortSignal): Promise<Place[]> {
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=en&layer=city&layer=locality&osm_tag=place`;
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=10&lang=en&layer=city`;
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error("lookup failed");
   const data: {
-    features: { properties: { name: string; countrycode?: string }; geometry: { coordinates: [number, number] } }[];
+    features: { properties: { name?: string; countrycode?: string; state?: string; county?: string }; geometry: { coordinates: [number, number] } }[];
   } = await res.json();
-  const seen = new Set<string>();
-  return data.features
+  const places = data.features
+    .filter((f) => f.properties.name && f.properties.countrycode)
     .map((f) => {
       const p = f.properties;
-      // city and country only, never the province or state
-      const label = [p.name, p.countrycode].filter(Boolean).join(", ");
-      return { label, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] };
-    })
-    .filter((p) => (seen.has(p.label) ? false : (seen.add(p.label), true)));
+      return {
+        label: `${p.name}, ${ukCode(p.countrycode!)}`, // city and country only, never the state
+        region: p.state ?? p.county,
+        lon: f.geometry.coordinates[0],
+        lat: f.geometry.coordinates[1],
+      };
+    });
+  // the same town twice (same name, country and region) shows once
+  const seen = new Set<string>();
+  return places.filter((p) => {
+    const k = `${p.label}|${p.region ?? ""}`;
+    return seen.has(k) ? false : (seen.add(k), true);
+  });
 }
 
 function mapUrl(lat: number, lon: number) {
@@ -31,16 +40,23 @@ function mapUrl(lat: number, lon: number) {
   return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}`;
 }
 
-// "Where's it going?" Type a city, pick from suggestions, see it on a map.
+// a finished location: "City, CC"
+export const hasCountry = (v: string) => /^[^,]+,\s*[A-Z]{2}$/.test(cityCountry(v));
+
+// "Where's it going?" Type a town, pick it, see it on a map. Well-known
+// cities come first, then every town the worldwide lookup finds, then your
+// own words with a country you pick, so nobody gets stuck.
 // Only the city is asked here; the full address comes at checkout.
 export function CityField({
   className,
   defaultValue = "",
   onChange,
+  id,
 }: {
   className: string;
   defaultValue?: string;
   onChange?: (city: string) => void; // tells the form what's in the box
+  id?: string;
 }) {
   const listId = useId();
   const [value, setRawValue] = useState(() => cityCountry(defaultValue));
@@ -52,8 +68,9 @@ export function CityField({
   const [active, setActive] = useState(0);
   const [remote, setRemote] = useState<Place[] | null>(null);
   const [picked, setPicked] = useState<Place | null>(null);
+  const [askCountry, setAskCountry] = useState(false); // your own town: which country?
 
-  // look the city up as you type (after a short pause)
+  // look the town up as you type (after a short pause)
   useEffect(() => {
     const q = value.trim();
     if (q.length < 2 || picked?.label === value) return;
@@ -69,22 +86,39 @@ export function CityField({
     };
   }, [value, picked]);
 
-  const local: Place[] = matchCities(value).map((label) => ({ label }));
   const typed = value.trim();
-  const found = open && typed.length >= 2 ? (remote?.length ? remote : local) : [];
-  // Always offer "Other" so a town that isn't listed can be used as typed.
+  const local: Place[] = matchCities(value, 4).map((label) => ({ label }));
+  // the lookup's towns after them; the first one matching a well-known city is that city
+  const used = new Set<string>();
+  const more = (remote ?? []).filter((r) => {
+    if (!local.some((l) => l.label === r.label) || used.has(r.label)) return true;
+    used.add(r.label);
+    return false;
+  });
+  const all = [...local, ...more].slice(0, 7);
+  // a region only where two towns in one country share a name
+  const found = all.map((p) => (all.filter((x) => x.label === p.label).length > 1 ? p : { ...p, region: undefined }));
   const matches: Place[] = open && typed.length >= 2 ? [...found, { label: typed, other: true }] : [];
 
   function pick(place: Place) {
+    setOpen(false);
+    if (place.other) {
+      const tidy = cityCountry(place.label);
+      setValue(tidy);
+      setPicked(null);
+      setAskCountry(!hasCountry(tidy)); // no country yet: pick one below
+      return;
+    }
     setValue(place.label);
     setPicked(place);
-    setOpen(false);
+    setAskCountry(false);
   }
 
   return (
     <div>
       <div className="relative">
         <input
+          id={id}
           role="combobox"
           aria-label="Where's it going?"
           aria-expanded={matches.length > 0}
@@ -96,6 +130,7 @@ export function CityField({
           onChange={(e) => {
             setValue(e.target.value);
             setPicked(null);
+            setAskCountry(false);
             setOpen(true);
             setActive(0);
           }}
@@ -126,10 +161,10 @@ export function CityField({
           className={className}
         />
         {matches.length > 0 && (
-          <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-[12px] border border-line bg-dock shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
+          <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-y-auto border border-line bg-dock shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
             {matches.map((place, i) => (
               <li
-                key={(place.other ? "other:" : "") + place.label}
+                key={(place.other ? "other:" : "") + place.label + (place.region ?? "") + i}
                 role="option"
                 aria-selected={i === active}
                 onMouseDown={(e) => {
@@ -137,14 +172,46 @@ export function CityField({
                   pick(place);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`cursor-pointer px-3 py-2.5 text-[12px] ${i === active ? "bg-white text-cobalt" : "text-white"}`}
+                className={`flex cursor-pointer items-baseline justify-between gap-2 px-3 py-2 text-[12px] ${i === active ? "bg-white text-cobalt" : "text-white"} ${place.other ? "border-t border-white/15" : ""}`}
               >
-                {place.other ? <>Other: use “{place.label}”</> : place.label}
+                {place.other ? (
+                  <span className="truncate">Not listed? Use “{place.label}”</span>
+                ) : (
+                  <>
+                    <span className="truncate">{place.label}</span>
+                    {place.region && <span className={`flex-none truncate text-[10px] ${i === active ? "text-cobalt/60" : "text-white/50"}`}>{place.region}</span>}
+                  </>
+                )}
               </li>
             ))}
           </ul>
         )}
       </div>
+
+      {/* your own town: the country, so shoppers can price shipping */}
+      {askCountry && (
+        <label className="mt-1.5 flex items-center gap-2 text-[11px] text-text">
+          Country
+          <select
+            autoFocus
+            defaultValue=""
+            onChange={(e) => {
+              if (!e.target.value) return;
+              const city = cityCountry(value).split(",")[0].trim();
+              setValue(`${city}, ${e.target.value}`);
+              setAskCountry(false);
+            }}
+            className="h-8 flex-1 border border-line bg-transparent px-2 text-[13px] text-heading outline-none focus:border-heading md:text-[12px]"
+          >
+            <option value="">Pick a country</option>
+            {countryList().map((c) => (
+              <option key={c.code + c.name} value={c.code}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       {picked?.lat !== undefined && picked.lon !== undefined && (
         <iframe

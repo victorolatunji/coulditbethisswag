@@ -32,7 +32,7 @@ export function PhoneHeader({ shopper, admin }: { shopper?: boolean; admin?: boo
   return (
     <header
       className="sticky top-0 z-40 bg-bg md:hidden"
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+      style={{ paddingTop: "var(--safe-top)" }}
     >
       <div
         aria-hidden="true"

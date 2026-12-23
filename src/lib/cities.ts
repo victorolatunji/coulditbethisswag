@@ -5,7 +5,7 @@ export const CITIES = [
   "New York, US", "Los Angeles, US", "Chicago, US", "Houston, US", "Miami, US", "Atlanta, US", "San Francisco, US", "Seattle, US",
   "Boston, US", "Washington DC, US", "Dallas, US", "Philadelphia, US", "Las Vegas, US", "Detroit, US", "Phoenix, US", "Portland, US",
   "Mexico City, MX", "São Paulo, BR", "Rio de Janeiro, BR", "Buenos Aires, AR", "Bogotá, CO", "Lima, PE", "Santiago, CL",
-  "London, GB", "Manchester, GB", "Birmingham, GB", "Glasgow, GB", "Edinburgh, GB", "Liverpool, GB", "Dublin, IE",
+  "London, UK", "Manchester, UK", "Birmingham, UK", "Glasgow, UK", "Edinburgh, UK", "Liverpool, UK", "Dublin, IE",
   "Paris, FR", "Lyon, FR", "Marseille, FR", "Berlin, DE", "Munich, DE", "Hamburg, DE", "Frankfurt, DE", "Amsterdam, NL",
   "Rotterdam, NL", "Brussels, BE", "Antwerp, BE", "Madrid, ES", "Barcelona, ES", "Lisbon, PT", "Porto, PT", "Milan, IT",
   "Rome, IT", "Florence, IT", "Zurich, CH", "Geneva, CH", "Vienna, AT", "Copenhagen, DK", "Stockholm, SE", "Oslo, NO",
@@ -29,13 +29,33 @@ export function matchCities(query: string, limit = 6) {
   return [...starts, ...contains].slice(0, limit);
 }
 
+// The UK goes by "UK" here (its official code is GB), everywhere we show it.
+export const ukCode = (code: string) => (code.toUpperCase() === "GB" ? "UK" : code.toUpperCase());
+
+// Every country, by name, for when a town isn't found and you pick it yourself.
+let countries: { code: string; name: string }[] | null = null;
+export function countryList() {
+  if (countries) return countries;
+  const names = new Intl.DisplayNames(["en"], { type: "region" });
+  const skip = new Set(["EU", "EZ", "UN", "QO", "XA", "XB", "ZZ", "AA", "QM", "QN", "QP", "QQ", "QR", "QS", "QT", "QU", "QV", "QW", "QX", "QY", "QZ", "XK"]);
+  const out: { code: string; name: string }[] = [];
+  for (let i = 0; i < 26; i++)
+    for (let j = 0; j < 26; j++) {
+      const code = String.fromCharCode(65 + i, 65 + j);
+      const name = names.of(code);
+      if (name && name !== code && !skip.has(code) && !/^X[A-Z]$/.test(code)) out.push({ code: ukCode(code), name });
+    }
+  countries = out.sort((a, b) => a.name.localeCompare(b.name));
+  return countries;
+}
+
 // Locations are always "City, CC": the city and the two-letter country code.
 // Anything in between (a province or state) is dropped, and a country
 // typed in full ("Canada", "united kingdom") becomes its code ("CA", "GB").
 let countryCodes: Map<string, string> | null = null;
 function codeFor(country: string): string | null {
   const c = country.trim();
-  if (/^[a-z]{2}$/i.test(c)) return c.toUpperCase();
+  if (/^[a-z]{2}$/i.test(c)) return ukCode(c);
   if (!countryCodes) {
     countryCodes = new Map();
     const names = new Intl.DisplayNames(["en"], { type: "region" });
@@ -44,10 +64,10 @@ function codeFor(country: string): string | null {
       for (let j = 0; j < 26; j++) {
         const code = String.fromCharCode(A + i, A + j);
         const name = names.of(code);
-        if (name && name !== code) countryCodes.set(name.toLowerCase(), code);
+        if (name && name !== code) countryCodes.set(name.toLowerCase(), ukCode(code));
       }
     // common short names
-    for (const [n, code] of [["usa", "US"], ["america", "US"], ["united states of america", "US"], ["uk", "GB"], ["england", "GB"], ["scotland", "GB"], ["wales", "GB"], ["great britain", "GB"], ["uae", "AE"], ["south korea", "KR"], ["korea", "KR"], ["russia", "RU"], ["holland", "NL"]] as const)
+    for (const [n, code] of [["usa", "US"], ["america", "US"], ["united states of america", "US"], ["uk", "UK"], ["england", "UK"], ["scotland", "UK"], ["wales", "UK"], ["northern ireland", "UK"], ["great britain", "UK"], ["britain", "UK"], ["uae", "AE"], ["south korea", "KR"], ["korea", "KR"], ["russia", "RU"], ["holland", "NL"]] as const)
       countryCodes.set(n, code);
   }
   return countryCodes.get(c.toLowerCase().replace(/\./g, "")) ?? null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { guessKind, kindOf, KINDS, type Kind } from "@/lib/kinds";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { input, label } from "@/components/profile/form";
@@ -38,6 +39,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
   const [worlds, setWorlds] = useState(item?.worlds ?? []); // all of them, the main one too
   const [status, setStatus] = useState<ItemStatus>(item?.status ?? "sourceable");
   const [sizes, setSizes] = useState((item?.sizes ?? []).join(", "));
+  const [kind, setKind] = useState<Kind | "">(item?.kindSet ? item.kind : ""); // "" = our guess
   const [description, setDescription] = useState(item?.description ?? "");
   const [released, setReleased] = useState(item?.released ? String(item.released) : "");
   const [model, setModel] = useState(item?.model ?? "");
@@ -84,6 +86,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
       worlds: [world, ...worlds.filter((w) => w !== world)],
       status,
       sizes: sizeList,
+      kind: kind || null,
       description: description.trim() || null,
       released: released.trim() ? Number(released) : null,
       model: model.trim() || null,
@@ -213,6 +216,18 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
         </div>
       </div>
 
+      <label className={`${label} block`}>
+        What is it?
+        <select value={kind} onChange={(e) => setKind(e.target.value as Kind | "")} className={`${input} mt-1 normal-case`}>
+          <option value="">Guess: {kindOf(guessKind(name, world, worlds))?.label}</option>
+          {KINDS.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.label}
+            </option>
+          ))}
+        </select>
+        <span className="mt-0.5 block text-[10px] normal-case text-text/70">Sets the size hint when people request it.</span>
+      </label>
       <label className={`${label} block`}>
         Sizes people can request
         <input value={sizes} onChange={(e) => setSizes(e.target.value)} placeholder="S, M, L, XL" className={`${input} mt-1 normal-case`} />
