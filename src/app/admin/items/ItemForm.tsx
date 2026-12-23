@@ -192,7 +192,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={1000}
-          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none focus:border-heading md:text-[13px]"
+          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[13px] normal-case text-heading outline-none focus:border-heading md:text-[13px]"
         />
       </label>
       <div className="grid grid-cols-2 gap-3">

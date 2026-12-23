@@ -288,7 +288,8 @@ export async function getRequestForShopper(id: string) {
     supabase.from("requests").select("*").eq("id", id).maybeSingle(),
     supabase.from("quotes").select("*").eq("request_id", id).eq("shopper_id", me).maybeSingle(),
   ]);
-  if (!r) return null;
+  // your own request never shows on the shopper side (you can't quote yourself)
+  if (!r || r.client_id === me) return null;
 
   // the photos, as short-lived private links
   let photos: string[] = [];

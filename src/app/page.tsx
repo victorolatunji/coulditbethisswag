@@ -24,7 +24,9 @@ export default function Home() {
 
           {/* greeting */}
           <p className="px-4 pt-3 text-[13px] font-medium text-heading md:pt-5">
-            Hey there
+            <Suspense fallback="Hey">
+              <Hey />
+            </Suspense>
             <span className="block text-[11px] font-normal text-text">Here is what is moving today.</span>
           </p>
 
@@ -40,7 +42,7 @@ export default function Home() {
                 See all
               </Link>
             </div>
-            <Suspense fallback={<div className="h-[230px]" />}>
+            <Suspense fallback={<div className="h-[150px]" />}>
               <Radar />
             </Suspense>
           </section>
@@ -76,19 +78,25 @@ async function Worlds() {
   );
 }
 
+// your name once you're signed in
+async function Hey() {
+  const me = await getMyProfile();
+  return <span className="block truncate">Hey {me?.name || "there"}</span>;
+}
+
 // your newest request that's still taking quotes
 async function OpenRequest() {
   const r = (await getMyRequests())?.find((r) => !r.deal && (r.status === "open" || r.status === "quoted"));
   if (!r) return null;
   const quoted = r.quotes.some((q) => q.status === "pending");
   return (
-    <Link href="/orders" className="mx-4 mt-3 flex items-center gap-2.5 bg-card p-2.5 text-card-text md:max-w-[460px]">
-      <ItemPhoto src={r.photo ?? undefined} className="size-9 flex-none p-0.5" />
+    <Link href="/orders" className="mx-4 mt-3 flex items-center gap-2.5 border border-line px-2.5 py-1.5 text-heading hover:border-heading md:max-w-[460px]">
+      <ItemPhoto src={r.photo ?? undefined} px={48} className="size-9 flex-none" />
       <span className="min-w-0">
         <b className="block truncate text-[12px]">{r.title}</b>
-        <small className="text-[10px] text-card-muted">{quoted ? "Quote ready · tap to review" : "Waiting for quotes"}</small>
+        <small className="block text-[10px] text-text">{quoted ? "Quote ready · tap to review" : "Waiting for quotes"}</small>
       </span>
-      <span className="ml-auto font-bold text-card-heading" aria-hidden="true">›</span>
+      <span className="ml-auto font-bold text-heading" aria-hidden="true">›</span>
     </Link>
   );
 }
@@ -111,7 +119,7 @@ async function Heat() {
         {items.map((i) => (
           <li key={i.id}>
             <Link href={`/p/${i.id}`} className="flex items-center gap-2.5 px-4 py-1.5">
-              <ItemPhoto src={i.photos[0]} className="size-9 flex-none p-0.5" />
+              <ItemPhoto src={i.photos[0]} px={48} className="size-9 flex-none" />
               <span className="min-w-0 text-[12px] font-semibold leading-tight text-heading">
                 <span className="block truncate">{i.name}</span>
                 <span className="block truncate text-[10px] font-normal text-text">{i.brand}</span>
@@ -138,7 +146,7 @@ async function Shoppers() {
           Meet them
         </Link>
       </div>
-      <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
+      <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-5 md:overflow-visible lg:grid-cols-4">
         {shoppers.slice(0, HOME_MAX).map((s) => (
           <ShopperCard key={s.id} shopper={s} />
         ))}

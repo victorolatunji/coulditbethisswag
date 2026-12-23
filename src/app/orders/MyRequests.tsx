@@ -146,7 +146,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
       <div className="flex items-start justify-between gap-3 px-4 pt-3.5">
         {r.photo && (
           // started from an item: show its picture
-          <ItemPhoto src={r.photo} className="size-12 flex-none p-1" />
+          <ItemPhoto src={r.photo} px={48} className="size-12 flex-none" />
         )}
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold leading-tight">{r.title}</p>

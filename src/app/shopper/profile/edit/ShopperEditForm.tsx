@@ -1,5 +1,6 @@
 "use client";
 
+import { cityCountry } from "@/lib/cities";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -52,7 +53,7 @@ export function ShopperEditForm(p: Props) {
     const [a, b] = await Promise.all([
       supabase
         .from("shoppers")
-        .update({ name: name.trim(), city: city.trim(), bio: bio.trim() || null, worlds, reply_time: replyTime || null, shopping_since: year, portfolio })
+        .update({ name: name.trim(), city: cityCountry(city), bio: bio.trim() || null, worlds, reply_time: replyTime || null, shopping_since: year, portfolio })
         .eq("id", p.userId),
       // the photo lives on your profile and is copied to your shopper card
       supabase.from("profiles").update({ avatar_url: photo }).eq("id", p.userId),
@@ -99,7 +100,7 @@ export function ShopperEditForm(p: Props) {
             onChange={(e) => setBio(e.target.value)}
             maxLength={400}
             placeholder="What you source, where you have contacts, how you check pieces..."
-            className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]"
+            className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[13px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]"
           />
           <span className="block text-right text-[10px] normal-case text-text/70">{bio.length}/400</span>
         </label>

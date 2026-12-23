@@ -8,13 +8,13 @@ import { createClient } from "@/lib/supabase/client";
 const LOOKS = {
   button: "flex h-9 items-center justify-center gap-2 border border-line px-4 text-[12px] font-semibold text-heading",
   bar: "grid size-9 place-items-center text-[16px] text-heading", // the item page's top bar
-  card: "absolute right-0 top-0 z-20 grid size-8 place-items-center text-[14px] text-surface-text", // on a list card
+  tile: "absolute -right-2 -top-2 z-20 grid size-8 place-items-center text-[13px] text-heading [text-shadow:0_0_3px_var(--bg)]", // on an item in a list
 };
 
 // Saves to your wishlist. Signed out: sign in first, then it's added when
 // you come back (to the item's page). `look`: a full button, or just the heart.
 export function WishlistButton({ itemId, saved: initial, look = "button" }: { itemId: string; saved: boolean; look?: keyof typeof LOOKS }) {
-  const back = useSearchParams().get("wish") === "1" && look !== "card"; // back from sign in: finish adding it
+  const back = useSearchParams().get("wish") === "1" && look !== "tile"; // back from sign in: finish adding it
   const [saved, setSaved] = useState(initial || back);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);

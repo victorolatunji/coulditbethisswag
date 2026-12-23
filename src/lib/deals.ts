@@ -42,9 +42,11 @@ function holdLabel(d: Record<string, unknown>) {
   return null;
 }
 
-// Orders: my open deal chats, with the latest message of each.
+// My open deal chats, with the latest message of each.
+// `side`: the main app only shows deals where I'm the client, the shopper
+// side only deals where I'm the shopper (one account can be both).
 // `ended`: the finished, cancelled and refunded ones instead.
-export async function getOpenChats(ended = false) {
+export async function getOpenChats(side: "client" | "shopper", ended = false) {
   const me = await getUserId();
   if (!me) return null;
   const supabase = await createClient();
@@ -53,7 +55,7 @@ export async function getOpenChats(ended = false) {
     .from("deals")
     .select("*")
     .filter("status", ended ? "neq" : "eq", "active")
-    .or(`client_id.eq.${me},shopper_id.eq.${me}`)
+    .eq(side === "client" ? "client_id" : "shopper_id", me)
     .order("created_at", { ascending: false });
   if (!deals?.length) return [];
 

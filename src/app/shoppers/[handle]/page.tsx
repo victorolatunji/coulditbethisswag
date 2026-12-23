@@ -116,7 +116,7 @@ async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]
         {/* how it works with this shopper */}
         <aside className="px-4 pt-6 md:pt-0">
           <div className="border border-line p-4">
-            <h2 className="font-display text-[14px] text-heading">Shop with {shopper.name.split(" ")[0]}</h2>
+            <h2 className="font-display text-[14px] text-heading">Shop with {shopper.name}</h2>
             <ol className="mt-2 space-y-1.5 text-[12px] text-text">
               <li>1. Send a request with photos or a link.</li>
               <li>2. Get a quote, usually within a day.</li>
@@ -127,7 +127,7 @@ async function ShopperDetail({ params }: { params: PageProps<"/shoppers/[handle]
               href={`/request?shopper=${shopper.handle}`}
               className="mt-4 flex h-9 items-center justify-center gap-2 bg-accent text-[13px] font-semibold text-accent-text"
             >
-              <QuestionMark size={13} /> Request from {shopper.name.split(" ")[0]}
+              <QuestionMark size={13} /> Request from {shopper.name}
             </Link>
           </div>
           <Link href="/shoppers" className="mt-3 inline-block text-[11px] text-text hover:underline">

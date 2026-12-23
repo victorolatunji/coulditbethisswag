@@ -23,7 +23,7 @@ export default function Page() {
 async function Deals() {
   const { me, notice } = await shopperGate("/shopper/deals");
   if (!me) return notice;
-  const [open, ended] = await Promise.all([getOpenChats(), getOpenChats(true)]);
+  const [open, ended] = await Promise.all([getOpenChats("shopper"), getOpenChats("shopper", true)]);
   const past = (ended ?? []).filter((c) => c.role === "shopper");
   return (
     <>

@@ -62,7 +62,7 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
                   <Link href={`/admin/items/${i.id}`} className="flex items-center gap-3 bg-card p-2.5 text-card-text">
                     <span className="grid size-12 flex-none place-items-center overflow-hidden bg-plate text-center text-[10px] text-surface-muted">
                       {i.photos[0] ? (
-                        <ItemPhoto src={i.photos[0]} className="size-12 p-1" />
+                        <ItemPhoto src={i.photos[0]} px={48} className="size-12 p-1" />
                       ) : (
                         "No photo"
                       )}

@@ -92,21 +92,32 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
   if (!quotes.length) return <Empty text={empty} />;
   return (
     <ul className="mt-3 space-y-2">
-      {quotes.map((q) => (
-        <li key={q.id}>
-          <Link href={q.dealId ? `/chats/${q.dealId}` : `/shopper/requests/${q.requestId}`} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
-            <span className="min-w-0">
-              <b className="block truncate text-[13px]">{q.requestTitle}</b>
-              <small className="block text-[11px] text-card-muted">
-                {q.totalLabel} · {q.status === "pending" ? `${timeLeft(q.expiresAt, 0)} left` : QUOTE_STATUS[q.status]}
-              </small>
-            </span>
-            <span className="flex-none border border-card-accent px-3 py-1.5 text-[11px] font-semibold text-card-heading">
-              {q.status === "pending" ? "Open" : q.status === "expired" ? "Renew" : q.dealId ? "Deal chat" : "View"}
-            </span>
-          </Link>
-        </li>
-      ))}
+      {quotes.map((q) => {
+        const text = (
+          <span className="min-w-0">
+            <b className="block truncate text-[13px]">{q.requestTitle}</b>
+            <small className="block text-[11px] text-card-muted">
+              {q.totalLabel} · {q.status === "pending" ? `${timeLeft(q.expiresAt, 0)} left` : QUOTE_STATUS[q.status]}
+            </small>
+          </span>
+        );
+        // declined or withdrawn: nothing left to open, so just the line
+        const href = q.dealId ? `/chats/${q.dealId}` : q.status === "pending" || q.status === "expired" ? `/shopper/requests/${q.requestId}` : null;
+        return (
+          <li key={q.id}>
+            {href ? (
+              <Link href={href} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
+                {text}
+                <span className="flex-none border border-card-accent px-3 py-1.5 text-[11px] font-semibold text-card-heading">
+                  {q.status === "pending" ? "Open" : q.status === "expired" ? "Renew" : "Deal chat"}
+                </span>
+              </Link>
+            ) : (
+              <div className="bg-card p-3.5 text-card-text opacity-70">{text}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

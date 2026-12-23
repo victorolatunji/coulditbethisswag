@@ -45,7 +45,7 @@ async function Requests() {
 
 // your open deal chats, from Supabase
 async function Chats() {
-  const chats = await getOpenChats();
+  const chats = await getOpenChats("client");
   return (
     <>
       <div className="mt-3 flex items-baseline justify-between">

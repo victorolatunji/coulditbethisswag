@@ -15,6 +15,7 @@
   --deep-ink: #0e0f1a;
   --white: #ffffff;
   --icy: #c9d3e3;
+  --cut: #e9edf2; /* the outline around an item */
 
   /* light mode (default) */
   --bg: var(--cobalt);
@@ -142,6 +143,40 @@ body {
   display: none;
 }
 
+/* An item's photo with no card: a thin outline around its shape, so dark
+   pieces still stand out on cobalt */
+.cut-out {
+  filter: drop-shadow(1px 0 0 var(--cut)) drop-shadow(-1px 0 0 var(--cut)) drop-shadow(0 1px 0 var(--cut)) drop-shadow(0 -1px 0 var(--cut));
+}
+
+/* Items lift a little as they scroll past the middle of the screen. The
+   browser ties it to the scroll by itself: no script runs, so there's
+   nothing to slow down or crash. Older browsers show items standing still. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .lift {
+      animation: lift linear both;
+      animation-timeline: view(block);
+    }
+    /* in a row you swipe sideways, so it follows the swipe */
+    @media (max-width: 767px) {
+      .rail .lift {
+        animation-timeline: view(inline);
+      }
+    }
+  }
+  .pop {
+    animation: pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+}
+@keyframes lift {
+  0%, 100% { transform: translateY(4px) scale(0.94); }
+  50% { transform: translateY(-5px) scale(1.06); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+}
+
 /* branded loading pulse for the "?" */
 @keyframes swag-pulse {
   0%, 100% { opacity: 1; transform: translateY(0); }
@@ -153,24 +188,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .swag-pulse { animation: none; }
-}
-
-/* Phones zoom the page when a field's text is smaller than 16px.
-   Keep form text at 16px on phones so the page stays put while typing.
-   (In the base layer: an !important rule there beats the utility classes.) */
-@layer base {
-  @media (max-width: 767px) {
-    input,
-    select,
-    textarea {
-      font-size: 16px !important;
-    }
-    /* hint text can stay smaller; only typed text decides the zoom */
-    input::placeholder,
-    textarea::placeholder {
-      font-size: 12px;
-    }
-  }
 }
 
 /* open dropdown lists: without this they show white text on a white list */

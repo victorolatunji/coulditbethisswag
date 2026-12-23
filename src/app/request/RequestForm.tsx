@@ -1,5 +1,6 @@
 "use client";
 
+import { cityCountry } from "@/lib/cities";
 import Link from "next/link";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { VettedBadge } from "@/components/ui/VettedBadge";
@@ -7,7 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, worldsFor, type World } from "@/lib/catalog";
-import type { Item } from "@/lib/items";
+import { fullName, type Item } from "@/lib/items";
 import type { ShopperCard } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 import { CityField } from "./CityField";
@@ -31,16 +32,16 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="pt-4 md:pt-5">
+    <div className="pt-3 md:pt-4">
       <p className="text-[10px] font-medium uppercase text-text">{label}</p>
       {hint && <p className="text-[11px] text-text/80">{hint}</p>}
-      <div className="pt-2">{children}</div>
+      <div className="pt-1.5">{children}</div>
     </div>
   );
 }
 
 const input =
-  "h-9 w-full border border-line bg-transparent px-3 text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading";
+  "h-8 w-full border border-line bg-transparent px-2.5 text-[13px] md:text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading";
 
 const CONDITION_IDS: Record<string, string> = { "Brand new": "brand_new", "Like new": "like_new", Used: "used", Any: "any" };
 const DRAFT_KEY = "request-draft"; // kept on this device while you fill it in
@@ -186,7 +187,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
         currency,
         links: link.trim() ? [link.trim()] : [],
         notes: notes.trim() || null,
-        ship_to: city.trim() || null,
+        ship_to: cityCountry(city) || null,
         shopper_id: shopper,
         product_id: item?.id ?? null,
       })
@@ -264,10 +265,10 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
         <p className="text-[12px] text-text">Tell us the piece. A shopper finds it and quotes you.</p>
 
         {(restored || item) && (
-          <div className="mt-3 flex items-center gap-3 border border-line p-2.5">
-            {item && <ItemPhoto src={item.photos[0]} className="size-10 flex-none p-0.5" />}
+          <div className="mt-3 flex items-center gap-3 border border-line px-2.5 py-1.5">
+            {item && <ItemPhoto src={item.photos[0]} px={48} className="size-10 flex-none" />}
             <span className="min-w-0 flex-1 text-[11px] text-text">
-              {item ? <b className="block truncate text-[12px] text-heading">{item.brand} {item.name}</b> : null}
+              {item ? <b className="block truncate text-[12px] text-heading">{fullName(item)}</b> : null}
               {restored ? "Draft saved on this device for 24 hours." : "Change anything you need."}
             </span>
             <button type="button" onClick={clearDraft} className="h-7 flex-none border border-line px-2.5 text-[11px] font-semibold text-heading">
@@ -343,36 +344,38 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
         </Field>
 
         <Field label="Photos or links" hint="Anything that shows the exact piece.">
-          <label className="flex h-12 md:h-14 cursor-pointer items-center justify-center border border-dashed border-line text-[12px] text-text hover:text-heading">
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              className="sr-only"
-              onChange={(e) => {
-                const picked = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024);
-                setPhotos([...photos, ...picked].slice(0, MAX_PHOTOS));
-                e.target.value = "";
-              }}
-            />
-            {photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""} added (up to ${MAX_PHOTOS})` : "+ Add photos"}
-          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex h-8 cursor-pointer items-center justify-center border border-dashed border-line text-[12px] text-text hover:text-heading">
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  const picked = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024);
+                  setPhotos([...photos, ...picked].slice(0, MAX_PHOTOS));
+                  e.target.value = "";
+                }}
+              />
+              {photos.length ? `${photos.length} of ${MAX_PHOTOS} added` : "+ Add photos"}
+            </label>
+            <input type="url" aria-label="Listing link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Listing link" className={input} />
+          </div>
           {photos.length > 0 && (
             <button type="button" onClick={() => setPhotos([])} className="mt-1 text-[11px] text-text underline underline-offset-2">
               Remove photos
             </button>
           )}
-          <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Listing link" className={`${input} mt-2`} />
         </Field>
 
         <Field label="Anything else?">
           <textarea
-            rows={3}
+            rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             maxLength={1000}
             placeholder="Colour, year, deadline..."
-            className={`${input} h-auto py-2`}
+            className={`${input} h-auto py-1.5`}
           />
         </Field>
 

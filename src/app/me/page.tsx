@@ -95,7 +95,7 @@ async function SearchCount() {
 // pieces you saved with the heart
 async function Wishlist() {
   const items = await getMyWishlist();
-  return items.length ? <ProductRail items={items} /> : <p className="mx-4 bg-card p-4 text-[12px] text-card-muted">No saved pieces yet.</p>;
+  return items.length ? <ProductRail items={items} /> : <p className="mx-4 text-[12px] text-text">No saved pieces yet.</p>;
 }
 
 const STATE: Record<string, string> = {

@@ -68,11 +68,19 @@ export const viewport: Viewport = {
 // the home-screen app) is closed and opened again.
 const SPLASH_CHECK = `try{if(sessionStorage.getItem("swag-splash"))document.documentElement.classList.add("splash-seen");else sessionStorage.setItem("swag-splash","1")}catch(e){}`;
 
+// iPhones zoom the page in when you tap a field with small text. This stops
+// that, and pinching to zoom still works. iPhone and iPad only: on Android
+// the same setting would block pinching, and it doesn't zoom in anyway.
+// (It waits for the page to start up: changing the tag earlier makes React
+// add a second one, which would cancel it.)
+const NO_FIELD_ZOOM = `(function(){var n=navigator;if(!/iP(hone|ad|od)/.test(n.userAgent)&&!(n.platform==="MacIntel"&&n.maxTouchPoints>1))return;function set(){document.querySelectorAll('meta[name="viewport"]').forEach(function(m){if(m.content.indexOf("maximum-scale")<0)m.content+=", maximum-scale=1"})}addEventListener("load",function(){setTimeout(set,1000)});document.addEventListener("touchstart",set,{capture:true,passive:true})})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${anton.variable} ${inter.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SPLASH_CHECK }} />
+        <script dangerouslySetInnerHTML={{ __html: NO_FIELD_ZOOM }} />
       </head>
       <body className="min-h-dvh bg-bg text-text">
         {/* who we are, for search engines */}

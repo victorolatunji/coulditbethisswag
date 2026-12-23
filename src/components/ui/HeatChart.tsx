@@ -54,7 +54,7 @@ export function HeatRow({ row }: { row: HeatEntry }) {
           <span className={`font-display leading-none ${top ? "text-[22px] text-card-heading" : "text-[20px]"}`}>{row.rank}</span>
           <MoveMark {...heatMove(row.rank, row.lastWeek)} onCard={top} />
         </span>
-        <ItemPhoto src={row.item.photos[0]} className="h-9 w-full p-0.5 md:h-10" />
+        <ItemPhoto src={row.item.photos[0]} px={48} className="h-9 w-full md:h-10" />
         <span className="min-w-0">
           <b className="line-clamp-2 text-[12px] leading-tight md:text-[12px]">{row.item.name}</b>
           <small className={`block truncate text-[11px] ${top ? "text-card-muted" : "text-text"}`}>{row.item.brand}</small>

@@ -7,6 +7,7 @@ import { ProductRail } from "@/components/ui/ProductCard";
 import { ShopperCard } from "@/components/ui/ShopperCard";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { WORLDS } from "@/lib/catalog";
+import { fullName, splitCredit } from "@/lib/items";
 import { getItem, getItems, getMyWishlist } from "@/lib/items-server";
 import { getShoppers } from "@/lib/requests";
 import { ItemBar } from "./ItemBar";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   return item
     ? {
         title: `${item.name}, ${item.brand}`,
-        description: `Request the ${item.brand} ${item.name}. A personal shopper finds it, checks it's real and delivers it to you.`,
+        description: `Request the ${fullName(item)}. A personal shopper finds it, checks it's real and delivers it to you.`,
         openGraph: { images: [item.photos[0]] },
       }
     : { title: "Piece" };
@@ -60,8 +61,9 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
   const world = WORLDS.find((w) => w.id === item.world);
   const note = STATUS_NOTES[item.status];
   const shoppers = allShoppers.filter((s) => s.worlds.includes(item.world)).slice(0, 8);
-  const more = items.filter((i) => i.id !== item.id && i.world === item.world).slice(0, 4);
+  const more = items.filter((i) => i.id !== item.id && i.world === item.world).slice(0, 8);
   const onWishlist = wishlist.some((w) => w.id === item.id);
+  const about = splitCredit(item.description);
   const find = (q: string) => `/search?q=${encodeURIComponent(q)}`;
   const facts: [label: string, value: string | undefined, href?: string][] = [
     ["First released", item.released ? String(item.released) : ""],
@@ -75,7 +77,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
 
   return (
     <>
-      <ItemBar key={item.id} itemId={item.id} name={`${item.brand} ${item.name}`} saved={onWishlist} />
+      <ItemBar key={item.id} itemId={item.id} name={fullName(item)} saved={onWishlist} />
 
       {/* breadcrumb: web only, a phone has its back button */}
       <nav aria-label="Breadcrumb" className="hidden px-4 pt-3 md:block text-[11px] text-text md:pt-6">
@@ -92,34 +94,35 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
         )}
       </nav>
 
-      {/* phone: one white sheet, like a page in a lookbook. Web: on the cobalt. */}
-      <div className="bg-card pb-5 text-card-text md:grid md:grid-cols-[minmax(0,1fr)_340px] md:gap-8 md:bg-transparent md:pb-0 md:pt-3 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0 md:mx-4">
-          <Photos photos={item.photos} name={`${item.brand} ${item.name}`} />
+      {/* the piece on the page itself, no panel. Web: photo left, details right */}
+      <div className="md:grid md:grid-cols-[minmax(0,1fr)_340px] md:items-start md:gap-10 md:pt-3 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 md:sticky md:top-20">
+          <Photos photos={item.photos} name={fullName(item)} />
         </div>
 
-        <div className="px-4 pt-4 md:pt-0">
-          <p className="text-[11px] text-card-muted md:text-text">
+        <div className="px-4 pt-3 md:pt-2">
+          <p className="text-[10px] text-text">
             {item.brand} · {note.title}
           </p>
-          <h1 className="text-[14px] font-semibold leading-tight md:text-[17px] md:text-heading">{item.name}</h1>
-          {item.description && <p className="whitespace-pre-line pt-2.5 text-[12px] md:text-text">{item.description}</p>}
+          <h1 className="font-display pt-0.5 text-[17px] leading-tight text-heading md:text-[20px]">{item.name}</h1>
+          {about.text && <p className="whitespace-pre-line pt-1.5 text-[12px] text-text">{about.text}</p>}
 
           <PickBar key={item.id} item={{ id: item.id, brand: item.brand, world: item.world, sizes: item.sizes }} />
-          <div className="mt-2 hidden md:grid">
+          <div className="hidden pt-1 md:grid">
             <WishlistButton key={item.id} itemId={item.id} saved={onWishlist} />
           </div>
 
-          <dl className="mt-4 text-[11px]">
+          {/* the facts, like a tag */}
+          <dl className="mt-4 grid grid-cols-3 gap-x-3 gap-y-3.5 border-t border-line pt-3.5">
             {facts.map(
               ([label, value, href]) =>
                 value && (
-                  <div key={label} className="flex items-baseline justify-between gap-4 py-1.5">
-                    <dt className="flex-none text-card-muted md:text-text">{label}</dt>
-                    <dd className="text-right font-semibold md:text-heading">
+                  <div key={label} className="min-w-0 border-l border-line pl-2.5">
+                    <dt className="text-[10px] text-text">{label}</dt>
+                    <dd className="text-[11px] font-semibold leading-tight text-heading">
                       {href ? (
-                        <Link href={href} className="underline underline-offset-[3px]">
-                          {value}
+                        <Link href={href} className="hover:underline">
+                          {value} <span aria-hidden="true" className="font-normal text-text">›</span>
                         </Link>
                       ) : (
                         value
@@ -129,13 +132,14 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
                 ),
             )}
           </dl>
-          <p className="text-right text-[10px] text-card-muted md:text-text">{note.body}</p>
 
-          <ul className="mt-3 space-y-0.5 border-t border-card-muted/20 pt-3 text-[11px] text-card-muted md:border-line md:text-text">
+          <ul className="mt-4 space-y-0.5 text-[11px] text-text">
+            <li>✓ {note.body}</li>
             <li>✓ Authenticated by your shopper before it ships</li>
             <li>✓ Price comes in your personal quote, no surprises</li>
             <li>✓ Tracked delivery worldwide</li>
           </ul>
+          {about.credit && <p className="pt-3 text-[10px] text-text/70">{about.credit}</p>}
         </div>
       </div>
 
@@ -143,7 +147,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
       {shoppers.length > 0 && (
         <section className="pt-7">
           <h2 className="font-display px-4 text-[14px] text-heading md:text-[16px]">Shoppers for this</h2>
-          <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible lg:grid-cols-4">
+          <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-5 md:overflow-visible lg:grid-cols-4">
             {shoppers.map((s) => (
               <ShopperCard key={s.handle} shopper={s} />
             ))}

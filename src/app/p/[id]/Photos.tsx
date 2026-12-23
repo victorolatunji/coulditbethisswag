@@ -3,12 +3,11 @@
 import { useRef, useState } from "react";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 
-// An item's photos: swipe through them. Small bars show where you are on a
-// phone; on web, tap a small picture.
+// An item's photos, straight on the page: swipe through them, or tap a
+// small one below
 export function Photos({ photos, name }: { photos: string[]; name: string }) {
   const rail = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(0);
-  const go = (i: number) => rail.current?.scrollTo({ left: i * rail.current.clientWidth, behavior: "smooth" });
 
   return (
     <>
@@ -19,40 +18,26 @@ export function Photos({ photos, name }: { photos: string[]; name: string }) {
         className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
       >
         {photos.map((p, i) => (
-          <li key={p} className="w-full flex-none snap-center">
-            <ItemPhoto
-              src={p}
-              alt={i ? `${name}, photo ${i + 1}` : name}
-              plate="bg-white dark:bg-plate"
-              className="aspect-[6/5] w-full px-[19%] py-6 md:aspect-[3/2] lg:aspect-[2/1] lg:py-10"
-            />
+          <li key={p} className="flex w-full flex-none snap-center justify-center py-5 md:py-8">
+            <ItemPhoto src={p} px={384} alt={i ? `${name}, photo ${i + 1}` : name} className="pop h-[168px] w-[230px] md:h-[250px] md:w-[360px]" />
           </li>
         ))}
       </ul>
       {photos.length > 1 && (
-        <>
-          <div className="flex justify-center bg-white dark:bg-plate md:hidden">
-            {photos.map((p, i) => (
-              <button key={p} type="button" aria-label={`Photo ${i + 1}`} aria-current={i === at} onClick={() => go(i)} className="px-1 pb-3 pt-2">
-                <span className={`block h-0.5 w-3.5 bg-cobalt ${i === at ? "" : "opacity-20"}`} />
-              </button>
-            ))}
-          </div>
-          <div className="hidden gap-1.5 pt-1.5 md:flex">
-            {photos.map((p, i) => (
-              <button
-                key={p}
-                type="button"
-                aria-label={`Photo ${i + 1}`}
-                aria-current={i === at}
-                onClick={() => go(i)}
-                className={`size-14 border-2 ${i === at ? "border-heading" : "border-transparent opacity-60"}`}
-              >
-                <ItemPhoto src={p} plate="bg-white dark:bg-plate" className="size-full p-1" />
-              </button>
-            ))}
-          </div>
-        </>
+        <div className="flex justify-center gap-4 pb-1">
+          {photos.map((p, i) => (
+            <button
+              key={p}
+              type="button"
+              aria-label={`Photo ${i + 1}`}
+              aria-current={i === at}
+              onClick={() => rail.current?.scrollTo({ left: i * rail.current.clientWidth, behavior: "smooth" })}
+              className={`border-b pb-1.5 transition-opacity ${i === at ? "border-heading" : "border-transparent opacity-50 hover:opacity-100"}`}
+            >
+              <ItemPhoto src={p} px={48} className="h-7 w-9" />
+            </button>
+          ))}
+        </div>
       )}
     </>
   );

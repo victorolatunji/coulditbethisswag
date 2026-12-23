@@ -52,6 +52,18 @@ export function toItem(r: Row): Item {
   };
 }
 
+// the name with its brand, said once ("Nike SB Dunk", not "Nike Nike SB Dunk")
+export function fullName(item: { brand: string; name: string }) {
+  return item.name.toLowerCase().includes(item.brand.toLowerCase()) ? item.name : `${item.brand} ${item.name}`;
+}
+
+// A photo credit typed at the end of a description ("... Photo: Name,
+// licence") is shown apart, in small print.
+export function splitCredit(description: string) {
+  const at = description.search(/\bPhotos?( by)?: /i);
+  return at < 0 ? { text: description, credit: "" } : { text: description.slice(0, at).trim(), credit: description.slice(at).trim() };
+}
+
 // "UK 6, UK 7, UK 7" -> ["UK 6", "UK 7"]
 export function parseSizes(text: string) {
   return [...new Set(text.split(",").map((s) => s.trim()).filter(Boolean))];

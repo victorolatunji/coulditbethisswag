@@ -1,5 +1,6 @@
 "use client";
 
+import { cityCountry } from "@/lib/cities";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -43,7 +44,7 @@ export function EditProfileForm(p: Props) {
     const supabase = createClient();
     const { error } = await supabase
       .from("profiles")
-      .update({ display_name: name.trim(), avatar_url: photo, city: city.trim() || null, currency, sizes: cleanSizes, worlds })
+      .update({ display_name: name.trim(), avatar_url: photo, city: cityCountry(city) || null, currency, sizes: cleanSizes, worlds })
       .eq("id", p.userId);
     if (error) {
       setBusy(false);
@@ -62,18 +63,18 @@ export function EditProfileForm(p: Props) {
         e.preventDefault();
         save();
       }}
-      className="mt-4 space-y-5"
+      className="mt-3 space-y-4"
     >
       <PhotoPicker userId={p.userId} photo={photo} name={name} onChange={setPhoto} />
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-2 items-start gap-x-3 gap-y-3">
         <label className={`${label} block`}>
           Name
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" className={`${input} mt-1 normal-case`} />
         </label>
         <div>
           <p className={label}>Email</p>
-          <p className="pt-1 text-[12px] text-heading">{p.email}</p>
+          <p className="mt-1 truncate text-[12px] leading-8 text-heading">{p.email}</p>
         </div>
         <div>
           <p className={label}>City</p>
@@ -81,7 +82,7 @@ export function EditProfileForm(p: Props) {
             <CityField className={input} defaultValue={p.city} onChange={setCity} />
           </div>
         </div>
-        <label className={`${label} block w-32`}>
+        <label className={`${label} block`}>
           Currency
           <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={`${input} mt-1 bg-bg`}>
             {CURRENCIES.map((c) => (
@@ -122,10 +123,10 @@ export function EditProfileForm(p: Props) {
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="h-9 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-8 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
-        <Link href="/me" className="grid h-9 place-items-center border border-heading px-5 text-[12px] font-semibold text-heading">
+        <Link href="/me" className="grid h-8 place-items-center border border-heading px-5 text-[12px] font-semibold text-heading">
           Cancel
         </Link>
       </div>

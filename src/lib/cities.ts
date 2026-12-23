@@ -28,3 +28,36 @@ export function matchCities(query: string, limit = 6) {
   const contains = CITIES.filter((c) => !starts.includes(c) && c.toLowerCase().includes(q));
   return [...starts, ...contains].slice(0, limit);
 }
+
+// Locations are always "City, CC": the city and the two-letter country code.
+// Anything in between (a province or state) is dropped, and a country
+// typed in full ("Canada", "united kingdom") becomes its code ("CA", "GB").
+let countryCodes: Map<string, string> | null = null;
+function codeFor(country: string): string | null {
+  const c = country.trim();
+  if (/^[a-z]{2}$/i.test(c)) return c.toUpperCase();
+  if (!countryCodes) {
+    countryCodes = new Map();
+    const names = new Intl.DisplayNames(["en"], { type: "region" });
+    const A = 65;
+    for (let i = 0; i < 26; i++)
+      for (let j = 0; j < 26; j++) {
+        const code = String.fromCharCode(A + i, A + j);
+        const name = names.of(code);
+        if (name && name !== code) countryCodes.set(name.toLowerCase(), code);
+      }
+    // common short names
+    for (const [n, code] of [["usa", "US"], ["america", "US"], ["united states of america", "US"], ["uk", "GB"], ["england", "GB"], ["scotland", "GB"], ["wales", "GB"], ["great britain", "GB"], ["uae", "AE"], ["south korea", "KR"], ["korea", "KR"], ["russia", "RU"], ["holland", "NL"]] as const)
+      countryCodes.set(n, code);
+  }
+  return countryCodes.get(c.toLowerCase().replace(/\./g, "")) ?? null;
+}
+
+export function cityCountry(value: string): string {
+  const parts = value.split(",").map((p) => p.trim()).filter(Boolean);
+  // "lagos" -> "Lagos" (only fixes an all-lowercase city)
+  const city = parts[0] && parts[0] === parts[0].toLowerCase() ? parts[0].replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase()) : (parts[0] ?? "");
+  if (parts.length < 2) return city;
+  const last = parts[parts.length - 1];
+  return `${city}, ${codeFor(last) ?? last}`;
+}

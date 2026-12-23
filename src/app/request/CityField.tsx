@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { matchCities } from "@/lib/cities";
+import { cityCountry, matchCities } from "@/lib/cities";
 
 type Place = { label: string; lat?: number; lon?: number; other?: boolean };
 
@@ -12,13 +12,14 @@ async function lookupCities(q: string, signal: AbortSignal): Promise<Place[]> {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error("lookup failed");
   const data: {
-    features: { properties: { name: string; state?: string; countrycode?: string }; geometry: { coordinates: [number, number] } }[];
+    features: { properties: { name: string; countrycode?: string }; geometry: { coordinates: [number, number] } }[];
   } = await res.json();
   const seen = new Set<string>();
   return data.features
     .map((f) => {
       const p = f.properties;
-      const label = [p.name, p.state, p.countrycode].filter(Boolean).join(", ");
+      // city and country only, never the province or state
+      const label = [p.name, p.countrycode].filter(Boolean).join(", ");
       return { label, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] };
     })
     .filter((p) => (seen.has(p.label) ? false : (seen.add(p.label), true)));
@@ -42,7 +43,7 @@ export function CityField({
   onChange?: (city: string) => void; // tells the form what's in the box
 }) {
   const listId = useId();
-  const [value, setRawValue] = useState(defaultValue);
+  const [value, setRawValue] = useState(() => cityCountry(defaultValue));
   const setValue = (v: string) => {
     setRawValue(v);
     onChange?.(v);
@@ -99,7 +100,14 @@ export function CityField({
             setActive(0);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onBlur={() =>
+            setTimeout(() => {
+              setOpen(false);
+              // tidy to "City, CC" when you leave the box
+              const tidy = cityCountry(value);
+              if (tidy !== value) setValue(tidy);
+            }, 120)
+          }
           onKeyDown={(e) => {
             if (!matches.length) return;
             if (e.key === "ArrowDown") {

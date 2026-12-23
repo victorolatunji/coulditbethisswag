@@ -24,7 +24,7 @@ export default function Page() {
 async function Home() {
   const { me, notice } = await shopperGate("/shopper");
   if (!me) return notice;
-  const [board, chats] = await Promise.all([getShopperDashboard(), getOpenChats()]);
+  const [board, chats] = await Promise.all([getShopperDashboard(), getOpenChats("shopper")]);
   const toQuote = (board?.requests ?? []).filter((r) => !r.myQuote);
   const waiting = (board?.quotes ?? []).filter((q) => q.status === "pending").length;
   const deals = (chats ?? []).filter((c) => c.role === "shopper").length;
@@ -37,7 +37,7 @@ async function Home() {
 
   return (
     <>
-      <PageTitle sub={`${me.rating !== null ? `★ ${me.rating.toFixed(1)} · ` : ""}${me.finds} finds`}>Hi {me.name.split(" ")[0]}</PageTitle>
+      <PageTitle sub={`${me.rating !== null ? `★ ${me.rating.toFixed(1)} · ` : ""}${me.finds} finds`}>{`Hey ${me.name}`}</PageTitle>
       <ul className="mt-4 grid grid-cols-3 gap-2">
         {tiles.map((t) => (
           <li key={t.href}>

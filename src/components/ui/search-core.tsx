@@ -113,16 +113,16 @@ export type SearchState = ReturnType<typeof useSearch>;
 
 const keepFocus = (e: React.MouseEvent) => e.preventDefault();
 
-// A small square result: picture on the left, name on the right.
+// A small result: the piece on the left, its name on the right, no card.
 function MiniCard({ item, onOpen }: { item: Item; onOpen: () => void }) {
   return (
     <Link
       href={`/p/${item.id}`}
       onClick={onOpen}
-      className="flex h-14 items-center gap-2 bg-surface px-2 text-surface-text hover:outline-2 hover:outline-white"
+      className="group flex h-12 items-center gap-2.5 text-heading"
     >
-      <ItemPhoto src={item.photos[0]} className="size-10 flex-none p-0.5" />
-      <span className="line-clamp-3 text-[11px] font-medium leading-tight">{item.name}</span>
+      <ItemPhoto src={item.photos[0]} px={48} className="size-10 flex-none" />
+      <span className="line-clamp-3 text-[11px] font-medium leading-tight group-hover:underline">{item.name}</span>
     </Link>
   );
 }

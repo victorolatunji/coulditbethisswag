@@ -2,67 +2,54 @@ import Link from "next/link";
 import { WishlistButton } from "@/app/p/[id]/WishlistButton";
 import type { Item } from "@/lib/items";
 import { ItemPhoto } from "./ItemPhoto";
-import { StatusPill, statusLabel } from "./StatusPill";
+import { statusLabel } from "./StatusPill";
 
+// An item in a list: the piece itself on the page, its name under it, no
+// card. It lifts a little as it scrolls past (.lift in globals.css).
 // No price on purpose: the price only appears in the shopper's quote.
-// Phone: fixed-width card in a swipe rail. Tablet and desktop: fills a grid cell.
-// The whole card opens the item's page (the title link stretches over it, photo included).
-export function ProductCard({ item }: { item: Item }) {
+// The whole tile opens the item's page (the title link stretches over it).
+// `saved`: show the heart. `small`: the tighter list.
+export function ItemTile({ item, saved, small = false }: { item: Item; saved?: boolean; small?: boolean }) {
   return (
-    <article className="relative isolate flex w-[138px] flex-none flex-col bg-surface p-2 text-surface-text outline-offset-2 transition-transform focus-within:outline-2 focus-within:outline-white hover:-translate-y-0.5 md:w-auto md:p-2.5">
-      <span className="flex h-[18px] items-center justify-between gap-1.5">
-        <span className="truncate text-[10px] text-surface-muted">{item.brand}</span>
-        <StatusPill status={item.status} className="flex-none" />
-      </span>
-      <h3 className="mt-1 line-clamp-2 min-h-[2.5em] text-[12px] font-semibold leading-tight">
+    <article className="group relative isolate min-w-0 outline-offset-4 focus-within:outline-1 focus-within:outline-heading">
+      <div className="lift">
+        <ItemPhoto
+          src={item.photos[0]}
+          px={128}
+          className={`mx-auto aspect-[5/4] object-bottom transition-transform duration-200 group-hover:-translate-y-1 ${small ? "w-[84%]" : "w-[88%]"}`}
+        />
+      </div>
+      <h3 className={`mt-2 font-medium leading-tight text-heading ${small ? "truncate text-[10px]" : "line-clamp-2 text-[11px]"}`}>
         <Link href={`/p/${item.id}`} className="outline-none after:absolute after:inset-0 after:z-10">
           {item.name}
         </Link>
       </h3>
-      <ItemPhoto src={item.photos[0]} low className="mt-1.5 aspect-square w-full" />
-    </article>
-  );
-}
-
-// The card in the item list: words on top, the item low on the card, and a
-// heart to save it. `small`: three across on a phone, just the essentials.
-export function ListCard({ item, saved, small }: { item: Item; saved: boolean; small: boolean }) {
-  return (
-    <article
-      className={`relative isolate flex flex-col bg-surface text-surface-text outline-offset-2 focus-within:outline-2 focus-within:outline-white ${small ? "p-1.5 md:p-2" : "p-2 md:p-2.5"}`}
-    >
-      <span className={`truncate text-[10px] text-surface-muted ${small ? "" : "pr-6"}`}>
+      <p className="truncate pt-0.5 text-[10px] text-text">
         {statusLabel(item.status)}
         {!small && ` · ${item.brand}`}
-      </span>
-      <h3 className={`line-clamp-2 min-h-[2.5em] font-medium leading-tight ${small ? "text-[10px]" : "pr-6 text-[12px]"}`}>
-        <Link href={`/p/${item.id}`} className="outline-none after:absolute after:inset-0 after:z-10">
-          {item.name}
-        </Link>
-      </h3>
-      <ItemPhoto src={item.photos[0]} low className={`aspect-square w-full ${small ? "mt-1.5" : "mt-3"}`} />
-      {!small && <WishlistButton itemId={item.id} saved={saved} look="card" />}
+      </p>
+      {saved !== undefined && <WishlistButton itemId={item.id} saved={saved} look="tile" />}
     </article>
   );
 }
 
-// Cards in a row: swipe on a phone, a grid from tablet up
+// Items in a row: swipe on a phone, a grid from tablet up
 export function ProductRail({ items }: { items: Item[] }) {
   return (
-    <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-2.5 md:grid md:grid-cols-3 md:gap-2.5 md:overflow-visible lg:grid-cols-5">
+    <div className="no-scrollbar rail flex gap-4 overflow-x-auto px-4 pb-1 pt-3 md:grid md:grid-cols-5 md:gap-x-5 md:gap-y-6 md:overflow-visible lg:grid-cols-7 [&>article]:w-[92px] [&>article]:flex-none md:[&>article]:w-auto">
       {items.map((i) => (
-        <ProductCard key={i.id} item={i} />
+        <ItemTile key={i.id} item={i} />
       ))}
     </div>
   );
 }
 
-// Cards in a grid, two across on a phone
+// Items in a grid, three across on a phone
 export function ProductGrid({ items }: { items: Item[] }) {
   return (
-    <div className="grid grid-cols-2 gap-2 px-4 pt-2.5 md:grid-cols-4 md:gap-2.5 lg:grid-cols-5 [&>article]:w-auto">
+    <div className="grid grid-cols-3 gap-x-4 gap-y-6 px-4 pt-4 md:grid-cols-6 md:gap-x-6 lg:grid-cols-8">
       {items.map((i) => (
-        <ProductCard key={i.id} item={i} />
+        <ItemTile key={i.id} item={i} />
       ))}
     </div>
   );
