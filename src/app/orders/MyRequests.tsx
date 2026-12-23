@@ -6,6 +6,8 @@ import { useState } from "react";
 import { END_LABELS, initials, timeLeft } from "@/lib/chats";
 import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
+import { useOnLeave } from "@/lib/use-on-leave";
+import { LocalTime } from "@/components/ui/LocalTime";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { CLIENT_RULES, RulesBox } from "@/components/ui/RulesBox";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
@@ -40,6 +42,7 @@ const solid = "bg-card-accent px-3 py-2 text-[12px] font-semibold text-card-acce
 // Two tabs: Requests (with the quotes to compare and accept) and Orders.
 export function MyRequests({ requests }: { requests: MyRequest[] }) {
   const [accepting, setAccepting] = useState<{ request: MyRequest; quote: Quote } | null>(null);
+  useOnLeave(() => setAccepting(null));
   const params = useSearchParams();
   const [tab, setTab] = useState<"requests" | "orders">(params.get("tab") === "orders" ? "orders" : "requests");
 
@@ -151,7 +154,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold leading-tight">{r.title}</p>
           <p className="pt-0.5 text-[11px] text-card-muted">
-            {r.details ? `${r.details} · ` : ""}Requested {new Date(r.createdAt).toLocaleDateString()}
+            {r.details ? `${r.details} · ` : ""}Requested <LocalTime iso={r.createdAt} look="date" />
           </p>
           {asRequest
             ? live && <p className="pt-0.5 text-[11px] text-card-muted">Sent to {r.toShopper ?? "any shopper"}</p>
@@ -166,7 +169,12 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
       {!asRequest && r.deal && r.deal.status !== "active" && (
         <p className="px-4 pt-1.5 text-[11px] text-card-muted">
           {r.deal.status === "completed" ? "Finished" : `Ended: ${(r.deal.endReason && END_LABELS[r.deal.endReason]) || r.deal.status}`}
-          {r.deal.endedAt ? ` · ${new Date(r.deal.endedAt).toLocaleDateString()}` : ""}
+          {r.deal.endedAt && (
+            <>
+              {" "}
+              · <LocalTime iso={r.deal.endedAt} look="date" />
+            </>
+          )}
         </p>
       )}
 

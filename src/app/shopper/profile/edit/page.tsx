@@ -37,6 +37,7 @@ async function Form() {
       photo={s.photo}
       bio={s.bio}
       worlds={s.worlds}
+      vetted={s.vetted}
       replyTime={s.replyTime}
       since={s.since}
       portfolio={s.portfolio}

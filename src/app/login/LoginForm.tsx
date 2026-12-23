@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { WordmarkStacked } from "@/components/brand/Wordmark";
 import { createClient } from "@/lib/supabase/client";
+import { useOnLeave } from "@/lib/use-on-leave";
 
 const input =
   "h-8 w-full border border-line bg-transparent px-2.5 text-[13px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]";
@@ -100,6 +101,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
   const [notice, setNotice] = useState(params.get("confirmed") === "1" ? "Email confirmed. Sign in." : "");
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  useOnLeave(() => setPassword("")); // never keep a typed password around
 
   function switchTo(m: Mode) {
     setMode(m);

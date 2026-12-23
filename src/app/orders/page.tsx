@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/ui/AppShell";
 import { Suspense } from "react";
-import { chatTime, initials, MAX_CHATS } from "@/lib/chats";
+import { LocalTime } from "@/components/ui/LocalTime";
+import { initials, MAX_CHATS } from "@/lib/chats";
 import { getOpenChats } from "@/lib/deals";
 import { getMyRequests } from "@/lib/requests";
 import { MyRequests } from "./MyRequests";
@@ -83,7 +84,7 @@ async function Chats() {
                     <small className="block truncate text-[11px] text-white/60">{c.last?.body ?? `with ${c.other.name}`}</small>
                   )}
                 </span>
-                <span className="flex-none text-[10px] text-white/50">{chatTime(c.at)}</span>
+                <span className="flex-none text-[10px] text-white/50"><LocalTime iso={c.at} /></span>
               </Link>
             </li>
           ))}

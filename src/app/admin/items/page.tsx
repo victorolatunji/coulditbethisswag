@@ -32,9 +32,14 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
     <>
       <div className="flex items-center justify-between gap-3">
         <Title>Items</Title>
-        <Link href="/admin/items/new" className="inline-flex h-8 flex-none items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
-          Add item
-        </Link>
+        <div className="flex flex-none gap-2">
+          <Link href="/admin/heat" className="inline-flex h-8 items-center border border-line px-4 text-[12px] font-semibold text-heading">
+            Heat Chart
+          </Link>
+          <Link href="/admin/items/new" className="inline-flex h-8 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
+            Add item
+          </Link>
+        </div>
       </div>
       <nav className="mt-4 grid grid-cols-3 border border-line">
         {TABS.map((t) => (

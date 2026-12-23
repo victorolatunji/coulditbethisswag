@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminDeal } from "@/lib/admin";
-import { chatTime, DEAL_STAGES, END_LABELS } from "@/lib/chats";
+import { LocalTime } from "@/components/ui/LocalTime";
+import { DEAL_STAGES, END_LABELS } from "@/lib/chats";
 import { CONDITIONS } from "@/lib/deals";
 import { AdminPage, Badge, Title } from "../../shared";
 
@@ -73,7 +74,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
           ) : (
             <li key={m.id} className={`max-w-[85%] p-2.5 ${m.sender_id === d.clientId ? "bg-card text-card-text" : "ml-auto bg-dock text-white"}`}>
               <small className="block text-[10px] font-semibold uppercase opacity-60">
-                {who(m.sender_id)} · {chatTime(m.created_at)}
+                {who(m.sender_id)} · <LocalTime iso={m.created_at} />
               </small>
               <p className="whitespace-pre-wrap text-[12px]">{m.body}</p>
             </li>

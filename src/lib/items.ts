@@ -58,10 +58,13 @@ export function fullName(item: { brand: string; name: string }) {
 }
 
 // A photo credit typed at the end of a description ("... Photo: Name,
-// licence") is shown apart, in small print.
+// licence") is shown apart, in small print. The licences ask us to say when
+// a picture was changed, so "background removed" is shown as just "edited".
 export function splitCredit(description: string) {
   const at = description.search(/\bPhotos?( by)?: /i);
-  return at < 0 ? { text: description, credit: "" } : { text: description.slice(0, at).trim(), credit: description.slice(at).trim() };
+  if (at < 0) return { text: description, credit: "" };
+  const credit = description.slice(at).trim().replace(/\b(the )?background (was |has been )?removed\b/gi, "edited");
+  return { text: description.slice(0, at).trim(), credit };
 }
 
 // "UK 6, UK 7, UK 7" -> ["UK 6", "UK 7"]

@@ -11,6 +11,7 @@ import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, worldsFor, type World } f
 import { fullName, type Item } from "@/lib/items";
 import type { ShopperCard } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
+import { useOnLeave } from "@/lib/use-on-leave";
 import { CityField } from "./CityField";
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -95,6 +96,13 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [sent, setSent] = useState(false);
+  // left while sending (to sign in) or after sending: be ready for the next visit
+  useOnLeave(() => {
+    setBusy(false);
+    if (!sent) return;
+    setSent(false);
+    clearDraft();
+  });
 
   const chosen = shoppers.find((s) => s.id === shopper);
 

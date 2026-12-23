@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { chatTime, initials, timeLeft } from "@/lib/chats";
+import { LocalTime } from "@/components/ui/LocalTime";
+import { initials, timeLeft } from "@/lib/chats";
 import { getUserId } from "@/lib/deals";
 import { getMyShopper, type OpenRequest, type Quote, type ShopperCard } from "@/lib/requests";
 
@@ -143,7 +144,7 @@ export function DealList({ deals }: { deals: Deal[] }) {
                 {c.status !== "active" ? `${DEAL_END[c.status]} · with ${c.other.name}` : (c.hold ?? c.last?.body ?? `with ${c.other.name}`)}
               </small>
             </span>
-            <span className="flex-none text-[10px] text-white/50">{chatTime(c.at)}</span>
+            <span className="flex-none text-[10px] text-white/50"><LocalTime iso={c.at} /></span>
           </Link>
         </li>
       ))}

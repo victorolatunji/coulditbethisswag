@@ -6,12 +6,12 @@ import { createClient } from "@/lib/supabase/client";
 
 const small = "h-7 px-3 text-[11px] font-semibold disabled:opacity-60";
 
-// Vet a shopper (they can quote), or take it away
+// Give a shopper the Vetted badge, or take it away (every shopper can quote)
 export function VetButton({ id, vetted }: { id: string; vetted: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   async function toggle() {
-    if (vetted && !confirm("Remove vetted? They can't quote until vetted again.")) return;
+    if (vetted && !confirm("Remove the Vetted badge? They can still quote, as a New shopper.")) return;
     setBusy(true);
     const { error } = await createClient().from("shoppers").update({ vetted: !vetted }).eq("id", id);
     setBusy(false);

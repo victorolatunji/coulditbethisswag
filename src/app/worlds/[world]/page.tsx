@@ -66,7 +66,7 @@ async function Pieces({ id }: { id: string }) {
       {here.length > 0 && (
         <section className="pt-7">
           <h2 className="font-display px-4 text-[14px] text-heading md:text-[16px]">Shoppers</h2>
-          <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-5 md:overflow-visible lg:grid-cols-4">
+          <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible lg:grid-cols-4">
             {here.map((s) => (
               <ShopperCard key={s.id} shopper={s} />
             ))}

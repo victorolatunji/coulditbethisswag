@@ -11,6 +11,7 @@ import { input, label, section } from "@/components/profile/form";
 import { CityField } from "@/app/request/CityField";
 import { clearOldAvatars } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
+import { NEW_SHOPPER_WORLDS, VETTED_SHOPPER_WORLDS } from "@/lib/shopper-levels";
 
 const REPLY_TIMES = ["Within an hour", "Within a few hours", "Within a day"];
 
@@ -22,6 +23,7 @@ type Props = {
   photo: string | null;
   bio: string;
   worlds: string[];
+  vetted: boolean;
   replyTime: string;
   since: string;
   portfolio: string[];
@@ -38,6 +40,8 @@ export function ShopperEditForm(p: Props) {
   const [replyTime, setReplyTime] = useState(p.replyTime);
   const [since, setSince] = useState(p.since);
   const [portfolio, setPortfolio] = useState<string[]>(p.portfolio);
+  const [worldLimit, setWorldLimit] = useState(false);
+  const maxWorlds = p.vetted ? VETTED_SHOPPER_WORLDS : NEW_SHOPPER_WORLDS;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const thisYear = new Date().getFullYear();
@@ -130,8 +134,31 @@ export function ShopperEditForm(p: Props) {
 
       <div className={section}>
         <h2 className="text-[13px] font-semibold text-heading">Worlds you shop in</h2>
-        <p className="pb-2 pt-0.5 text-[11px] text-text">Pick at least 2.</p>
-        <WorldPicker value={worlds} onChange={setWorlds} />
+        <p className="pb-2 pt-0.5 text-[11px] text-text">{`Pick 2 to ${maxWorlds}.`}</p>
+        <WorldPicker
+          value={worlds}
+          onChange={(v) => {
+            setWorlds(v);
+            setWorldLimit(false);
+          }}
+          max={maxWorlds}
+          onLimit={() => setWorldLimit(true)}
+        />
+        {worldLimit && (
+          <p role="status" className="mt-2 text-[11px] text-heading">
+            {p.vetted ? (
+              <>Up to {VETTED_SHOPPER_WORLDS} worlds. Drop one to pick another.</>
+            ) : (
+              <>
+                Up to {NEW_SHOPPER_WORLDS} worlds for now. Drop one to swap, or{" "}
+                <Link href="/shopper/profile" className="font-semibold underline underline-offset-2">
+                  get vetted
+                </Link>{" "}
+                for up to {VETTED_SHOPPER_WORLDS}.
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       <div className={section}>

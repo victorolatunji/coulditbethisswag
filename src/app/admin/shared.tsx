@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
+import { LocalTime } from "@/components/ui/LocalTime";
 import { isAdmin } from "@/lib/admin";
 
 // Pieces shared by the admin pages.
@@ -54,7 +55,8 @@ export function Badge({ children, strong }: { children: React.ReactNode; strong?
   );
 }
 
-export const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+// "28 Nov", in the reader's own time zone
+export const day = (iso: string) => <LocalTime iso={iso} look="day" />;
 
 // a few shown, the rest behind "Show more"
 export function More<T>({ items, render, shown = 5 }: { items: T[]; render: (list: T[]) => React.ReactNode; shown?: number }) {

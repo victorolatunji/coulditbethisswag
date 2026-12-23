@@ -6,6 +6,7 @@ import { timeLeft } from "@/lib/chats";
 import type { Quote } from "@/lib/requests";
 import { CURRENCIES } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
+import { useOnLeave } from "@/lib/use-on-leave";
 import { RulesBox, SHOPPER_RULES } from "@/components/ui/RulesBox";
 
 // same boxes as the rest of the app: clear, with a thin line and white text
@@ -43,6 +44,10 @@ export function QuoteForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  useOnLeave(() => {
+    setBusy(false);
+    setConfirm(false);
+  });
 
   const status = quote?.status;
   if (status && DONE[status]) {

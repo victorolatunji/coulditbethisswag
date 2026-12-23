@@ -2,10 +2,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { AskCard } from "@/components/ui/AskCard";
+import { heatMove, MoveMark } from "@/components/ui/HeatChart";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { ProductRail } from "@/components/ui/ProductCard";
 import { ShopperCard } from "@/components/ui/ShopperCard";
 import { worldsFor } from "@/lib/catalog";
+import { getHeat } from "@/lib/heat";
 import { getItems } from "@/lib/items-server";
 import { getMyProfile } from "@/lib/profile";
 import { getMyRequests, getShoppers } from "@/lib/requests";
@@ -109,21 +111,28 @@ async function Radar() {
   return <ProductRail items={(picked.length ? picked : items).slice(0, HOME_MAX)} />;
 }
 
-// the items ticked "Show on Heat", without ranks until the weekly chart starts
+// the top of the weekly chart, or our picks (no ranks) while it's empty
 async function Heat() {
-  const items = (await getItems()).filter((i) => i.onHeat).slice(0, 5);
-  if (!items.length) return <p className="px-4 pt-1 text-[12px] text-text">The first chart is coming.</p>;
+  const { chart, picks } = await getHeat();
+  const rows = chart.length ? chart.slice(0, 5) : picks.slice(0, 5).map((item) => ({ item, rank: null }));
+  if (!rows.length) return <p className="px-4 pt-1 text-[12px] text-text">The first chart is coming.</p>;
   return (
     <>
       <ul className="pt-1">
-        {items.map((i) => (
+        {rows.map(({ item: i, ...row }) => (
           <li key={i.id}>
             <Link href={`/p/${i.id}`} className="flex items-center gap-2.5 px-4 py-1.5">
+              {row.rank !== null && <span className="w-5 flex-none text-center font-display text-[15px] leading-none text-heading">{row.rank}</span>}
               <ItemPhoto src={i.photos[0]} px={48} className="size-9 flex-none" />
               <span className="min-w-0 text-[12px] font-semibold leading-tight text-heading">
                 <span className="block truncate">{i.name}</span>
                 <span className="block truncate text-[10px] font-normal text-text">{i.brand}</span>
               </span>
+              {row.rank !== null && (
+                <span className="ml-auto flex-none">
+                  <MoveMark {...heatMove(row)} />
+                </span>
+              )}
             </Link>
           </li>
         ))}
@@ -146,7 +155,7 @@ async function Shoppers() {
           Meet them
         </Link>
       </div>
-      <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-5 md:overflow-visible lg:grid-cols-4">
+      <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible lg:grid-cols-4">
         {shoppers.slice(0, HOME_MAX).map((s) => (
           <ShopperCard key={s.id} shopper={s} />
         ))}

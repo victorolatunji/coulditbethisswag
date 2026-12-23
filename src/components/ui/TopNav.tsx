@@ -24,10 +24,13 @@ export function TopNav({ shopper, admin }: { shopper?: boolean; admin?: boolean 
   return (
     <header className="sticky top-0 z-40 hidden border-b border-line bg-bg/80 backdrop-blur-md md:block">
       <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 px-6 lg:gap-8 lg:px-8">
-        {pathname === "/" && client && <MenuDrawer className="-ml-2" />}
-        <Link href={home} aria-label="Home" className="flex-none">
-          <WordmarkHorizontal width={140} />
-        </Link>
+        {/* the menu and the logo sit together at the left edge */}
+        <div className="-ml-1 flex flex-none items-center">
+          {pathname === "/" && client && <MenuDrawer className="-ml-1" />}
+          <Link href={home} aria-label="Home">
+            <WordmarkHorizontal width={140} />
+          </Link>
+        </div>
         <nav aria-label="Main">
           <ul className="flex items-center text-[11px] font-medium">
             {links.map((item) => {

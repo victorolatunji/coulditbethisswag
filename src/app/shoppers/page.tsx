@@ -27,7 +27,7 @@ async function List() {
   const shoppers = await getShoppers();
   if (!shoppers.length) return <p className="px-4 pt-5 text-[12px] text-text">Shoppers are joining soon.</p>;
   return (
-    <div className="grid grid-cols-2 gap-x-5 gap-y-5 px-4 pt-5 md:grid-cols-3 md:gap-x-6 lg:grid-cols-5 [&>a]:w-auto">
+    <div className="grid grid-cols-2 gap-2.5 px-4 pt-5 md:grid-cols-3 md:gap-3 lg:grid-cols-5 [&>a]:w-auto">
       {shoppers.map((s) => (
         <ShopperCard key={s.id} shopper={s} />
       ))}

@@ -22,7 +22,7 @@ async function Report({ params }: { params: PageProps<"/admin/reports/[id]">["pa
   const { id } = await params;
   const [r] = await getReports(id);
   if (!r) return <p className="pt-6 text-[13px] text-heading">Report not found.</p>;
-  const facts: [string, string][] = [
+  const facts: [string, React.ReactNode][] = [
     ["Deal", r.title],
     ["Client", r.client],
     ["Shopper", r.shopper],

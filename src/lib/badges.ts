@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 // Red number badges: what needs your attention. One small database call
 // (badge_counts), refreshed when the page changes, when you come back to
 // the app, when a chat message or quote arrives, and every minute.
-export type Counts = Partial<Record<"orders" | "requests" | "deals" | "reports" | "reviews" | "accounts", number>>;
+export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts", number>>;
 
 // which menu link shows which count
 export const BADGE_FOR: Record<string, keyof Counts> = {
@@ -18,9 +18,12 @@ export const BADGE_FOR: Record<string, keyof Counts> = {
   "/admin/reviews": "reviews",
   "/admin/accounts": "accounts",
 };
-const SIDE_KEYS: Record<"client" | "shopper" | "admin", (keyof Counts)[]> = {
+// what adds up to the number on the phone's app icon: only what needs you
+// (quotes received, new messages and deal updates, requests sent to you
+// personally), not every open request
+const ICON_KEYS: Record<"client" | "shopper" | "admin", (keyof Counts)[]> = {
   client: ["orders"],
-  shopper: ["requests", "deals"],
+  shopper: ["deals", "for_me"],
   admin: ["reports", "reviews", "accounts"],
 };
 
@@ -94,7 +97,7 @@ export function useBadgeRefresher(side: "client" | "shopper" | "admin") {
   }, []);
 
   useEffect(() => {
-    const total = SIDE_KEYS[side].reduce((n, k) => n + (c[k] ?? 0), 0);
+    const total = ICON_KEYS[side].reduce((n, k) => n + (c[k] ?? 0), 0);
     const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
     if (!nav.setAppBadge) return;
     (total > 0 ? nav.setAppBadge(total) : nav.clearAppBadge?.())?.catch(() => {});

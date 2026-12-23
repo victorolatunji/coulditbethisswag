@@ -105,14 +105,13 @@ async function shopperCards(supabase: Awaited<ReturnType<typeof createClient>>, 
 }
 
 // every shopper clients can pick: vetted first, then by rating
+// Shopper lists in the main app. A signed-in shopper never sees themselves
+// here: on the main app they're a client.
 export async function getShoppers() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("shoppers")
-    .select("*")
-    .eq("suspended", false)
-    .order("vetted", { ascending: false })
-    .order("rating_avg", { ascending: false, nullsFirst: false });
+  const [supabase, me] = await Promise.all([createClient(), getUserId()]);
+  let q = supabase.from("shoppers").select("*").eq("suspended", false);
+  if (me) q = q.neq("id", me);
+  const { data } = await q.order("vetted", { ascending: false }).order("rating_avg", { ascending: false, nullsFirst: false });
   return (data ?? []).map(toCard);
 }
 
@@ -229,11 +228,12 @@ export type OpenRequest = {
   currency: string;
   createdAt: string;
   toMe: boolean; // sent to me personally (not to any vetted shopper)
+  inMyWorlds: boolean; // in a world I shop in (or sent to me); these come first
   productId: string | null; // the item it was started from
   myQuote: Quote | null;
 };
 
-function toOpenRequest(r: Row, me: string, myQuote: Row | undefined): OpenRequest {
+function toOpenRequest(r: Row, me: string, myQuote: Row | undefined, myWorlds: string[] = []): OpenRequest {
   return {
     id: r.id,
     title: r.title,
@@ -244,6 +244,8 @@ function toOpenRequest(r: Row, me: string, myQuote: Row | undefined): OpenReques
     currency: r.currency,
     createdAt: r.created_at,
     toMe: r.shopper_id === me,
+    // no worlds picked yet, or a request with no world: treat as mine
+    inMyWorlds: r.shopper_id === me || !myWorlds.length || !r.world || myWorlds.includes(r.world),
     productId: r.product_id ?? null,
     myQuote: myQuote ? toQuote(myQuote, null) : null,
   };
@@ -255,7 +257,7 @@ export async function getShopperDashboard() {
   if (!me) return null;
   const supabase = await createClient();
 
-  const [{ data: requests }, { data: quotes }] = await Promise.all([
+  const [{ data: requests }, { data: quotes }, { data: shopper }] = await Promise.all([
     supabase
       .from("requests")
       .select("*")
@@ -264,11 +266,16 @@ export async function getShopperDashboard() {
       .order("created_at", { ascending: false })
       .limit(50),
     supabase.from("quotes").select("*, requests(title), deals(id)").eq("shopper_id", me).order("updated_at", { ascending: false }).limit(200),
+    supabase.from("shoppers").select("worlds").eq("id", me).maybeSingle(),
   ]);
+  const myWorlds = (shopper?.worlds as string[] | null) ?? [];
 
   const mine = new Map((quotes ?? []).map((q) => [q.request_id as string, q]));
   return {
-    requests: (requests ?? []).map((r) => toOpenRequest(r, me, mine.get(r.id))),
+    // sent to me first, then my worlds, then the rest (newest first in each)
+    requests: (requests ?? [])
+      .map((r) => toOpenRequest(r, me, mine.get(r.id), myWorlds))
+      .sort((a, b) => Number(b.toMe) - Number(a.toMe) || Number(b.inMyWorlds) - Number(a.inMyWorlds)),
     quotes: (quotes ?? []).map((q) => ({
       ...toQuote(q, null),
       requestId: q.request_id as string,

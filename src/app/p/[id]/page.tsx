@@ -147,7 +147,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
       {shoppers.length > 0 && (
         <section className="pt-7">
           <h2 className="font-display px-4 text-[14px] text-heading md:text-[16px]">Shoppers for this</h2>
-          <div className="no-scrollbar flex gap-5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-5 md:overflow-visible lg:grid-cols-4">
+          <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible lg:grid-cols-4">
             {shoppers.map((s) => (
               <ShopperCard key={s.handle} shopper={s} />
             ))}

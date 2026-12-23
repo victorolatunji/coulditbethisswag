@@ -3,11 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useOnLeave } from "@/lib/use-on-leave";
 
 // Signs you out on this device, then takes you to the sign-in page.
 export function SignOutButton({ next = "/login" }: { next?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  useOnLeave(() => setBusy(false));
 
   return (
     <button

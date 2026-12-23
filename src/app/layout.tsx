@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Inter } from "next/font/google";
-import { WordmarkSlogan } from "@/components/brand/Wordmark";
+import { WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -86,7 +86,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* who we are, for search engines */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
         <div aria-hidden="true" className="swag-splash">
-          <WordmarkSlogan width={200} />
+          <WordmarkHorizontal width={160} />
           <span className="swag-splash-line" />
         </div>
         {children}

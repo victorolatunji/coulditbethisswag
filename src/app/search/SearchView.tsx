@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AskCard } from "@/components/ui/AskCard";
 import { ItemList } from "@/components/ui/ItemList";
 import { SaveSearch } from "@/components/ui/SaveSearch";
+import { countSearch } from "@/lib/count-search";
 import { WORLDS, worldsFor, type World } from "@/lib/catalog";
 import { itemMatches, type Item } from "@/lib/items";
 
@@ -52,7 +53,14 @@ export function SearchView({ items, myWorlds, saved }: { items: Item[]; myWorlds
       </div>
 
       {/* results */}
-      <section className="pt-2.5 md:pt-0">
+      <section
+        className="pt-2.5 md:pt-0"
+        onClick={(e) => {
+          // a result opened from a search counts towards the Heat Chart
+          const id = q && (e.target as HTMLElement).closest("a")?.getAttribute("href")?.match(/^\/p\/([^/?]+)$/)?.[1];
+          if (id) countSearch(id);
+        }}
+      >
         {current && <p className="px-4 pb-0.5 text-[11px] text-text">{current.mood}</p>}
         {q && <SaveSearch key={q} query={q} className="px-4 pb-1" />}
         <ItemList

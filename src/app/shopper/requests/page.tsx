@@ -23,10 +23,22 @@ async function Requests() {
   const { me, notice } = await shopperGate("/shopper/requests");
   if (!me) return notice;
   const board = await getShopperDashboard();
+  const open = (board?.requests ?? []).filter((r) => !r.myQuote);
+  // your worlds first; the rest stay one tap away
+  const mine = open.filter((r) => r.inMyWorlds);
+  const other = open.filter((r) => !r.inMyWorlds);
   return (
     <>
       <PageTitle>Requests</PageTitle>
-      <RequestList requests={(board?.requests ?? []).filter((r) => !r.myQuote)} />
+      <RequestList requests={mine} empty="No open requests in your worlds right now." />
+      {other.length > 0 && (
+        <details className="mt-5">
+          <summary className="cursor-pointer text-[12px] font-semibold text-heading underline underline-offset-2">
+            Other worlds ({other.length})
+          </summary>
+          <RequestList requests={other} />
+        </details>
+      )}
     </>
   );
 }

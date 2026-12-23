@@ -25,7 +25,8 @@ async function Home() {
   const { me, notice } = await shopperGate("/shopper");
   if (!me) return notice;
   const [board, chats] = await Promise.all([getShopperDashboard(), getOpenChats("shopper")]);
-  const toQuote = (board?.requests ?? []).filter((r) => !r.myQuote);
+  // to quote: requests in my worlds (or sent to me) I haven't quoted on yet
+  const toQuote = (board?.requests ?? []).filter((r) => !r.myQuote && r.inMyWorlds);
   const waiting = (board?.quotes ?? []).filter((q) => q.status === "pending").length;
   const deals = (chats ?? []).filter((c) => c.role === "shopper").length;
 

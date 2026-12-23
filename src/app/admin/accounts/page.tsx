@@ -59,7 +59,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                       <ShopperAvatar shopper={c} size={40} className="bg-card-accent text-card-accent-text" />
                       <span className="min-w-0 flex-1">
                         <b className="block truncate text-[13px]">{c.name}</b>
-                        <small className="block truncate pt-0.5 text-[11px] text-card-muted">{[c.city, `joined ${day(c.since)}`].filter(Boolean).join(" · ")}</small>
+                        <small className="block truncate pt-0.5 text-[11px] text-card-muted">{c.city && `${c.city} · `}joined {day(c.since)}</small>
                       </span>
                     </div>
                     <MakeShopper id={c.id} name={c.name} city={c.city} />

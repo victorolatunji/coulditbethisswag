@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { MIN_PASSWORD, PasswordInput } from "@/app/login/LoginForm";
 import { createClient } from "@/lib/supabase/client";
+import { useOnLeave } from "@/lib/use-on-leave";
 
 // Type the new password twice. If they don't match, or it's too short,
 // the boxes clear so you can try again.
@@ -16,6 +17,10 @@ export function ResetPasswordForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const firstRef = useRef<HTMLInputElement>(null);
+  useOnLeave(() => {
+    setPassword("");
+    setAgain("");
+  });
 
   function fail(message: string) {
     setError(message);

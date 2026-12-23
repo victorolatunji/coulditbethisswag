@@ -33,30 +33,42 @@ export function ShopperAvatar({ shopper, size = 36, className = "" }: { shopper:
   );
 }
 
-// A shopper in a list: photo, name and quick facts straight on the page, no
-// card. Used on the shoppers list, Home, worlds and item pages.
+// A shopper in a list, inside a thin white outline with a line between each
+// part: who they are, their numbers, their worlds. Used on the shoppers list,
+// Home, worlds and item pages.
 export function ShopperCard({ shopper }: { shopper: Shopper }) {
   const worlds = shopper.worlds.map(worldLabel);
   const facts = [
-    shopper.rating === null ? null : `★ ${shopper.rating.toFixed(1)}`,
-    `${shopper.finds} ${shopper.finds === 1 ? "find" : "finds"}`,
-    shopper.replyTime ? `Replies ${REPLIES[shopper.replyTime] ?? shopper.replyTime}` : null,
+    ["Rating", shopper.rating === null ? "–" : `★ ${shopper.rating.toFixed(1)}`],
+    ["Finds", String(shopper.finds)],
+    ["Replies", shopper.replyTime ? (REPLIES[shopper.replyTime] ?? shopper.replyTime) : "–"],
   ];
   return (
-    <Link href={`/shoppers/${shopper.handle}`} className="group flex w-[196px] flex-none items-start gap-2.5 text-heading md:w-auto">
-      <ShopperAvatar shopper={shopper} className="bg-accent text-accent-text outline-1 outline-offset-2 outline-line group-hover:outline-heading" />
-      <span className="min-w-0 flex-1 leading-tight">
-        <span className="flex items-center gap-1.5">
-          <b className="truncate text-[12px] font-semibold">{shopper.name}</b>
-          {shopper.vetted ? <VettedBadge on="page" icon /> : <NewBadge on="page" />}
+    <Link href={`/shoppers/${shopper.handle}`} className="flex w-[212px] flex-none flex-col border border-heading/70 leading-tight text-heading hover:border-heading md:w-auto">
+      <span className="flex items-center gap-2 p-2.5">
+        <ShopperAvatar shopper={shopper} size={32} className="bg-accent text-accent-text" />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
+            <b className="truncate text-[12px] font-semibold">{shopper.name}</b>
+            {shopper.vetted ? <VettedBadge on="page" icon /> : <NewBadge on="page" />}
+          </span>
+          <small className="block truncate pt-0.5 text-[10px] text-text">{shopper.city}</small>
         </span>
-        <small className="block truncate pt-0.5 text-[10px] text-text">{shopper.city}</small>
-        <small className="block pt-0.5 text-[10px] text-heading">{facts.filter(Boolean).join(" · ")}</small>
-        <small className="block truncate pt-0.5 text-[10px] text-text">
+      </span>
+      <span className="grid grid-cols-3 divide-x divide-line border-t border-line text-center">
+        {facts.map(([label, value]) => (
+          <span key={label} className="min-w-0 px-1 py-1.5">
+            <b className="block truncate text-[11px] font-semibold">{value}</b>
+            <small className="block text-[10px] text-text">{label}</small>
+          </span>
+        ))}
+      </span>
+      {worlds.length > 0 && (
+        <small className="block truncate border-t border-line px-2.5 py-1.5 text-[10px] text-text">
           {worlds.slice(0, 2).join(", ")}
           {worlds.length > 2 && ` +${worlds.length - 2}`}
         </small>
-      </span>
+      )}
     </Link>
   );
 }

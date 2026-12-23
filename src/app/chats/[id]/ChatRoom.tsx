@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { chatTime, DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
+import { DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
+import { LocalTime } from "@/components/ui/LocalTime";
 import { refreshBadges } from "@/lib/badges";
 import { createClient } from "@/lib/supabase/client";
 import { DealActions } from "./DealActions";
@@ -228,7 +229,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <ol className="space-y-2 px-4 py-4">
           {messages.map((m) => {
-            const time = chatTime(m.created_at);
+            const time = <LocalTime iso={m.created_at} />;
             if (m.kind === "system") {
               return (
                 <li key={m.id} className="py-1 text-center text-[10px] text-text/80">
