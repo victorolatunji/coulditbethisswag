@@ -126,7 +126,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: "privacy",
     title: "Privacy policy",
     intro: "What we collect, why, and how you stay in control.",
-    points: ["We only collect what we need to source and deliver your pieces.", "Full policy will be published before launch."],
+    points: ["We only collect what we need to source and deliver your pieces.", "We count how many people open each piece. No cookie is used and your IP address isn't kept.", "Full policy will be published before launch."],
   },
   {
     slug: "cookies",

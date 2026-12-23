@@ -28,6 +28,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   const [finishedHere, setFinishedHere] = useState(false);
   const [open, setOpen] = useState(chat.status !== "active"); // an ended deal opens on its details
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
+  const [typing, setTyping] = useState(false); // keyboard up: the deal folds to one line
   const listRef = useRef<HTMLDivElement>(null);
 
   // everything loaded with the page, plus live ones, once each, oldest first
@@ -78,12 +79,28 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
     vv?.addEventListener("resize", fit);
     vv?.addEventListener("scroll", fit);
     mq.addEventListener("change", fit);
+    // the page behind the chat never scrolls: iPhones can leave it shifted
+    // after the keyboard closes (the big empty space)
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    if (!mq.matches) root.style.overflow = "hidden";
     return () => {
+      root.style.overflow = before;
       vv?.removeEventListener("resize", fit);
       vv?.removeEventListener("scroll", fit);
       mq.removeEventListener("change", fit);
     };
   }, []);
+
+  // keyboard closed: put the page back where it belongs
+  function keyboardDown() {
+    setTyping(false);
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+      const vv = window.visualViewport;
+      if (vv && !window.matchMedia("(min-width: 768px)").matches) setBox({ top: vv.offsetTop, height: vv.height });
+    }, 120);
+  }
 
   async function send() {
     const body = text.trim();
@@ -132,7 +149,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       style={box ? { top: box.top, height: box.height } : undefined}
     >
       {/* top: who and what, then the deal */}
-      <div className="flex-none border-b border-line px-4 pb-3 pt-[calc(8px+env(safe-area-inset-top,0px))] md:pt-5">
+      <div className="max-h-[60%] flex-none overflow-y-auto border-b border-line px-4 pb-3 pt-[calc(8px+env(safe-area-inset-top,0px))] md:max-h-none md:pt-5">
         <div className="flex items-center gap-3">
           <Link
             href={chat.myRole === "shopper" ? "/shopper/deals" : "/orders?tab=orders"}
@@ -160,7 +177,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
         <div className="mt-3 bg-card text-card-text">
           <button
             type="button"
-            onClick={() => setOpen(!open)}
+            onClick={() => setOpen(typing ? true : !open)}
             aria-expanded={open}
             className="flex w-full items-center gap-3 px-3 py-2 text-left"
           >
@@ -169,7 +186,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               {!active ? ended : reportOpen ? `${stageName} · On hold` : `${stageName} · step ${chat.stage + 1} of ${DEAL_STAGES.length}`}
             </span>
             <span className="flex-none border border-card-accent px-2 py-0.5 text-[10px] font-semibold text-card-heading">
-              {open ? "Hide" : "Details"}
+              {open && !typing ? "Hide" : "Details"}
             </span>
           </button>
           {/* progress */}
@@ -179,8 +196,8 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             ))}
           </div>
           {/* what can still be cancelled, for where the deal is now */}
-          {rule && <p className="px-3 pb-2 text-[10px] text-card-muted">{rule}</p>}
-          {open && (
+          {!typing && rule && <p className="px-3 pb-2 text-[10px] text-card-muted">{rule}</p>}
+          {open && !typing && (
             <>
               <ol className="grid grid-cols-5 border-t border-card-muted/15 text-center">
                 {DEAL_STAGES.map((s, i) => (
@@ -213,7 +230,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             </>
           )}
           {/* the next step on the deal, for whoever takes it */}
-          {canMove && (
+          {canMove && !typing && (
             <div className="border-t border-card-muted/15 p-2">
               <button
                 type="button"
@@ -228,21 +245,21 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           {/* client: the piece arrived, rate (required) and finish */}
           {/* (kept on screen after finishing, so the thank-you popup stays
               open while the chat reloads as ended) */}
-          {(canFinish || finishedHere) && <FinishDeal chat={chat} onFinished={() => setFinishedHere(true)} />}
-          {active && chat.myRole === "client" && delivered && reportOpen && (
+          {(canFinish || finishedHere) && !typing && <FinishDeal chat={chat} onFinished={() => setFinishedHere(true)} />}
+          {!typing && active && chat.myRole === "client" && delivered && reportOpen && (
             <p className="border-t border-card-muted/15 px-3 py-2 text-[11px] text-card-muted">
               Finishing is paused while our team reviews your report.
             </p>
           )}
           {/* cancel, request cancel, can't get it, report a problem */}
-          <DealActions chat={chat} />
+          {!typing && <DealActions chat={chat} />}
         </div>
       </div>
 
       {/* middle: the messages, scrolling on their own */}
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <ol className="space-y-1.5 px-4 py-3">
-          {messages.map((m) => {
+          {messages.map((m, i) => {
             const time = <LocalTime iso={m.created_at} />;
             if (m.kind === "system") {
               return (
@@ -252,8 +269,22 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               );
             }
             const mine = m.sender_id === chat.me;
+            // the other person's photo, once at the start of each run of their messages
+            const prev = messages[i - 1];
+            const firstOfRun = !mine && (!prev || prev.kind === "system" || prev.sender_id !== m.sender_id);
             return (
-              <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+              <li key={m.id} className={`flex items-end gap-1.5 ${mine ? "justify-end" : "justify-start"} ${firstOfRun && i > 0 ? "pt-1.5" : ""}`}>
+                {!mine && (
+                  <span aria-hidden="true" className={`grid size-6 flex-none place-items-center self-start overflow-hidden rounded-full text-[9px] font-bold ${firstOfRun ? "bg-white text-cobalt" : "invisible"}`}>
+                    {firstOfRun &&
+                      (chat.other.photo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={chat.other.photo} alt="" loading="lazy" className="size-full object-cover" />
+                      ) : (
+                        initials(chat.other.name)
+                      ))}
+                  </span>
+                )}
                 <div className={`max-w-[85%] whitespace-pre-wrap break-words px-2.5 py-1 text-[12px] leading-snug ${mine ? "bg-white text-cobalt" : "bg-dock text-white"}`}>
                   {m.body}
                   {/* the time sits on the last line, so short messages stay one flat line */}
@@ -299,10 +330,14 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               aria-label="Message"
               enterKeyHint="send"
               maxLength={2000}
+              onFocus={() => setTyping(true)}
+              onBlur={keyboardDown}
               className="h-8 min-w-0 flex-1 border border-line bg-transparent px-2.5 text-[13px] md:text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
             />
             <button
               type="submit"
+              // keep the keyboard up when tapping Send, so the button doesn't jump away
+              onPointerDown={(e) => e.preventDefault()}
               disabled={sending || !text.trim()}
               className="h-8 flex-none bg-accent px-3 text-[11px] font-semibold text-accent-text disabled:opacity-60"
             >

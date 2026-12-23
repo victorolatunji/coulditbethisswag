@@ -10,6 +10,7 @@ import { WORLDS } from "@/lib/catalog";
 import { fullName, splitCredit } from "@/lib/items";
 import { getItem, getItems, getMyWishlist } from "@/lib/items-server";
 import { getShoppers } from "@/lib/requests";
+import { CountView } from "./CountView";
 import { ItemBar } from "./ItemBar";
 import { Photos } from "./Photos";
 import { PickBar } from "./PickBar";
@@ -77,6 +78,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
 
   return (
     <>
+      <CountView itemId={item.id} />
       <ItemBar key={item.id} itemId={item.id} name={fullName(item)} saved={onWishlist} />
 
       {/* breadcrumb: web only, a phone has its back button */}

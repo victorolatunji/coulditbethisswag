@@ -27,7 +27,7 @@ export const FAQ: FaqGroup[] = [
   {
     title: "Heat Chart",
     items: [
-      { q: "How does the Heat Chart work?", a: "It ranks the pieces people want most, from requests, saves and searches in the last 7 days. New ranks come out every Monday. Pieces marked Our pick are placed by our team." },
+      { q: "How does the Heat Chart work?", a: "It ranks the pieces people want most, from views, saves and requests in the last 7 days. You count once a day for each piece, however often you open it. New ranks come out every Monday. Pieces marked Our pick are placed by our team." },
       { q: "What do the arrows and LW, Peak and Wks mean?", a: "Green is up since last week, red is down and grey is the same place. LW is last week's place, Peak is its best place so far, and Wks is how many weeks it has been on the chart. NEW means its first week." },
     ],
   },

@@ -15,7 +15,7 @@ export default function Page() {
   );
 }
 
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many: string) => `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 
 async function Heat() {
   const { rows, failed } = await getAdminHeat();
@@ -27,7 +27,7 @@ async function Heat() {
       <div className="mt-3">
         <Title>Heat Chart</Title>
       </div>
-      <p className="pt-0.5 text-[11px] text-text">New ranks every Monday. Counts are the last 7 days.</p>
+      <p className="pt-0.5 text-[11px] text-text">New ranks every Monday. Counts are the last 7 days. Tap an item for its weeks.</p>
       {failed ? (
         <Empty text="Couldn't load the chart. Try again." />
       ) : rows.length ? (
@@ -36,16 +36,16 @@ async function Heat() {
           shown={30}
           render={(list) => (
             <ul className="mt-3 space-y-2">
-              {list.map(({ item, rank, setting, requests, saves, searches }) => (
+              {list.map(({ item, rank, setting, requests, saves, views }) => (
                 <li key={item.id} className="flex items-center gap-2.5 bg-card p-2.5 text-card-text">
                   <span className="w-5 flex-none text-center font-display text-[15px] text-card-heading">{rank ?? "–"}</span>
                   <ItemPhoto src={item.photos[0]} px={48} className="size-10 flex-none" />
-                  <span className="min-w-0 flex-1">
+                  <Link href={`/admin/heat/${item.id}`} className="min-w-0 flex-1">
                     <b className="block truncate text-[12px]">{item.name}</b>
                     <small className="block pt-0.5 text-[10px] leading-tight text-card-muted">
-                      {count(requests, "request", "requests")} · {count(saves, "save", "saves")} · {count(searches, "search", "searches")}
+                      {count(views, "view", "views")} · {count(saves, "save", "saves")} · {count(requests, "request", "requests")}
                     </small>
-                  </span>
+                  </Link>
                   <HeatControl key={setting} itemId={item.id} name={item.name} setting={setting} />
                 </li>
               ))}

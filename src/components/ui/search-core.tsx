@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, type RefObject } from "react";
-import { countSearch } from "@/lib/count-search";
 import { itemMatches, type Item } from "@/lib/items";
 import { useLiveItems } from "@/lib/live-items";
 import { AskCard } from "./AskCard";
@@ -203,14 +202,7 @@ export function SearchBody({ s, onOpen, columns = "grid-cols-2" }: { s: SearchSt
       </div>
       <div className={`grid gap-2 ${columns}`}>
         {s.results.map((item) => (
-          <MiniCard
-            key={item.id}
-            item={item}
-            onOpen={() => {
-              if (s.searching) countSearch(item.id);
-              open();
-            }}
-          />
+          <MiniCard key={item.id} item={item} onOpen={open} />
         ))}
       </div>
       {s.searching && (

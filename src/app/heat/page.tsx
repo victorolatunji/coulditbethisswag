@@ -31,7 +31,7 @@ async function Heat() {
       <div className="px-4 pt-4 md:pt-8">
         <h1 className="font-display text-[17px] leading-tight text-heading md:text-[20px]">Heat Chart</h1>
         <p className="text-[12px] text-text">
-          {chart.length ? "Requests, saves and searches. New every Monday." : "Our picks. Ranks land on Mondays."}
+          {chart.length ? "Views, saves and requests. New every Monday." : "Our picks. Ranks land on Mondays."}
         </p>
       </div>
       {chart.length > 0 && (
