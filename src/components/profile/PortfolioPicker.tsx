@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
+import { PHOTO_MAX_MB, SOURCED_SIZE, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 
 export const PORTFOLIO_MAX = 9;
@@ -23,7 +23,7 @@ export function PortfolioPicker({ userId, value, onChange }: { userId: string; v
     const storage = createClient().storage.from("sourced");
     const added: string[] = [];
     for (const file of list) {
-      const small = await shrinkPhoto(file, PIECE_SIZE).catch(() => null);
+      const small = await shrinkPhoto(file, SOURCED_SIZE).catch(() => null);
       if (!small) {
         setError("Couldn't open a photo. Try a JPG or PNG.");
         break;

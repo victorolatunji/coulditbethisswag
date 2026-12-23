@@ -53,6 +53,9 @@ async function Profile() {
     <>
       <PageTitle>Profile</PageTitle>
       <AllowAlerts className="mt-3" />
+      <Link href="/shopper/faq" className="mt-2 inline-block text-[12px] font-semibold text-heading underline underline-offset-2">
+        Shopper FAQ
+      </Link>
       <div className="mt-3 bg-card p-4 text-card-text">
         <div className="flex items-center gap-3">
           <span className="grid size-10 flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[13px] font-bold text-card-accent-text">

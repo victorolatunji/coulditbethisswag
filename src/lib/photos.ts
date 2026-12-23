@@ -5,6 +5,7 @@ import type { createClient } from "@/lib/supabase/client";
 
 export const AVATAR_SIZE = 512; // longest side, in pixels
 export const PIECE_SIZE = 1600;
+export const SOURCED_SIZE = 1200; // a shopper's "pieces sourced" photos: about 150 to 300 KB each
 export const PHOTO_MAX_MB = 25; // the photo they pick; what we save is far smaller
 
 // The photo as a JPG no bigger than `max` on its longest side. Throws if

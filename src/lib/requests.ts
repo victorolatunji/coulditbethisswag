@@ -194,6 +194,7 @@ export const getMyShopper = cache(async () => {
         since: data.shopping_since ? String(data.shopping_since) : "",
         portfolio: (data.portfolio as string[] | null) ?? [],
         applied: !!data.vetting_applied_at,
+        handleChosen: data.handle_chosen !== false, // false: still on the temporary one
         strikes: (data.strikes as number | null) ?? 0,
         paused: !!data.quoting_paused,
         suspended: !!data.suspended,

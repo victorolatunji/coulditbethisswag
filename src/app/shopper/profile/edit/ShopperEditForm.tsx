@@ -38,7 +38,6 @@ export function ShopperEditForm(p: Props) {
   const [bio, setBio] = useState(p.bio);
   const [worlds, setWorlds] = useState<string[]>(p.worlds);
   const [replyTime, setReplyTime] = useState(p.replyTime);
-  const [since, setSince] = useState(p.since);
   const [portfolio, setPortfolio] = useState<string[]>(p.portfolio);
   const [worldLimit, setWorldLimit] = useState(false);
   const maxWorlds = p.vetted ? VETTED_SHOPPER_WORLDS : NEW_SHOPPER_WORLDS;
@@ -49,15 +48,13 @@ export function ShopperEditForm(p: Props) {
   async function save() {
     if (!name.trim()) return setError("Add the name clients will see.");
     if (!city.trim()) return setError("Add the city you shop from.");
-    const year = since.trim() ? Number(since) : null;
-    if (year !== null && (!Number.isInteger(year) || year < 1990 || year > thisYear)) return setError(`Shopping since should be a year between 1990 and ${thisYear}.`);
     setBusy(true);
     setError("");
     const supabase = createClient();
     const [a, b] = await Promise.all([
       supabase
         .from("shoppers")
-        .update({ name: name.trim(), city: cityCountry(city), bio: bio.trim() || null, worlds, reply_time: replyTime || null, shopping_since: year, portfolio })
+        .update({ name: name.trim(), city: cityCountry(city), bio: bio.trim() || null, worlds, reply_time: replyTime || null, portfolio })
         .eq("id", p.userId),
       // the photo lives on your profile and is copied to your shopper card
       supabase.from("profiles").update({ avatar_url: photo }).eq("id", p.userId),
@@ -118,17 +115,11 @@ export function ShopperEditForm(p: Props) {
               ))}
             </select>
           </label>
-          <label className={label}>
+          {/* set by itself: the year you became a shopper */}
+          <div className={label}>
             Shopping since
-            <input
-              type="number"
-              inputMode="numeric"
-              value={since}
-              onChange={(e) => setSince(e.target.value)}
-              placeholder={String(thisYear)}
-              className={`${input} mt-1`}
-            />
-          </label>
+            <p className="mt-1 flex h-9 items-center text-[13px] normal-case text-heading">{p.since || thisYear}</p>
+          </div>
         </div>
       </div>
 

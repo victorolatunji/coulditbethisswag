@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
+import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { getUserId } from "@/lib/deals";
 import { getMyShopper, getRequestForShopper } from "@/lib/requests";
 import { BUDGETS, budgetLabel, worldLabel } from "@/lib/catalog";
@@ -17,7 +19,7 @@ export default function Page({ params }: PageProps<"/shopper/requests/[id]">) {
         <Link href="/shopper/requests" className="text-[11px] font-medium text-text underline underline-offset-2">
           ‹ Back to requests
         </Link>
-        <Suspense fallback={<div className="mt-3 h-[300px] bg-card/60" />}>
+        <Suspense fallback={<div className="mt-3 h-[300px]" />}>
           <Request params={params} />
         </Suspense>
       </div>
@@ -30,6 +32,7 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
   if (!(await getUserId())) return <Notice text="Sign in with your shopper account." href={`/shopper/login?next=/shopper/requests/${id}`} link="Shopper sign in" />;
   const me = await getMyShopper();
   if (!me || me.suspended) return <Notice text="For shoppers only." href="/shopper" link="Back" />;
+  if (!me.handleChosen) return <Notice text="Choose your username first." href="/shopper" link="Choose username" />;
   if (me.paused) return <Notice text="Quoting is paused while we review your strikes." href="/shopper/profile" link="See profile" />;
   const r = await getRequestForShopper(id);
   if (!r) return <Notice text="This request isn't available any more." href="/shopper" link="Back to dashboard" />;
@@ -44,38 +47,32 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
 
   return (
     <>
-      {r.itemPhoto && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={r.itemPhoto} alt="" className="mt-3 h-36 w-full bg-plate object-contain p-3" />
-      )}
-      <h1 className="mt-3 font-display text-[17px] leading-tight text-heading">{r.title}</h1>
-      {r.toMe && <p className="pt-1 text-[11px] font-semibold text-heading">Sent to you personally.</p>}
-
-      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 bg-card p-3.5 text-card-text">
-        {facts
-          .filter(([, v]) => v)
-          .map(([k, v]) => (
-            <div key={k}>
-              <dt className="text-[10px] font-medium uppercase text-card-muted">{k}</dt>
-              <dd className="text-[12px]">{v}</dd>
-            </div>
-          ))}
-      </dl>
-      {r.notes && <p className="mt-2 bg-card p-3.5 text-[12px] text-card-text">{r.notes}</p>}
+      {/* the piece on the page itself, no card: photo beside its name and facts */}
+      <div className="mt-3 flex items-center gap-4">
+        {r.itemPhoto && <ItemPhoto src={r.itemPhoto} alt={r.title} px={112} className="max-h-28 w-28 flex-none" />}
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-[16px] leading-tight text-heading">{r.title}</h1>
+          {r.toMe && <p className="pt-1 text-[11px] font-semibold text-heading">Sent to you personally.</p>}
+          <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5">
+            {facts
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k} className="min-w-0 border-l border-line pl-2">
+                  <dt className="text-[10px] text-text">{k}</dt>
+                  <dd className="text-[11px] font-semibold leading-tight text-heading">{v}</dd>
+                </div>
+              ))}
+          </dl>
+        </div>
+      </div>
+      {r.notes && <p className="mt-3 whitespace-pre-line border-l border-line pl-2 text-[12px] text-heading">{r.notes}</p>}
       {r.links.map((l) => (
         <a key={l} href={l} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block truncate text-[12px] text-heading underline underline-offset-2">
           {l}
         </a>
       ))}
       {r.photos.length > 0 && (
-        <div className="mt-2 grid grid-cols-4 gap-1.5 md:grid-cols-6">
-          {r.photos.map((p) => (
-            <a key={p} href={p} target="_blank" rel="noopener noreferrer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p} alt="Request photo" className="aspect-square w-full object-cover" />
-            </a>
-          ))}
-        </div>
+        <PhotoViewer photos={r.photos} alt="Request photo" className="mt-2 grid grid-cols-4 gap-1.5 md:grid-cols-6" />
       )}
 
       <QuoteForm requestId={r.id} requestOpen={r.status === "open" || r.status === "quoted"} defaultCurrency={r.currency} quote={r.myQuote} />

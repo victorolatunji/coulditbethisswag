@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/ui/AppShell";
+import { FaqList } from "@/components/ui/FaqList";
 import { FAQ } from "@/lib/faq";
 
 export const metadata: Metadata = {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   description: "Answers to common questions about requests, quotes, authenticity, paying, shipping and shoppers.",
 };
 
-// FAQ: grouped questions that open in place. Square cards, like the rest.
+// FAQ for clients. Shoppers have their own: /shopper/faq
 export default function Page() {
   return (
     <AppShell>
@@ -16,26 +17,13 @@ export default function Page() {
         <h1 className="font-display text-[17px] leading-tight text-heading md:text-[20px]">FAQ</h1>
         <p className="pt-1 text-[12px] text-text">The things people ask us most.</p>
 
-        {FAQ.map((g) => (
-          <section key={g.title} className="pt-6">
-            <h2 className="pb-1.5 text-[10px] font-medium uppercase text-text">{g.title}</h2>
-            <ul className="space-y-px bg-card-muted/15">
-              {g.items.map((f) => (
-                <li key={f.q} className="bg-card text-card-text">
-                  <details className="group">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[12px] font-semibold [&::-webkit-details-marker]:hidden">
-                      {f.q}
-                      <span aria-hidden="true" className="flex-none text-[16px] font-normal text-card-muted transition-transform group-open:rotate-45">
-                        +
-                      </span>
-                    </summary>
-                    <p className="px-4 pb-3.5 text-[12px] leading-relaxed text-card-muted">{f.a}</p>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        <FaqList groups={FAQ} />
+        <p className="pt-5 text-[12px] text-text">
+          A shopper?{" "}
+          <Link href="/shopper/faq" className="font-semibold text-heading underline underline-offset-2">
+            See the shopper FAQ
+          </Link>
+        </p>
 
         <div className="mt-8 flex items-center justify-between gap-3 bg-dock p-4 text-white">
           <span className="text-[12px]">Still have a question?</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { cityCountry } from "@/lib/cities";
 import Link from "next/link";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
@@ -211,9 +212,11 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
       const storage = supabase.storage.from("request-photos");
       const paths: string[] = [];
       for (const file of photos) {
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        // made smaller first (a phone photo is often 3 to 5 MB); the original if that fails
+        const small = await shrinkPhoto(file, PIECE_SIZE).catch(() => null);
+        const ext = small ? "jpg" : (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
         const path = `${request.id}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await storage.upload(path, file, { contentType: file.type });
+        const { error } = await storage.upload(path, small ?? file, { contentType: small ? "image/jpeg" : file.type });
         if (!error) paths.push(path);
       }
       if (paths.length) await supabase.from("requests").update({ photos: paths }).eq("id", request.id);

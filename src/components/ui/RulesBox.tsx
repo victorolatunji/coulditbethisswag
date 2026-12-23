@@ -9,12 +9,35 @@ export function RulesBox({
   rules,
   agreed,
   onAgree,
+  on = "card",
 }: {
   title: string;
   rules: Rule[];
   agreed: boolean;
   onAgree: (v: boolean) => void;
+  on?: "card" | "page"; // inside a white pop-up, or straight on the cobalt page
 }) {
+  if (on === "page")
+    return (
+      <div className="border border-line text-heading">
+        <h3 className="border-b border-line px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wide">{title}</h3>
+        <ol className="divide-y divide-line">
+          {rules.map((r, i) => (
+            <li key={r.title} className="flex gap-2.5 px-2.5 py-1.5">
+              <span className="flex-none text-[11px] font-semibold leading-tight text-text">{i + 1}</span>
+              <span className="min-w-0">
+                <b className="block text-[11px] font-semibold leading-tight">{r.title}</b>
+                <small className="block pt-0.5 text-[10px] leading-snug text-text">{r.text}</small>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <label className="flex cursor-pointer items-center gap-2 border-t border-line px-2.5 py-2 text-[11px] font-semibold">
+          <input type="checkbox" checked={agreed} onChange={(e) => onAgree(e.target.checked)} className="size-3.5 flex-none accent-white" />
+          I&apos;ve read the rules and agree
+        </label>
+      </div>
+    );
   return (
     <div className="border border-card-muted/20 bg-card text-card-text">
       <div className="flex items-center gap-2 border-b border-card-muted/15 px-3.5 py-2.5">

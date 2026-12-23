@@ -1,0 +1,78 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+const OK = /^[a-z0-9_]{3,30}$/;
+
+// New shoppers pick their own username the first time they open the
+// shopper side. It shows on their profile link: coulditbethis.com/shoppers/name
+export function ChooseUsername() {
+  const router = useRouter();
+  const [handle, setHandle] = useState("");
+  const [free, setFree] = useState<null | boolean>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const h = handle.trim().toLowerCase();
+
+  // check it's free as they type (after a short pause)
+  useEffect(() => {
+    if (!OK.test(h)) return;
+    let gone = false;
+    const t = setTimeout(async () => {
+      const { data } = await createClient().rpc("handle_available", { p_handle: h });
+      if (!gone) setFree(data === true);
+    }, 300);
+    return () => {
+      gone = true;
+      clearTimeout(t);
+    };
+  }, [h]);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!OK.test(h)) return setError("Use 3 to 30 letters, numbers or _.");
+    setBusy(true);
+    setError("");
+    const { error } = await createClient().rpc("choose_handle", { p_handle: h });
+    setBusy(false);
+    if (error) return setError(error.message);
+    router.refresh();
+  }
+
+  const hint = !h ? "" : !OK.test(h) ? "3 to 30 letters, numbers or _." : free === false ? "Taken. Try another." : free ? "Available." : "";
+
+  return (
+    <form onSubmit={save} className="pt-7 md:mx-auto md:max-w-[400px]">
+      <h1 className="font-display text-[17px] text-heading">Choose your username</h1>
+      <p className="pt-1 text-[12px] text-text">Clients see it on your profile link. You pick it once.</p>
+      <div className="mt-4 flex h-10 items-center border border-line px-3 focus-within:border-heading">
+        <span className="text-[13px] text-text">@</span>
+        <input
+          value={handle}
+          onChange={(e) => {
+            setHandle(e.target.value.replace(/\s/g, "").toLowerCase());
+            setFree(null);
+            setError("");
+          }}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={30}
+          placeholder="yourname"
+          aria-label="Username"
+          className="h-full flex-1 bg-transparent pl-1 text-[16px] text-heading outline-none md:text-[13px]"
+        />
+      </div>
+      {(error || hint) && (
+        <p role={error ? "alert" : "status"} className={`pt-1.5 text-[11px] ${error || free === false ? "text-down" : "text-text"}`}>
+          {error || hint}
+        </p>
+      )}
+      <button type="submit" disabled={busy || free === false} className="mt-4 h-10 w-full bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60">
+        {busy ? "One moment…" : "Save username"}
+      </button>
+    </form>
+  );
+}

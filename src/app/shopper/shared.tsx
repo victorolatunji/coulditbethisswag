@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChooseUsername } from "./ChooseUsername";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { initials, timeLeft } from "@/lib/chats";
 import { getUserId } from "@/lib/deals";
@@ -42,6 +43,8 @@ export async function shopperGate(next: string): Promise<{ me: ShopperCard; noti
   if (me.suspended) {
     return { me: null, notice: <Notice text="Your shopper account is suspended." href="/info/contact" link="Contact us" /> };
   }
+  // first visit: pick a username before anything else
+  if (!me.handleChosen) return { me: null, notice: <ChooseUsername /> };
   return { me, notice: null };
 }
 

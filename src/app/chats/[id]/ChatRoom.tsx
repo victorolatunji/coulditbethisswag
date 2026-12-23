@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
 import { LocalTime } from "@/components/ui/LocalTime";
+import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { refreshBadges } from "@/lib/badges";
 import { createClient } from "@/lib/supabase/client";
 import { DealActions } from "./DealActions";
@@ -188,14 +189,27 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
                   </li>
                 ))}
               </ol>
-              <dl className="grid grid-cols-2 gap-px border-t border-card-muted/15 bg-card-muted/15">
-                {chat.details.map((d) => (
-                  <div key={d.label} className="bg-card px-3 py-2 odd:last:col-span-2">
-                    <dt className="text-[10px] uppercase text-card-muted">{d.label}</dt>
-                    <dd className="text-[12px] font-semibold">{d.value}</dd>
+              <div className="flex border-t border-card-muted/15">
+                {chat.picture && (
+                  <div className="grid w-24 flex-none place-items-center border-r border-card-muted/15 p-2">
+                    {chat.picture.cutOut ? (
+                      <ItemPhoto src={chat.picture.src} alt={chat.title} px={80} className="max-h-20 w-20" />
+                    ) : (
+                      // a private link that expires, so it's shown as it is
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={chat.picture.src} alt={chat.title} className="max-h-20 w-20 object-contain" />
+                    )}
                   </div>
-                ))}
-              </dl>
+                )}
+                <dl className="grid min-w-0 flex-1 grid-cols-2 gap-px bg-card-muted/15">
+                  {chat.details.map((d) => (
+                    <div key={d.label} className="bg-card px-3 py-1.5 odd:last:col-span-2">
+                      <dt className="text-[10px] uppercase text-card-muted">{d.label}</dt>
+                      <dd className="text-[11px] font-semibold leading-tight">{d.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </>
           )}
           {/* the next step on the deal, for whoever takes it */}
@@ -227,7 +241,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
 
       {/* middle: the messages, scrolling on their own */}
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <ol className="space-y-2 px-4 py-4">
+        <ol className="space-y-1.5 px-4 py-3">
           {messages.map((m) => {
             const time = <LocalTime iso={m.created_at} />;
             if (m.kind === "system") {
@@ -240,17 +254,18 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             const mine = m.sender_id === chat.me;
             return (
               <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[80%] whitespace-pre-wrap break-words px-3 py-2 text-[12px] leading-snug ${mine ? "bg-white text-cobalt" : "bg-dock text-white"}`}>
+                <div className={`max-w-[85%] whitespace-pre-wrap break-words px-2.5 py-1 text-[12px] leading-snug ${mine ? "bg-white text-cobalt" : "bg-dock text-white"}`}>
                   {m.body}
-                  <span className={`block pt-0.5 text-right text-[10px] ${mine ? "text-cobalt/60" : "text-white/50"}`}>{time}</span>
+                  {/* the time sits on the last line, so short messages stay one flat line */}
+                  <span className={`float-right ml-2.5 pt-0.5 text-[10px] leading-[14px] ${mine ? "text-cobalt/60" : "text-white/50"}`}>{time}</span>
                 </div>
               </li>
             );
           })}
           <li className="pt-2 text-center text-[10px] text-text/60">
             {active
-              ? "Chat closes when the deal ends."
-              : "Deal ended. Chat closed."}
+              ? "Turns view only when the deal ends."
+              : "Deal ended. View only."}
           </li>
         </ol>
       </div>
@@ -262,15 +277,15 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             e.preventDefault();
             send();
           }}
-          className="flex-none border-t border-line px-3 pt-2.5 md:px-4"
-          style={{ paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
+          className="flex-none border-t border-line px-3 pt-2 md:px-4"
+          style={{ paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))" }}
         >
           {error && (
             <p role="alert" className="pb-2 text-[11px] text-down">
               {error}
             </p>
           )}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -278,12 +293,12 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               aria-label="Message"
               enterKeyHint="send"
               maxLength={2000}
-              className="h-9 min-w-0 flex-1 border border-line bg-transparent px-3 text-[16px] md:text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
+              className="h-8 min-w-0 flex-1 border border-line bg-transparent px-2.5 text-[13px] md:text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
             />
             <button
               type="submit"
               disabled={sending || !text.trim()}
-              className="h-9 flex-none bg-accent px-4 text-[12px] font-semibold text-accent-text disabled:opacity-60"
+              className="h-8 flex-none bg-accent px-3 text-[11px] font-semibold text-accent-text disabled:opacity-60"
             >
               Send
             </button>

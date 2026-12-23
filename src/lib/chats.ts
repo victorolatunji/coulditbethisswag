@@ -30,6 +30,8 @@ export type DealChat = {
   me: string; // my user id
   other: { id: string; name: string; city: string | null; photo: string | null };
   details: { label: string; value: string }[];
+  // the piece: our own item photo (a cut-out), or the client's request photo
+  picture: { src: string; cutOut: boolean } | null;
   rated: boolean; // has the client rated this deal yet
   cancelRequest: string | null; // a client's pending cancel request (its reason)
   cancelRequestedAt: string | null; // when it was sent (the shopper has 24 hours)

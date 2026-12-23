@@ -1,5 +1,6 @@
 "use client";
 
+import { PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -335,9 +336,11 @@ function ReasonSheet({
     if (files.length) {
       const storage = createClient().storage.from("report-photos");
       for (const { file } of files) {
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        // made smaller first; the original if that fails
+        const small = await shrinkPhoto(file, PIECE_SIZE).catch(() => null);
+        const ext = small ? "jpg" : (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
         const path = `${dealId}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await storage.upload(path, file, { contentType: file.type });
+        const { error } = await storage.upload(path, small ?? file, { contentType: small ? "image/jpeg" : file.type });
         if (error) {
           setBusy(false);
           return setError("A photo didn't upload. Check your connection and try again.");
@@ -391,7 +394,7 @@ function ReasonSheet({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={sheet.note.placeholder}
-            className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[16px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]"
+            className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[13px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]"
           />
         )}
 

@@ -11,10 +11,10 @@ import { RulesBox, SHOPPER_RULES } from "@/components/ui/RulesBox";
 
 // same boxes as the rest of the app: clear, with a thin line and white text
 const input =
-  "h-9 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]";
+  "h-8 w-full border border-line bg-transparent px-2.5 text-[13px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]";
 const label = "text-[10px] font-medium uppercase text-text";
-const outline = "h-9 border border-heading px-4 text-[12px] font-semibold text-heading disabled:opacity-60";
-const solid = "h-9 bg-accent px-4 text-[12px] font-semibold text-accent-text disabled:opacity-60";
+const outline = "h-8 border border-heading px-3 text-[11px] font-semibold text-heading disabled:opacity-60";
+const solid = "h-8 bg-accent px-3 text-[11px] font-semibold text-accent-text disabled:opacity-60";
 
 const DONE: Record<string, string> = {
   accepted: "Accepted. The deal chat is under Deals.",
@@ -51,10 +51,10 @@ export function QuoteForm({
 
   const status = quote?.status;
   if (status && DONE[status]) {
-    return <p className="mt-5 bg-card p-4 text-[12px] text-card-text">{DONE[status]}</p>;
+    return <p className="mt-4 border border-line px-3 py-2 text-[12px] text-heading">{DONE[status]}</p>;
   }
   if (!requestOpen) {
-    return <p className="mt-5 bg-card p-4 text-[12px] text-card-text">Closed for quotes.</p>;
+    return <p className="mt-4 border border-line px-3 py-2 text-[12px] text-heading">Closed for quotes.</p>;
   }
 
   const n = (v: string) => (v.trim() === "" ? NaN : Number(v));
@@ -103,9 +103,9 @@ export function QuoteForm({
         e.preventDefault();
         save();
       }}
-      className="mt-5 border-t border-line pt-4"
+      className="mt-4 border-t border-line pt-3"
     >
-      <h2 className="text-[14px] font-semibold text-heading">{title}</h2>
+      <h2 className="text-[13px] font-semibold text-heading">{title}</h2>
       {status === "pending" && quote && (
         <p suppressHydrationWarning className="pt-0.5 text-[11px] text-text">
           Open for {timeLeft(quote.expiresAt, 0)}.
@@ -113,7 +113,7 @@ export function QuoteForm({
       )}
       {status === "expired" && <p className="pt-0.5 text-[11px] text-text">Expired. Check your prices and send again.</p>}
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-2.5 grid grid-cols-3 gap-2">
         {(
           [
             ["Item price", item, setItem],
@@ -144,7 +144,7 @@ export function QuoteForm({
         ))}
       </div>
       <div className="mt-2 flex items-end gap-2">
-        <label className={`${label} w-28`}>
+        <label className={`${label} w-20`}>
           Currency
           <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={`${input} mt-1 bg-bg`}>
             {CURRENCIES.map((c) => (
@@ -152,24 +152,24 @@ export function QuoteForm({
             ))}
           </select>
         </label>
-        <p className="flex-1 pb-2.5 text-right text-[13px] text-heading">
+        <p className="flex-1 pb-2 text-right text-[12px] text-heading">
           Client pays <b>{total.toFixed(2)} {currency}</b>
         </p>
       </div>
       <label className={`${label} mt-2 block`}>
         Note to the client (optional)
         <textarea
-          rows={3}
+          rows={2}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={1000}
           placeholder="Where you'll buy it, how long it takes..."
-          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[16px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]"
+          className="mt-1 w-full border border-line bg-transparent px-2.5 py-1.5 text-[13px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]"
         />
       </label>
 
-      <div className="mt-4">
-        <RulesBox title="Shopper rules" rules={SHOPPER_RULES} agreed={agreed} onAgree={setAgreed} />
+      <div className="mt-3">
+        <RulesBox on="page" title="Shopper rules" rules={SHOPPER_RULES} agreed={agreed} onAgree={setAgreed} />
       </div>
 
       {error && (

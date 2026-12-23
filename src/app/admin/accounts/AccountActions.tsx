@@ -36,23 +36,22 @@ const field = "h-8 w-full border border-card-muted/30 bg-transparent px-2.5 text
 export function MakeShopper({ id, name, city }: { id: string; name: string; city: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [handle, setHandle] = useState("");
   const [shopperName, setShopperName] = useState(name === "No name" ? "" : name);
   const [shopperCity, setShopperCity] = useState(city);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function save() {
-    const h = handle.trim().toLowerCase();
-    if (!/^[a-z0-9_]{2,30}$/.test(h)) return setError("Handle: letters, numbers or _ only.");
     if (!shopperName.trim() || !shopperCity.trim()) return setError("Add a name and city.");
     setBusy(true);
     setError("");
     const supabase = createClient();
-    const { error: e1 } = await supabase.from("shoppers").insert({ id, handle: h, name: shopperName.trim(), city: shopperCity.trim(), vetted: false });
+    // a temporary username: they choose their own the first time they open the shopper side
+    const temp = `new_${id.replace(/-/g, "").slice(0, 12)}`;
+    const { error: e1 } = await supabase.from("shoppers").insert({ id, handle: temp, handle_chosen: false, name: shopperName.trim(), city: shopperCity.trim(), vetted: false });
     if (e1) {
       setBusy(false);
-      return setError(e1.code === "23505" ? "That handle is taken." : e1.message);
+      return setError(e1.message);
     }
     const { error: e2 } = await supabase.from("profiles").update({ role: "shopper" }).eq("id", id);
     setBusy(false);
@@ -68,16 +67,15 @@ export function MakeShopper({ id, name, city }: { id: string; name: string; city
     );
   }
   return (
-    <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-      <input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="handle" className={field} />
+    <div className="mt-2.5 grid grid-cols-2 gap-1.5">
       <input value={shopperName} onChange={(e) => setShopperName(e.target.value)} placeholder="Name" className={field} />
       <input value={shopperCity} onChange={(e) => setShopperCity(e.target.value)} placeholder="City" className={field} />
       {error && (
-        <p role="alert" className="col-span-3 text-[11px] text-card-down">
+        <p role="alert" className="col-span-2 text-[11px] text-card-down">
           {error}
         </p>
       )}
-      <button type="button" onClick={save} disabled={busy} className={`${small} col-span-2 bg-card-accent text-card-accent-text`}>
+      <button type="button" onClick={save} disabled={busy} className={`${small} bg-card-accent text-card-accent-text`}>
         {busy ? "One moment…" : "Make shopper"}
       </button>
       <button type="button" onClick={() => setOpen(false)} className={`${small} border border-card-accent text-card-heading`}>

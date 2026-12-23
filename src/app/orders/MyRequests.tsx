@@ -198,7 +198,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
             </Link>
           ) : (
             <Link href={`/chats/${r.deal.id}`} className={outline}>
-              View
+              View chat
             </Link>
           ))}
         {open &&

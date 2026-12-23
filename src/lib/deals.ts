@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { fullName } from "@/lib/items";
 import { STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
 
 // Reading deal chats from Supabase, on the server. The database's own
@@ -102,7 +103,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   if (!deal || (deal.client_id !== me && deal.shopper_id !== me)) return null;
 
   const [{ data: request }, { data: quote }, { data: messages }, { data: rating }, { data: report }, other] = await Promise.all([
-    supabase.from("requests").select("title, brand, size, condition, ship_to").eq("id", deal.request_id).maybeSingle(),
+    supabase.from("requests").select("title, brand, size, condition, ship_to, product_id, photos").eq("id", deal.request_id).maybeSingle(),
     supabase.from("quotes").select("item_price, shopper_fee, shipping, currency").eq("id", deal.quote_id).maybeSingle(),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("created_at"),
     supabase.from("ratings").select("deal_id").eq("deal_id", id).maybeSingle(),
@@ -110,9 +111,20 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     otherPerson(supabase, me, deal),
   ]);
 
+  // the piece's picture: from our items, or else the client's first photo
+  let picture: DealChat["picture"] = null;
+  if (request?.product_id) {
+    const { data: item } = await supabase.from("items").select("photos").eq("id", request.product_id).eq("state", "published").maybeSingle();
+    if (item?.photos?.[0]) picture = { src: item.photos[0], cutOut: true };
+  }
+  if (!picture && request?.photos?.[0]) {
+    const { data } = await supabase.storage.from("request-photos").createSignedUrl(request.photos[0], 3600);
+    if (data?.signedUrl) picture = { src: data.signedUrl, cutOut: false };
+  }
+
   const details: { label: string; value: string }[] = [];
   if (request) {
-    details.push({ label: "Piece", value: [request.brand, request.title].filter(Boolean).join(" ") });
+    details.push({ label: "Piece", value: fullName({ brand: request.brand ?? "", name: request.title }) });
     if (request.size) details.push({ label: "Size", value: request.size });
     details.push({ label: "Condition", value: CONDITIONS[request.condition] ?? request.condition });
   }
@@ -131,6 +143,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     me,
     other,
     details,
+    picture,
     rated: !!rating,
     cancelRequest: deal.cancel_request_reason ?? null,
     cancelRequestedAt: deal.cancel_requested_at ?? null,
