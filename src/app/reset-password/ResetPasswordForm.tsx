@@ -3,14 +3,24 @@
 import Link from "next/link";
 import { WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { MIN_PASSWORD, PasswordInput } from "@/app/login/LoginForm";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { MIN_PASSWORD, PasswordInput, RESET_SIDE } from "@/app/login/LoginForm";
 import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
 
 // Type the new password twice. If they don't match, or it's too short,
 // the boxes clear so you can try again.
+// the side that asked for the link (saved on this device by the sign in form)
+const readSide = () => {
+  try {
+    return localStorage.getItem(RESET_SIDE) ?? "client";
+  } catch {
+    return "client";
+  }
+};
+
 export function ResetPasswordForm() {
+  const side = useSyncExternalStore(() => () => {}, readSide, () => "client");
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
@@ -43,7 +53,7 @@ export function ResetPasswordForm() {
       if (error.code === "weak_password") return fail(error.message);
       return setError("This link expired. Ask for a new one.");
     }
-    router.replace("/me");
+    router.replace(side === "admin" ? "/admin" : side === "shopper" ? "/shopper" : "/me"); // back to the side that asked
     router.refresh();
   }
 
@@ -77,7 +87,7 @@ export function ResetPasswordForm() {
         </button>
       </form>
       <p className="mt-5 text-center text-[12px] text-text">
-        <Link href="/login" className="font-semibold text-heading underline underline-offset-2">
+        <Link href={side === "admin" ? "/admin/login" : side === "shopper" ? "/shopper/login" : "/login"} className="font-semibold text-heading underline underline-offset-2">
           Back to sign in
         </Link>
       </p>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { WeeklyMotto } from "@/components/brand/WeeklyMotto";
 import { AppShell } from "@/components/ui/AppShell";
 import { getOpenChats } from "@/lib/deals";
 import { getShopperDashboard } from "@/lib/requests";
@@ -39,6 +40,9 @@ async function Home() {
   return (
     <>
       <PageTitle sub={`${me.rating !== null ? `★ ${me.rating.toFixed(1)} · ` : ""}${me.finds} finds`}>{`Hey ${me.name}`}</PageTitle>
+      <p className="pt-0.5 text-[11px] text-text">
+        <WeeklyMotto side="shopper" />
+      </p>
       <ul className="mt-4 grid grid-cols-3 gap-2">
         {tiles.map((t) => (
           <li key={t.href}>

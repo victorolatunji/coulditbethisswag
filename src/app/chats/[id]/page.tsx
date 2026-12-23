@@ -4,12 +4,13 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getDealChat, getUserId } from "@/lib/deals";
 import { ChatRoom } from "./ChatRoom";
+import { GoTo } from "./GoTo";
 
 export const metadata: Metadata = { title: "Deal chat" };
 
 // One deal chat. Named after the deal, with the deal pinned on top.
-// Only the client and the shopper on the deal can open it. The shopper
-// sees it with the shopper side's menu.
+// The client's side of a deal chat. The shopper's is /shopper/chats/[id]
+// (an old link here moves them there), so the two sides never mix.
 export default function Page({ params }: PageProps<"/chats/[id]">) {
   return (
     <Suspense fallback={<div className="mx-4 mt-4 h-[60dvh] bg-white/5" />}>
@@ -37,8 +38,15 @@ async function Chat({ params }: { params: PageProps<"/chats/[id]">["params"] }) 
       </AppShell>
     );
   }
+  if (chat.myRole === "shopper") {
+    return (
+      <AppShell shopper>
+        <GoTo href={`/shopper/chats/${id}`} />
+      </AppShell>
+    );
+  }
   return (
-    <AppShell fill shopper={chat.myRole === "shopper"}>
+    <AppShell fill>
       <ChatRoom chat={chat} />
     </AppShell>
   );

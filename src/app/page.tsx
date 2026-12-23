@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { WeeklyMotto } from "@/components/brand/WeeklyMotto";
 import { AppShell } from "@/components/ui/AppShell";
 import { AskCard } from "@/components/ui/AskCard";
 import { heatMove, MoveMark } from "@/components/ui/HeatChart";
@@ -29,7 +30,7 @@ export default function Home() {
             <Suspense fallback="Hey">
               <Hey />
             </Suspense>
-            <span className="block text-[11px] font-normal text-text">Here is what is moving today.</span>
+            <span className="block text-[11px] font-normal text-text"><WeeklyMotto side="client" /></span>
           </p>
 
           <Suspense>

@@ -7,6 +7,7 @@ import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { VettedBadge } from "@/components/ui/VettedBadge";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Motto } from "@/components/brand/Motto";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, worldsFor, type World } from "@/lib/catalog";
 import { fullName, type Item } from "@/lib/items";
@@ -235,6 +236,9 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           <QuestionMark size={20} />
         </span>
         <h1 className="font-display mt-4 text-[17px] text-heading">Request sent</h1>
+        <p className="mt-0.5 text-[12px] font-medium text-heading">
+          <Motto>You named the SWAG. Now we find it.</Motto>
+        </p>
         <AskToAdd side="client" />
         <p className="mt-1 max-w-[36ch] text-[12px] text-text">
           {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a

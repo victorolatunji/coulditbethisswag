@@ -37,7 +37,7 @@ export async function shopperGate(next: string): Promise<{ me: ShopperCard; noti
   if (!me) {
     return {
       me: null,
-      notice: <Notice text="For shoppers only." href="/info/become-a-shopper" link="Become a shopper" />,
+      notice: <Notice text="For shoppers only." />,
     };
   }
   if (me.suspended) {
@@ -48,13 +48,15 @@ export async function shopperGate(next: string): Promise<{ me: ShopperCard; noti
   return { me, notice: null };
 }
 
-export function Notice({ text, href, link }: { text: string; href: string; link: string }) {
+export function Notice({ text, href, link }: { text: string; href?: string; link?: string }) {
   return (
     <div className="pt-7 md:mx-auto md:max-w-[400px]">
       <p className="text-[13px] text-heading">{text}</p>
-      <Link href={href} className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
-        {link}
-      </Link>
+      {href && link && (
+        <Link href={href} className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
+          {link}
+        </Link>
+      )}
     </div>
   );
 }
@@ -106,7 +108,7 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
           </span>
         );
         // declined or withdrawn: nothing left to open, so just the line
-        const href = q.dealId ? `/chats/${q.dealId}` : q.status === "pending" || q.status === "expired" ? `/shopper/requests/${q.requestId}` : null;
+        const href = q.dealId ? `/shopper/chats/${q.dealId}` : q.status === "pending" || q.status === "expired" ? `/shopper/requests/${q.requestId}` : null;
         return (
           <li key={q.id}>
             {href ? (
@@ -132,7 +134,7 @@ export function DealList({ deals }: { deals: Deal[] }) {
     <ul className="mt-3 space-y-2">
       {deals.map((c) => (
         <li key={c.id}>
-          <Link href={`/chats/${c.id}`} className={`flex items-center gap-3 bg-dock p-3 text-white ${c.status !== "active" ? "opacity-70" : ""}`}>
+          <Link href={`/shopper/chats/${c.id}`} className={`flex items-center gap-3 bg-dock p-3 text-white ${c.status !== "active" ? "opacity-70" : ""}`}>
             <span className="grid size-[38px] flex-none place-items-center overflow-hidden rounded-full bg-white text-[10px] font-bold text-cobalt">
               {c.other.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element

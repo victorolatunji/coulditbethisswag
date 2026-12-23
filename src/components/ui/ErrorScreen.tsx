@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { SIDE_HOME, sideOf } from "@/lib/sides";
 import { QuestionMark, WordmarkHorizontal } from "@/components/brand/Wordmark";
 
 const RELOADED_AT = "swag-error-reload";
@@ -16,6 +18,7 @@ function missingFile(error: unknown) {
 // missing file fixes itself with one reload; anything else waits for a tap.
 // No menus and no app links here: they could need the very thing that broke.
 export function ErrorScreen({ error }: { error: unknown }) {
+  const home = SIDE_HOME[sideOf(usePathname() ?? "/")]; // Home on the same side
   useEffect(() => {
     console.error(error);
     if (!missingFile(error)) return;
@@ -41,8 +44,7 @@ export function ErrorScreen({ error }: { error: unknown }) {
           Try again
         </button>
         {/* a plain link on purpose: it loads the app fresh */}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/" className="inline-flex h-9 items-center border border-line px-6 text-[13px] font-semibold text-heading">
+        <a href={home} className="inline-flex h-9 items-center border border-line px-6 text-[13px] font-semibold text-heading">
           Home
         </a>
       </div>

@@ -12,8 +12,8 @@ const QUIET_PAGES = ["/", "/heat", "/shoppers", "/orders", "/shopper", "/shopper
 const quiet = (path: string) => QUIET_PAGES.includes(path) || path.startsWith("/worlds/");
 
 const WORDS: Record<Side, { title: string; text: string }> = {
-  client: { title: "Keep us one tap away", text: "Put CouldItBeThis on your home screen. It opens like an app." },
-  shopper: { title: "Your deals, one tap away", text: "Put the shopper app on your home screen." },
+  client: { title: "Keep us one tap away", text: "Add it to your home screen" },
+  shopper: { title: "Your deals, one tap away", text: "Add it to your home screen" },
 };
 
 // The small card that offers to put the app on the home screen (phones only).
@@ -42,32 +42,28 @@ export function AddToHome({ side }: { side: Side }) {
     <section
       role="dialog"
       aria-label="Add to home screen"
-      className="pop fixed inset-x-2.5 z-[45] mx-auto max-w-[460px] bg-card p-4 text-card-text shadow-[0_10px_24px_rgba(0,0,0,0.35)] outline-2 outline-bg"
+      className="pop fixed inset-x-2.5 z-[45] mx-auto max-w-[360px] bg-card py-2 pl-2.5 pr-1 text-card-text shadow-[0_8px_18px_rgba(0,0,0,0.3)] outline-2 outline-bg"
       // just above the menu (which is taller where it has the search field)
       style={{ bottom: `calc(${hasSearch(pathname) ? 118 : 66}px + env(safe-area-inset-bottom, 0px))` }}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <AppIcon side={side} />
-        <div className="min-w-0">
-          <h2 className="font-display text-[16px] leading-tight text-card-heading">{asking ? WORDS[side].title : "Add to home screen"}</h2>
-          {asking && <p className="pt-1 text-[12px] text-card-muted">{WORDS[side].text}</p>}
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate font-display text-[13px] leading-tight text-card-heading">{asking ? WORDS[side].title : "Add to home screen"}</h2>
+          {asking && <p className="truncate text-[10px] text-card-muted">{WORDS[side].text}</p>}
         </div>
-      </div>
-      {!asking && <Steps view={open.view} />}
-      <div className="mt-3.5 flex gap-2">
         <button
           type="button"
           onClick={() => (asking ? addIt(side, pathname) : close(side, open.view !== "in-app"))}
-          className="h-9 flex-1 bg-card-accent text-[12px] font-semibold text-card-accent-text"
+          className="h-8 flex-none bg-card-accent px-3 text-[11px] font-semibold text-card-accent-text"
         >
-          {asking ? "Add it" : open.view === "in-app" ? "Got it" : "Done, it's added"}
+          {asking ? "Add it" : open.view === "in-app" ? "Got it" : "It's added"}
         </button>
-        {open.view !== "in-app" && (
-          <button type="button" onClick={() => close(side, false)} className="h-9 flex-1 border border-card-accent text-[12px] font-semibold text-card-heading">
-            Not now
-          </button>
-        )}
+        <button type="button" onClick={() => close(side, false)} aria-label="Not now" className="-ml-1.5 grid h-9 w-8 flex-none place-items-center text-[16px] leading-none text-card-muted">
+          ×
+        </button>
       </div>
+      {!asking && <Steps view={open.view} />}
     </section>
   );
 }
@@ -108,9 +104,9 @@ function AppIcon({ side }: { side: Side }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid size-12 flex-none place-items-center rounded-[11px] border ${side === "shopper" ? "border-cobalt/25 bg-white text-cobalt" : "border-white/25 bg-cobalt text-white"}`}
+      className={`grid size-8 flex-none place-items-center rounded-[8px] border ${side === "shopper" ? "border-cobalt/25 bg-white text-cobalt" : "border-white/25 bg-cobalt text-white"}`}
     >
-      <QuestionMark size={26} />
+      <QuestionMark size={17} />
     </span>
   );
 }
@@ -134,10 +130,10 @@ function Steps({ view }: { view: View }) {
             <>Tap <B>Install</B> or <B>Add</B>.</>,
           ];
   return (
-    <ol className="mt-3 space-y-2">
+    <ol className="mt-1.5 space-y-1 pb-0.5 pr-1.5">
       {steps.map((s, i) => (
-        <li key={i} className="flex items-center gap-2.5 text-[12px]">
-          <span aria-hidden="true" className="grid size-5 flex-none place-items-center bg-card-accent text-[10px] font-bold text-card-accent-text">
+        <li key={i} className="flex items-center gap-2 text-[11px]">
+          <span aria-hidden="true" className="grid size-4 flex-none place-items-center bg-card-accent text-[9px] font-bold text-card-accent-text">
             {i + 1}
           </span>
           <span>{s}</span>
@@ -148,7 +144,7 @@ function Steps({ view }: { view: View }) {
 }
 
 const B = ({ children }: { children: React.ReactNode }) => <b className="whitespace-nowrap font-semibold text-card-heading">{children}</b>;
-const icon = { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, "aria-hidden": true, className: "inline -translate-y-px" } as const;
+const icon = { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, "aria-hidden": true, className: "inline -translate-y-px" } as const;
 const ShareIcon = () => (
   <svg {...icon}>
     <path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5v11h14V10h-3" />

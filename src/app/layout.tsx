@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Inter } from "next/font/google";
+import { Motto } from "@/components/brand/Motto";
 import { WordmarkHorizontal } from "@/components/brand/Wordmark";
+import { MOTTOS } from "@/lib/motto";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -93,6 +95,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div aria-hidden="true" className="swag-splash">
           <WordmarkHorizontal width={160} />
           <span className="swag-splash-line" />
+          <span className="swag-splash-motto">
+            <Motto>{MOTTOS.client[0]}</Motto>
+          </span>
         </div>
         {children}
       </body>

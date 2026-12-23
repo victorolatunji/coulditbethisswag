@@ -246,6 +246,12 @@ input[type="search"]::-webkit-search-cancel-button {
   transform-origin: left;
   animation: swag-load 1.2s ease-in-out 0.2s forwards;
 }
+.swag-splash-motto {
+  font-size: 12px;
+  color: var(--text);
+  opacity: 0;
+  animation: swag-fade 0.35s ease 0.35s forwards;
+}
 @media (min-width: 768px) {
   .swag-splash { display: none; }
 }
@@ -260,6 +266,9 @@ input[type="search"]::-webkit-search-cancel-button {
   from { opacity: 0; scale: 0.85; }
   to { opacity: 1; scale: 1; }
 }
+@keyframes swag-fade {
+  to { opacity: 1; }
+}
 @keyframes swag-load {
   to { transform: scaleX(1); }
 }
@@ -267,7 +276,7 @@ input[type="search"]::-webkit-search-cancel-button {
   to { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .swag-splash, .swag-splash svg path, .swag-splash-line::after { animation-duration: 0.01s; animation-delay: 0s; }
+  .swag-splash, .swag-splash svg path, .swag-splash-line::after, .swag-splash-motto { animation-duration: 0.01s; animation-delay: 0s; }
   .swag-splash { animation-delay: 0.8s; }
 }
 

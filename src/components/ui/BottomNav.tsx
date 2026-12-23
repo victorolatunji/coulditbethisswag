@@ -91,7 +91,7 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
 
   // chats have their own send box at the bottom, and an item its Request
   // bar, so the menu steps aside
-  if (pathname.startsWith("/chats/") || pathname.startsWith("/p/")) return null;
+  if (pathname.startsWith("/chats/") || pathname.startsWith("/shopper/chats/") || pathname.startsWith("/p/")) return null;
 
   const item = (href: string, label: string) => {
     const active = pathname === href;

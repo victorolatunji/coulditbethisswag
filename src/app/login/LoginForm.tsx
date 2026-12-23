@@ -1,9 +1,12 @@
 "use client";
 
+import { INFO_PAGES } from "@/lib/menu";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
+import { Motto } from "@/components/brand/Motto";
 import { WordmarkStacked } from "@/components/brand/Wordmark";
+import { MOTTOS } from "@/lib/motto";
 import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
 
@@ -12,7 +15,6 @@ const input =
 const label = "text-[10px] font-medium uppercase text-text";
 const LINK_EXPIRED = "That link didn't work. Type your email, then";
 const wrap = "px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-14";
-const box = "flex h-9 items-center justify-center gap-1.5 border border-heading text-[12px] font-semibold text-heading";
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD = 8;
@@ -82,6 +84,9 @@ export function PasswordInput({
 // `shopper` is the same form for shoppers: no sign up (shoppers apply and
 // are vetted first), and it goes to the shopper dashboard.
 // `admin`: the admin side's sign in (no sign up, goes to /admin).
+export const RESET_SIDE = "swag-reset-side"; // which side asked for a new password
+const TERMS = INFO_PAGES.find((p) => p.slug === "terms");
+
 export function LoginForm({ shopper = false, admin = false }: { shopper?: boolean; admin?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -138,6 +143,10 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
     const supabase = createClient();
 
     if (mode === "forgot") {
+      // remember which side asked, so the new-password page returns there
+      try {
+        localStorage.setItem(RESET_SIDE, admin ? "admin" : shopper ? "shopper" : "client");
+      } catch {}
       const { error } = await supabase.auth.resetPasswordForEmail(mail, {
         redirectTo: `${window.location.origin}/auth/confirm?next=/reset-password`,
       });
@@ -220,6 +229,9 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
       {(shopper || admin) && (
         <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">{admin ? "Admin" : "Shoppers"}</span>
       )}
+      <p className="mt-2.5 text-[11px] text-text">
+        <Motto>{MOTTOS[shopper ? "shopper" : "client"][0]}</Motto>
+      </p>
     </div>
   );
 
@@ -392,21 +404,24 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
         )}
       </form>
 
-      {/* shoppers only: how to join */}
-      {mode !== "forgot" && shopper && (
-        <div className="mt-6 border-t border-line pt-5">
-          <Link href="/info/become-a-shopper" className={box}>
-            Become a shopper <span aria-hidden="true">›</span>
+      {shopper || admin ? (
+        // the shopper and admin sign in open nothing in the main app: the
+        // terms unfold in place
+        <details className="mt-4 text-center text-[10px] text-text/60">
+          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            By continuing you agree to our <span className="underline underline-offset-2">terms</span>.
+          </summary>
+          <p className="pt-2">{TERMS?.points.join(" ")}</p>
+        </details>
+      ) : (
+        <p className="mt-4 text-center text-[10px] text-text/60">
+          By continuing you agree to our{" "}
+          <Link href="/info/terms" className="underline underline-offset-2">
+            terms
           </Link>
-        </div>
+          .
+        </p>
       )}
-      <p className="mt-4 text-center text-[10px] text-text/60">
-        By continuing you agree to our{" "}
-        <Link href="/info/terms" className="underline underline-offset-2">
-          terms
-        </Link>
-        .
-      </p>
     </div>
   );
 }

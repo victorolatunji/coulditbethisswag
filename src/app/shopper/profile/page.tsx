@@ -89,7 +89,7 @@ async function Profile() {
             </div>
           ))}
         </dl>
-        <Link href={`/shoppers/${me.handle}`} className="mt-3 flex h-9 items-center justify-center border border-card-accent text-[12px] font-semibold text-card-heading">
+        <Link href="/shopper/profile/public" className="mt-3 flex h-9 items-center justify-center border border-card-accent text-[12px] font-semibold text-card-heading">
           See my public profile
         </Link>
         <Link href="/shopper/profile/edit" className="mt-2 flex h-9 items-center justify-center bg-card-accent text-[12px] font-semibold text-card-accent-text">

@@ -12,7 +12,7 @@ export function GET() {
       short_name: SHOPPER_APP_NAME,
       description: "For CouldItBeThis shoppers.",
       start_url: "/shopper",
-      scope: "/", // deal chats live at /chats
+      scope: "/shopper", // the whole shopper side, deal chats included (/shopper/chats)
       icons: [
         { src: "/icons/shopper-192", sizes: "192x192", type: "image/png" },
         { src: "/icons/shopper-512", sizes: "512x512", type: "image/png" },
