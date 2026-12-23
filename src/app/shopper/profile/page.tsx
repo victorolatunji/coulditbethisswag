@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { initials } from "@/lib/chats";
 import { SignOutButton } from "@/app/me/SignOutButton";
+import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 import { getMyShopper } from "@/lib/requests";
@@ -53,6 +54,7 @@ async function Profile() {
     <>
       <PageTitle>Profile</PageTitle>
       <AllowAlerts className="mt-3" />
+      <AddToHomeRow side="shopper" className="mt-3" />
       <Link href="/shopper/faq" className="mt-2 inline-block text-[12px] font-semibold text-heading underline underline-offset-2">
         Shopper FAQ
       </Link>

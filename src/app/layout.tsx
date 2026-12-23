@@ -75,12 +75,17 @@ const SPLASH_CHECK = `try{if(sessionStorage.getItem("swag-splash"))document.docu
 // add a second one, which would cancel it.)
 const NO_FIELD_ZOOM = `(function(){var n=navigator;if(!/iP(hone|ad|od)/.test(n.userAgent)&&!(n.platform==="MacIntel"&&n.maxTouchPoints>1))return;function set(){document.querySelectorAll('meta[name="viewport"]').forEach(function(m){if(m.content.indexOf("maximum-scale")<0)m.content+=", maximum-scale=1"})}addEventListener("load",function(){setTimeout(set,1000)});document.addEventListener("touchstart",set,{capture:true,passive:true})})()`;
 
+// Android offers its own "Install?" box early on. Keep it for when someone
+// taps Add it (lib/home-screen.ts), instead of the browser showing its own bar.
+const KEEP_INSTALL = `addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.swagInstall=e})`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${anton.variable} ${inter.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SPLASH_CHECK }} />
         <script dangerouslySetInnerHTML={{ __html: NO_FIELD_ZOOM }} />
+        <script dangerouslySetInnerHTML={{ __html: KEEP_INSTALL }} />
       </head>
       <body className="min-h-dvh bg-bg text-text">
         {/* who we are, for search engines */}

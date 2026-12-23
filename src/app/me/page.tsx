@@ -7,6 +7,7 @@ import { WORLDS } from "@/lib/catalog";
 import { getMyRequestedItemIds, getMySearches, getMyWishlist } from "@/lib/items-server";
 import { getMyProfile, SIZE_FIELDS } from "@/lib/profile";
 import { getMyRequests } from "@/lib/requests";
+import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import { SavedSearches } from "./SavedSearches";
 import { NotificationToggles } from "./NotificationToggles";
@@ -289,6 +290,10 @@ export default function Page() {
             <AllowAlerts onCard className="mb-2" />
             <NotificationToggles />
           </Card>
+
+          <div className="px-4 pt-6 empty:hidden">
+            <AddToHomeRow side="client" onCard />
+          </div>
 
           <section className="px-4 pt-6">
             <Suspense fallback={<div className="h-9" />}>

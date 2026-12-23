@@ -1,3 +1,4 @@
+import { AddToHome } from "./AddToHome";
 import { BottomNav } from "./BottomNav";
 import { PhoneHeader } from "./PhoneHeader";
 import { TopNav } from "./TopNav";
@@ -25,6 +26,7 @@ export function AppShell({ children, fill, shopper, admin, bare }: { children: R
         {children}
       </main>
       <BottomNav shopper={shopper} admin={admin} />
+      {!admin && <AddToHome side={shopper ? "shopper" : "client"} />}
     </>
   );
 }

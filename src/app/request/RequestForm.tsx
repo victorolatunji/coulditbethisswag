@@ -12,6 +12,7 @@ import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, worldsFor, type World } f
 import { fullName, type Item } from "@/lib/items";
 import type { ShopperCard } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
+import { AskToAdd } from "@/components/ui/AddToHome";
 import { useOnLeave } from "@/lib/use-on-leave";
 import { CityField } from "./CityField";
 
@@ -234,6 +235,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           <QuestionMark size={20} />
         </span>
         <h1 className="font-display mt-4 text-[17px] text-heading">Request sent</h1>
+        <AskToAdd side="client" />
         <p className="mt-1 max-w-[36ch] text-[12px] text-text">
           {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a
           quote in Orders, usually within a day.
