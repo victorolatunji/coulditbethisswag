@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { timeLeft } from "@/lib/chats";
@@ -17,10 +18,26 @@ const outline = "h-8 border border-heading px-3 text-[11px] font-semibold text-h
 const solid = "h-8 bg-accent px-3 text-[11px] font-semibold text-accent-text disabled:opacity-60";
 
 const DONE: Record<string, string> = {
-  accepted: "Accepted. The deal chat is under Deals.",
-  declined: "Declined.",
+  accepted: "This quote has been accepted.",
+  declined: "The client chose another quote.",
   withdrawn: "Withdrawn.",
+  closed: "This request is closed for quotes.",
 };
+
+// The quote or request changed while this page was open (first come, first
+// served): say what happened instead of a vague error.
+function Done({ status }: { status: string }) {
+  return (
+    <div className="mt-4 flex items-center justify-between gap-3 border border-line px-3 py-2">
+      <p className="text-[12px] text-heading">{DONE[status]}</p>
+      {status === "accepted" && (
+        <Link href="/shopper/deals" className="flex-none bg-accent px-3 py-1.5 text-[11px] font-semibold text-accent-text">
+          Go to deals
+        </Link>
+      )}
+    </div>
+  );
+}
 
 // Send, edit, withdraw or renew your quote. Every send needs the rules ticked.
 export function QuoteForm({
@@ -44,17 +61,35 @@ export function QuoteForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [gone, setGone] = useState<string | null>(null); // found out on save
   useOnLeave(() => {
     setBusy(false);
     setConfirm(false);
   });
 
   const status = quote?.status;
-  if (status && DONE[status]) {
-    return <p className="mt-4 border border-line px-3 py-2 text-[12px] text-heading">{DONE[status]}</p>;
-  }
-  if (!requestOpen) {
-    return <p className="mt-4 border border-line px-3 py-2 text-[12px] text-heading">Closed for quotes.</p>;
+  if (gone) return <Done status={gone} />;
+  if (status && DONE[status]) return <Done status={status} />;
+  if (!requestOpen) return <Done status="closed" />;
+
+  // a save failed: was it because the client got there first?
+  async function checkGone() {
+    const supabase = createClient();
+    if (quote) {
+      const { data } = await supabase.from("quotes").select("status").eq("id", quote.id).maybeSingle();
+      if (data && DONE[data.status as string]) {
+        setGone(data.status as string);
+        router.refresh();
+        return true;
+      }
+    }
+    const { data: r } = await supabase.from("requests").select("status").eq("id", requestId).maybeSingle();
+    if (r && !["open", "quoted"].includes(r.status as string)) {
+      setGone("closed");
+      router.refresh();
+      return true;
+    }
+    return false;
   }
 
   const n = (v: string) => (v.trim() === "" ? NaN : Number(v));
@@ -73,6 +108,7 @@ export function QuoteForm({
       : await supabase.from("quotes").insert({ ...fields, request_id: requestId });
     if (error) {
       setBusy(false);
+      if (await checkGone()) return;
       return setError(error.message || "Couldn't send. Try again.");
     }
     // done: close the form and go to the list of active quotes
@@ -88,6 +124,7 @@ export function QuoteForm({
     const { error } = await createClient().from("quotes").update({ status: "withdrawn" }).eq("id", quote.id);
     if (error) {
       setBusy(false);
+      if (await checkGone()) return;
       return setError("Couldn't withdraw. Try again.");
     }
     router.push("/shopper/quotes?done=withdrawn");

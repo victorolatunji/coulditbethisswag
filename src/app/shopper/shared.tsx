@@ -41,7 +41,7 @@ export async function shopperGate(next: string): Promise<{ me: ShopperCard; noti
     };
   }
   if (me.suspended) {
-    return { me: null, notice: <Notice text="Your shopper account is suspended." href="/info/contact" link="Contact us" /> };
+    return { me: null, notice: <Notice text="Your shopper account is suspended." href="mailto:shoppers@coulditbethis.com" link="Email us" /> };
   }
   // first visit: pick a username before anything else
   if (!me.handleChosen) return { me: null, notice: <ChooseUsername /> };

@@ -42,6 +42,22 @@ export const getMyWishlist = cache(async (): Promise<Item[]> => {
   return ids.map((id) => items.get(id)).filter((i) => i !== undefined);
 });
 
+// items you've already requested and are still waiting on (not cancelled or
+// finished). Finished ones leave the wishlist by themselves (a database trigger).
+export const getMyRequestedItemIds = cache(async (): Promise<Set<string>> => {
+  const me = await getUserId();
+  if (!me) return new Set();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("requests")
+    .select("product_id")
+    .eq("client_id", me)
+    .not("product_id", "is", null)
+    .not("status", "in", "(cancelled,closed)")
+    .limit(200);
+  return new Set((data ?? []).map((r) => r.product_id as string));
+});
+
 export type SavedSearch = { id: string; query: string };
 
 export const getMySearches = cache(async (): Promise<SavedSearch[]> => {

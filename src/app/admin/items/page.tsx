@@ -33,10 +33,13 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
       <div className="flex items-center justify-between gap-3">
         <Title>Items</Title>
         <div className="flex flex-none gap-2">
-          <Link href="/admin/heat" className="inline-flex h-8 items-center border border-line px-4 text-[12px] font-semibold text-heading">
+          <Link href="/admin/heat" className="inline-flex h-8 items-center border border-line px-3 text-[12px] font-semibold text-heading">
             Heat Chart
           </Link>
-          <Link href="/admin/items/new" className="inline-flex h-8 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
+          <Link href="/admin/items/import" className="inline-flex h-8 items-center border border-line px-3 text-[12px] font-semibold text-heading">
+            Add a pack
+          </Link>
+          <Link href="/admin/items/new" className="inline-flex h-8 items-center bg-accent px-3 text-[12px] font-semibold text-accent-text">
             Add item
           </Link>
         </div>

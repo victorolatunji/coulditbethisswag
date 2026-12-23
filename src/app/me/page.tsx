@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductRail } from "@/components/ui/ProductCard";
 import { WORLDS } from "@/lib/catalog";
-import { getMySearches, getMyWishlist } from "@/lib/items-server";
+import { getMyRequestedItemIds, getMySearches, getMyWishlist } from "@/lib/items-server";
 import { getMyProfile, SIZE_FIELDS } from "@/lib/profile";
 import { getMyRequests } from "@/lib/requests";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
@@ -94,8 +94,8 @@ async function SearchCount() {
 
 // pieces you saved with the heart
 async function Wishlist() {
-  const items = await getMyWishlist();
-  return items.length ? <ProductRail items={items} /> : <p className="mx-4 text-[12px] text-text">No saved pieces yet.</p>;
+  const [items, requested] = await Promise.all([getMyWishlist(), getMyRequestedItemIds()]);
+  return items.length ? <ProductRail items={items} requested={requested} /> : <p className="mx-4 text-[12px] text-text">No saved pieces yet.</p>;
 }
 
 const STATE: Record<string, string> = {

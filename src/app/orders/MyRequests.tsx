@@ -301,7 +301,7 @@ function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quo
   async function accept() {
     setBusy(true);
     setError("");
-    const { data, error } = await createClient().rpc("accept_quote", { p_quote: quote.id });
+    const { data, error } = await createClient().rpc("accept_quote", { p_quote: quote.id, p_total: quote.total });
     if (error || !data) {
       setBusy(false);
       return setError(error?.message ?? "Couldn't accept. Try again.");

@@ -18,12 +18,6 @@ export default function Page() {
         <p className="pt-1 text-[12px] text-text">The things people ask us most.</p>
 
         <FaqList groups={FAQ} />
-        <p className="pt-5 text-[12px] text-text">
-          A shopper?{" "}
-          <Link href="/shopper/faq" className="font-semibold text-heading underline underline-offset-2">
-            See the shopper FAQ
-          </Link>
-        </p>
 
         <div className="mt-8 flex items-center justify-between gap-3 bg-dock p-4 text-white">
           <span className="text-[12px]">Still have a question?</span>

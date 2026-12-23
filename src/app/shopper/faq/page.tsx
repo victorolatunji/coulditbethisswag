@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AppShell } from "@/components/ui/AppShell";
 import { FaqList } from "@/components/ui/FaqList";
 import { SHOPPER_FAQ } from "@/lib/faq";
@@ -16,9 +15,10 @@ export default function Page() {
         <FaqList groups={SHOPPER_FAQ} />
         <div className="mt-8 flex items-center justify-between gap-3 bg-dock p-4 text-white">
           <span className="text-[12px]">Still have a question?</span>
-          <Link href="/info/contact" className="flex-none bg-white px-4 py-2 text-[12px] font-semibold text-cobalt">
-            Contact us
-          </Link>
+          {/* email, not the main app's contact page: shoppers stay on their side */}
+          <a href="mailto:shoppers@coulditbethis.com" className="flex-none bg-white px-4 py-2 text-[12px] font-semibold text-cobalt">
+            Email us
+          </a>
         </div>
       </div>
     </AppShell>
