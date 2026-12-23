@@ -5,9 +5,11 @@ import { AppShell } from "@/components/ui/AppShell";
 import { AskCard } from "@/components/ui/AskCard";
 import { heatMove, MoveMark } from "@/components/ui/HeatChart";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
+import { HomeOrderStrip } from "@/components/ui/OrderTracker";
 import { ProductRail } from "@/components/ui/ProductCard";
 import { ShopperCard } from "@/components/ui/ShopperCard";
 import { worldsFor } from "@/lib/catalog";
+import { getOpenChats } from "@/lib/deals";
 import { getHeat } from "@/lib/heat";
 import { getMyProfile } from "@/lib/profile";
 import { getRadar } from "@/lib/radar";
@@ -33,6 +35,10 @@ export default function Home() {
             <span className="block text-[11px] font-normal text-text"><WeeklyMotto side="client" /></span>
           </p>
 
+          {/* your live order, then a request waiting on quotes */}
+          <Suspense>
+            <LiveOrder />
+          </Suspense>
           <Suspense>
             <OpenRequest />
           </Suspense>
@@ -88,6 +94,14 @@ async function Hey() {
 }
 
 // your newest request that's still taking quotes
+// the newest open order as a slim live strip; nothing when there isn't one
+// (or if it can't be read: the rest of Home carries on)
+async function LiveOrder() {
+  const deals = await getOpenChats("client").catch(() => null);
+  if (!deals?.length) return null;
+  return <HomeOrderStrip deals={deals} />;
+}
+
 async function OpenRequest() {
   const r = (await getMyRequests())?.find((r) => !r.deal && (r.status === "open" || r.status === "quoted"));
   if (!r) return null;

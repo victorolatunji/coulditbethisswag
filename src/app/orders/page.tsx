@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AppShell } from "@/components/ui/AppShell";
 import { Suspense } from "react";
-import { LocalTime } from "@/components/ui/LocalTime";
-import { initials, MAX_CHATS } from "@/lib/chats";
+import { MAX_CHATS } from "@/lib/chats";
 import { getOpenChats } from "@/lib/deals";
+import { OrderTracker } from "@/components/ui/OrderTracker";
 import { getMyRequests } from "@/lib/requests";
 import { MyRequests } from "./MyRequests";
 
@@ -50,7 +50,7 @@ async function Chats() {
   return (
     <>
       <div className="mt-3 flex items-baseline justify-between">
-        <h2 className="text-[10px] font-medium uppercase text-text">Chats</h2>
+        <h2 className="text-[10px] font-medium uppercase text-text">Live orders</h2>
         {chats && (
           <span className="text-[10px] text-text">
             {chats.length} of {MAX_CHATS} open
@@ -62,33 +62,9 @@ async function Chats() {
           Sign in to see your deal chats <span aria-hidden="true">›</span>
         </Link>
       ) : chats.length === 0 ? (
-        <p className="mt-1.5 bg-dock p-3 text-[12px] text-white/70">No open chats yet.</p>
+        <p className="mt-1.5 text-[12px] text-text">No live orders yet.</p>
       ) : (
-        <ul className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {chats.map((c) => (
-            <li key={c.id}>
-              <Link href={`/chats/${c.id}`} className="flex items-center gap-3 bg-dock p-3 text-white">
-                <span className="grid size-[38px] flex-none place-items-center overflow-hidden rounded-full bg-white text-[10px] font-bold text-cobalt">
-                  {c.other.photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.other.photo} alt="" className="size-full object-cover" />
-                  ) : (
-                    initials(c.other.name)
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <b className="block truncate text-[12px]">{c.title}</b>
-                  {c.hold ? (
-                    <small className="block truncate text-[11px] font-semibold text-white">{c.hold}</small>
-                  ) : (
-                    <small className="block truncate text-[11px] text-white/60">{c.last?.body ?? `with ${c.other.name}`}</small>
-                  )}
-                </span>
-                <span className="flex-none text-[10px] text-white/50"><LocalTime iso={c.at} /></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <OrderTracker deals={chats} side="client" base="/chats" />
       )}
       <p className="pt-1.5 text-[10px] text-text/70">Chats open when you accept a quote.</p>
     </>

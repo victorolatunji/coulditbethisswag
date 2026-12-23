@@ -62,13 +62,37 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
 
   const { data: msgs } = await supabase
     .from("messages")
-    .select("deal_id, body, created_at")
+    .select("deal_id, sender_id, body, created_at")
     .in(
       "deal_id",
       deals.map((d) => d.id),
     )
     .order("created_at", { ascending: false })
     .limit(200);
+
+  // what I've read: a chat is new when someone else wrote since then
+  const { data: reads } = await supabase.from("deal_reads").select("deal_id, read_at").eq("user_id", me);
+
+  // each open order's picture, for the live order cards: our item's photo,
+  // or else the client's first photo (a short-lived private link)
+  const pictures = new Map<string, { src: string; cutOut: boolean }>();
+  if (!ended) {
+    const { data: reqs } = await supabase.from("requests").select("id, product_id, photos").in("id", deals.map((d) => d.request_id));
+    const itemIds = (reqs ?? []).map((r) => r.product_id).filter(Boolean) as string[];
+    const { data: items } = itemIds.length
+      ? await supabase.from("items").select("id, photos").in("id", itemIds).eq("state", "published")
+      : { data: [] as { id: string; photos: string[] }[] };
+    const own = (reqs ?? []).filter((r) => !items?.some((i) => i.id === r.product_id && i.photos?.[0]) && r.photos?.[0]);
+    const { data: signed } = own.length
+      ? await supabase.storage.from("request-photos").createSignedUrls(own.map((r) => r.photos[0] as string), 3600)
+      : { data: [] as { signedUrl: string }[] };
+    for (const r of reqs ?? []) {
+      const item = items?.find((i) => i.id === r.product_id)?.photos?.[0];
+      const i = own.indexOf(r);
+      const src = item ?? (i >= 0 ? signed?.[i]?.signedUrl : undefined);
+      if (src) pictures.set(r.id as string, { src, cutOut: !!item });
+    }
+  }
 
   const chats = await Promise.all(
     deals.map(async (d) => {
@@ -79,6 +103,13 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
         other: await otherPerson(supabase, me, d),
         last: last ? { body: last.body as string, at: last.created_at as string } : null,
         hold: ended ? null : holdLabel(d),
+        stage: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
+        unread:
+          !ended &&
+          !!msgs?.some(
+            (m) => m.deal_id === d.id && m.sender_id !== me && m.created_at > (reads?.find((r) => r.deal_id === d.id)?.read_at ?? ""),
+          ),
+        picture: pictures.get(d.request_id as string) ?? null,
         status: d.status as "active" | "completed" | "cancelled" | "refunded",
         role: (d.client_id === me ? "client" : "shopper") as "client" | "shopper",
         at: (last?.created_at ?? d.created_at) as string,

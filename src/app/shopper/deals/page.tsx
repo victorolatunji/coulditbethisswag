@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getOpenChats } from "@/lib/deals";
+import { OrderTracker } from "@/components/ui/OrderTracker";
 import { DealList, PageTitle, shopperGate } from "../shared";
 
 export const metadata: Metadata = { title: "Deals" };
@@ -28,7 +29,12 @@ async function Deals() {
   return (
     <>
       <PageTitle>Deals</PageTitle>
-      <DealList deals={(open ?? []).filter((c) => c.role === "shopper")} />
+      {/* live order cards: where each deal is and what to mark next */}
+      {(open ?? []).some((c) => c.role === "shopper") ? (
+        <OrderTracker deals={(open ?? []).filter((c) => c.role === "shopper")} side="shopper" base="/shopper/chats" />
+      ) : (
+        <p className="mt-3 text-[12px] text-text">No live deals yet.</p>
+      )}
       {past.length > 0 && (
         <>
           <h2 className="mt-5 text-[10px] font-medium uppercase text-text">Past deals ({past.length})</h2>
