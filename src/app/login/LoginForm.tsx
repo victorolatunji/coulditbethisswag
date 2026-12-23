@@ -14,6 +14,7 @@ const input =
   "h-8 w-full border border-line bg-transparent px-2.5 text-[13px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]";
 const label = "text-[10px] font-medium uppercase text-text";
 const LINK_EXPIRED = "That link didn't work. Type your email, then";
+const RESET_EXPIRED = "That link didn't work. Get a new one.";
 const wrap = "px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-14";
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -94,13 +95,14 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
   const nextParam = params.get("next") ?? home;
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : home;
 
-  const [mode, setMode] = useState<Mode>(params.get("mode") === "up" && !shopper && !admin ? "up" : "in");
+  const badReset = params.get("error") === "reset"; // back from a reset link that didn't work
+  const [mode, setMode] = useState<Mode>(badReset ? "forgot" : params.get("mode") === "up" && !shopper && !admin ? "up" : "in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(
-    params.get("error") === "link" ? LINK_EXPIRED : "",
+    badReset ? RESET_EXPIRED : params.get("error") === "link" ? LINK_EXPIRED : "",
   );
   const [sentTo, setSentTo] = useState<{ email: string; why: "confirm" | "reset" } | null>(null);
   const [notice, setNotice] = useState(params.get("confirmed") === "1" ? "Email confirmed. Sign in." : "");
@@ -144,7 +146,8 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
 
     if (mode === "forgot") {
       // remember which side asked, so the new-password page returns there
-      try {
+      // (after a link that didn't work, that's already saved)
+      if (!badReset) try {
         localStorage.setItem(RESET_SIDE, admin ? "admin" : shopper ? "shopper" : "client");
       } catch {}
       const { error } = await supabase.auth.resetPasswordForEmail(mail, {

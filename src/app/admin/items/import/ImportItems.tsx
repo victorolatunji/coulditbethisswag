@@ -4,17 +4,19 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { SIZES_MAX } from "@/lib/items";
-import { worldLabel, WORLDS } from "@/lib/catalog";
+import { itemWorlds, worldLabel, WORLDS } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
 
 // Loads many items at once from one pack file, always as drafts. It saves
 // with the admin's own sign-in, so the database applies the same rules as
-// the Add item form. The file is { items: [...] }, photos inside it.
+// the Add item form. The file is { items: [...] }, photos inside it. Each
+// item has a main `world`, and can list others in `worlds`.
 
 type PackItem = {
   name: string;
   brand: string;
   world: string;
+  worlds: string[]; // main one first
   status: ItemStatus;
   sizes: string[];
   description: string;
@@ -42,13 +44,15 @@ function read(raw: unknown): PackItem | null {
   const sizes = Array.isArray(r.sizes) ? r.sizes.filter((s): s is string => typeof s === "string" && !!s.trim()) : [];
   const released = typeof r.released === "number" ? r.released : null;
   if (!name || name.length < 2 || !brand || sizes.length > SIZES_MAX) return null;
-  if (!WORLDS.some((w) => w.id === r.world) || !STATUSES.includes(r.status as string)) return null;
+  const worlds = r.worlds ?? []; // older packs only have the main one
+  if (!Array.isArray(worlds) || ![r.world, ...worlds].every((id) => WORLDS.some((w) => w.id === id)) || !STATUSES.includes(r.status as string)) return null;
   if (released && !/^(18|19|20)\d\d$/.test(String(released))) return null;
   if (typeof r.photo !== "string" || !PHOTO.test(r.photo)) return null;
   return {
     name,
     brand,
     world: r.world as string,
+    worlds: itemWorlds(r.world as string, worlds),
     status: r.status as ItemStatus,
     sizes,
     description: text(r.description, 1000) ?? "",
@@ -157,7 +161,7 @@ export function ImportItems() {
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-[13px] text-heading">{i.name}</b>
                   <small className="block truncate pt-0.5 text-[11px] text-text">
-                    {i.brand} · {worldLabel(i.world)}
+                    {i.brand} · {i.worlds.map(worldLabel).join(", ")}
                   </small>
                 </span>
                 <span aria-live="polite" className={`flex-none text-[11px] font-semibold ${steps[keyOf(i)] === "failed" ? "text-down" : "text-text"}`}>

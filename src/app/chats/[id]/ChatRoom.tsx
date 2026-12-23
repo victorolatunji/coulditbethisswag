@@ -120,7 +120,8 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       return;
     }
     setLive((prev) => [...prev, data as ChatMessage]);
-    setText("");
+    // anything typed while it was sending stays
+    setText((now) => (now.trim() === body ? "" : now));
   }
 
   // shopper: move the deal to its next stage

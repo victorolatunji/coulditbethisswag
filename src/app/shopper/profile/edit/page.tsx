@@ -30,6 +30,7 @@ async function Form() {
   const s = (await getMyShopper())!;
   return (
     <ShopperEditForm
+      key={s.id} // someone else signs in on this phone: a fresh form
       userId={s.id}
       handle={s.handle}
       name={s.name}

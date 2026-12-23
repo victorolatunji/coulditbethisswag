@@ -10,7 +10,8 @@ export type Item = {
   id: string;
   name: string;
   brand: string;
-  world: string;
+  world: string; // the main one
+  worlds: string[]; // every world it shows in, main one first
   status: ItemStatus;
   description: string;
   // facts for the item page, each optional
@@ -37,6 +38,7 @@ export function toItem(r: Row): Item {
     name: r.name,
     brand: r.brand,
     world: r.world,
+    worlds: r.worlds?.length ? r.worlds : [r.world],
     status: r.status,
     description: r.description ?? "",
     released: r.released ?? null,
@@ -72,9 +74,9 @@ export function parseSizes(text: string) {
   return [...new Set(text.split(",").map((s) => s.trim()).filter(Boolean))];
 }
 
-// every word has to be in the brand, name, world or facts
+// every word has to be in the brand, name, worlds or facts
 export function itemMatches(item: Item, query: string) {
-  const text = `${item.brand} ${item.name} ${worldLabel(item.world)} ${item.model} ${item.designer} ${item.colour}`.toLowerCase();
+  const text = `${item.brand} ${item.name} ${item.worlds.map(worldLabel).join(" ")} ${item.model} ${item.designer} ${item.colour}`.toLowerCase();
   return query
     .toLowerCase()
     .split(/\s+/)

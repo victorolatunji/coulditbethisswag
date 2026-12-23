@@ -33,8 +33,8 @@ function chartFor(brand: string) {
 
 // The listed sizes as rows of the brand's chart, or null when even one of
 // them isn't on it ("S", "US 6Y", "W 8"), so we never show a wrong match.
-export function shoeSizes(item: { brand: string; world: string; sizes: string[] }): { listed: Unit; rows: Row[] } | null {
-  const chart = item.world === "sneakers" && item.sizes.length ? chartFor(item.brand) : null;
+export function shoeSizes(item: { brand: string; worlds: string[]; sizes: string[] }): { listed: Unit; rows: Row[] } | null {
+  const chart = item.worlds.some((w) => w === "sneakers" || w === "footwear") && item.sizes.length ? chartFor(item.brand) : null;
   if (!chart) return null;
   const parts = item.sizes.map((s) => /^(US|UK|EU)\s*(\d+(?:\.5| [12]\/3)?)$/i.exec(s.trim()));
   const listed = parts[0]?.[1].toUpperCase() as Unit | undefined;

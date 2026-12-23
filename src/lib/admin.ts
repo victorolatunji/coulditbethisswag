@@ -174,7 +174,7 @@ export async function getAdminDeal(id: string) {
   if (!d) return null;
   const [[deal], { data: messages }, { data: request }] = await Promise.all([
     toDeals(supabase, [d]),
-    supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("created_at"),
+    supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones
     supabase.from("requests").select("brand, size, condition, ship_to").eq("id", d.request_id).maybeSingle(),
   ]);
   return {
@@ -184,7 +184,7 @@ export async function getAdminDeal(id: string) {
     stageIndex: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
     endReason: (d.end_reason as string | null) ?? null,
     request: request ?? null,
-    messages: (messages ?? []) as ChatMessage[],
+    messages: ((messages ?? []) as ChatMessage[]).reverse(), // oldest first
   };
 }
 

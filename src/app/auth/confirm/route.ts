@@ -10,6 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 // - "Reset your password" / invite: signs you in and opens the new-password page.
 // - Sign in link / change email: signs you in and opens the page in `next`.
 
+const RESET = "/reset-password"; // an old reset link goes back to "Reset password"
+
 // only ever send people to a page on this site
 function safeNext(value: string | null) {
   const v = value ?? "/me";
@@ -18,7 +20,7 @@ function safeNext(value: string | null) {
 
 async function finish(origin: string, ok: boolean, signup: boolean, next: string, supabase: Awaited<ReturnType<typeof createClient>>) {
   // 303 so a form post turns into a normal page load
-  if (!ok) return NextResponse.redirect(`${origin}/login?error=link`, 303);
+  if (!ok) return NextResponse.redirect(`${origin}/login?error=${next === RESET ? "reset" : "link"}`, 303);
   if (signup) {
     await supabase.auth.signOut();
     return NextResponse.redirect(`${origin}/login?confirmed=1&next=${encodeURIComponent(next)}`, 303);
@@ -52,7 +54,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData();
   const tokenHash = String(form.get("token_hash") ?? "");
   const type = String(form.get("type") ?? "") as EmailOtpType;
-  const next = safeNext(form.get("next") as string | null);
+  const next = type === "recovery" ? RESET : safeNext(form.get("next") as string | null);
 
   const supabase = await createClient();
   const ok = !!tokenHash && !!type && !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;

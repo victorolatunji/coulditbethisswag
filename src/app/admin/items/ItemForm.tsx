@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { input, label } from "@/components/profile/form";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { parseSizes, SIZES_MAX, type Item, type ItemState } from "@/lib/items";
-import { WORLDS } from "@/lib/catalog";
+import { itemWorlds, WORLDS } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
 import { ItemPhotos } from "./ItemPhotos";
 
@@ -35,6 +35,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
   const [name, setName] = useState(item?.name ?? "");
   const [brand, setBrand] = useState(item?.brand ?? "");
   const [world, setWorld] = useState(item?.world ?? "");
+  const [worlds, setWorlds] = useState(item?.worlds ?? []); // all of them, the main one too
   const [status, setStatus] = useState<ItemStatus>(item?.status ?? "sourceable");
   const [sizes, setSizes] = useState((item?.sizes ?? []).join(", "));
   const [description, setDescription] = useState(item?.description ?? "");
@@ -68,7 +69,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
     const sizeList = parseSizes(sizes);
     if (name.trim().length < 2) return setError("Add the item name.");
     if (!brand.trim()) return setError("Add the brand.");
-    if (!world) return setError("Pick a world.");
+    if (!world) return setError("Pick a main world.");
     if (sizeList.length > SIZES_MAX) return setError(`Up to ${SIZES_MAX} sizes.`);
     if (released.trim() && !/^(18|19|20)\d\d$/.test(released.trim())) return setError("Year looks like 1989.");
     if (next === "published" && !photos.length) return setError("Add a photo to publish.");
@@ -80,6 +81,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
       name: name.trim(),
       brand: brand.trim(),
       world,
+      worlds: [world, ...worlds.filter((w) => w !== world)],
       status,
       sizes: sizeList,
       description: description.trim() || null,
@@ -153,8 +155,16 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
         <input value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={80} className={`${input} mt-1 normal-case`} />
       </label>
       <label className={`${label} block`}>
-        World
-        <select value={world} onChange={(e) => setWorld(e.target.value)} className={`${input} mt-1 bg-bg normal-case`}>
+        Main world
+        <select
+          value={world}
+          onChange={(e) => {
+            const main = e.target.value;
+            setWorld(main);
+            setWorlds(itemWorlds(main, worlds.filter((w) => w !== world)));
+          }}
+          className={`${input} mt-1 bg-bg normal-case`}
+        >
           <option value="">Pick one</option>
           {WORLDS.map((w) => (
             <option key={w.id} value={w.id}>
@@ -163,6 +173,28 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
           ))}
         </select>
       </label>
+      {world && (
+        <div>
+          <p className={`${label} pb-1`}>Also in</p>
+          <ul className="flex flex-wrap gap-1.5">
+            {WORLDS.filter((w) => w.id !== world).map((w) => {
+              const on = worlds.includes(w.id);
+              return (
+                <li key={w.id}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setWorlds(on ? worlds.filter((x) => x !== w.id) : w.id === "sneakers" ? itemWorlds(world, [...worlds, w.id]) : [...worlds, w.id])}
+                    className={`h-7 px-3 text-[11px] ${on ? "bg-accent font-bold text-accent-text" : "border border-line font-medium text-text hover:text-heading"}`}
+                  >
+                    {w.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       <div>
         <p className={`${label} pb-1`}>Status</p>

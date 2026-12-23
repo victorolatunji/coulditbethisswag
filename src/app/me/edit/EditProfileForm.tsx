@@ -34,6 +34,7 @@ export function EditProfileForm(p: Props) {
   const [sizes, setSizes] = useState<Record<string, string>>(p.sizes);
   const [worlds, setWorlds] = useState<string[]>(p.worlds);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
   async function save() {
@@ -65,7 +66,7 @@ export function EditProfileForm(p: Props) {
       }}
       className="mt-3 space-y-4"
     >
-      <PhotoPicker userId={p.userId} photo={photo} name={name} onChange={setPhoto} />
+      <PhotoPicker userId={p.userId} photo={photo} name={name} onChange={setPhoto} onBusy={setUploading} />
 
       <div className="grid grid-cols-2 items-start gap-x-3 gap-y-3">
         <label className={`${label} block`}>
@@ -123,7 +124,7 @@ export function EditProfileForm(p: Props) {
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="h-8 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy || uploading} className="h-8 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
         <Link href="/me" className="grid h-8 place-items-center border border-heading px-5 text-[12px] font-semibold text-heading">

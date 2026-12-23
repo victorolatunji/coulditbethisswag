@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { getAdminItems } from "@/lib/admin";
 import type { ItemState } from "@/lib/items";
-import { WORLDS } from "@/lib/catalog";
+import { worldLabel } from "@/lib/catalog";
 import { AdminPage, Badge, Empty, More, Title } from "../shared";
 
 export const metadata: Metadata = { title: "Items" };
@@ -78,7 +78,7 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
                     <span className="min-w-0 flex-1">
                       <b className="block truncate text-[13px]">{i.name}</b>
                       <small className="block truncate pt-0.5 text-[11px] text-card-muted">
-                        {i.brand} · {WORLDS.find((w) => w.id === i.world)?.label ?? i.world}
+                        {i.brand} · {i.worlds.map(worldLabel).join(", ")}
                       </small>
                     </span>
                     {i.onHome && <Badge>Home</Badge>}

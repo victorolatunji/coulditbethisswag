@@ -18,7 +18,7 @@ const chip = (on: boolean) =>
 
 // Pick a size and condition right on the page, then request. On a phone the
 // Request button stays at the bottom with what you picked next to it.
-export function PickBar({ item }: { item: { id: string; brand: string; world: string; sizes: string[] } }) {
+export function PickBar({ item }: { item: { id: string; brand: string; worlds: string[]; sizes: string[] } }) {
   const shoe = shoeSizes(item);
   const [unit, setUnit] = useState<Unit>(shoe?.listed ?? "US");
   const [at, setAt] = useState<number | null>(null); // which listed size

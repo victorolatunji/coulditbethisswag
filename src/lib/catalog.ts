@@ -4,6 +4,7 @@
 // one-line mood, so they sit side by side without clashing.
 export type World =
   | "sneakers"
+  | "footwear"
   | "streetwear"
   | "luxury"
   | "vintage"
@@ -23,6 +24,7 @@ export type World =
 // from real searches and requests.
 export const WORLDS: { id: World; label: string; mood: string }[] = [
   { id: "sneakers", label: "Sneakers", mood: "Grails, retros and the pair you missed." },
+  { id: "footwear", label: "Footwear", mood: "Boots, loafers, heels and every pair." },
   { id: "streetwear", label: "Streetwear", mood: "Drops, collabs and boxed logos." },
   { id: "luxury", label: "Luxury", mood: "Houses, runway and quiet pieces." },
   { id: "sports", label: "Sports", mood: "Player issue, match worn, signed." },
@@ -49,6 +51,12 @@ export function worldsFor(picks: string[]) {
 }
 
 export const worldLabel = (id: string) => WORLDS.find((w) => w.id === id)?.label ?? id;
+
+// An item's worlds: its main one first, each once. Sneakers are footwear too.
+export function itemWorlds(main: string, also: string[]) {
+  const all = [main, ...also].filter(Boolean);
+  return [...new Set(all.includes("sneakers") ? [...all, "footwear"] : all)];
+}
 
 // Condition the client will accept, clearest first.
 export const CONDITIONS = ["Brand new", "Like new", "Used", "Any"];

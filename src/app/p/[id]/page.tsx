@@ -6,7 +6,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import { ProductRail } from "@/components/ui/ProductCard";
 import { ShopperCard } from "@/components/ui/ShopperCard";
 import type { ItemStatus } from "@/components/ui/StatusPill";
-import { WORLDS } from "@/lib/catalog";
+import { worldLabel, WORLDS } from "@/lib/catalog";
 import { fullName, splitCredit } from "@/lib/items";
 import { getItem, getItems, getMyWishlist } from "@/lib/items-server";
 import { getShoppers } from "@/lib/requests";
@@ -61,8 +61,13 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
   const [items, allShoppers, wishlist] = await Promise.all([getItems(), getShoppers(), getMyWishlist()]);
   const world = WORLDS.find((w) => w.id === item.world);
   const note = STATUS_NOTES[item.status];
-  const shoppers = allShoppers.filter((s) => s.worlds.includes(item.world)).slice(0, 8);
-  const more = items.filter((i) => i.id !== item.id && i.world === item.world).slice(0, 8);
+  // shoppers in any of its worlds, the ones in its main world first
+  const inMain = (s: { worlds: string[] }) => Number(s.worlds.includes(item.world));
+  const shoppers = allShoppers
+    .filter((s) => s.worlds.some((w) => item.worlds.includes(w)))
+    .sort((a, b) => inMain(b) - inMain(a))
+    .slice(0, 8);
+  const more = items.filter((i) => i.id !== item.id && i.worlds.includes(item.world)).slice(0, 8);
   const onWishlist = wishlist.some((w) => w.id === item.id);
   const about = splitCredit(item.description);
   const find = (q: string) => `/search?q=${encodeURIComponent(q)}`;
@@ -72,7 +77,6 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
     ["Model", item.model, find(item.model)],
     ["Designer", item.designer, find(item.designer)],
     ["Colour", item.colour],
-    ["World", world?.label, world && `/worlds/${world.id}`],
     ["Status", note.title],
   ];
 
@@ -109,7 +113,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
           <h1 className="font-display pt-0.5 text-[17px] leading-tight text-heading md:text-[20px]">{item.name}</h1>
           {about.text && <p className="whitespace-pre-line pt-1.5 text-[12px] text-text">{about.text}</p>}
 
-          <PickBar key={item.id} item={{ id: item.id, brand: item.brand, world: item.world, sizes: item.sizes }} />
+          <PickBar key={item.id} item={{ id: item.id, brand: item.brand, worlds: item.worlds, sizes: item.sizes }} />
           <div className="hidden pt-1 md:grid">
             <WishlistButton key={item.id} itemId={item.id} saved={onWishlist} />
           </div>
@@ -133,6 +137,16 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
                   </div>
                 ),
             )}
+            <div className="col-span-3 min-w-0 border-l border-line pl-2.5">
+              <dt className="text-[10px] text-text">{item.worlds.length > 1 ? "Worlds" : "World"}</dt>
+              <dd className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold leading-tight text-heading">
+                {item.worlds.map((w) => (
+                  <Link key={w} href={`/worlds/${w}`} className="hover:underline">
+                    {worldLabel(w)} <span aria-hidden="true" className="font-normal text-text">›</span>
+                  </Link>
+                ))}
+              </dd>
+            </div>
           </dl>
 
           <ul className="mt-4 space-y-0.5 text-[11px] text-text">

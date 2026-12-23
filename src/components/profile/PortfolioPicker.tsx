@@ -8,18 +8,28 @@ export const PORTFOLIO_MAX = 9;
 
 // Pieces sourced: square photo grid. Tap + to add (uploads to your own
 // folder), tap × to remove. The links are saved with the rest of the form.
-export function PortfolioPicker({ userId, value, onChange }: { userId: string; value: string[]; onChange: (v: string[]) => void }) {
+export function PortfolioPicker({
+  userId,
+  value,
+  onChange,
+  onBusy,
+}: {
+  userId: string;
+  value: string[];
+  onChange: (update: (v: string[]) => string[]) => void;
+  onBusy: (busy: boolean) => void; // uploading: hold Save until they're in
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function add(files: FileList | null) {
-    if (!files?.length) return;
-    const room = PORTFOLIO_MAX - value.length;
-    const list = Array.from(files).slice(0, room);
+  async function add(list: File[]) {
+    if (!list.length) return;
+    if (list.length > PORTFOLIO_MAX - value.length) return setError(`Up to ${PORTFOLIO_MAX} photos.`);
     if (list.some((f) => !f.type.startsWith("image/"))) return setError("Photos only.");
     if (list.some((f) => f.size > PHOTO_MAX_MB * 1024 * 1024)) return setError(`Each photo must be under ${PHOTO_MAX_MB} MB.`);
     setError("");
     setBusy(true);
+    onBusy(true);
     const storage = createClient().storage.from("sourced");
     const added: string[] = [];
     for (const file of list) {
@@ -37,7 +47,8 @@ export function PortfolioPicker({ userId, value, onChange }: { userId: string; v
       added.push(storage.getPublicUrl(path).data.publicUrl);
     }
     setBusy(false);
-    onChange([...value, ...added]);
+    onBusy(false);
+    onChange((v) => [...v, ...added]);
   }
 
   return (
@@ -49,7 +60,7 @@ export function PortfolioPicker({ userId, value, onChange }: { userId: string; v
             <img src={p} alt="Piece sourced" className="aspect-square w-full object-cover" />
             <button
               type="button"
-              onClick={() => onChange(value.filter((x) => x !== p))}
+              onClick={() => onChange((v) => v.filter((x) => x !== p))}
               aria-label="Remove photo"
               className="absolute right-0 top-0 grid size-7 place-items-center bg-black/60 text-[14px] text-white"
             >
@@ -61,7 +72,18 @@ export function PortfolioPicker({ userId, value, onChange }: { userId: string; v
           <li>
             <label className="grid aspect-square w-full cursor-pointer place-items-center border border-dashed border-line text-[20px] font-light text-heading">
               {busy ? <span className="text-[11px]">Uploading…</span> : "+"}
-              <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(e) => add(e.target.files)} />
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                disabled={busy}
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  e.target.value = ""; // so the same photo can be picked again
+                  add(files);
+                }}
+              />
             </label>
           </li>
         )}

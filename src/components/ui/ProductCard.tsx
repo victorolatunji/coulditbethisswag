@@ -35,7 +35,7 @@ export function ItemTile({ item, saved, small = false, requested = false }: { it
           {!small && ` · ${item.brand}`}
         </p>
       )}
-      {saved !== undefined && <WishlistButton itemId={item.id} saved={saved} look="tile" />}
+      {saved !== undefined && <WishlistButton key={String(saved)} itemId={item.id} saved={saved} look="tile" />}
     </article>
   );
 }

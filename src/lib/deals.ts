@@ -105,7 +105,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   const [{ data: request }, { data: quote }, { data: messages }, { data: rating }, { data: report }, other] = await Promise.all([
     supabase.from("requests").select("title, brand, size, condition, ship_to, product_id, photos").eq("id", deal.request_id).maybeSingle(),
     supabase.from("quotes").select("item_price, shopper_fee, shipping, currency").eq("id", deal.quote_id).maybeSingle(),
-    supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("created_at"),
+    supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones; the chat sorts them
     supabase.from("ratings").select("deal_id").eq("deal_id", id).maybeSingle(),
     supabase.from("deal_reports").select("*").eq("deal_id", id).maybeSingle(),
     otherPerson(supabase, me, deal),

@@ -32,7 +32,7 @@ export function SearchView({ items, myWorlds, saved }: { items: Item[]; myWorlds
   const [world, setWorld] = useState<World | null>(null);
 
   const results = items.filter(
-    (item) => (!world || item.world === world) && (!q || itemMatches(item, q)),
+    (item) => (!world || item.worlds.includes(world)) && (!q || itemMatches(item, q)),
   );
   const current = WORLDS.find((w) => w.id === world);
 

@@ -99,6 +99,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [sent, setSent] = useState(false);
+  const [lostPhotos, setLostPhotos] = useState(0); // didn't upload with the request
   // left while sending (to sign in) or after sending: be ready for the next visit
   useOnLeave(() => {
     setBusy(false);
@@ -210,6 +211,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
     }
 
     // photos go in the request's private folder
+    let lost = 0;
     if (photos.length) {
       const storage = supabase.storage.from("request-photos");
       const paths: string[] = [];
@@ -221,10 +223,12 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
         const { error } = await storage.upload(path, small ?? file, { contentType: small ? "image/jpeg" : file.type });
         if (!error) paths.push(path);
       }
-      if (paths.length) await supabase.from("requests").update({ photos: paths }).eq("id", request.id);
+      const linked = paths.length ? await supabase.from("requests").update({ photos: paths }).eq("id", request.id) : null;
+      lost = linked?.error ? photos.length : photos.length - paths.length;
     }
 
     localStorage.removeItem(DRAFT_KEY);
+    setLostPhotos(lost);
     setBusy(false);
     setSent(true);
   }
@@ -244,6 +248,11 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
           {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a
           quote in Orders, usually within a day.
         </p>
+        {lostPhotos > 0 && (
+          <p role="alert" className="mt-2 max-w-[36ch] text-[12px] text-down">
+            {lostPhotos === 1 ? "1 photo" : `${lostPhotos} photos`} didn&apos;t upload. Your request still went through.
+          </p>
+        )}
         <div className="mt-5 flex gap-2">
           <Link href="/orders" className="inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
             Go to Orders

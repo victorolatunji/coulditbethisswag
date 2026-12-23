@@ -42,6 +42,8 @@ export function ShopperEditForm(p: Props) {
   const [worldLimit, setWorldLimit] = useState(false);
   const maxWorlds = p.vetted ? VETTED_SHOPPER_WORLDS : NEW_SHOPPER_WORLDS;
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [piecesBusy, setPiecesBusy] = useState(false);
   const [error, setError] = useState("");
   const thisYear = new Date().getFullYear();
 
@@ -75,7 +77,7 @@ export function ShopperEditForm(p: Props) {
       }}
       className="mt-4 space-y-5"
     >
-      <PhotoPicker userId={p.userId} photo={photo} name={name} onChange={setPhoto} />
+      <PhotoPicker userId={p.userId} photo={photo} name={name} onChange={setPhoto} onBusy={setPhotoBusy} />
 
       <div className="space-y-3">
         <label className={`${label} block`}>
@@ -155,7 +157,7 @@ export function ShopperEditForm(p: Props) {
       <div className={section}>
         <h2 className="text-[13px] font-semibold text-heading">Pieces sourced</h2>
         <p className="pb-2 pt-0.5 text-[11px] text-text">Photos of pieces you found.</p>
-        <PortfolioPicker userId={p.userId} value={portfolio} onChange={setPortfolio} />
+        <PortfolioPicker userId={p.userId} value={portfolio} onChange={setPortfolio} onBusy={setPiecesBusy} />
       </div>
 
       {error && (
@@ -164,7 +166,7 @@ export function ShopperEditForm(p: Props) {
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="h-9 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy || photoBusy || piecesBusy} className="h-9 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
         <Link href="/shopper/profile" className="grid h-9 place-items-center border border-heading px-5 text-[12px] font-semibold text-heading">

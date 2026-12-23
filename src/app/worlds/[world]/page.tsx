@@ -51,7 +51,7 @@ async function World({ params }: { params: PageProps<"/worlds/[world]">["params"
 
 async function Pieces({ id }: { id: string }) {
   const [all, shoppers, wishlist] = await Promise.all([getItems(), getShoppers(), getMyWishlist()]);
-  const items = all.filter((i) => i.world === id);
+  const items = all.filter((i) => i.worlds.includes(id));
   const here = shoppers.filter((s) => s.worlds.includes(id));
   return (
     <>

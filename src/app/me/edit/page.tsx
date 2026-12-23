@@ -37,6 +37,7 @@ async function Form() {
   }
   return (
     <EditProfileForm
+      key={me.id} // someone else signs in on this phone: a fresh form
       userId={me.id}
       email={me.email}
       name={me.name}

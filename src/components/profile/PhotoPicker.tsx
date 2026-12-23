@@ -12,11 +12,13 @@ export function PhotoPicker({
   photo,
   name,
   onChange,
+  onBusy,
 }: {
   userId: string;
   photo: string | null;
   name: string;
   onChange: (url: string | null) => void;
+  onBusy: (busy: boolean) => void; // uploading: hold Save until it's in
 }) {
   const [preview, setPreview] = useState<string | null>(photo);
   const [busy, setBusy] = useState(false);
@@ -39,12 +41,14 @@ export function PhotoPicker({
     if (file.size > PHOTO_MAX_MB * 1024 * 1024) return setError(`That photo is over ${PHOTO_MAX_MB} MB. Pick a smaller one.`);
     setError("");
     setBusy(true);
+    onBusy(true);
     if (local.current) URL.revokeObjectURL(local.current);
     local.current = URL.createObjectURL(file);
     setPreview(local.current);
     const small = await shrinkPhoto(file, AVATAR_SIZE).catch(() => null);
     if (!small) {
       setBusy(false);
+      onBusy(false);
       setPreview(photo);
       return setError("Couldn't open that photo. Try a JPG or PNG.");
     }
@@ -52,11 +56,14 @@ export function PhotoPicker({
     const storage = createClient().storage.from("avatars");
     const { error } = await storage.upload(path, small, { contentType: "image/jpeg" });
     setBusy(false);
+    onBusy(false);
     if (error) {
       setPreview(photo);
       return setError("Couldn't upload that photo. Try again.");
     }
-    onChange(storage.getPublicUrl(path).data.publicUrl);
+    const url = storage.getPublicUrl(path).data.publicUrl;
+    setPreview(url);
+    onChange(url);
   }
 
   return (
@@ -71,7 +78,17 @@ export function PhotoPicker({
       </span>
       <div className="min-w-0">
         <label className="inline-flex h-8 cursor-pointer items-center border border-heading px-3 text-[12px] font-semibold text-heading">
-          <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} />
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = ""; // so the same photo can be picked again
+              pick(file);
+            }}
+          />
           {busy ? "Uploading…" : preview ? "Change photo" : "Add photo"}
         </label>
         {preview && !busy && (

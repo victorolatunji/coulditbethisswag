@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/request", 0.8, "monthly"),
     page("/faq", 0.6, "monthly"),
     ...INFO_PAGES.map((p) => page(`/info/${p.slug}`, 0.5, "monthly")),
-    ...[...new Set(items.map((i) => i.world))].map((w) => page(`/worlds/${w}`, 0.7, "weekly")),
+    ...[...new Set(items.flatMap((i) => i.worlds))].map((w) => page(`/worlds/${w}`, 0.7, "weekly")),
     ...items.map((i) => page(`/p/${i.id}`, 0.7, "weekly")),
     ...shoppers.map((s) => page(`/shoppers/${s.handle}`, 0.6, "weekly")),
   ];
