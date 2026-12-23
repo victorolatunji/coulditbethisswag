@@ -192,7 +192,12 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
 
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">
         {r.deal &&
-          (r.deal.status === "active" ? (
+          (r.deal.status === "active" && r.deal.stage === "delivered" && !asRequest ? (
+            // delivered: the client's last step, in plain sight
+            <Link href={`/chats/${r.deal.id}`} className={solid}>
+              Arrived? Rate and finish
+            </Link>
+          ) : r.deal.status === "active" ? (
             <Link href={`/chats/${r.deal.id}`} className={asRequest ? outline : solid}>
               Open chat
             </Link>

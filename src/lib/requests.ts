@@ -47,7 +47,7 @@ export type MyRequest = {
   photo: string | null; // the picture of the item it was started from, if any
   acceptedFrom: string | null; // the shopper whose quote was accepted
   quotes: Quote[]; // waiting quotes cheapest first, then expired, then withdrawn
-  deal: { id: string; status: "active" | "completed" | "cancelled" | "refunded"; endReason: string | null; endedAt: string | null } | null; // once a quote is accepted
+  deal: { id: string; status: "active" | "completed" | "cancelled" | "refunded"; stage: string; endReason: string | null; endedAt: string | null } | null; // once a quote is accepted
 };
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -169,7 +169,7 @@ export const getMyRequests = cache(async (): Promise<MyRequest[] | null> => {
       quotes,
       deal: (() => {
         const d = deals?.find((d) => d.request_id === r.id);
-        return d ? { id: d.id, status: d.status, endReason: d.end_reason ?? null, endedAt: d.closed_at ?? null } : null;
+        return d ? { id: d.id, status: d.status, stage: d.stage, endReason: d.end_reason ?? null, endedAt: d.closed_at ?? null } : null;
       })(),
     };
   });

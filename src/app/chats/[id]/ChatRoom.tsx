@@ -262,13 +262,19 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               </li>
             );
           })}
-          <li className="pt-2 text-center text-[10px] text-text/60">
-            {active
-              ? "Turns view only when the deal ends."
-              : "Deal ended. View only."}
-          </li>
+          {active && <li className="pt-2 text-center text-[10px] text-text/60">Turns view only when the deal ends.</li>}
         </ol>
       </div>
+
+      {/* bottom, once the deal has ended: a clear view-only bar where the send box was */}
+      {!active && (
+        <p
+          className="flex-none border-t border-line px-4 pt-2.5 text-center text-[11px] font-semibold text-heading"
+          style={{ paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
+        >
+          Deal ended. This chat is view only.
+        </p>
+      )}
 
       {/* bottom: send box (only while the deal is open) */}
       {active && (
