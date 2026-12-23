@@ -30,21 +30,37 @@ const ICON_KEYS: Record<"client" | "shopper" | "admin", (keyof Counts)[]> = {
 let counts: Counts = {};
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
+let loaded = false; // counted at least once since the app opened
 let busy = false;
+let again = false; // asked for while busy: count once more after
 
 export async function refreshBadges() {
-  if (busy) return;
+  if (busy) {
+    again = true;
+    return;
+  }
   busy = true;
   try {
     const supabase = createClient();
     const { data: session } = await supabase.auth.getSession();
-    const next: Counts = session.session ? (((await supabase.rpc("badge_counts")).data as Counts | null) ?? {}) : {};
-    if (JSON.stringify(next) !== JSON.stringify(counts)) {
+    let next: Counts = {};
+    if (session.session) {
+      // give up after 10 seconds, so a call cut off by the phone can't block the next ones
+      const { data, error } = await supabase.rpc("badge_counts").abortSignal(AbortSignal.timeout(10_000));
+      if (error) return; // no signal: keep the numbers we have
+      next = (data as Counts | null) ?? {};
+    }
+    if (!loaded || JSON.stringify(next) !== JSON.stringify(counts)) {
+      loaded = true;
       counts = next;
       emit();
     }
   } finally {
     busy = false;
+    if (again) {
+      again = false;
+      refreshBadges();
+    }
   }
 }
 
@@ -97,6 +113,7 @@ export function useBadgeRefresher(side: "client" | "shopper" | "admin") {
   }, []);
 
   useEffect(() => {
+    if (!loaded) return; // just opened: leave the icon's number until we've counted
     const total = ICON_KEYS[side].reduce((n, k) => n + (c[k] ?? 0), 0);
     const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
     if (!nav.setAppBadge) return;
