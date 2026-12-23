@@ -93,7 +93,7 @@ export function askNow(side: Side, path: string) {
   if (mayAsk(side)) set({ view: "ask", at: path });
 }
 
-// "Add it": Android's own box when the browser offers one, else the steps
+// "Add app": Android's own box when the browser offers one, else the steps
 export async function addIt(side: Side, path: string) {
   const install = window.swagInstall;
   if (install && !insideOtherApp()) {

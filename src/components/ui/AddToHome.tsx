@@ -12,8 +12,8 @@ const QUIET_PAGES = ["/", "/heat", "/shoppers", "/orders", "/shopper", "/shopper
 export const quiet = (path: string) => QUIET_PAGES.includes(path) || path.startsWith("/worlds/");
 
 const WORDS: Record<Side, { title: string; text: string }> = {
-  client: { title: "Get quotes on your phone", text: "Add the app to your home screen" },
-  shopper: { title: "Get requests on your phone", text: "Add the app to your home screen" },
+  client: { title: "Get notified", text: "Quote and message notifications" },
+  shopper: { title: "Get notified", text: "Request and message notifications" },
 };
 
 // The small card that offers to put the app on the home screen (phones only).
@@ -57,7 +57,7 @@ export function AddToHome({ side }: { side: Side }) {
           onClick={() => (asking ? addIt(side, pathname) : close(side, open.view !== "in-app"))}
           className="h-8 flex-none bg-card-accent px-3 text-[11px] font-semibold text-card-accent-text"
         >
-          {asking ? "Add it" : open.view === "in-app" ? "Got it" : "It's added"}
+          {asking ? "Add app" : open.view === "in-app" ? "Got it" : "It's added"}
         </button>
         <button type="button" onClick={() => close(side, false)} aria-label="Not now" className="-ml-1.5 grid h-9 w-8 flex-none place-items-center text-[16px] leading-none text-card-muted">
           ×
