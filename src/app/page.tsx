@@ -9,8 +9,8 @@ import { ProductRail } from "@/components/ui/ProductCard";
 import { ShopperCard } from "@/components/ui/ShopperCard";
 import { worldsFor } from "@/lib/catalog";
 import { getHeat } from "@/lib/heat";
-import { getItems } from "@/lib/items-server";
 import { getMyProfile } from "@/lib/profile";
+import { getRadar } from "@/lib/radar";
 import { getMyRequests, getShoppers } from "@/lib/requests";
 
 const HOME_MAX = 8;
@@ -104,12 +104,11 @@ async function OpenRequest() {
   );
 }
 
-// the items ticked "Show on Home", or the newest ones if none are
+// what people want most right now, then every other item takes turns
 async function Radar() {
-  const items = await getItems();
-  const picked = items.filter((i) => i.onHome);
+  const items = await getRadar();
   if (!items.length) return <AskCard title="Nothing here yet" text="Name a piece and a shopper will find it." className="mx-4 mt-3" />;
-  return <ProductRail items={(picked.length ? picked : items).slice(0, HOME_MAX)} />;
+  return <ProductRail items={items} />;
 }
 
 // the top of the weekly chart, or our picks (no ranks) while it's empty

@@ -1,5 +1,6 @@
 import { AddToHome } from "./AddToHome";
 import { BottomNav } from "./BottomNav";
+import { FreshOnReturn } from "./FreshOnReturn";
 import { PhoneHeader } from "./PhoneHeader";
 import { TopNav } from "./TopNav";
 
@@ -18,6 +19,7 @@ export function AppShell({ children, fill, shopper, admin, bare }: { children: R
   }
   return (
     <>
+      <FreshOnReturn />
       <TopNav shopper={shopper} admin={admin} />
       <PhoneHeader shopper={shopper} admin={admin} />
       <main
