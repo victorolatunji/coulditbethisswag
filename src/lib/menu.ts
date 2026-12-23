@@ -165,8 +165,8 @@ export const MENU_SMALL: MenuLink[] = [
 // Social handles, with each app's own icon (Simple Icons, free to use).
 // Placeholders: swap in the real profile links once the accounts are claimed.
 export const SOCIALS: { label: string; href: string; icon: string }[] = [
-  { label: "Instagram", href: "https://instagram.com/coulditbethis", icon: siInstagram.path },
-  { label: "TikTok", href: "https://tiktok.com/@coulditbethis", icon: siTiktok.path },
+  { label: "Instagram", href: "https://instagram.com/coulditbethis.com", icon: siInstagram.path },
+  { label: "TikTok", href: "https://tiktok.com/@coulditbethis.com", icon: siTiktok.path },
   { label: "X", href: "https://x.com/coulditbethis", icon: siX.path },
-  { label: "Pinterest", href: "https://pinterest.com/coulditbethis", icon: siPinterest.path },
+  { label: "Pinterest", href: "https://pinterest.com/coulditbethis_com", icon: siPinterest.path },
 ];

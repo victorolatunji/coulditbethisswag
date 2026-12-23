@@ -128,7 +128,7 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                     </li>
                   ))}
                 </ul>
-                <p className="pt-2 text-[10px] text-white/45">@coulditbethis</p>
+                <p className="pt-2 text-[10px] text-white/45">@coulditbethis.com</p>
 
                 {/* the small print */}
                 <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-5 text-[11px] text-white/55">

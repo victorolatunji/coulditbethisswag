@@ -47,7 +47,7 @@ const STRUCTURED_DATA = {
       logo: `${SITE_URL}/icon.svg`,
       slogan: "SWAG?",
       email: "hello@coulditbethis.com",
-      sameAs: ["https://instagram.com/coulditbethis", "https://tiktok.com/@coulditbethis", "https://x.com/coulditbethis", "https://pinterest.com/coulditbethis"],
+      sameAs: ["https://instagram.com/coulditbethis.com", "https://tiktok.com/@coulditbethis.com", "https://x.com/coulditbethis", "https://pinterest.com/coulditbethis_com"],
     },
     { "@type": "WebSite", name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION },
   ],
