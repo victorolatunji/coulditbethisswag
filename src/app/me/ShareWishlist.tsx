@@ -11,6 +11,16 @@ const send = (token: string) => navigator.share({ title: "My wishlist", url: lin
 const copy = (token: string) => navigator.clipboard.writeText(linkOf(token));
 const closedIt = (e: unknown) => e instanceof Error && e.name === "AbortError"; // closed the share box
 
+// Has the link's picture drawn before anyone sends it: WhatsApp doesn't wait
+// long for one. The page says where it is. Nothing breaks if this fails.
+async function warm(token: string) {
+  try {
+    const page = await (await fetch(linkOf(token), { credentials: "omit" })).text();
+    const picture = new DOMParser().parseFromString(page, "text/html").querySelector<HTMLMetaElement>('meta[property="og:image"]');
+    if (picture) await fetch(new URL(new URL(picture.content).pathname + new URL(picture.content).search, location.origin), { credentials: "omit" });
+  } catch {}
+}
+
 // The share icon beside the Wishlist title. The first tap makes the link and
 // opens the phone's own share box, or copies the link on web. While it's
 // shared the icon says so, and opens a small pop-up to send, copy or stop.
@@ -39,13 +49,17 @@ export function ShareWishlist({ token: current, empty }: { token: string | null;
 
   async function share() {
     setNote("");
-    if (token) return setOpen(true);
+    if (token) {
+      if (!empty) void warm(token);
+      return setOpen(true);
+    }
     setBusy(true);
     const { data, error } = await createClient().rpc("share_wishlist");
     setBusy(false);
     if (error || !data) return setNote("Couldn't share. Try again.");
     const made = data as string;
     setToken(made);
+    void warm(made);
     try {
       if (canSend()) return await send(made);
       await copy(made);

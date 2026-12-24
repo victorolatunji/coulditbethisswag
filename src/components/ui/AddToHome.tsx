@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { Logo } from "@/components/brand/Wordmark";
+import { QuestionMark } from "@/components/brand/Wordmark";
 import { addIt, askLater, askNow, canAdd, close, countPage, getOpen, inHomeApp, markAdded, subscribe, type Side, type View } from "@/lib/home-screen";
 import { hasSearch } from "./nav-items";
 
@@ -48,7 +48,7 @@ export function AddToHome({ side }: { side: Side }) {
       style={{ bottom: `calc(${hasSearch(pathname) ? 118 : 66}px + env(safe-area-inset-bottom, 0px))` }}
     >
       <div className="flex items-center gap-2.5">
-        <AppIcon />
+        <AppIcon side={side} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-[13px] leading-tight text-card-heading">{asking ? WORDS[side].title : "Add to home screen"}</h2>
           {asking && <p className="truncate text-[10px] text-card-muted">{WORDS[side].text}</p>}
@@ -100,9 +100,21 @@ export function AddToHomeRow({ side, onCard, className = "" }: { side: Side; onC
   );
 }
 
-// the icon as it will look on the phone
-export function AppIcon() {
-  return <Logo size={32} className="rounded-[8px] border border-cobalt/25" />;
+// the icon as it will look on the phone (same as lib/logo.ts)
+const LOOK: Record<Side, string> = {
+  client: "border-white/25 bg-cobalt text-white",
+  shopper: "border-cobalt/25 bg-white text-cobalt",
+  own: "border-white/25 bg-[#0E0F1A] text-white",
+};
+export function AppIcon({ side }: { side: Side }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid size-8 flex-none place-items-center rounded-[8px] border ${LOOK[side]}`}
+    >
+      <QuestionMark size={17} />
+    </span>
+  );
 }
 
 function Steps({ view }: { view: View }) {

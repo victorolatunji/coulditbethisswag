@@ -30,10 +30,10 @@ export const metadata: Metadata = {
   keywords: ["personal shopper", "sourcing", "sneakers", "streetwear", "luxury", "rare collabs", "authenticated", "worldwide delivery"],
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en", description: SITE_DESCRIPTION },
   twitter: { card: "summary_large_image" },
-  // the "?" logo (lib/logo.ts). ?logo is there so browsers fetch the new one
+  // the "?" logo (lib/logo.ts). ?blue is there so browsers fetch the new one
   icons: {
-    icon: { url: "/icon.svg?logo", sizes: "any", type: "image/svg+xml" },
-    apple: { url: "/icons/logo-180", sizes: "180x180", type: "image/png" },
+    icon: { url: "/icon.svg?blue", sizes: "any", type: "image/svg+xml" },
+    apple: { url: "/icons/blue-180", sizes: "180x180", type: "image/png" },
   },
   appleWebApp: {
     capable: true,

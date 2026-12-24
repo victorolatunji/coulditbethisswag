@@ -5,14 +5,18 @@ import { AppShell } from "@/components/ui/AppShell";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ItemTile } from "@/components/ui/ProductCard";
 import { getMyWishlist, getSharedWishlist } from "@/lib/items-server";
-import { NO_INDEX } from "@/lib/site";
+import { NO_INDEX, SITE_NAME } from "@/lib/site";
 
 const titleOf = (name: string | null | undefined) => (name ? `${name}'s wishlist` : "A wishlist");
 
 // Only for people with the link: never in search results.
 export async function generateMetadata({ params }: PageProps<"/w/[token]">): Promise<Metadata> {
   const list = await getSharedWishlist((await params).token).catch(() => null);
-  return { ...NO_INDEX, title: titleOf(list?.name) };
+  if (!list) return { ...NO_INDEX, title: titleOf(null) };
+  // the line under the title when the link is sent
+  const n = list.items.length;
+  const description = n ? `${n} ${n === 1 ? "piece" : "pieces"}. Open the list and save what you like.` : "Nothing here yet.";
+  return { ...NO_INDEX, title: titleOf(list.name), description, openGraph: { type: "website", siteName: SITE_NAME, locale: "en", description } };
 }
 
 // Someone's wishlist, opened from the link they shared (Profile, Share).

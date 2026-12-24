@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Logo } from "@/components/brand/Wordmark";
+import { QuestionMark } from "@/components/brand/Wordmark";
 import { CountBadge } from "./CountBadge";
 import { hasSearch, SHOPPER_ITEMS, softBlur, type OwnItem } from "./nav-items";
 import { SearchPanel } from "./SearchPanel";
@@ -156,9 +156,9 @@ export function BottomNav({ shopper, own: brought }: { shopper?: boolean; own?: 
                   <Link
                     href={request.href}
                     aria-label={brought ? request.label : shopper ? "Requests to quote" : "Request a piece"}
-                    className="relative block rounded-full"
+                    className="relative grid size-8 place-items-center rounded-full bg-white text-cobalt"
                   >
-                    <Logo size={32} />
+                    <QuestionMark size={16} />
                     <CountBadge href={request.href} count={request.count} className="-right-1.5 -top-1.5" />
                   </Link>
                 </li>

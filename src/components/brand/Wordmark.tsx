@@ -36,23 +36,10 @@ export const QUESTION_MARK_VIEWBOX = `0 0 ${QUESTION_MARK_WIDTH} ${QUESTION_MARK
 export const QUESTION_MARK_PATH =
   "M79 1321V905Q204 905 293.5 892.0Q383 879 440.5 837.0Q498 795 525.5 710.0Q553 625 553 482Q553 417 536.5 368.0Q520 319 460 319Q417 319 397.0 346.5Q377 374 371.5 416.5Q366 459 366 505V651H0V397Q0 195 128.5 97.5Q257 0 460 0Q638 0 740.5 64.0Q843 128 886.5 250.5Q930 373 930 550Q930 723 873.5 859.0Q817 995 702.0 1073.0Q587 1151 412 1151V1321ZM68 1775V1477H426V1775Z";
 
-// The "?" alone, in the colour of the words next to it. For inside buttons.
 export function QuestionMark({ size = 24, className }: { size?: number; className?: string }) {
   return (
     <svg viewBox={QUESTION_MARK_VIEWBOX} height={size} className={className} aria-hidden="true">
       <path fill="currentColor" d={QUESTION_MARK_PATH} />
     </svg>
-  );
-}
-
-// The "?" logo: cobalt "?" on white, the same as the app icon (lib/logo.ts).
-// The "?" is this much of the logo's height, everywhere.
-export const LOGO_QUESTION_SHARE = 0.56;
-
-export function Logo({ size = 32, className = "rounded-full" }: { size?: number; className?: string }) {
-  return (
-    <span aria-hidden="true" style={{ width: size, height: size }} className={`grid flex-none place-items-center bg-white text-cobalt ${className}`}>
-      <QuestionMark size={size * LOGO_QUESTION_SHARE} />
-    </span>
   );
 }

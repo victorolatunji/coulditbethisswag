@@ -13,9 +13,11 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: "/info/become-a-shopper", destination: "/shopper/apply?from=app", permanent: true },
     // the icons' old addresses: phones that added the app before still ask for them
-    { source: "/icons/:size(192|512)", destination: "/icons/logo-:size", permanent: false },
-    { source: "/icons/:old(shopper|ink)-:size(180|192|512)", destination: "/icons/logo-:size", permanent: false },
-    { source: "/apple-icon", destination: "/icons/logo-180", permanent: false },
+    { source: "/icons/:size(192|512)", destination: "/icons/blue-:size", permanent: false },
+    { source: "/icons/logo-:size(180|192|512)", destination: "/icons/blue-:size", permanent: false },
+    { source: "/icons/shopper-:size(180|192|512)", destination: "/icons/white-:size", permanent: false },
+    { source: "/icons/ink-:size(180|192|512)", destination: "/icons/black-:size", permanent: false },
+    { source: "/apple-icon", destination: "/icons/blue-180", permanent: false },
   ],
   // item photos live in Supabase; lists show small copies of them
   images: {

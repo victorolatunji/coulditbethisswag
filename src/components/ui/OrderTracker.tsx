@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
-import { Logo } from "@/components/brand/Wordmark";
+import { QuestionMark } from "@/components/brand/Wordmark";
 import { DEAL_STAGES } from "@/lib/chats";
 import { freshen, useComingBack } from "@/lib/fresh";
 import { createClient } from "@/lib/supabase/client";
@@ -73,7 +73,9 @@ export function OrderTracker({ deals, side, base }: { deals: TrackedDeal[]; side
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={d.picture.src} alt="" className="size-full object-cover" />
                   ) : (
-                    <Logo size={40} className="" />
+                    <span className="text-cobalt">
+                      <QuestionMark size={18} />
+                    </span>
                   )}
                 </span>
                 <span className="min-w-0 flex-1">

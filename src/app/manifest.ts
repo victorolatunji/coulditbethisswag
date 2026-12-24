@@ -12,12 +12,10 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait",
     background_color: "#0A1F5C",
     theme_color: "#0A1F5C",
-    // one icon for all three apps (lib/logo.ts). If the drawing ever changes,
-    // give the files new names: phones and browsers keep the old ones.
     icons: [
-      { src: "/icons/logo-192", sizes: "192x192", type: "image/png" },
-      { src: "/icons/logo-512", sizes: "512x512", type: "image/png" },
-      { src: "/icons/logo-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/blue-192", sizes: "192x192", type: "image/png" },
+      { src: "/icons/blue-512", sizes: "512x512", type: "image/png" },
+      { src: "/icons/blue-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

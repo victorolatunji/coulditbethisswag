@@ -8,7 +8,7 @@ import { VettedBadge } from "@/components/ui/VettedBadge";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Motto } from "@/components/brand/Motto";
-import { Logo, QuestionMark } from "@/components/brand/Wordmark";
+import { QuestionMark } from "@/components/brand/Wordmark";
 import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, worldsFor, type World } from "@/lib/catalog";
 import { fullName, type Item } from "@/lib/items";
 import type { ShopperCard } from "@/lib/requests";
@@ -328,7 +328,9 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   if (sent) {
     return (
       <div className="flex min-h-[60dvh] flex-col items-start justify-center px-4 md:items-center md:text-center">
-        <Logo size={48} />
+        <span className="grid size-12 place-items-center rounded-full bg-white text-cobalt">
+          <QuestionMark size={20} />
+        </span>
         <h1 className="font-display mt-4 text-[17px] text-heading">Request sent</h1>
         <p className="mt-0.5 text-[12px] font-medium text-heading">
           <Motto>You named the SWAG. Now we find it.</Motto>

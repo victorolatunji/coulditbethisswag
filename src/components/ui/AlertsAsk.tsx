@@ -36,7 +36,7 @@ export function AlertsAsk({ side }: { side: MainSide }) {
       style={{ bottom: `calc(${hasSearch(pathname) ? 118 : 66}px + env(safe-area-inset-bottom, 0px))` }}
     >
       <div className="flex items-center gap-2.5">
-        <AppIcon />
+        <AppIcon side={side} />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-display text-[13px] leading-tight text-card-heading">{TITLE[side]}</h2>
           <p className="truncate text-[10px] text-card-muted">Alerts on {touch ? "your phone" : "this computer"}</p>

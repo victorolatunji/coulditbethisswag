@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import type { Sharp } from "sharp";
+import type Sharp from "sharp";
 import BrandImage from "@/app/opengraph-image";
 import { getSharedWishlist } from "@/lib/items-server";
 import { WORDMARK_RATIO, wordmarkSrc } from "@/lib/wordmark-image";
@@ -22,17 +22,30 @@ const ROOM = [
 type Room = (typeof ROOM)[number];
 const EDGE = 3; // the thin light outline, like on the site (.cut-out in globals.css)
 const WORDMARK = 300;
+const SIDE = 70; // empty space left and right
+const TOP = 64;
 
-// always drawn again: the list changes, and a stopped link shows nothing
+// WhatsApp only waits a moment for a picture. So it's drawn as quickly as we
+// can, and kept ready for two minutes: tapping Share asks for it first
+// (ShareWishlist.tsx), before the link is sent. The site's own picture isn't kept.
+const KEEP = "public, max-age=0, s-maxage=120";
 const FRESH = "public, max-age=0, must-revalidate";
 
 export default async function WishlistImage({ params }: { params: Promise<{ token: string }> }) {
   return (await draw((await params).token).catch(() => null)) ?? brand();
 }
 
+const answer = (picture: Uint8Array<ArrayBuffer>, type: string, cache: string) =>
+  new Response(picture, { headers: { "Content-Type": type, "Cache-Control": cache } });
+
 async function brand() {
-  const image = await BrandImage();
-  return new Response(await image.arrayBuffer(), { headers: { "Content-Type": "image/png", "Cache-Control": FRESH } });
+  const png = new Uint8Array(await (await BrandImage()).arrayBuffer());
+  try {
+    const { default: sharp } = await import("sharp");
+    return answer(new Uint8Array(await sharp(png).jpeg({ quality: 84 }).toBuffer()), contentType, FRESH); // the type the page promises
+  } catch {
+    return answer(png, "image/png", FRESH);
+  }
 }
 
 async function draw(token: string) {
@@ -53,21 +66,13 @@ async function draw(token: string) {
   // as big as fits: its longest word on one line beside the pieces, or all of it under them
   const longest = beside ? Math.max(...title.split(" ").map((w) => w.length)) : title.length;
   const fontSize = Math.min(68, Math.floor((beside ? 430 : 1060) / (longest * 0.6)));
-  const row = (
-    <div style={{ display: "flex", alignItems: beside ? "center" : "flex-end", justifyContent: beside ? "flex-end" : "space-between", height: room.height + 2 * EDGE, gap: 24 }}>
-      {pieces.map((p, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={i} src={p.src} width={p.width} height={p.height} alt="" />
-      ))}
-    </div>
-  );
   const wordmark = (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={wordmarkSrc()} width={WORDMARK} height={Math.round(WORDMARK * WORDMARK_RATIO)} alt="" />
   );
   const heading = <div style={{ display: "flex", fontSize, lineHeight: 1.1, color: "#FFFFFF" }}>{title}</div>;
   const total = <div style={{ display: "flex", fontSize: 32, color: "#A7AEBB" }}>{count}</div>;
-  const page = { width: "100%", height: "100%", display: "flex", justifyContent: "space-between", padding: "64px 70px 56px", background: "#0A1F5C" } as const;
+  const page = { width: "100%", height: "100%", display: "flex", justifyContent: "space-between", padding: `${TOP}px ${SIDE}px 56px`, background: "#0A1F5C" } as const;
   const drawn = new ImageResponse(
     beside ? (
       <div style={{ ...page, alignItems: "center" }}>
@@ -78,11 +83,9 @@ async function draw(token: string) {
           </div>
           {wordmark}
         </div>
-        {row}
       </div>
     ) : (
-      <div style={{ ...page, flexDirection: "column" }}>
-        {row}
+      <div style={{ ...page, flexDirection: "column", justifyContent: "flex-end" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {heading}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -94,40 +97,65 @@ async function draw(token: string) {
     ),
     size,
   );
+  // The pieces go on top of the words' picture: beside them on the right, or
+  // in a row above them.
+  const used = pieces.reduce((sum, p) => sum + p.width, 0);
+  const gap = beside ? 24 : pieces.length > 1 ? Math.floor((size.width - 2 * SIDE - used) / (pieces.length - 1)) : 0;
+  let left = beside ? size.width - SIDE - used - gap * (pieces.length - 1) : SIDE;
+  const placed = pieces.map((p) => {
+    const at = { input: p.data, raw: { width: p.width, height: p.height, channels: 4 as const }, left, top: beside ? Math.round((size.height - p.height) / 2) : TOP + room.height - p.height };
+    left += p.width + gap;
+    return at;
+  });
   // a JPG is far lighter, and WhatsApp skips heavy pictures
-  const jpg = await sharp(Buffer.from(await drawn.arrayBuffer())).jpeg({ quality: 84 }).toBuffer();
-  return new Response(new Uint8Array(jpg), { headers: { "Content-Type": contentType, "Cache-Control": FRESH } });
+  const jpg = await sharp(Buffer.from(await drawn.arrayBuffer())).composite(placed).jpeg({ quality: 80 }).toBuffer();
+  return answer(new Uint8Array(jpg), contentType, KEEP);
 }
 
 // A photo made small, its empty edges cut away, with a thin light outline.
-// (Saved again as PNG: the drawing above can't read WebP.)
-async function cutOut(sharp: (input: Buffer | Uint8Array, options?: object) => Sharp, url: string, room: Room) {
-  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+// Made small first, and never saved in between: that's what makes it quick.
+async function cutOut(sharp: typeof Sharp, url: string, room: Room) {
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(2500) });
   if (!res.ok) throw new Error(String(res.status));
-  const photo = Buffer.from(await res.arrayBuffer());
-  const { isOpaque } = await sharp(photo).stats();
-  const fit = { ...room, fit: "inside" as const };
-  if (isOpaque) {
-    const { data, info } = await sharp(photo).rotate().resize(fit).png().toBuffer({ resolveWithObject: true });
-    return { src: dataUrl(data), width: info.width, height: info.height };
-  }
-  const clear = { r: 0, g: 0, b: 0, alpha: 0 };
-  const trimmed = await sharp(photo).ensureAlpha().trim({ background: clear, threshold: 10 }).png().toBuffer();
-  const { data, info } = await sharp(trimmed)
-    .resize(fit)
-    .extend({ top: EDGE, bottom: EDGE, left: EDGE, right: EDGE, background: clear })
-    .png()
+  const inside = { width: room.width - 2 * EDGE, height: room.height - 2 * EDGE, fit: "inside" as const };
+  const small = await sharp(await res.arrayBuffer())
+    .rotate()
+    .resize({ width: room.width * 2, height: room.height * 2, fit: "inside", withoutEnlargement: true })
+    .toColourspace("srgb")
+    .ensureAlpha()
+    .raw()
     .toBuffer({ resolveWithObject: true });
-  const { width, height } = info;
+
+  // where the piece is, and whether the photo has a background
+  const { width: w, height: h } = small.info;
+  let [x1, y1, x2, y2, clear] = [w, h, -1, -1, false];
+  for (let y = 0, i = 3; y < h; y++) {
+    for (let x = 0; x < w; x++, i += 4) {
+      const alpha = small.data[i];
+      if (alpha < 250) clear = true;
+      if (alpha <= 10) continue;
+      if (x < x1) x1 = x;
+      if (x > x2) x2 = x;
+      if (y < y1) y1 = y;
+      if (y > y2) y2 = y;
+    }
+  }
+  if (x2 < 0) throw new Error("an empty photo");
+
+  const piece = await sharp(small.data, { raw: { width: w, height: h, channels: 4 } })
+    .extract({ left: x1, top: y1, width: x2 - x1 + 1, height: y2 - y1 + 1 })
+    .resize(inside)
+    .extend({ top: EDGE, bottom: EDGE, left: EDGE, right: EDGE, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = piece.info;
+  if (!clear) return { data: piece.data, width, height };
+
   // (in sharp, erode is the one that makes light areas grow)
-  const shape = await sharp(data).extractChannel("alpha").erode(EDGE - 1).toColourspace("b-w").raw().toBuffer();
+  const raw = { width, height, channels: 4 as const };
+  const shape = await sharp(piece.data, { raw }).extractChannel("alpha").erode(EDGE - 1).toColourspace("b-w").raw().toBuffer();
   const outline = Buffer.alloc(width * height * 4, 255);
   for (let i = 0; i < shape.length; i++) outline[i * 4 + 3] = shape[i];
-  const done = await sharp(outline, { raw: { width, height, channels: 4 } })
-    .composite([{ input: data }])
-    .png()
-    .toBuffer();
-  return { src: dataUrl(done), width, height };
+  const data = await sharp(outline, { raw }).composite([{ input: piece.data, raw }]).raw().toBuffer();
+  return { data, width, height };
 }
-
-const dataUrl = (png: Buffer) => `data:image/png;base64,${png.toString("base64")}`;

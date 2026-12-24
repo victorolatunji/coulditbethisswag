@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Logo, WordmarkHorizontal } from "@/components/brand/Wordmark";
+import { QuestionMark, WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { useBadgeRefresher } from "@/lib/badges";
 import { CountBadge } from "./CountBadge";
 import { MenuDrawer } from "./MenuDrawer";
@@ -58,9 +58,9 @@ export function TopNav({ shopper, own }: { shopper?: boolean; own?: OwnItem[] })
         <Link
           href={request.href}
           aria-label={own ? request.label : shopper ? "Requests to quote" : "Request a piece"}
-          className="relative block flex-none rounded-full"
+          className="relative grid size-9 flex-none place-items-center rounded-full bg-white text-cobalt"
         >
-          <Logo size={36} />
+          <QuestionMark size={16} />
           <CountBadge href={request.href} count={request.count} className="-right-1.5 -top-1.5" />
         </Link>
       </div>

@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { SIDE_HOME, sideOf } from "@/lib/sides";
-import { Logo, WordmarkHorizontal } from "@/components/brand/Wordmark";
+import { QuestionMark, WordmarkHorizontal } from "@/components/brand/Wordmark";
 
 const RELOADED_AT = "swag-error-reload";
 const AGAIN_AFTER = 60_000; // never reload by itself twice within a minute
@@ -35,7 +35,9 @@ export function ErrorScreen({ error, home: ownHome }: { error: unknown; home?: s
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-bg px-8 text-center">
       <WordmarkHorizontal width={160} />
-      <Logo size={48} className="mt-10 rounded-full" />
+      <span className="mt-10 grid size-12 place-items-center rounded-full border border-line text-icy">
+        <QuestionMark size={20} />
+      </span>
       <h1 className="font-display mt-4 text-[16px] leading-tight text-heading">That didn&apos;t load</h1>
       <p className="mt-1.5 max-w-[30ch] text-[12px] text-text">Check your connection, then try again.</p>
       <div className="mt-5 flex gap-2">
