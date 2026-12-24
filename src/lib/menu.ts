@@ -89,7 +89,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: "contact",
     title: "Contact us",
     intro: "We usually reply within a day.",
-    points: ["Live chat opens at launch. Until then, email is the quickest way to reach us."],
+    points: ["Signed in? Tap Message our team in your Profile. You can also email us."],
     // placeholder addresses until the company mailboxes are set up
     emails: [
       { label: "General", address: "hello@coulditbethis.com" },

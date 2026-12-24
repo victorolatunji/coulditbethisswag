@@ -7,6 +7,7 @@ import { NotificationToggles } from "@/app/me/NotificationToggles";
 import { SignOutButton } from "@/app/me/SignOutButton";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
+import { MessageTeam } from "@/components/support/MessageTeam";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 import { getNotifySettings } from "@/lib/profile";
 import { getMyShopper } from "@/lib/requests";
@@ -59,6 +60,7 @@ async function Profile() {
         <AllowAlerts side="shopper" onCard />
         <NotificationToggles side="shopper" settings={await getNotifySettings()} />
       </div>
+      <MessageTeam side="shopper" className="mt-3" />
       <AddToHomeRow side="shopper" className="mt-3" />
       <Link href="/shopper/faq" className="mt-2 inline-block text-[12px] font-semibold text-heading underline underline-offset-2">
         Shopper FAQ

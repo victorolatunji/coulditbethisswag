@@ -4,12 +4,14 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductRail } from "@/components/ui/ProductCard";
 import { WORLDS } from "@/lib/catalog";
-import { getMyRequestedItemIds, getMySearches, getMyWishlist } from "@/lib/items-server";
+import { getMyRequestedItemIds, getMySearches, getMyWishlist, getMyWishlistToken } from "@/lib/items-server";
 import { getMyProfile, getNotifySettings, SIZE_FIELDS } from "@/lib/profile";
 import { getMyRequests } from "@/lib/requests";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
+import { MessageTeam } from "@/components/support/MessageTeam";
 import { SavedSearches } from "./SavedSearches";
+import { ShareWishlist } from "./ShareWishlist";
 import { NotificationToggles } from "./NotificationToggles";
 import { SignOutButton } from "./SignOutButton";
 
@@ -97,6 +99,12 @@ async function SearchCount() {
 async function Wishlist() {
   const [items, requested] = await Promise.all([getMyWishlist(), getMyRequestedItemIds()]);
   return items.length ? <ProductRail items={items} requested={requested} /> : <p className="mx-4 text-[12px] text-text">No saved pieces yet.</p>;
+}
+
+// the Share button: only with something to share, or a link still to stop
+async function Share() {
+  const [items, token] = await Promise.all([getMyWishlist(), getMyWishlistToken()]);
+  return items.length || token ? <ShareWishlist token={token} empty={!items.length} /> : null;
 }
 
 const STATE: Record<string, string> = {
@@ -250,7 +258,12 @@ export default function Page() {
 
           {/* wishlist */}
           <section className="pt-6">
-            <h2 className="px-4 pb-2 font-display text-[14px] text-heading md:text-[14px]">Wishlist</h2>
+            <div className="flex min-h-7 items-center justify-between gap-3 px-4 pb-1">
+              <h2 className="font-display text-[14px] text-heading md:text-[14px]">Wishlist</h2>
+              <Suspense fallback={null}>
+                <Share />
+              </Suspense>
+            </div>
             <Suspense fallback={<div className="h-24" />}>
               <Wishlist />
             </Suspense>
@@ -290,6 +303,10 @@ export default function Page() {
               ))}
             </div>
           </Card>
+
+          <div className="px-4 pt-6">
+            <MessageTeam side="client" />
+          </div>
 
           <Card title="Notifications">
             <AllowAlerts side="client" onCard />

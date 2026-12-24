@@ -3,11 +3,12 @@ import { SignOutButton } from "@/app/me/SignOutButton";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import Link from "next/link";
-import { getAdminCounts, getAdminDeals, getFailedEmails, getReports, getReviews } from "@/lib/admin";
+import { getAdminCounts, getAdminDeals, getFailedEmails, getReports, getReviews, getSupportChats } from "@/lib/admin";
 import { WAY_IN } from "./nav";
 import { AdminPage, More, Section, Title } from "./shared";
 import { DealRows } from "./deals/DealRows";
 import { ReportRows } from "./reports/ReportRows";
+import { ChatRows } from "./messages/ChatRows";
 import { FailedEmails } from "./FailedEmails";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -22,9 +23,18 @@ export default function Page() {
 }
 
 async function Home() {
-  const [n, reports, reviews, deals, emails] = await Promise.all([getAdminCounts(), getReports(), getReviews(), getAdminDeals(), getFailedEmails()]);
+  const [n, reports, reviews, deals, emails, chats] = await Promise.all([
+    getAdminCounts(),
+    getReports(),
+    getReviews(),
+    getAdminDeals(),
+    getFailedEmails(),
+    getSupportChats(),
+  ]);
+  const waiting = chats.filter((c) => c.waiting);
   const stuck = deals.open.filter((d) => d.flag?.startsWith("No movement"));
   const tiles = [
+    { href: "/admin/messages", n: n.messages, label: "Messages" },
     { href: "/admin/reports", n: n.reports, label: "Open reports" },
     { href: "/admin/reports?tab=flags", n: n.flags, label: "Chat flags" },
     { href: "/admin/reviews", n: n.reviews, label: "Reviews" },
@@ -38,7 +48,7 @@ async function Home() {
     <>
       <Title>Admin</Title>
       <AllowAlerts side="own" className="mt-3" />
-      <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-7">
+      <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
         {tiles.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="block bg-card p-3 text-card-text">
@@ -48,6 +58,12 @@ async function Home() {
           </li>
         ))}
       </ul>
+      {waiting.length > 0 && (
+        <>
+          <Section>Messages waiting ({waiting.length})</Section>
+          <ChatRows chats={waiting.slice(0, 3)} />
+        </>
+      )}
       {emails.length > 0 && (
         <>
           <Section>Emails that didn&apos;t send ({emails.length})</Section>

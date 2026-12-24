@@ -23,8 +23,9 @@ export const SHOPPER_ITEMS: { href: string; label: string; isRequest?: boolean }
 
 // A side that brings its own menu: the page hands it over, because this file
 // reaches every visitor. The first item is its home, isRequest is the "?".
-// `count`: which red number the item shows.
-export type OwnItem = { href: string; label: string; isRequest?: boolean; count: keyof Counts };
+// `count`: which red number the item shows (several are added up). The phone
+// menu has room for the first four; the web bar shows them all.
+export type OwnItem = { href: string; label: string; isRequest?: boolean; count: keyof Counts | (keyof Counts)[] };
 
 // Pages where people browse, so search is offered there (phone and web).
 // Pages like Request, Orders and Me show only the menu.

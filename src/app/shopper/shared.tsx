@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChooseUsername } from "./ChooseUsername";
+import { MessageTeam } from "@/components/support/MessageTeam";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { initials, timeLeft } from "@/lib/chats";
 import { getUserId } from "@/lib/deals";
@@ -29,6 +30,16 @@ const QUOTE_STATUS: Record<Quote["status"], string> = {
   withdrawn: "Withdrawn",
 };
 
+// suspended: they can still write to our team
+function Suspended() {
+  return (
+    <>
+      <Notice text="Your shopper account is suspended." href="mailto:shoppers@coulditbethis.com" link="Email us" />
+      <MessageTeam side="shopper" className="mt-3" />
+    </>
+  );
+}
+
 // signed in as a shopper? Otherwise the note to show instead.
 export async function shopperGate(next: string): Promise<{ me: NonNullable<Awaited<ReturnType<typeof getMyShopper>>>; notice: null } | { me: null; notice: React.ReactNode }> {
   if (!(await getUserId())) {
@@ -37,7 +48,7 @@ export async function shopperGate(next: string): Promise<{ me: NonNullable<Await
   const me = await getMyShopper();
   if (!me) redirect("/shopper/apply"); // not a shopper yet: the form, or how their application is going
   if (me.suspended) {
-    return { me: null, notice: <Notice text="Your shopper account is suspended." href="mailto:shoppers@coulditbethis.com" link="Email us" /> };
+    return { me: null, notice: <Suspended /> };
   }
   // first visit: pick a username before anything else
   if (!me.handleChosen) return { me: null, notice: <ChooseUsername /> };

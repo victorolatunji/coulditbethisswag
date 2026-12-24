@@ -11,7 +11,7 @@ async function show(data) {
     message = data.json();
   } catch {}
   const n = message.notification || {};
-  const side = n.data && n.data.side === "shopper" ? "shopper" : "client";
+  const side = (n.data && n.data.side) || "client"; // the app clears seen ones by side
   const url = n.navigate || (side === "shopper" ? "/shopper" : "/");
   // not waited for: iPhones can leave this one hanging, and the alert must show
   if (message.app_badge && self.navigator.setAppBadge) self.navigator.setAppBadge(Number(message.app_badge) || 0).catch(() => {});
@@ -22,7 +22,7 @@ async function show(data) {
   if (/Android/.test(self.navigator.userAgent)) {
     const pages = await self.clients.matchAll({ type: "window" });
     const path = new URL(url, self.location.origin).pathname;
-    if (path.includes("/chats/") && pages.some((p) => p.focused && p.visibilityState === "visible" && new URL(p.url).pathname === path)) return;
+    if ((side === "own" || path.includes("/chats/")) && pages.some((p) => p.focused && p.visibilityState === "visible" && new URL(p.url).pathname === path)) return;
   }
   await self.registration.showNotification(n.title || "CouldItBeThis", {
     body: n.body || "",
@@ -38,12 +38,13 @@ async function show(data) {
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin);
-  e.waitUntil(open(url));
+  e.waitUntil(open(url, e.notification.data && e.notification.data.side === "own"));
 });
 
 // the app is open on that side already: use it. Otherwise open it.
-async function open(url) {
-  const side = (path) => /^\/shopper(\/|$)/.test(path);
+// `own`: a side with its own part of the address.
+async function open(url, own) {
+  const side = (path) => (own ? path.split("/")[1] : /^\/shopper(\/|$)/.test(path));
   const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   const page = pages.find((p) => side(new URL(p.url).pathname) === side(url.pathname));
   if (page) {

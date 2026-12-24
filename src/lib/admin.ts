@@ -8,6 +8,7 @@ import { getMyProfile } from "@/lib/profile";
 import { STAGE_KEYS, type ChatMessage } from "@/lib/chats";
 import { writeEmail } from "@/lib/emails";
 import { gap, type Bought } from "@/lib/receipts";
+import { MESSAGE_COLUMNS, type SupportMessage, type SupportSide } from "@/lib/support";
 
 // Reading for the admin side. The database only lets admins see all of
 // this (see the "admin" rules in supabase/migrations).
@@ -247,6 +248,60 @@ async function getReceipts(supabase: Db, deal: Row): Promise<AdminReceipt[]> {
   );
 }
 
+// Messages to our team: who's waiting for an answer (longest first), then the rest
+export type AdminChat = { id: string; side: SupportSide; name: string; waiting: boolean; last: string; deal: string | null; at: string };
+export async function getSupportChats(): Promise<AdminChat[]> {
+  const supabase = await createClient();
+  const pick = () => supabase.from("support_chats").select("id, user_id, side, waiting_since, last_at");
+  const [{ data: waiting }, { data: rest }] = await Promise.all([
+    pick().not("waiting_since", "is", null).order("waiting_since").limit(200),
+    pick().is("waiting_since", null).order("last_at", { ascending: false }).limit(100),
+  ]);
+  const rows: Row[] = [...(waiting ?? []), ...(rest ?? [])];
+  if (!rows.length) return [];
+  const people = (side: SupportSide) => rows.filter((r) => r.side === side).map((r) => r.user_id as string);
+  const [n, { data: messages }] = await Promise.all([
+    names(supabase, people("client"), people("shopper")),
+    supabase.from("support_messages").select("chat_id, deal_id, body, photos, from_team").in("chat_id", rows.map((r) => r.id)).order("id", { ascending: false }).limit(1000),
+  ]);
+  const list = (messages ?? []) as Row[]; // newest first
+  const dealOf = (chat: string) => list.find((m) => m.chat_id === chat && !m.from_team)?.deal_id as string | null | undefined;
+  const ids = [...new Set(rows.map((r) => dealOf(r.id)).filter((id): id is string => !!id))];
+  const { data: deals } = ids.length ? await supabase.from("deals").select("id, title").in("id", ids) : { data: [] as Row[] };
+  const titles = new Map((deals ?? []).map((d) => [d.id as string, d.title as string]));
+  return rows.map((r) => {
+    const last = list.find((m) => m.chat_id === r.id);
+    return {
+      id: r.id,
+      side: r.side,
+      name: n[r.side as SupportSide](r.user_id),
+      waiting: !!r.waiting_since,
+      last: last ? `${last.from_team ? "You: " : ""}${last.body || (last.photos?.length ? "Photo" : "")}` : "",
+      deal: titles.get(dealOf(r.id) ?? "") ?? null,
+      at: r.last_at,
+    };
+  });
+}
+
+// One person's chat with our team, and the deals it's about
+export async function getSupportChat(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: chat } = await supabase.from("support_chats").select("id, user_id, side, waiting_since").eq("id", id).maybeSingle();
+  if (!chat) return null;
+  const side = chat.side as SupportSide;
+  const [n, { data }] = await Promise.all([
+    names(supabase, side === "client" ? [chat.user_id] : [], side === "shopper" ? [chat.user_id] : []),
+    supabase.from("support_messages").select(MESSAGE_COLUMNS).eq("chat_id", id).order("id", { ascending: false }).limit(500),
+  ]);
+  const messages = ((data ?? []) as SupportMessage[]).reverse(); // oldest first
+  const ids = [...new Set(messages.map((m) => m.deal_id).filter((d): d is string => !!d))].reverse();
+  const { data: rows } = ids.length ? await supabase.from("deals").select("*").in("id", ids) : { data: [] as Row[] };
+  const deals = await toDeals(supabase, rows ?? []);
+  deals.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); // the latest one it's about first
+  return { id, side, userId: chat.user_id as string, name: n[side](chat.user_id), waiting: !!chat.waiting_since, messages, deals };
+}
+
 // One deal with its whole chat, read only
 export async function getAdminDeal(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -364,7 +419,7 @@ export async function getAdminItem(id: string): Promise<Item | null> {
 export async function getAdminCounts() {
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [reports, reviews, deals, toVet, flags, appeals, drafts, applications] = await Promise.all([
+  const [reports, reviews, deals, toVet, flags, appeals, drafts, applications, messages] = await Promise.all([
     supabase.from("deal_reports").select("id", head).eq("status", "open"),
     supabase.from("deals").select("id", head).not("escalated_at", "is", null).is("escalation_done_at", null).eq("status", "active"),
     supabase.from("deals").select("id", head).eq("status", "active"),
@@ -373,6 +428,7 @@ export async function getAdminCounts() {
     supabase.from("chat_flags").select("id", head).eq("appeal_status", "open"),
     supabase.from("items").select("id", head).eq("state", "draft"),
     supabase.from("shopper_applications").select("id", head).eq("status", "waiting"),
+    supabase.from("support_chats").select("id", head).not("waiting_since", "is", null),
   ]);
   return {
     reports: reports.count ?? 0,
@@ -382,6 +438,7 @@ export async function getAdminCounts() {
     flags: (flags.count ?? 0) + (appeals.count ?? 0),
     drafts: drafts.count ?? 0,
     applications: applications.count ?? 0,
+    messages: messages.count ?? 0,
   };
 }
 

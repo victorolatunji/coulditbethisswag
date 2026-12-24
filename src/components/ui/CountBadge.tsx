@@ -3,10 +3,10 @@
 import { BADGE_FOR, useBadges, type Counts } from "@/lib/badges";
 
 // The red circled number on a menu link (nothing when it's 0)
-export function CountBadge({ href, count, className = "" }: { href: string; count?: keyof Counts; className?: string }) {
+export function CountBadge({ href, count, className = "" }: { href: string; count?: keyof Counts | (keyof Counts)[]; className?: string }) {
   const counts = useBadges();
   const key = count ?? BADGE_FOR[href];
-  const n = key ? (counts[key] ?? 0) : 0;
+  const n = key ? [key].flat().reduce((sum, k) => sum + (counts[k] ?? 0), 0) : 0;
   if (n <= 0) return null;
   return (
     <span

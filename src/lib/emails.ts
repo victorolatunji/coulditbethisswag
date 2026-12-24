@@ -213,6 +213,26 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         lines: ["Thank you for applying to be a shopper. We can't take you on right now.", "You're welcome to apply again in 30 days, and you can still use CouldItBeThis as a client."],
         button: { label: "Open CouldItBeThis", href: SITE_URL },
       };
+    case "team_reply":
+      return {
+        label: "Your messages",
+        title: "Our team replied",
+        subject: "CouldItBeThis replied to you",
+        lines: ["You have a reply from our team that you haven't read yet."],
+        button: { label: "Read it", href: `${SITE_URL}${side === "shopper" ? "/shopper/profile" : "/me"}?team` },
+      };
+    case "team_unread": {
+      const count = Number(data.count) || 1;
+      const many = count > 1;
+      return {
+        label: "Admin",
+        title: many ? "Messages waiting" : "Message waiting",
+        subject: many ? `${count} people are waiting for an answer` : "Someone is waiting for an answer",
+        lines: [`${many ? "These messages haven't" : "This message hasn't"} been read for an hour.`],
+        rows: list("items").map((x, i) => [String(i + 1), x]),
+        button: { label: "Open Messages", href: `${SITE_URL}/login?next=${encodeURIComponent("/admin/messages")}` },
+      };
+    }
     case "admin_stuck":
       return {
         label: "Admin",

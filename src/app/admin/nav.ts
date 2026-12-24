@@ -11,9 +11,10 @@ export const WAY_IN = "/login?next=/admin";
 // the client asked our team to look at). Only for server files: the menu
 // goes out with the admin pages, never in the files every visitor gets.
 export const ITEMS: OwnItem[] = [
-  { href: "/admin", label: "Home", count: "emails" }, // emails that couldn't be sent
+  { href: "/admin", label: "Home", count: ["emails", "support"] }, // emails that couldn't be sent, and messages to our team
   { href: "/admin/reports", label: "Reports", count: "reports" },
   { href: "/admin/reviews", label: "Reviews", isRequest: true, count: "reviews" },
   { href: "/admin/deals", label: "Deals", count: "stuck" }, // stopped moving, or with a receipt to check
   { href: "/admin/accounts", label: "Accounts", count: "accounts" },
+  { href: "/admin/messages", label: "Messages", count: "support" }, // on phones it's on Home
 ];

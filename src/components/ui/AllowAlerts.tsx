@@ -1,25 +1,23 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { OWN_OFF, showIconNumber, type BadgeSide } from "@/lib/badges";
+import { showIconNumber, type BadgeSide } from "@/lib/badges";
 import { inHomeApp, phoneKind } from "@/lib/home-screen";
-import { checkState, getState, subscribe, turnOff, turnOn, type AlertState } from "@/lib/push";
+import { checkState, getState, keepOn, subscribe, turnOff, turnOn } from "@/lib/push";
 import { useSignInFirst } from "@/lib/sign-in-first";
 
 // The Alerts switch in Profile. It shows how it really is on this device,
 // and checks again when you come back from the phone's settings. Not shown
 // where alerts can't work (an iPhone outside the home screen app).
-// "own" gets no phone alerts: there it's only the number on the app icon.
 export function AllowAlerts({ side, onCard, className = "" }: { side: BadgeSide; onCard?: boolean; className?: string }) {
-  const alerts = useSyncExternalStore(subscribe, getState, () => null);
-  const [icon, setIcon] = useState<AlertState>(null);
+  const state = useSyncExternalStore(subscribe, getState, () => null);
   const [busy, setBusy] = useState(false);
   const signInFirst = useSignInFirst();
-  const state = side === "own" ? icon : alerts;
 
   useEffect(() => {
-    const check = () => (side === "own" ? setIcon(iconState()) : void checkState(side));
+    const check = () => void checkState(side);
     check();
+    if (side === "own") void keepOn(side); // the other sides do this on every page (AlertsAsk)
     document.addEventListener("visibilitychange", check);
     return () => document.removeEventListener("visibilitychange", check);
   }, [side]);
@@ -28,11 +26,7 @@ export function AllowAlerts({ side, onCard, className = "" }: { side: BadgeSide;
     if (state === "guest") return void signInFirst("/me");
     setBusy(true);
     // turning on asks the phone first thing: it must be part of the tap
-    if (side === "own") {
-      if (state === "on") localStorage.setItem(OWN_OFF, "1");
-      else if ((await Notification.requestPermission()) === "granted") localStorage.removeItem(OWN_OFF);
-      setIcon(iconState());
-    } else if (state === "on") await turnOff(side);
+    if (state === "on") await turnOff(side);
     else await turnOn(side);
     showIconNumber(side);
     setBusy(false);
@@ -40,7 +34,7 @@ export function AllowAlerts({ side, onCard, className = "" }: { side: BadgeSide;
 
   if (!state) return null;
   const on = state === "on";
-  const label = side === "own" ? "Number on the app icon" : "Alerts on this device";
+  const label = "Alerts on this device";
   return (
     <div className={`flex items-center justify-between gap-3 bg-card px-3.5 py-3 text-card-text ${onCard ? "border-b border-card-muted/15" : ""} ${className}`}>
       <span className="min-w-0">
@@ -69,10 +63,4 @@ export function AllowAlerts({ side, onCard, className = "" }: { side: BadgeSide;
       </button>
     </div>
   );
-}
-
-function iconState(): AlertState {
-  if (typeof Notification === "undefined" || !("setAppBadge" in navigator)) return null;
-  if (Notification.permission === "denied") return "blocked";
-  return Notification.permission === "granted" && localStorage.getItem(OWN_OFF) === null ? "on" : "off";
 }

@@ -71,7 +71,7 @@ export const FAQ: FaqGroup[] = [
       { q: "How does a cancel request work?", a: "Once sourcing starts, you can ask to cancel once per stage. The deal pauses until your shopper answers. They have 24 hours, or it cancels by itself. If they decline, they give a reason, and you can ask our team to review it once." },
       { q: "What if my shopper can't get the piece?", a: "They end the deal and you get a full refund. The same happens if it fails authentication." },
       { q: "What if my shopper never starts?", a: "They have 3 days to start sourcing after you accept. If they don't, the deal is cancelled by itself and you get a full refund. We tell you by email and in the app." },
-      { q: "Something's wrong with my delivery. What now?", a: "Open your deal chat and tap Report a problem. Lost in shipping: full refund once tracking confirms it. Fake: full refund once it's sent back. Not as described: full refund if you send it back, or a part refund if you keep it. Changed your mind after it shipped: no refund. Our team reviews every report." },
+      { q: "Something's wrong with my delivery. What now?", a: "Open your deal chat, tap Report a problem, then Something's wrong with this deal. Lost in shipping: full refund once tracking confirms it. Fake: full refund once it's sent back. Not as described: full refund if you send it back, or a part refund if you keep it. Changed your mind after it shipped: no refund. Our team reviews every report." },
       { q: "What happens after my piece is delivered?", a: "Check it, then tap Item arrived in your deal chat and rate your shopper. If you forget, the deal finishes by itself 3 days after delivery, unless you've reported a problem. We remind you the day before." },
     ],
   },
@@ -80,6 +80,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       { q: "Is my information safe?", a: "We only collect what we need to source and deliver your pieces. Your full address is only asked for at checkout." },
       { q: "How do I become a shopper?", a: "See Become a shopper in the menu." },
+      { q: "How do I reach your team?", a: "Tap Message our team in your Profile, or Report a problem in a deal chat. Likely questions are answered at once, and Still need help? sends yours to a person. We usually reply within 24 hours." },
     ],
   },
 ];
@@ -92,6 +93,7 @@ export const SHOPPER_FAQ: FaqGroup[] = [
       { q: "Why don't I see myself in the shopper lists?", a: "When you're signed in, the main app treats you as a client, so your own shopper card is hidden from you. Clients still see it." },
       { q: "How do I choose my username?", a: "The first time you open the shopper side, you pick it. It's your profile link, so it has to be unique: 3 to 30 letters, numbers or _. You choose it once." },
       { q: "Why can't I change Shopping since?", a: "It's set by itself to the year you became a shopper." },
+      { q: "How do I reach your team?", a: "Tap Message our team in your Profile, or Report a problem in a deal chat. Likely questions are answered at once, and Still need help? sends yours to a person. We usually reply within 24 hours." },
       { q: "Why does my city show as Toronto, CA?", a: "Locations are just the city and the country code, so they look the same everywhere." },
     ],
   },

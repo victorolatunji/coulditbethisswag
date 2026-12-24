@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 // words and the phones come from the database (see the phone_alerts
 // migration), so a call from anyone else has nothing to send.
 type Phone = { endpoint: string; keys: { p256dh: string; auth: string } };
-type Job = { side: "client" | "shopper"; title: string; body: string; path: string; tag: string; photo: string | null; face: string | null; badge: number; phones: Phone[] };
+type Job = { side: "client" | "shopper" | "own"; title: string; body: string; path: string; tag: string; photo: string | null; face: string | null; badge: number; phones: Phone[] };
 
 export async function POST(request: Request) {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       navigate: url,
       tag: job.tag,
       // Android shows the sender's photo and the item; iPhones only our icon and the words
-      icon: small(job.face, 256),
+      icon: small(job.face, 256) ?? (job.side === "own" ? `${SITE_URL}/icons/ink-192` : undefined),
       image: small(job.photo, 640),
       data: { side: job.side, url },
     },

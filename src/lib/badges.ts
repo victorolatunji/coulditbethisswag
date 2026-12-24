@@ -8,20 +8,22 @@ import { createClient } from "@/lib/supabase/client";
 // Red number badges: what needs your attention. One small database call
 // (badge_counts), refreshed when the page changes, when you come back to
 // the app, when a chat message or quote arrives, and every minute.
-export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails" | "live", number>>;
+export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails" | "live" | "team" | "team_shop" | "support", number>>;
 
 // which menu link shows which count
 export const BADGE_FOR: Record<string, keyof Counts> = {
   "/orders": "orders",
   "/shopper/requests": "requests",
   "/shopper/deals": "live", // deals still running, until they end
+  "/me": "team", // replies from our team
+  "/shopper/profile": "team_shop",
 };
 // what adds up to the number on the phone's app icon: only what needs you
 // (quotes received, new messages and deal updates, requests sent to you
-// personally), not every open request
+// personally, replies from our team), not every open request
 const ICON_KEYS: Record<"client" | "shopper" | "own", (keyof Counts)[]> = {
-  client: ["orders"],
-  shopper: ["deals", "for_me"],
+  client: ["orders", "team"],
+  shopper: ["deals", "for_me", "team_shop"],
   own: [], // the counts on the menu the page brings (useBadgeRefresher fills it)
 };
 
@@ -77,24 +79,22 @@ export function useBadges() {
 }
 
 export type BadgeSide = keyof typeof ICON_KEYS;
-export const OWN_OFF = "swag-icon-off-own"; // the switch of a side with its own menu, on this device
 export function showIconNumber(side: BadgeSide) {
   if (!loaded) return; // just opened: leave the icon's number until we've counted
   const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
   if (!nav.setAppBadge) return;
-  const off = side === "own" ? localStorage.getItem(OWN_OFF) !== null : isOff(side);
-  const total = off ? 0 : ICON_KEYS[side].reduce((n, k) => n + (counts[k] ?? 0), 0);
+  const total = isOff(side) ? 0 : ICON_KEYS[side].reduce((n, k) => n + (counts[k] ?? 0), 0);
   (total > 0 ? nav.setAppBadge(total) : nav.clearAppBadge?.())?.catch(() => {});
 }
 
 // Runs once in the app shell: keeps the counts fresh and puts the total for
 // this side on the phone's app icon (where the phone supports it).
-export function useBadgeRefresher(side: BadgeSide, own?: { count: keyof Counts }[]) {
+export function useBadgeRefresher(side: BadgeSide, own?: { count: keyof Counts | (keyof Counts)[] }[]) {
   const pathname = usePathname();
   const c = useBadges();
 
   useEffect(() => {
-    if (own) ICON_KEYS.own = own.map((i) => i.count);
+    if (own) ICON_KEYS.own = [...new Set(own.flatMap((i) => i.count))]; // each once
   }, [own]);
 
   useEffect(() => {
@@ -110,7 +110,7 @@ export function useBadgeRefresher(side: BadgeSide, own?: { count: keyof Counts }
       t = setTimeout(refreshBadges, 800);
       // its alert lands about now: take it away if it's about the page on screen
       clearTimeout(seen);
-      if (side !== "own") seen = setTimeout(() => clearSeen(side, false).catch(() => {}), 5000);
+      seen = setTimeout(() => clearSeen(side, false).catch(() => {}), 5000);
     };
     const onShow = () => document.visibilityState === "visible" && refreshBadges();
     document.addEventListener("visibilitychange", onShow);
@@ -121,19 +121,24 @@ export function useBadgeRefresher(side: BadgeSide, own?: { count: keyof Counts }
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, soon)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "quotes" }, soon)
       .subscribe();
+    // on its own: a live connection with one table it can't have gets nothing at all
+    const team = supabase
+      .channel("badges-team")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "support_messages" }, soon)
+      .subscribe();
     return () => {
       clearTimeout(t);
       clearTimeout(seen);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onShow);
       supabase.removeChannel(channel);
+      supabase.removeChannel(team);
     };
   }, [side]);
 
   // seen ones leave the phone's notification list: on a new page, on coming
   // back to the app, and when the numbers change
   useEffect(() => {
-    if (side === "own") return;
     const clear = () => clearSeen(side, loaded && ICON_KEYS[side].every((k) => !counts[k])).catch(() => {});
     clear();
     document.addEventListener("visibilitychange", clear);

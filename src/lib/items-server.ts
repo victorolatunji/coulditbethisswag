@@ -92,3 +92,30 @@ export const getMySearches = cache(async (): Promise<SavedSearch[]> => {
   const { data } = await supabase.from("saved_searches").select("id, query").eq("user_id", me).order("created_at", { ascending: false }).limit(50);
   return (data ?? []) as SavedSearch[];
 });
+
+// the secret part of your wishlist link, or null when you're not sharing
+export const getMyWishlistToken = cache(async (): Promise<string | null> => {
+  const me = await getUserId();
+  if (!me) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("wishlist_shares").select("token").eq("user_id", me).maybeSingle();
+  return (data?.token as string | undefined) ?? null;
+});
+
+export type SharedWishlist = { name: string | null; items: Item[] };
+
+// Someone's shared wishlist, or null if there's no such link (any more).
+// Never remembered between visits, so Stop sharing works at once. A failed
+// read throws: "gone" would be wrong.
+export const getSharedWishlist = cache(async (token: string): Promise<SharedWishlist | null> => {
+  if (!UUID.test(token)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shared_wishlist", { p_token: token }).maybeSingle<{ first_name: string | null; item_ids: string[] }>();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  if (!data.item_ids.length) return { name: data.first_name, items: [] };
+  const { data: rows, error: failed } = await supabase.from("items").select("*").in("id", data.item_ids).eq("state", "published");
+  if (failed) throw new Error(failed.message);
+  const items = new Map(rows.map((r) => [r.id as string, toItem(r)]));
+  return { name: data.first_name, items: data.item_ids.map((id) => items.get(id)).filter((i) => i !== undefined) };
+});
