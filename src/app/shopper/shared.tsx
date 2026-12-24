@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChooseUsername } from "./ChooseUsername";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { initials, timeLeft } from "@/lib/chats";
 import { getUserId } from "@/lib/deals";
-import { getMyShopper, type OpenRequest, type Quote, type ShopperCard } from "@/lib/requests";
+import { getMyShopper, type OpenRequest, type Quote } from "@/lib/requests";
 
 // Pieces shared by the shopper pages.
 
@@ -29,17 +30,12 @@ const QUOTE_STATUS: Record<Quote["status"], string> = {
 };
 
 // signed in as a shopper? Otherwise the note to show instead.
-export async function shopperGate(next: string): Promise<{ me: ShopperCard; notice: null } | { me: null; notice: React.ReactNode }> {
+export async function shopperGate(next: string): Promise<{ me: NonNullable<Awaited<ReturnType<typeof getMyShopper>>>; notice: null } | { me: null; notice: React.ReactNode }> {
   if (!(await getUserId())) {
     return { me: null, notice: <Notice text="Sign in with your shopper account." href={`/shopper/login?next=${next}`} link="Shopper sign in" /> };
   }
   const me = await getMyShopper();
-  if (!me) {
-    return {
-      me: null,
-      notice: <Notice text="For shoppers only." />,
-    };
-  }
+  if (!me) redirect("/shopper/apply"); // not a shopper yet: the form, or how their application is going
   if (me.suspended) {
     return { me: null, notice: <Notice text="Your shopper account is suspended." href="mailto:shoppers@coulditbethis.com" link="Email us" /> };
   }

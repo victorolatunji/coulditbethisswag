@@ -60,16 +60,9 @@ async function InfoDetail({ params }: { params: PageProps<"/info/[slug]">["param
           ))}
         </ul>
       )}
-      {page.slug === "become-a-shopper" ? (
-        <p className="pt-5 text-[12px] text-text">Applications open soon. Sign-up comes with accounts.</p>
-      ) : (
-        <Link
-          href="/request"
-          className="mt-6 inline-flex h-9 items-center bg-accent px-5 text-[12px] font-semibold text-accent-text"
-        >
-          Request a piece
-        </Link>
-      )}
+      <Link href="/request" className="mt-6 inline-flex h-9 items-center bg-accent px-5 text-[12px] font-semibold text-accent-text">
+        Request a piece
+      </Link>
     </article>
   );
 }

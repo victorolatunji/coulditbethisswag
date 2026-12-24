@@ -194,6 +194,25 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         button: asking ? { label: "Open your requests", href: `${SITE_URL}/orders` } : { label: "Request a piece", href: `${SITE_URL}/request` },
       };
     }
+    case "shopper_approved":
+      return {
+        label: "Your application",
+        title: "You're in",
+        subject: "You're approved as a shopper",
+        lines: [
+          "Welcome to CouldItBeThis. Sign in with this email address and pick your username.",
+          "Then finish your profile, add the app to your phone and turn on alerts, so you know when a request comes in or a client accepts your quote.",
+        ],
+        button: { label: "Set up your profile", href: `${SITE_URL}/shopper` },
+      };
+    case "shopper_declined":
+      return {
+        label: "Your application",
+        title: "Not this time",
+        subject: "Your shopper application",
+        lines: ["Thank you for applying to be a shopper. We can't take you on right now.", "You're welcome to apply again in 30 days, and you can still use CouldItBeThis as a client."],
+        button: { label: "Open CouldItBeThis", href: SITE_URL },
+      };
     case "admin_stuck":
       return {
         label: "Admin",

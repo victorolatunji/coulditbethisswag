@@ -216,6 +216,7 @@ export const getMyShopper = cache(async () => {
         strikes: (data.strikes as number | null) ?? 0,
         paused: !!data.quoting_paused,
         suspended: !!data.suspended,
+        setupStep: (data.setup_step as number | null) ?? null, // the first setup; null: done
       }
     : null;
 });

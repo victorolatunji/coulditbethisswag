@@ -143,3 +143,18 @@ export const SHOPPER_FAQ: FaqGroup[] = [
     ],
   },
 ];
+
+// The short list on Become a shopper (/shopper/apply)
+export const APPLY_FAQ: FaqGroup[] = [
+  {
+    title: "Good to know",
+    items: [
+      { q: "Who can apply?", a: "Anyone 18 or older who can find pieces for clients. Our team reads every application." },
+      { q: "Do I need a shopper account?", a: "No. One account works for both. If you already use CouldItBeThis as a client, sign in with the same email." },
+      { q: "What happens after I apply?", a: "We email you either way. If you're approved, you pick a username, set up your profile and start quoting as a New shopper. The Vetted badge comes later, with finished deals and good ratings." },
+      { q: "What can I charge?", a: "Your fee can be up to 15% of the item price, or a small fixed amount on cheaper pieces. The client sees it on your quote before they accept." },
+      { q: "Do I need receipts?", a: "Yes, for every piece you buy. Only our team sees them." },
+      { q: "Can I apply again?", a: "Yes, 30 days after our answer." },
+    ],
+  },
+];

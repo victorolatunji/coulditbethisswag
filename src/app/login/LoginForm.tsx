@@ -82,21 +82,37 @@ export function PasswordInput({
 // Sign in, create an account, or get a reset-password email.
 // If something's wrong, the box with the problem is cleared and focused,
 // so you can type it again straight away.
-// `shopper` is the same form for shoppers: no sign up (shoppers apply and
-// are vetted first), and it goes to the shopper dashboard.
+// `shopper` is the same form for shoppers. Beside Sign in is Become a shopper
+// (/shopper/apply); there, `apply` shows it as a sign up, with what the page
+// says before (`intro`) and after (`outro`) it.
 // `admin`: the admin side's sign in (no sign up, goes to /admin).
 export const RESET_SIDE = "swag-reset-side"; // which side asked for a new password
+export const SIGNUP_NEXT = "swag-signup-next"; // where a new account goes once its email is confirmed
 const TERMS = INFO_PAGES.find((p) => p.slug === "terms");
 
-export function LoginForm({ shopper = false, admin = false }: { shopper?: boolean; admin?: boolean }) {
+export function LoginForm({
+  shopper = false,
+  admin = false,
+  apply = false,
+  intro,
+  outro,
+}: {
+  shopper?: boolean;
+  admin?: boolean;
+  apply?: boolean;
+  intro?: React.ReactNode;
+  outro?: React.ReactNode;
+}) {
   const router = useRouter();
   const params = useSearchParams();
-  const home = admin ? "/admin" : shopper ? "/shopper" : "/me";
+  const fromApp = params.get("from") === "app"; // came from the main app's menu
+  const applyPage = `/shopper/apply${fromApp ? "?from=app" : ""}`;
+  const home = admin ? "/admin" : apply ? applyPage : shopper ? "/shopper" : "/me";
   const nextParam = params.get("next") ?? home;
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : home;
 
   const badReset = params.get("error") === "reset"; // back from a reset link that didn't work
-  const [mode, setMode] = useState<Mode>(badReset ? "forgot" : params.get("mode") === "up" && !shopper && !admin ? "up" : "in");
+  const [mode, setMode] = useState<Mode>(badReset ? "forgot" : apply ? "up" : params.get("mode") === "up" && !shopper && !admin ? "up" : "in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -172,6 +188,10 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
       return;
     }
 
+    try {
+      if (apply) localStorage.setItem(SIGNUP_NEXT, next);
+      else localStorage.removeItem(SIGNUP_NEXT);
+    } catch {}
     const { data, error } = await supabase.auth.signUp({
       email: mail,
       password,
@@ -298,6 +318,7 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
 
   return (
     <div className={wrap}>
+      {shopper && fromApp && <BackToApp />}
       {brand}
 
       {/* Sign in / Sign up as square tabs (shoppers only sign in) */}
@@ -306,7 +327,25 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
           <h1 className="font-display text-[17px] text-heading">Reset password</h1>
           <p className="mt-0.5 text-[12px] text-text">We&apos;ll email you a link.</p>
         </>
-      ) : shopper || admin ? (
+      ) : shopper ? (
+        <nav className="grid grid-cols-2 border border-line">
+          {(
+            [
+              [fromApp ? `/shopper/login?from=app&next=${encodeURIComponent(applyPage)}` : "/shopper/login", "Sign in", !apply],
+              [applyPage, "Become a shopper", apply],
+            ] as const
+          ).map(([href, l, on]) => (
+            <Link
+              key={l}
+              href={href}
+              aria-current={on ? "page" : undefined}
+              className={`grid h-9 place-items-center text-[12px] font-semibold ${on ? "bg-accent text-accent-text" : "text-heading"}`}
+            >
+              {l}
+            </Link>
+          ))}
+        </nav>
+      ) : admin ? (
         <h1 className="font-display text-[17px] text-heading">Sign in</h1>
       ) : (
         <nav className="grid grid-cols-2 border border-line">
@@ -334,6 +373,8 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
           {notice}
         </p>
       )}
+
+      {mode === "up" && intro}
 
       <form onSubmit={submit} noValidate className="mt-4 space-y-3">
         {mode === "up" && (
@@ -425,7 +466,17 @@ export function LoginForm({ shopper = false, admin = false }: { shopper?: boolea
           .
         </p>
       )}
+      {mode === "up" && outro}
     </div>
+  );
+}
+
+// the way back for someone who opened Become a shopper from the main app
+export function BackToApp() {
+  return (
+    <Link href="/" className="-mt-4 mb-4 inline-flex h-8 items-center text-[12px] font-semibold text-heading">
+      ‹&nbsp;Back to CouldItBeThis
+    </Link>
   );
 }
 

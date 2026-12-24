@@ -23,7 +23,8 @@ async function finish(origin: string, ok: boolean, signup: boolean, next: string
   if (!ok) return NextResponse.redirect(`${origin}/login?error=${next === RESET ? "reset" : "link"}`, 303);
   if (signup) {
     await supabase.auth.signOut();
-    return NextResponse.redirect(`${origin}/login?confirmed=1&next=${encodeURIComponent(next)}`, 303);
+    // applying to be a shopper: back to the shopper side
+    return NextResponse.redirect(`${origin}${next.startsWith("/shopper/") ? "/shopper" : ""}/login?confirmed=1&next=${encodeURIComponent(next)}`, 303);
   }
   return NextResponse.redirect(`${origin}${next}`, 303);
 }

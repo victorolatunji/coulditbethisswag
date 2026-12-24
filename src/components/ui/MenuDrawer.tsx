@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { inHomeApp } from "@/lib/home-screen";
 import { MENU_FEATURED, MENU_HELP, MENU_SMALL, SOCIALS } from "@/lib/menu";
 
 // The hamburger: opens a panel from the left with everything that isn't
@@ -84,6 +85,9 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                     <Link
                       key={l.href}
                       href={l.href}
+                      // the home screen app has no tabs, so it opens in place there
+                      // (that page has a way back)
+                      target={l.newTab && !inHomeApp() ? "_blank" : undefined}
                       className={`flex justify-between bg-white p-3 text-cobalt ${i === 2 ? "col-span-2 h-12 flex-row items-center" : "min-h-[72px] flex-col"}`}
                     >
                       <b className="text-[12px] leading-tight">{l.label}</b>

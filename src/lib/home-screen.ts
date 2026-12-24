@@ -71,8 +71,15 @@ export function subscribe(l: () => void) {
   };
 }
 
+// a shopper's first setup asks for the same things itself, so the pop-ups wait
+let held = false;
+export const holdAsks = (on: boolean) => {
+  held = on;
+};
+export const asksHeld = () => held;
+
 function mayAsk(side: Side) {
-  if (open || !canAdd() || insideOtherApp()) return false;
+  if (held || open || !canAdd() || insideOtherApp()) return false;
   const answer = read(answerKey(side));
   return answer !== "added" && Date.now() - Number(answer ?? 0) > AGAIN_AFTER;
 }

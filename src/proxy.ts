@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
   // the same for the admin side
   const under = (root: string) => path === root || path.startsWith(`${root}/`); // not /shoppers
   const side = under("/shopper") ? "/shopper" : under("/admin") ? "/admin" : null;
-  if (!data?.claims && side && path !== `${side}/login`) {
+  if (!data?.claims && side && path !== `${side}/login` && path !== "/shopper/apply") {
     const url = request.nextUrl.clone();
     url.pathname = `${side}/login`;
     url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;

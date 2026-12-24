@@ -52,11 +52,13 @@ export function CityField({
   defaultValue = "",
   onChange,
   id,
+  title,
 }: {
   className: string;
   defaultValue?: string;
   onChange?: (city: string) => void; // tells the form what's in the box
   id?: string;
+  title?: string; // asking for something else than where it ships: no map or checkout line
 }) {
   const listId = useId();
   const [value, setRawValue] = useState(() => cityCountry(defaultValue));
@@ -120,7 +122,7 @@ export function CityField({
         <input
           id={id}
           role="combobox"
-          aria-label="Where's it going?"
+          aria-label={title ?? "Where's it going?"}
           aria-expanded={matches.length > 0}
           aria-controls={listId}
           aria-autocomplete="list"
@@ -213,7 +215,7 @@ export function CityField({
         </label>
       )}
 
-      {picked?.lat !== undefined && picked.lon !== undefined && (
+      {!title && picked?.lat !== undefined && picked.lon !== undefined && (
         <iframe
           title={`Map of ${picked.label}`}
           src={mapUrl(picked.lat, picked.lon)}
@@ -221,9 +223,7 @@ export function CityField({
           className="mt-2 h-40 w-full border border-line"
         />
       )}
-      <p className="pt-1.5 text-[11px] text-text/80">
-        Full address comes later, at checkout.
-      </p>
+      {!title && <p className="pt-1.5 text-[11px] text-text/80">Full address comes later, at checkout.</p>}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { worldLabel } from "@/lib/catalog";
 import { money } from "@/lib/deals";
 import { toItem, type Item } from "@/lib/items";
 import { getMyProfile } from "@/lib/profile";
@@ -328,6 +329,23 @@ export async function getAccounts() {
   };
 }
 
+// People applying to be a shopper, longest waiting first
+export type Application = { id: string; name: string; city: string; worlds: string[]; sources: string; experience: string; link: string | null; at: string };
+export async function getApplications(): Promise<Application[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("shopper_applications").select("*").eq("status", "waiting").order("created_at").limit(200);
+  return (data ?? []).map((a) => ({
+    id: a.id,
+    name: a.name,
+    city: a.city,
+    worlds: (a.worlds as string[]).map(worldLabel),
+    sources: a.sources,
+    experience: a.experience,
+    link: a.link ?? null,
+    at: a.created_at,
+  }));
+}
+
 // Items: every piece, newest change first (only admins get drafts and hidden ones)
 export async function getAdminItems(): Promise<{ items: Item[]; failed: boolean }> {
   const supabase = await createClient();
@@ -346,7 +364,7 @@ export async function getAdminItem(id: string): Promise<Item | null> {
 export async function getAdminCounts() {
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [reports, reviews, deals, toVet, flags, appeals, drafts] = await Promise.all([
+  const [reports, reviews, deals, toVet, flags, appeals, drafts, applications] = await Promise.all([
     supabase.from("deal_reports").select("id", head).eq("status", "open"),
     supabase.from("deals").select("id", head).not("escalated_at", "is", null).is("escalation_done_at", null).eq("status", "active"),
     supabase.from("deals").select("id", head).eq("status", "active"),
@@ -354,6 +372,7 @@ export async function getAdminCounts() {
     supabase.from("chat_flags").select("id", head).eq("status", "open"),
     supabase.from("chat_flags").select("id", head).eq("appeal_status", "open"),
     supabase.from("items").select("id", head).eq("state", "draft"),
+    supabase.from("shopper_applications").select("id", head).eq("status", "waiting"),
   ]);
   return {
     reports: reports.count ?? 0,
@@ -362,6 +381,7 @@ export async function getAdminCounts() {
     toVet: toVet.count ?? 0,
     flags: (flags.count ?? 0) + (appeals.count ?? 0),
     drafts: drafts.count ?? 0,
+    applications: applications.count ?? 0,
   };
 }
 

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAccounts } from "@/lib/admin";
+import { getAccounts, getApplications } from "@/lib/admin";
 import { AdminPage, Badge, day, Empty, More, Title } from "../shared";
 import { ShopperAvatar } from "@/components/ui/ShopperCard";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
-import { MakeShopper, VetButton, VetRequest } from "./AccountActions";
+import { ApplicationButtons, MakeShopper, VetButton, VetRequest } from "./AccountActions";
 
 export const metadata: Metadata = { title: "Accounts" };
 
 const TABS = [
   { id: "shoppers", label: "Shoppers" },
+  { id: "apply", label: "Applications" },
   { id: "vet", label: "To vet" },
   { id: "clients", label: "Clients" },
 ] as const;
@@ -25,28 +26,65 @@ export default function Page({ searchParams }: PageProps<"/admin/accounts">) {
 async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/accounts">["searchParams"] }) {
   const sp = await searchParams;
   const tab = TABS.find((t) => t.id === sp.tab) ?? TABS[0];
-  const { shoppers, clients } = await getAccounts();
+  const [{ shoppers, clients }, applications] = await Promise.all([getAccounts(), getApplications()]);
   const toVet = shoppers.filter((s) => s.applied && !s.vetted);
-  const counts = { shoppers: shoppers.length, vet: toVet.length, clients: clients.length };
+  const counts = { shoppers: shoppers.length, apply: applications.length, vet: toVet.length, clients: clients.length };
   const list = tab.id === "vet" ? toVet : shoppers;
 
   return (
     <>
       <Title>Accounts</Title>
-      <nav className="mt-4 grid grid-cols-3 border border-line">
+      <nav className="mt-4 grid grid-cols-[repeat(4,auto)] border border-line">
         {TABS.map((t) => (
           <Link
             key={t.id}
             href={t.id === "shoppers" ? "/admin/accounts" : `/admin/accounts?tab=${t.id}`}
             aria-current={t.id === tab.id ? "page" : undefined}
-            className={`flex h-8 items-center justify-center text-[12px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`flex h-8 items-center justify-center whitespace-nowrap px-1 text-[11px] font-semibold md:text-[12px] ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {t.label} ({counts[t.id]})
           </Link>
         ))}
       </nav>
 
-      {tab.id === "clients" ? (
+      {tab.id === "apply" ? (
+        applications.length ? (
+          <More
+            items={applications}
+            shown={20}
+            render={(items) => (
+              <ul className="mt-3 space-y-2">
+                {items.map((a) => (
+                  <li key={a.id} className="bg-card p-3.5 text-card-text">
+                    <b className="block truncate text-[13px]">{a.name}</b>
+                    <small className="block pt-0.5 text-[11px] text-card-muted">
+                      {a.city} · {a.worlds.join(", ")} · {day(a.at)}
+                    </small>
+                    <dl className="mt-2 space-y-1.5 text-[12px]">
+                      <div>
+                        <dt className="text-[10px] uppercase text-card-muted">Sources</dt>
+                        <dd className="whitespace-pre-line break-words">{a.sources}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10px] uppercase text-card-muted">Experience</dt>
+                        <dd className="whitespace-pre-line break-words">{a.experience}</dd>
+                      </div>
+                    </dl>
+                    {a.link && (
+                      <a href={a.link} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block truncate text-[12px] text-card-heading underline underline-offset-2">
+                        {a.link}
+                      </a>
+                    )}
+                    <ApplicationButtons id={a.id} name={a.name} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          />
+        ) : (
+          <Empty text="No applications." />
+        )
+      ) : tab.id === "clients" ? (
         clients.length ? (
           <More
             items={clients}

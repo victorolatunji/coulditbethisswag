@@ -5,6 +5,7 @@ import { WeeklyMotto } from "@/components/brand/WeeklyMotto";
 import { AppShell } from "@/components/ui/AppShell";
 import { getOpenChats } from "@/lib/deals";
 import { getShopperDashboard } from "@/lib/requests";
+import { SetupCard } from "./SetupCard";
 import { PageTitle, RequestList, shopperGate } from "./shared";
 
 export const metadata: Metadata = { title: "Shopper" };
@@ -43,6 +44,7 @@ async function Home() {
       <p className="pt-0.5 text-[11px] text-text">
         <WeeklyMotto side="shopper" />
       </p>
+      {me.setupStep !== null && <SetupCard id={me.id} saved={me.setupStep} profileDone={!!me.photo && me.bio.trim().length >= 20} />}
       <ul className="mt-4 grid grid-cols-3 gap-2">
         {tiles.map((t) => (
           <li key={t.href}>

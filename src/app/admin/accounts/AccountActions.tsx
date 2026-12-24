@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { refreshBadges } from "@/lib/badges";
 import { createClient } from "@/lib/supabase/client";
 
 const small = "h-7 px-3 text-[11px] font-semibold disabled:opacity-60";
@@ -108,5 +109,39 @@ export function VetRequest({ id }: { id: string }) {
         Decline
       </button>
     </span>
+  );
+}
+
+// Someone applying to be a shopper. Both answers send them an email.
+export function ApplicationButtons({ id, name }: { id: string; name: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function decide(ok: boolean) {
+    if (!confirm(ok ? `Make ${name} a shopper? We email them.` : `Decline ${name}? We email them, and they can apply again in 30 days.`)) return;
+    setBusy(true);
+    setError("");
+    const { error } = await createClient().rpc("decide_application", { p_id: id, p_ok: ok });
+    setBusy(false);
+    if (error) return setError(error.message);
+    refreshBadges();
+    router.refresh();
+  }
+  return (
+    <>
+      {error && (
+        <p role="alert" className="mt-2 text-[11px] text-card-down">
+          {error}
+        </p>
+      )}
+      <div className="mt-3 flex gap-1.5">
+        <button type="button" disabled={busy} onClick={() => decide(true)} className={`${small} bg-card-accent text-card-accent-text`}>
+          Approve
+        </button>
+        <button type="button" disabled={busy} onClick={() => decide(false)} className={`${small} border border-card-accent text-card-heading`}>
+          Decline
+        </button>
+      </div>
+    </>
   );
 }

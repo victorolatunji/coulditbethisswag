@@ -37,17 +37,6 @@ export const INFO_PAGES: InfoPage[] = [
     ],
   },
   {
-    slug: "become-a-shopper",
-    title: "Become a shopper",
-    intro: "Know where to find the pieces people dream about? Shop for them and get paid.",
-    points: [
-      "Tell us your city, the worlds you know best and where you source.",
-      "We vet every shopper: identity, track record and a test sourcing.",
-      "Set your fee on each quote, up to 15% of the item price. Payouts go straight to your bank.",
-      "Send the receipt for every piece you buy. Our team checks it against your quote.",
-    ],
-  },
-  {
     slug: "shipping",
     title: "Shipping and delivery",
     intro: "Worldwide, tracked and insured.",
@@ -138,13 +127,14 @@ export const INFO_PAGES: InfoPage[] = [
   },
 ];
 
-type MenuLink = { href: string; label: string; blurb?: string };
+type MenuLink = { href: string; label: string; blurb?: string; newTab?: boolean };
 
 // Big tiles at the top of the menu
 export const MENU_FEATURED: MenuLink[] = [
   { href: "/info/how-it-works", label: "How it works", blurb: "Request, quote, delivered" },
   { href: "/info/authenticity", label: "Authenticity", blurb: "Every piece checked" },
-  { href: "/info/become-a-shopper", label: "Become a shopper", blurb: "Source pieces, get paid" },
+  // on the shopper side, which is its own app: a new tab (see MenuDrawer)
+  { href: "/shopper/apply?from=app", label: "Become a shopper", blurb: "Source pieces, get paid", newTab: true },
 ];
 
 // Help, as a short list

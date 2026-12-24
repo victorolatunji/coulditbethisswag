@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: "/",
+      allow: ["/", "/shopper/apply"], // Become a shopper is public
       disallow: ["/admin", "/shopper/", "/shopper$", "/chats", "/orders", "/me", "/login", "/reset-password", "/auth"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

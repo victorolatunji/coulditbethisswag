@@ -1,7 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
-import { getOpen, inHomeApp, justClosed, PAGES_FIRST, pagesSeen, type Side } from "@/lib/home-screen";
+import { asksHeld, getOpen, inHomeApp, justClosed, PAGES_FIRST, pagesSeen, type Side } from "@/lib/home-screen";
 
 // Phone notifications. Phones only turn them on after the person's own tap,
 // so a small card asks at a good moment (components/ui/AlertsAsk.tsx), and
@@ -38,7 +38,7 @@ const signedIn = async () => (await createClient().auth.getSession()).data.sessi
 // (An iPhone in a Safari tab can't have alerts: it gets Add to home screen.)
 export async function askForAlerts(side: Side, path: string, justSent = false) {
   if (justSent) localStorage.setItem(SENT_KEY, "1");
-  if (openAt || getOpen() || justClosed() || !supported() || Notification.permission !== "default" || isOff(side)) return;
+  if (asksHeld() || openAt || getOpen() || justClosed() || !supported() || Notification.permission !== "default" || isOff(side)) return;
   if (side === "client" && !inHomeApp() && !localStorage.getItem(SENT_KEY) && pagesSeen(side) < PAGES_FIRST) return;
   if (Date.now() - Number(localStorage.getItem(askedKey(side)) ?? 0) < AGAIN_AFTER) return;
   if ((await signedIn()) && location.pathname === path) set(path);
