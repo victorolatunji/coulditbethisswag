@@ -1,4 +1,4 @@
-import { QuestionMark } from "@/components/brand/Wordmark";
+import { Logo } from "@/components/brand/Wordmark";
 
 export type Rule = { title: string; text: string; strong?: boolean }; // strong: stands out from the rest
 
@@ -41,9 +41,7 @@ export function RulesBox({
   return (
     <div className="border border-card-muted/20 bg-card text-card-text">
       <div className="flex items-center gap-2 border-b border-card-muted/15 px-3.5 py-2.5">
-        <span className="grid size-6 flex-none place-items-center rounded-full bg-card-accent text-card-accent-text">
-          <QuestionMark size={12} />
-        </span>
+        <Logo size={24} className="rounded-full border border-cobalt/25" />
         <h3 className="text-[10px] font-bold uppercase tracking-wide text-card-heading">{title}</h3>
       </div>
       <ol className="divide-y divide-card-muted/15">

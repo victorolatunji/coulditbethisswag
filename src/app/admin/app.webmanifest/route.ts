@@ -14,11 +14,6 @@ export function GET() {
       start_url: WAY_IN,
       scope: "/", // the sign in is part of it
       background_color: "#0E0F1A",
-      icons: [
-        { src: "/icons/ink-192", sizes: "192x192", type: "image/png" },
-        { src: "/icons/ink-512", sizes: "512x512", type: "image/png" },
-        { src: "/icons/ink-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
-      ],
     },
     { headers: { "content-type": "application/manifest+json" } },
   );

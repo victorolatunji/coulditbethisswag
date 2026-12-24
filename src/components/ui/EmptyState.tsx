@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { QuestionMark } from "@/components/brand/Wordmark";
+import { Logo } from "@/components/brand/Wordmark";
 
 type Props = {
   title: string;
@@ -8,13 +8,11 @@ type Props = {
   actionHref?: string;
 };
 
-// Branded empty state: a "?" in a ring, short copy, one clear action.
+// Branded empty state: the "?" logo, short copy, one clear action.
 export function EmptyState({ title, body, actionLabel = "Request a piece", actionHref = "/request" }: Props) {
   return (
     <div className="flex min-h-[60dvh] flex-col items-center justify-center px-8 text-center">
-      <span className="grid size-12 place-items-center rounded-full border border-line text-icy">
-        <QuestionMark size={20} />
-      </span>
+      <Logo size={48} />
       <h2 className="font-display mt-4 text-[16px] leading-tight text-heading">{title}</h2>
       <p className="mt-1.5 max-w-[30ch] text-[12px] text-text">{body}</p>
       {actionHref && (

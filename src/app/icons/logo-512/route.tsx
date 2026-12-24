@@ -1,6 +1,6 @@
 import { brandIcon } from "@/lib/brand-icon";
 
-// PWA icon, 512x512, used by app/manifest.ts
+// The app icon, 512x512. All three apps use it.
 export function GET() {
   return brandIcon(512);
 }

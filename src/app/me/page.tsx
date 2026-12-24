@@ -64,15 +64,15 @@ async function Who() {
         )}
       </span>
       <div className="min-w-0">
-        <h1 className="truncate text-[14px] font-semibold text-card-heading">
+        <h1 className="text-[14px] font-semibold text-card-heading [overflow-wrap:anywhere]">
           {name}
           {me.role === "admin" && (
             <span className="ml-2 bg-card-accent px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase text-card-accent-text">Admin</span>
           )}
         </h1>
-        <p className="truncate text-[11px] text-card-muted">
-          {[me.email, me.city, since && `since ${since}`].filter(Boolean).join(" · ")}
-        </p>
+        {/* all of it, never cut off: a long email or city goes onto another line */}
+        {me.email && <p className="text-[11px] text-card-muted [overflow-wrap:anywhere]">{me.email}</p>}
+        <p className="text-[11px] text-card-muted [overflow-wrap:anywhere]">{[me.city, since && `since\u00a0${since}`].filter(Boolean).join(" · ")}</p>
       </div>
       <Link href="/me/edit" className="ml-auto inline-flex h-7 flex-none items-center border border-card-accent px-3 text-[11px] font-semibold text-card-heading">
         Edit

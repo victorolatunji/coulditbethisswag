@@ -10,7 +10,13 @@ const nextConfig: NextConfig = {
   headers: async () =>
     ["/email-logo.png", "/email/:file"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] })),
   // the old info page: the form is on the shopper side now
-  redirects: async () => [{ source: "/info/become-a-shopper", destination: "/shopper/apply?from=app", permanent: true }],
+  redirects: async () => [
+    { source: "/info/become-a-shopper", destination: "/shopper/apply?from=app", permanent: true },
+    // the icons' old addresses: phones that added the app before still ask for them
+    { source: "/icons/:size(192|512)", destination: "/icons/logo-:size", permanent: false },
+    { source: "/icons/:old(shopper|ink)-:size(180|192|512)", destination: "/icons/logo-:size", permanent: false },
+    { source: "/apple-icon", destination: "/icons/logo-180", permanent: false },
+  ],
   // item photos live in Supabase; lists show small copies of them
   images: {
     remotePatterns: [new URL(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/**`)],

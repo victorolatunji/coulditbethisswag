@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       navigate: url,
       tag: job.tag,
       // Android shows the sender's photo and the item; iPhones only our icon and the words
-      icon: small(job.face, 256) ?? (job.side === "own" ? `${SITE_URL}/icons/ink-192` : undefined),
+      icon: small(job.face, 256),
       image: small(job.photo, 640),
       data: { side: job.side, url },
     },
