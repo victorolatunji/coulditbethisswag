@@ -5,7 +5,8 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
 
-// Signs you out on this device, then takes you to the sign-in page.
+// Signs you out on this device only (your other devices, and their alerts,
+// carry on), then takes you to the sign-in page.
 export function SignOutButton({ next = "/login" }: { next?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -17,7 +18,7 @@ export function SignOutButton({ next = "/login" }: { next?: string }) {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
-        await createClient().auth.signOut();
+        await createClient().auth.signOut({ scope: "local" });
         router.replace(next);
         router.refresh();
       }}

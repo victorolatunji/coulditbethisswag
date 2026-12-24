@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ReasonSheet, reportSheet } from "@/app/chats/[id]/ReasonSheet";
 import { refreshBadges } from "@/lib/badges";
+import { askForAlerts } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
 import { REPLY_TIME, WRONG, type Help, type SupportMessage, type SupportSide, type SupportStart } from "@/lib/support";
 import { Composer, Messages, sendProblem, useMessages } from "./Conversation";
@@ -23,6 +24,13 @@ export function TeamChat({ side, deal, onClose }: { side: SupportSide; deal?: st
   const [sent, setSent] = useState(false);
   const [view, setView] = useState<{ top: number; height: number } | null>(null);
   const card = useRef<HTMLDivElement>(null);
+
+  // wrote to us: a good moment to offer alerts, so the answer isn't missed.
+  // Not in a deal chat, where the card would cover the box to write in.
+  function close() {
+    onClose();
+    if (sent && !deal) void askForAlerts(side, location.pathname, true);
+  }
 
   const load = useCallback(
     () =>
@@ -62,7 +70,7 @@ export function TeamChat({ side, deal, onClose }: { side: SupportSide; deal?: st
       role="dialog"
       aria-modal="true"
       aria-label="Message our team"
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
+      onKeyDown={(e) => e.key === "Escape" && close()}
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center"
       style={view ? { top: view.top, height: view.height, bottom: "auto" } : undefined}
     >
@@ -72,7 +80,7 @@ export function TeamChat({ side, deal, onClose }: { side: SupportSide; deal?: st
             <h2 className="text-[14px] font-semibold leading-tight text-card-heading">Message our team</h2>
             <p className="pt-0.5 text-[10px] text-card-muted">{REPLY_TIME}</p>
           </div>
-          <button type="button" onClick={onClose} className="h-8 flex-none border border-card-accent px-3 text-[11px] font-semibold text-card-heading">
+          <button type="button" onClick={close} className="h-8 flex-none border border-card-accent px-3 text-[11px] font-semibold text-card-heading">
             {sent || start?.messages.length ? "Close" : "Cancel"}
           </button>
         </header>

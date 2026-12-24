@@ -47,6 +47,7 @@ export async function POST(request: Request) {
     },
   });
   const gone: string[] = [];
+  const later: string[] = []; // busy or no answer: the database asks again shortly
   await Promise.all(
     job.phones.map((phone) =>
       sendNotification(phone, message, {
@@ -56,10 +57,14 @@ export async function POST(request: Request) {
         timeout: 7000,
       }).catch((e: { statusCode?: number; message?: string }) => {
         if (e.statusCode === 404 || e.statusCode === 410) gone.push(phone.endpoint);
-        else console.error("push", e.statusCode ?? "", e.message);
+        else {
+          console.error("push", e.statusCode ?? "", e.message);
+          if (!e.statusCode || e.statusCode === 429 || e.statusCode >= 500) later.push(phone.endpoint);
+        }
       }),
     ),
   );
   if (gone.length) await supabase.rpc("push_gone", { p_id: id, p_endpoints: gone });
+  if (later.length) await supabase.rpc("push_later", { p_id: id, p_endpoints: later });
   return Response.json({ ok: true });
 }

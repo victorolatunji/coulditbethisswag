@@ -74,6 +74,12 @@ async function signUp(side: Side) {
     p_side: side,
     p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone, // no reminders at night
   });
+  if (error?.code === "P0401") {
+    // signed out from another device: say so now, instead of alerts that look on and never come
+    await createClient().auth.signOut({ scope: "local" });
+    await sub.unsubscribe();
+    location.reload();
+  }
   if (error) throw error;
 }
 

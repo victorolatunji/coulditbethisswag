@@ -36,7 +36,7 @@ export function TeamReply({
   // waiting when it loaded, or they wrote since; not once it's answered or done
   const open = !!theirs && !theirs.from_team && theirs.id > doneAt && (waiting || theirs.id > (loaded.at(-1)?.id ?? 0));
 
-  // opened: no email about it. It still waits until it's answered or done.
+  // opened. It still waits, with a reminder email, until it's answered or done.
   useEffect(() => {
     const el = list.current;
     if (el) el.scrollTop = el.scrollHeight;
