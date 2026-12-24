@@ -12,7 +12,7 @@ const TABS = [
   { id: "flags", label: "Chat flags" },
 ] as const;
 
-const REASON: Record<string, string> = { phone: "Phone", email: "Email", link: "Link", handle: "@handle", words: "Off-app words" };
+const REASON: Record<string, string> = { phone: "Phone", email: "Email", link: "Link", handle: "@handle", words: "Off-app words", receipt: "Receipt" };
 
 export default function Page({ searchParams }: PageProps<"/admin/reports">) {
   return (

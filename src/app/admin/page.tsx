@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import Link from "next/link";
-import { getAdminCounts, getReports, getReviews } from "@/lib/admin";
-import { AdminPage, Section, Title } from "./shared";
+import { getAdminCounts, getAdminDeals, getFailedEmails, getReports, getReviews } from "@/lib/admin";
+import { AdminPage, More, Section, Title } from "./shared";
 import { DealRows } from "./deals/DealRows";
 import { ReportRows } from "./reports/ReportRows";
+import { FailedEmails } from "./FailedEmails";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -18,7 +19,8 @@ export default function Page() {
 }
 
 async function Home() {
-  const [n, reports, reviews] = await Promise.all([getAdminCounts(), getReports(), getReviews()]);
+  const [n, reports, reviews, deals, emails] = await Promise.all([getAdminCounts(), getReports(), getReviews(), getAdminDeals(), getFailedEmails()]);
+  const stuck = deals.open.filter((d) => d.flag?.startsWith("No movement"));
   const tiles = [
     { href: "/admin/reports", n: n.reports, label: "Open reports" },
     { href: "/admin/reports?tab=flags", n: n.flags, label: "Chat flags" },
@@ -42,6 +44,24 @@ async function Home() {
           </li>
         ))}
       </ul>
+      {emails.length > 0 && (
+        <>
+          <Section>Emails that didn&apos;t send ({emails.length})</Section>
+          <FailedEmails emails={emails} />
+        </>
+      )}
+      {deals.receipts.length > 0 && (
+        <>
+          <Section>Receipts to check ({deals.receipts.length})</Section>
+          <More items={deals.receipts} render={(list) => <DealRows deals={list} />} />
+        </>
+      )}
+      {stuck.length > 0 && (
+        <>
+          <Section>Deals not moving ({stuck.length})</Section>
+          <DealRows deals={stuck.slice(0, 5)} />
+        </>
+      )}
       {reviews.length > 0 && (
         <>
           <Section>Reviews waiting</Section>

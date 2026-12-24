@@ -43,6 +43,7 @@ export type MyRequest = {
   title: string;
   status: "open" | "quoted" | "accepted" | "cancelled" | "closed";
   createdAt: string;
+  closesAt: string | null; // we asked "Still want this?": it closes then
   details: string; // "Supreme · M · Brand new"
   toShopper: string | null; // the chosen shopper's name, or null for any shopper
   photo: string | null; // the picture of the item it was started from, if any
@@ -160,6 +161,7 @@ export const getMyRequests = cache(async (): Promise<MyRequest[] | null> => {
       title: r.title,
       status: r.status,
       createdAt: r.created_at,
+      closesAt: r.asked_at ? new Date(new Date(r.asked_at).getTime() + 7 * 864e5).toISOString() : null,
       details: requestDetails(r),
       toShopper: r.shopper_id ? (cards.get(r.shopper_id)?.name ?? "A shopper") : null,
       photo: items.get(r.product_id)?.photos[0] ?? null,
@@ -219,6 +221,22 @@ export const getPublicShopper = cache(async (handle: string) => {
     isMe: data.id === (await getUserId()),
   };
 });
+
+// A shopper's ratings, newest first (up to 50): stars, feedback with contact
+// details hidden, when, and the reviewer's first name. `dealId` comes back
+// for admins only, so they can remove one.
+export type Review = { dealId: string | null; stars: number; note: string | null; at: string; reviewer: string; mine: boolean };
+export async function getShopperReviews(shopperId: string, limit = 50) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("shopper_reviews", { p_shopper: shopperId, p_limit: limit });
+  const rows = (data ?? []) as Row[];
+  return {
+    total: (rows[0]?.total as number | undefined) ?? 0,
+    reviews: rows.map(
+      (r): Review => ({ dealId: r.deal_id ?? null, stars: r.stars, note: r.note ?? null, at: r.rated_at, reviewer: r.reviewer, mine: !!r.mine }),
+    ),
+  };
+}
 
 export type OpenRequest = {
   id: string;

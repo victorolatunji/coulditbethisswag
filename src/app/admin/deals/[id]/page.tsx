@@ -5,6 +5,7 @@ import { LocalTime } from "@/components/ui/LocalTime";
 import { DEAL_STAGES, END_LABELS } from "@/lib/chats";
 import { CONDITIONS } from "@/lib/deals";
 import { AdminPage, Badge, Title } from "../../shared";
+import { ReceiptCard } from "./ReceiptCard";
 
 export const metadata: Metadata = { title: "Deal" };
 
@@ -31,6 +32,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
     ["Size", d.request?.size ?? null],
     ["Condition", d.request ? (CONDITIONS[d.request.condition] ?? d.request.condition) : null],
     ["Ship to", d.request?.ship_to ?? null],
+    ["Tracking", d.tracking],
   ];
   const who = (sender: string | null) => (sender === d.clientId ? d.client : sender === d.shopperId ? d.shopper : "Team");
 
@@ -63,6 +65,10 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
             </div>
           ))}
       </dl>
+
+      {d.receipts.map((r) => (
+        <ReceiptCard key={r.id} r={r} />
+      ))}
 
       <h2 className="mt-5 text-[10px] font-medium uppercase text-text">Chat ({d.messages.length})</h2>
       <ol className="mt-2 space-y-1.5">

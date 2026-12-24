@@ -135,6 +135,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
               placeholder="Add feedback (optional)"
               className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[16px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]"
             />
+            <p className="pt-1 text-[10px] text-card-muted">Shown on their profile with your first name.</p>
           </>
         )}
 

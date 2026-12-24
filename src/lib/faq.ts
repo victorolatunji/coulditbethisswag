@@ -19,6 +19,7 @@ export const FAQ: FaqGroup[] = [
       { q: "What do New and Vetted mean?", a: "Every shopper can quote. Vetted shoppers have proved themselves with finished deals, good ratings and no strikes. New shoppers are still building their record." },
       { q: "What's in a quote?", a: "The price of the piece, the shopper's fee and shipping, all shown before you accept." },
       { q: "How long does a quote last?", a: "48 hours. After that it expires, and the shopper can renew it with a fresh price. When you accept one quote, the others on that request are declined." },
+      { q: "How long does my request stay open?", a: "If you haven't accepted a quote after 14 days, we ask if you still want it. Tap Keep it open in Orders for another 14 days, or it closes 7 days later." },
       { q: "How many deals can I have open?", a: "Up to 5 at a time. A space frees up when a deal finishes or is cancelled." },
       { q: "Do I need an account to send a request?", a: "Yes. You can browse and fill in a request first, and what you typed is kept while you sign in." },
       { q: "Why does my city show as Toronto, CA?", a: "Locations are just the city and the country code. Your full address is only asked for at checkout." },
@@ -50,7 +51,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       { q: "Do you ship to my country?", a: "We ship worldwide, with tracking." },
       { q: "Will I pay customs or import duties?", a: "That depends on your country." },
-      { q: "How do I follow my order?", a: "Every order shows its stage in Orders, and your shopper posts updates in your deal chat." },
+      { q: "How do I follow my order?", a: "Every order shows its stage in Orders, and your shopper posts updates in your deal chat. When it ships, you get the courier and tracking number by email, and they're in the chat too." },
     ],
   },
   {
@@ -69,8 +70,9 @@ export const FAQ: FaqGroup[] = [
       { q: "Can I cancel?", a: "Before you accept a quote, any time. After you accept, you can cancel until your shopper starts sourcing. Once sourcing starts, you can ask to cancel and your shopper decides. Once a piece has shipped, nobody can cancel." },
       { q: "How does a cancel request work?", a: "Once sourcing starts, you can ask to cancel once per stage. The deal pauses until your shopper answers. They have 24 hours, or it cancels by itself. If they decline, they give a reason, and you can ask our team to review it once." },
       { q: "What if my shopper can't get the piece?", a: "They end the deal and you get a full refund. The same happens if it fails authentication." },
+      { q: "What if my shopper never starts?", a: "They have 3 days to start sourcing after you accept. If they don't, the deal is cancelled by itself and you get a full refund. We tell you by email and in the app." },
       { q: "Something's wrong with my delivery. What now?", a: "Open your deal chat and tap Report a problem. Lost in shipping: full refund once tracking confirms it. Fake: full refund once it's sent back. Not as described: full refund if you send it back, or a part refund if you keep it. Changed your mind after it shipped: no refund. Our team reviews every report." },
-      { q: "What happens after my piece is delivered?", a: "Check it, then tap Item arrived in your deal chat and rate your shopper. If you forget, the deal finishes by itself 3 days after delivery, unless you've reported a problem." },
+      { q: "What happens after my piece is delivered?", a: "Check it, then tap Item arrived in your deal chat and rate your shopper. If you forget, the deal finishes by itself 3 days after delivery, unless you've reported a problem. We remind you the day before." },
     ],
   },
   {
@@ -106,7 +108,14 @@ export const SHOPPER_FAQ: FaqGroup[] = [
     title: "Quotes and deals",
     items: [
       { q: "How long does a quote last?", a: "48 hours. Changing the price restarts the 48 hours. If it expires, tap Renew to send it again with a fresh price." },
+      { q: "How much can I charge?", a: "Your fee can be up to 15% of the item price (shipping doesn't count), or a small fixed amount on cheaper pieces, such as 25 USD or 20 GBP. The quote form shows your limit as you type. Quote the item price you'll really pay: you send the receipt later." },
+      { q: "Do I need a receipt?", a: "Yes, on every deal, but only after a client accepts your quote. To move a deal from Sourcing to Checked, send the receipt and the item price you paid. It must be within 5% of the item price on your quote. Only our team sees it, never the client. Cover any card numbers." },
+      { q: "What counts as a receipt?", a: "From a store: a photo of the receipt, taken live in the app. Online: a screenshot or PDF of the order confirmation, plus a live photo of the piece. From a private seller: a screenshot of your payment, plus a live photo of the piece. If your camera won't open, the app shows you another way." },
+      { q: "What happens after I send my receipt?", a: "Your deal carries on while our team looks at it. If something isn't clear we ask for another one, and a price that doesn't match gets a closer look. A fake, edited or AI-made receipt is a strike." },
       { q: "How many deals can I have open?", a: "New shoppers up to 10 at a time, vetted shoppers up to 20." },
+      { q: "How long do I have to start a deal?", a: "3 days to move it to Sourcing. We remind you after 1 day and again after 2. After 3 days the deal is cancelled by itself." },
+      { q: "What if sourcing takes a while?", a: "That's fine, just keep your client posted in the chat. If a deal stays at Sourcing or Checked for 3 days we remind you, and after 7 days our team takes a look." },
+      { q: "What do I need when I ship?", a: "The courier and the tracking number. Your client gets both by email. Made a mistake? Tap Change tracking in the deal chat." },
       { q: "Why is there no View button on some quotes?", a: "Declined and withdrawn quotes have nothing left to open, so they just show their status. Accepted ones open the deal chat." },
       { q: "Can I cancel a deal?", a: "Only before it ships, and only if you can't get the piece or it fails authentication. The client gets a full refund. Can't get it counts on your record; a failed authentication doesn't." },
       { q: "What happens to the chat when a deal ends?", a: "It stays as view only. Open it any time from Past deals, but nobody can send new messages." },
@@ -116,7 +125,7 @@ export const SHOPPER_FAQ: FaqGroup[] = [
     title: "Chat rules and strikes",
     items: [
       { q: "Why are some words in my chat hidden?", a: "Phone numbers, emails, links and social handles are hidden as •••. Talk of paying or meeting outside the app is flagged for our team." },
-      { q: "What are strikes?", a: "Our team can give a strike for breaking the chat rules. 2 strikes pause your quoting, 3 suspend your account. You can appeal each strike once." },
+      { q: "What are strikes?", a: "Our team can give a strike for breaking the chat rules or sending a false receipt. 2 strikes pause your quoting, 3 suspend your account. You can appeal each strike once." },
     ],
   },
   {

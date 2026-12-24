@@ -1,0 +1,119 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { DealChat } from "@/lib/chats";
+import { COURIERS } from "@/lib/couriers";
+import { createClient } from "@/lib/supabase/client";
+
+const OTHER = "Other";
+const field =
+  "mt-1 h-9 w-full border border-card-muted/30 bg-card px-2.5 text-[16px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]";
+
+// The shopper's step at Checked: mark it as shipped with the courier and
+// tracking number (the client gets both by email). While it's on its way,
+// the same box adds or corrects them.
+export function ShipDeal({ chat }: { chat: DealChat }) {
+  const [open, setOpen] = useState(false);
+  const shipped = chat.stage >= 3;
+  return (
+    <div className="border-t border-card-muted/15 p-2">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`h-8 w-full text-[12px] font-semibold ${shipped ? "border border-card-accent text-card-heading" : "bg-card-accent text-card-accent-text"}`}
+      >
+        {!shipped ? "Mark as Shipped" : chat.tracking ? "Change tracking" : "Add tracking"}
+      </button>
+      {open && <ShipSheet chat={chat} shipped={shipped} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolean; onClose: () => void }) {
+  const router = useRouter();
+  const now = chat.tracking;
+  const listed = !now || COURIERS.includes(now.courier);
+  const [courier, setCourier] = useState(now ? (listed ? now.courier : OTHER) : "");
+  const [other, setOther] = useState(listed ? "" : now!.courier);
+  const [number, setNumber] = useState(now?.number ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save() {
+    const name = courier === OTHER ? other.trim() : courier;
+    if (!name) return setError("Pick the courier.");
+    if (!number.trim()) return setError("Add the tracking number.");
+    setBusy(true);
+    setError("");
+    const { error } = await createClient().rpc("ship_deal", { p_deal: chat.id, p_courier: name, p_tracking: number });
+    setBusy(false);
+    if (error) return setError(error.message);
+    onClose();
+    router.refresh();
+  }
+
+  const title = shipped ? "Tracking details" : "Mark as Shipped?";
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" role="dialog" aria-modal="true" aria-label={title}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!busy) save();
+        }}
+        className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-4 text-card-text"
+        style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
+      >
+        <h2 className="text-[14px] font-semibold text-card-heading">{title}</h2>
+        <p className="mt-1 text-[12px] text-card-muted">
+          {chat.other.name} gets these by email.{!shipped && " Nobody can cancel once it has shipped."}
+        </p>
+
+        <label className="mt-3 block text-[10px] font-medium uppercase text-card-muted">
+          Courier
+          <select value={courier} onChange={(e) => setCourier(e.target.value)} className={field}>
+            <option value="" disabled>
+              Pick one
+            </option>
+            {[...COURIERS, OTHER].map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        {courier === OTHER && (
+          <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
+            Courier&apos;s name
+            <input value={other} onChange={(e) => setOther(e.target.value)} maxLength={30} className={field} />
+          </label>
+        )}
+        <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
+          Tracking number
+          <input
+            value={number}
+            onChange={(e) => setNumber(e.target.value)}
+            maxLength={50}
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className={field}
+          />
+        </label>
+
+        {error && (
+          <p role="alert" className="mt-2 text-[11px] text-card-down">
+            {error}
+          </p>
+        )}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" onClick={onClose} className="h-9 border border-card-accent text-[12px] font-semibold text-card-heading">
+            Go back
+          </button>
+          <button type="submit" disabled={busy} className="h-9 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60">
+            {busy ? "One moment…" : shipped ? "Save" : "Mark as Shipped"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

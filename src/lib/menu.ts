@@ -43,7 +43,8 @@ export const INFO_PAGES: InfoPage[] = [
     points: [
       "Tell us your city, the worlds you know best and where you source.",
       "We vet every shopper: identity, track record and a test sourcing.",
-      "Set your own fee on each quote. Payouts go straight to your bank.",
+      "Set your fee on each quote, up to 15% of the item price. Payouts go straight to your bank.",
+      "Send the receipt for every piece you buy. Our team checks it against your quote.",
     ],
   },
   {
@@ -51,7 +52,7 @@ export const INFO_PAGES: InfoPage[] = [
     title: "Shipping and delivery",
     intro: "Worldwide, tracked and insured.",
     points: [
-      "Your shopper ships with tracking you can follow in Orders.",
+      "Your shopper adds the courier and tracking number when it ships. You get them by email and in your deal chat.",
       "Customs and import duties depend on your country and are shown before you pay.",
       "Your full address is only asked for at checkout.",
     ],
@@ -62,6 +63,7 @@ export const INFO_PAGES: InfoPage[] = [
     intro: "Sourced pieces are bought for you, so returns work a little differently. (Placeholder: full policy before launch.)",
     points: [
       "Cancel for a full refund until your shopper starts sourcing.",
+      "If your shopper doesn't start within 3 days, the deal is cancelled by itself and you get a full refund.",
       "Once sourcing starts, you can ask to cancel (once per stage). Your shopper has 24 hours to answer, or it cancels automatically.",
       "If your shopper declines, they give a reason, and you can ask our team to review it once.",
       "If your shopper can't get the piece, or it fails authentication, you get a full refund.",

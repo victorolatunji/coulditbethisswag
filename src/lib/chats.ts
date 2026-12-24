@@ -40,6 +40,11 @@ export type DealChat = {
   review: "none" | "waiting" | "done"; // the client asked our team to review a decline
   endReason: string | null; // why the deal ended
   deliveredAt: string | null; // when it was marked Delivered (auto-finish 3 days later)
+  movedAt: string | null; // its last new stage (never started: cancelled 3 days later)
+  tracking: { courier: string; number: string; url: string | null } | null; // once shipped
+  // the shopper's newest receipt (the client never gets this)
+  receipt: { status: "waiting" | "approved" | "again" | "strike"; note: string | null } | null;
+  quoteCurrency: string;
   report: { kind: string; status: string; photos: string[] } | null; // a problem report, after Shipped
   messages: ChatMessage[];
 };
@@ -104,6 +109,7 @@ export const END_LABELS: Record<string, string> = {
   not_as_described: "Not as described",
   other: "Other",
   admin: "Cancelled by our team",
+  not_started: "The shopper didn't start in time",
 };
 
 export const ANSWER_HOURS = 24;
@@ -118,9 +124,10 @@ export function timeLeft(fromIso: string, hours: number) {
 
 // the one rule line under the stage bar, for where the deal is now
 export const AUTO_FINISH_DAYS = 3;
+export const START_DAYS = 3; // to move an accepted deal to Sourcing
 
 export function ruleLine(
-  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "report" | "deliveredAt" | "review">,
+  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "report" | "deliveredAt" | "movedAt" | "review">,
 ) {
   if (chat.status !== "active") return "";
   if (chat.review === "waiting") return "Paused: our team is reviewing the cancel request.";
@@ -139,6 +146,11 @@ export function ruleLine(
   }
   if (chat.stage >= 3) return "Shipped: cancelling is closed. Problems can be reported.";
   if (chat.cancelRequest) return "Paused: a cancel request is waiting for the shopper's answer.";
+  if (chat.stage === 0 && chat.myRole === "shopper" && chat.movedAt) {
+    const left = Math.ceil((new Date(chat.movedAt).getTime() + START_DAYS * 864e5 - Date.now()) / 864e5);
+    return `Move it to Sourcing ${left > 1 ? `within ${left} days` : "within a day"}, or the deal is cancelled.`;
+  }
+  if (chat.stage === 1 && chat.myRole === "shopper") return "Keep your receipt: you need it to mark this as Checked.";
   if (chat.myRole === "shopper") return "You can cancel until it ships if you can't get it or it fails authentication.";
   if (chat.stage === 0) return "You can cancel until Sourcing starts. Full refund.";
   return "Sourcing has started: cancelling needs the shopper to agree.";

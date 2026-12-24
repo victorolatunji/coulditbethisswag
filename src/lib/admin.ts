@@ -5,6 +5,8 @@ import { money } from "@/lib/deals";
 import { toItem, type Item } from "@/lib/items";
 import { getMyProfile } from "@/lib/profile";
 import { STAGE_KEYS, type ChatMessage } from "@/lib/chats";
+import { writeEmail } from "@/lib/emails";
+import { gap, type Bought } from "@/lib/receipts";
 
 // Reading for the admin side. The database only lets admins see all of
 // this (see the "admin" rules in supabase/migrations).
@@ -39,10 +41,14 @@ export type AdminDeal = {
 
 const STAGE_LABEL: Record<string, string> = { accepted: "Accepted", sourcing: "Sourcing", checked: "Checked", shipped: "Shipped", delivered: "Delivered" };
 
+// nobody moved it for 7 days at Sourcing or Checked (is_stuck in the database)
+const isStuck = (d: Row) => (d.stage === "sourcing" || d.stage === "checked") && !!d.moved_at && Date.now() - Date.parse(d.moved_at) > 7 * 864e5;
+
 function flagOf(d: Row) {
   if (d.payout_hold) return "Problem reported";
   if (d.escalated_at && !d.escalation_done_at) return "Review waiting";
   if (d.cancel_requested_at) return "Cancel requested";
+  if (isStuck(d)) return `No movement: ${Math.floor((Date.now() - Date.parse(d.moved_at)) / 864e5)} days`;
   return null;
 }
 
@@ -77,8 +83,31 @@ export async function getAdminDeals() {
   const supabase = await createClient();
   const { data } = await supabase.from("deals").select("*").order("created_at", { ascending: false }).limit(300);
   const deals = await toDeals(supabase, data ?? []);
+  // receipts to check, on ended deals too; the ones to look closer at first
+  const { data: waiting } = await supabase.from("deal_receipts").select("deal_id, signs").eq("status", "waiting").order("created_at").limit(300);
+  const missing = (waiting ?? []).map((r) => r.deal_id as string).filter((id) => !deals.some((d) => d.id === id));
+  const { data: older } = missing.length ? await supabase.from("deals").select("*").in("id", missing) : { data: [] as Row[] };
+  const all = [...deals, ...(await toDeals(supabase, older ?? []))];
+  const receipts = (waiting ?? []).flatMap((r) => {
+    const d = all.find((x) => x.id === r.deal_id);
+    return d ? [{ ...d, flag: r.signs?.length ? "Look closer" : "Receipt" }] : [];
+  });
+  // on the Deals page they stand out too
+  for (const d of deals) if (d.status === "active" && !d.flag && receipts.some((r) => r.id === d.id)) d.flag = "Receipt to check";
+  receipts.sort((a, b) => Number(b.flag === "Look closer") - Number(a.flag === "Look closer"));
   const open = deals.filter((d) => d.status === "active").sort((a, b) => Number(!!b.flag) - Number(!!a.flag));
-  return { open, ended: deals.filter((d) => d.status !== "active") };
+  return { open, receipts, ended: deals.filter((d) => d.status !== "active") };
+}
+
+// Emails the app couldn't send, with the words ready to send by hand
+export type FailedEmail = { id: string; side: string; name: string; email: string | null; subject: string; text: string; error: string; at: string };
+export async function getFailedEmails(): Promise<FailedEmail[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("failed_emails");
+  return ((data ?? []) as Row[]).map((e) => {
+    const { subject, text } = writeEmail({ side: e.side, kind: e.kind, deal: e.deal_id, data: e.data ?? {} });
+    return { id: e.id, side: e.side, name: e.name, email: e.email ?? null, subject, text, error: e.error ?? "Not sent", at: e.created_at };
+  });
 }
 
 // Reviews: a shopper declined a cancel and the client asked us to look
@@ -166,16 +195,66 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
   );
 }
 
+export type AdminReceipt = {
+  id: string;
+  bought: Bought;
+  quoted: string;
+  paid: string;
+  gap: number | null; // % off the quote, when it's the same currency
+  signs: string[]; // in words
+  files: { url: string; pdf: boolean; label: string }[]; // short-lived links
+  status: "waiting" | "approved" | "again" | "strike";
+  note: string | null;
+  at: string;
+};
+
+const SIGNS: Record<string, string> = {
+  price: "The price is more than 5% off the quote",
+  same_file: "The same file was sent on another deal",
+  not_live: "A photo wasn't taken live in the app",
+};
+
+// A deal's receipts, newest first
+async function getReceipts(supabase: Db, deal: Row): Promise<AdminReceipt[]> {
+  const [{ data }, { data: quote }] = await Promise.all([
+    supabase.from("deal_receipts").select("*").eq("deal_id", deal.id).order("created_at", { ascending: false }),
+    supabase.from("quotes").select("item_price, currency").eq("id", deal.quote_id).maybeSingle(),
+  ]);
+  return Promise.all(
+    (data ?? []).map(async (r) => {
+      const files = (r.files ?? []) as Row[];
+      const { data: links } = await supabase.storage.from("receipts").createSignedUrls(files.map((f) => f.path as string), 3600);
+      const marks = [...new Set(files.map((f) => f.mark as string | null).filter(Boolean))].join(", ");
+      return {
+        id: r.id,
+        bought: r.bought,
+        quoted: quote ? money(Number(quote.item_price), quote.currency) : "–",
+        paid: money(Number(r.paid), r.currency),
+        gap: quote ? gap(Number(r.paid), r.currency, Number(quote.item_price), quote.currency) : null,
+        signs: ((r.signs ?? []) as string[]).map((s) => (s === "edited" ? `An editing or AI tool's name is inside a file: ${marks}` : (SIGNS[s] ?? s))),
+        files: files.flatMap((f, i) => {
+          const url = links?.[i]?.signedUrl;
+          return url ? [{ url, pdf: String(f.path).endsWith(".pdf"), label: `${f.kind === "piece" ? "Piece" : "Receipt"}${f.live ? " · live" : ""}` }] : [];
+        }),
+        status: r.status,
+        note: r.note ?? null,
+        at: r.created_at,
+      };
+    }),
+  );
+}
+
 // One deal with its whole chat, read only
 export async function getAdminDeal(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
   const { data: d } = await supabase.from("deals").select("*").eq("id", id).maybeSingle();
   if (!d) return null;
-  const [[deal], { data: messages }, { data: request }] = await Promise.all([
+  const [[deal], { data: messages }, { data: request }, receipts] = await Promise.all([
     toDeals(supabase, [d]),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones
     supabase.from("requests").select("brand, size, condition, ship_to").eq("id", d.request_id).maybeSingle(),
+    getReceipts(supabase, d),
   ]);
   return {
     ...deal,
@@ -183,7 +262,9 @@ export async function getAdminDeal(id: string) {
     shopperId: d.shopper_id as string,
     stageIndex: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
     endReason: (d.end_reason as string | null) ?? null,
+    tracking: d.tracking ? `${d.courier} ${d.tracking}` : null,
     request: request ?? null,
+    receipts,
     messages: ((messages ?? []) as ChatMessage[]).reverse(), // oldest first
   };
 }

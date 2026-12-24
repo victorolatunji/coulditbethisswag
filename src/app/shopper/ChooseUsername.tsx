@@ -73,6 +73,18 @@ export function ChooseUsername() {
       <button type="submit" disabled={busy || free === false} className="mt-4 h-10 w-full bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60">
         {busy ? "One moment…" : "Save username"}
       </button>
+      {/* things to know before the first quote */}
+      <div className="mt-6 border border-line p-3">
+        <p className="text-[12px] font-semibold text-heading">Good to know</p>
+        <p className="mt-1.5 bg-accent px-2.5 py-2 text-[11px] text-accent-text">
+          <b className="block">Receipt required on every deal</b>
+          Quote the item price you&apos;ll really pay. Once a client accepts and you&apos;ve bought it, send the receipt. It must be within 5% of your quote. A
+          fake, edited or AI-made receipt is a strike.
+        </p>
+        <ul className="mt-1.5 space-y-1 text-[11px] text-text">
+          <li>Your fee can be up to 15% of the item price, or a small fixed amount on cheaper pieces. The quote form shows your limit.</li>
+        </ul>
+      </div>
     </form>
   );
 }

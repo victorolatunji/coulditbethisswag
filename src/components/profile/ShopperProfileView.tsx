@@ -5,7 +5,8 @@ import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import { ShopperAvatar } from "@/components/ui/ShopperCard";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 import { worldLabel } from "@/lib/catalog";
-import { getPublicShopper } from "@/lib/requests";
+import { getPublicShopper, getShopperReviews } from "@/lib/requests";
+import { ShopperReviews } from "./ShopperReviews";
 
 // A shopper's public profile. Two ways in, one per side:
 // - /shoppers/[handle], in the main app: what clients see.
@@ -29,6 +30,8 @@ export async function ShopperProfileView({ handle, preview = false }: { handle: 
       </AppShell>
     );
   }
+
+  const { reviews, total } = await getShopperReviews(shopper.id).catch(() => ({ reviews: [], total: 0 }));
 
   const stats = [
     {
@@ -122,6 +125,14 @@ export async function ShopperProfileView({ handle, preview = false }: { handle: 
             ))}
           </dl>
 
+          {/* what clients said */}
+          <section className="pt-6">
+            <h2 className="font-display px-4 text-[14px] text-heading md:text-[16px]">
+              Ratings{total > 0 ? ` (${total})` : ""}
+            </h2>
+            <ShopperReviews reviews={reviews} total={total} own={preview} />
+          </section>
+
           {/* pieces sourced: the shopper's own photos */}
           {shopper.portfolio.length > 0 && (
             <section className="pt-6">
@@ -156,7 +167,7 @@ export async function ShopperProfileView({ handle, preview = false }: { handle: 
               <ol className="mt-2 space-y-1.5 text-[12px] text-text">
                 <li>1. Send a request with photos or a link.</li>
                 <li>2. Get a quote, usually within a day.</li>
-                <li>3. They source and authenticate it.</li>
+                <li>3. They source it and check it before it ships.</li>
                 <li>4. It ships to you, tracked.</li>
               </ol>
               <Link

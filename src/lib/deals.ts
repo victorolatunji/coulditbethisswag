@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { fullName } from "@/lib/items";
 import { STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
+import { trackingUrl } from "@/lib/couriers";
 import { kindLine, needByLine } from "@/lib/kinds";
 
 // Reading deal chats from Supabase, on the server. The database's own
@@ -134,12 +135,13 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     .maybeSingle();
   if (!deal || (deal.client_id !== me && deal.shopper_id !== me)) return null;
 
-  const [{ data: request }, { data: quote }, { data: messages }, { data: rating }, { data: report }, other] = await Promise.all([
+  const [{ data: request }, { data: quote }, { data: messages }, { data: rating }, { data: report }, { data: receipts }, other] = await Promise.all([
     supabase.from("requests").select("*").eq("id", deal.request_id).maybeSingle(),
     supabase.from("quotes").select("item_price, shopper_fee, shipping, currency").eq("id", deal.quote_id).maybeSingle(),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones; the chat sorts them
     supabase.from("ratings").select("deal_id").eq("deal_id", id).maybeSingle(),
     supabase.from("deal_reports").select("*").eq("deal_id", id).maybeSingle(),
+    supabase.from("deal_receipts").select("status, note").eq("deal_id", id).eq("shopper_id", me).order("created_at", { ascending: false }).limit(1), // only the shopper's own
     otherPerson(supabase, me, deal),
   ]);
 
@@ -188,6 +190,10 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     review: !deal.escalated_at ? "none" : deal.escalation_done_at ? "done" : "waiting",
     endReason: deal.end_reason ?? null,
     deliveredAt: deal.delivered_at ?? null,
+    movedAt: deal.moved_at ?? null,
+    tracking: deal.tracking ? { courier: deal.courier ?? "", number: deal.tracking, url: trackingUrl(deal.courier, deal.tracking) } : null,
+    receipt: receipts?.[0] ? { status: receipts[0].status, note: receipts[0].note ?? null } : null,
+    quoteCurrency: quote?.currency ?? "USD",
     report: report ? { kind: report.kind, status: report.status, photos: report.photos ?? [] } : null,
     messages: (messages ?? []) as ChatMessage[],
   };

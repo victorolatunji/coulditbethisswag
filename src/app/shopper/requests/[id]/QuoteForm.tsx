@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { timeLeft } from "@/lib/chats";
 import type { Quote } from "@/lib/requests";
 import { CURRENCIES } from "@/lib/catalog";
@@ -87,6 +87,21 @@ export function QuoteForm({
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [gone, setGone] = useState<string | null>(null); // found out on save
+  // the fee limit for each currency, from the same table the database checks
+  const [rules, setRules] = useState<Record<string, { share: number; min: number }>>({});
+  useEffect(() => {
+    let here = true;
+    createClient()
+      .from("fee_rules")
+      .select("currency, max_share, min_fee")
+      .then(({ data }) => {
+        if (!here || !data) return;
+        setRules(Object.fromEntries(data.map((r) => [r.currency as string, { share: Number(r.max_share), min: Number(r.min_fee) }])));
+      });
+    return () => {
+      here = false;
+    };
+  }, []);
   useOnLeave(() => {
     setBusy(false);
     setConfirm(false);
@@ -119,10 +134,15 @@ export function QuoteForm({
 
   const n = (v: string) => (v.trim() === "" ? NaN : Number(v));
   const total = [item, fee, shipping].map(n).reduce((a, b) => a + (isNaN(b) ? 0 : b), 0);
+  // the most you can charge: a share of the item price, or the small minimum
+  const rule = rules[currency];
+  const maxFee = rule ? Math.round(Math.max((isNaN(n(item)) ? 0 : n(item)) * rule.share, rule.min) * 100) / 100 : null;
+  const overFee = maxFee !== null && !isNaN(n(fee)) && n(fee) > maxFee;
 
   async function save() {
     const prices = [n(item), n(fee), n(shipping)];
     if (prices.some((p) => isNaN(p) || p < 0)) return setError("Fill in the item price, your fee and shipping (0 is fine).");
+    if (overFee) return setError(`Your fee can be up to ${maxFee!.toFixed(2)} ${currency} on this item.`);
     if (!agreed) return setError("Tick the box to agree to the shopper rules.");
     setBusy(true);
     setError("");
@@ -199,12 +219,18 @@ export function QuoteForm({
                   const x = Number(v);
                   if (v.trim() !== "" && !isNaN(x) && x >= 0) set(x.toFixed(2));
                 }}
-                className={`${input} mt-1`}
+                aria-invalid={l === "Your fee" && overFee}
+                className={`${input} mt-1 ${l === "Your fee" && overFee ? "border-down" : ""}`}
               />
             </label>
           </div>
         ))}
       </div>
+      {maxFee !== null && (
+        <p className={`pt-1 text-[11px] ${overFee ? "text-down" : "text-text"}`}>
+          Your fee: up to {maxFee.toFixed(2)} {currency} ({Math.round(rule!.share * 100)}% of the item price, or {rule!.min} {currency} on cheaper pieces).
+        </p>
+      )}
       <div className="mt-2 flex items-end gap-2">
         <label className={`${label} w-20`}>
           Currency

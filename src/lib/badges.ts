@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 // Red number badges: what needs your attention. One small database call
 // (badge_counts), refreshed when the page changes, when you come back to
 // the app, when a chat message or quote arrives, and every minute.
-export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts", number>>;
+export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails", number>>;
 
 // which menu link shows which count
 export const BADGE_FOR: Record<string, keyof Counts> = {
@@ -18,6 +18,8 @@ export const BADGE_FOR: Record<string, keyof Counts> = {
   "/admin/reports": "reports",
   "/admin/reviews": "reviews",
   "/admin/accounts": "accounts",
+  "/admin/deals": "stuck", // deals that stopped moving, or with a receipt to check
+  "/admin": "emails", // emails that couldn't be sent
 };
 // what adds up to the number on the phone's app icon: only what needs you
 // (quotes received, new messages and deal updates, requests sent to you
@@ -25,7 +27,7 @@ export const BADGE_FOR: Record<string, keyof Counts> = {
 const ICON_KEYS: Record<"client" | "shopper" | "admin", (keyof Counts)[]> = {
   client: ["orders"],
   shopper: ["deals", "for_me"],
-  admin: ["reports", "reviews", "accounts"],
+  admin: ["reports", "reviews", "accounts", "stuck", "emails"],
 };
 
 let counts: Counts = {};

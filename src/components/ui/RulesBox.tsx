@@ -1,6 +1,6 @@
 import { QuestionMark } from "@/components/brand/Wordmark";
 
-export type Rule = { title: string; text: string };
+export type Rule = { title: string; text: string; strong?: boolean }; // strong: stands out from the rest
 
 // The rules card shown before a deal-making step (sending or accepting a
 // quote): numbered square markers, one line each, and the tick box.
@@ -23,7 +23,7 @@ export function RulesBox({
         <h3 className="border-b border-line px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wide">{title}</h3>
         <ol className="divide-y divide-line">
           {rules.map((r, i) => (
-            <li key={r.title} className="flex gap-2.5 px-2.5 py-1.5">
+            <li key={r.title} className={`flex gap-2.5 px-2.5 py-1.5 ${r.strong ? "bg-accent/15" : ""}`}>
               <span className="flex-none text-[11px] font-semibold leading-tight text-text">{i + 1}</span>
               <span className="min-w-0">
                 <b className="block text-[11px] font-semibold leading-tight">{r.title}</b>
@@ -66,9 +66,15 @@ export function RulesBox({
 }
 
 export const SHOPPER_RULES: Rule[] = [
+  {
+    title: "Receipt required",
+    text: "If your quote is accepted, send the receipt before Checked. What you paid must be within 5% of your item price. A fake, edited or AI-made receipt is a strike.",
+    strong: true,
+  },
   { title: "“Can't get it” counts on your record", text: "Only quote on pieces you can really source." },
   { title: "No cancelling after Shipped", text: "Once the piece ships, the deal runs to delivery." },
   { title: "Your quote lasts 48 hours", text: "If the client picks another quote, yours is declined." },
+  { title: "Your fee: up to 15% of the item", text: "Or a small fixed amount on cheaper pieces. Quote the item price you'll really pay." },
 ];
 
 export const CLIENT_RULES: Rule[] = [

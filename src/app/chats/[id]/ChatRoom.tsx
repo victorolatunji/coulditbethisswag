@@ -10,6 +10,8 @@ import { refreshBadges } from "@/lib/badges";
 import { createClient } from "@/lib/supabase/client";
 import { DealActions } from "./DealActions";
 import { FinishDeal } from "./FinishDeal";
+import { SendReceipt } from "./SendReceipt";
+import { ShipDeal } from "./ShipDeal";
 
 // The chat itself, laid out in three stacked parts so nothing overlaps:
 // the deal (who, what, progress) at the top, the messages scrolling in
@@ -156,7 +158,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       style={box ? { top: box.top, height: box.height } : undefined}
     >
       {/* top: who and what, then the deal */}
-      <div className="max-h-[60%] flex-none overflow-y-auto border-b border-line px-4 pb-3 pt-[calc(8px+var(--safe-top))] md:max-h-none md:pt-5">
+      <div className="max-h-[60%] flex-none overflow-y-auto border-b border-line px-4 pb-3 pt-[calc(14px+var(--safe-top))] md:max-h-none md:pt-5">
         <div className="flex items-center gap-3">
           <Link
             href={chat.myRole === "shopper" ? "/shopper/deals" : "/orders?tab=orders"}
@@ -236,8 +238,33 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               </div>
             </>
           )}
-          {/* the next step on the deal, for whoever takes it */}
-          {canMove && !typing && (
+          {/* once shipped: who carries it and its number */}
+          {chat.tracking && !typing && (open || active) && (
+            <div className="flex items-center justify-between gap-3 border-t border-card-muted/15 px-3 py-1.5">
+              <p className="min-w-0 text-[11px]">
+                <span className="block text-[10px] uppercase text-card-muted">{chat.tracking.courier}</span>
+                <span className="block select-all break-all font-semibold leading-tight">{chat.tracking.number}</span>
+              </p>
+              {chat.tracking.url && (
+                <a
+                  href={chat.tracking.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-none border border-card-accent px-2 py-1 text-[10px] font-semibold text-card-heading"
+                >
+                  Track it
+                </a>
+              )}
+            </div>
+          )}
+          {/* the next step on the deal, for whoever takes it. Shipping asks for
+              the tracking number, and it can be corrected on the way. */}
+          {active && chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 2) || chat.stage === 3) && <ShipDeal chat={chat} />}
+          {/* Checked needs the receipt first, or our team asked for another one */}
+          {chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 1) || (chat.receipt?.status === "again" && (active || chat.status === "completed"))) && (
+            <SendReceipt chat={chat} />
+          )}
+          {canMove && (chat.stage === 0 || chat.stage === 3) && !typing && (
             <div className="border-t border-card-muted/15 p-2">
               <button
                 type="button"
