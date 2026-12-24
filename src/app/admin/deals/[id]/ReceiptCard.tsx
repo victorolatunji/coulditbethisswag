@@ -13,9 +13,9 @@ export function ReceiptCard({ r }: { r: AdminReceipt }) {
     ["Bought", BOUGHT.find((b) => b.id === r.bought)?.label ?? r.bought],
   ];
   return (
-    <div className={`mt-2 bg-card p-3.5 text-card-text ${r.status === "waiting" ? "" : "opacity-70"}`}>
+    <div className={`mt-2 bg-card p-3 text-card-text ${r.status === "waiting" ? "" : "opacity-70"}`}>
       <div className="flex items-start justify-between gap-3">
-        <b className="text-[13px]">
+        <b className="text-[12px]">
           Receipt <span className="font-normal text-card-muted">· {day(r.at)}</span>
         </b>
         <Badge strong={r.status === "waiting"}>{STATUS[r.status]}</Badge>
@@ -24,7 +24,7 @@ export function ReceiptCard({ r }: { r: AdminReceipt }) {
         {facts.map(([k, v]) => (
           <div key={k} className="min-w-0">
             <dt className="truncate text-[10px] font-medium uppercase text-card-muted">{k}</dt>
-            <dd className="text-[12px]">{v}</dd>
+            <dd className="text-[11px]">{v}</dd>
           </div>
         ))}
       </dl>
@@ -36,9 +36,10 @@ export function ReceiptCard({ r }: { r: AdminReceipt }) {
               <li key={s}>{s}</li>
             ))}
           </ul>
+          {r.reason && <p className="pt-1">Shopper on the price: &ldquo;{r.reason}&rdquo;</p>}
         </div>
       )}
-      <ul className="mt-2.5 grid grid-cols-4 gap-1.5 md:grid-cols-6">
+      <ul className="mt-2.5 grid grid-cols-5 gap-1.5 md:grid-cols-8">
         {r.files.map((f) => (
           <li key={f.url} className="min-w-0 text-[10px] text-card-muted">
             <a href={f.url} target="_blank" rel="noopener noreferrer" className="block">

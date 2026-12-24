@@ -44,5 +44,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // every page, but not images, icons or Next's own files
-  matcher: ["/((?!_next/static|_next/image|icons/|favicon.ico|icon.svg|apple-icon|manifest.webmanifest|sw.js|.*\\.(?:png|jpg|jpeg|gif|webp|svg)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/version|icons/|favicon.ico|icon.svg|apple-icon|manifest.webmanifest|sw.js|.*\\.(?:png|jpg|jpeg|gif|webp|svg)$).*)"],
 };

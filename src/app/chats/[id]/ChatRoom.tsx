@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { refreshBadges } from "@/lib/badges";
+import { freshen, useComingBack } from "@/lib/fresh";
 import { createClient } from "@/lib/supabase/client";
 import { DealActions } from "./DealActions";
 import { FinishDeal } from "./FinishDeal";
@@ -32,6 +33,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
   const [typing, setTyping] = useState(false); // keyboard up: the deal folds to one line
   const listRef = useRef<HTMLDivElement>(null);
+  const atEnd = useRef(true); // reading the newest message, not further up
 
   // everything loaded with the page, plus live ones, once each, oldest first
   const messages = useMemo(() => {
@@ -52,6 +54,37 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
     return () => document.removeEventListener("visibilitychange", read);
   }, [supabase, chat.id, messages.length]);
 
+  // whatever came in while the phone had the app frozen or offline
+  const addMissed = useEffectEvent((rows: ChatMessage[]) => {
+    const missed = rows.filter((r) => !messages.some((m) => m.id === r.id));
+    if (!missed.length) return;
+    setLive((prev) => [...prev, ...missed]);
+    if (missed.some((m) => m.kind === "system")) freshen(router.refresh);
+  });
+  const [catchUps, setCatchUps] = useState(0);
+  useEffect(() => {
+    if (!catchUps) return;
+    let stop = false;
+    (async () => {
+      for (const pause of [0, 2000, 5000, 15_000]) {
+        if (pause) await new Promise((done) => setTimeout(done, pause));
+        if (stop) return;
+        const { data } = await supabase
+          .from("messages")
+          .select("id, sender_id, kind, body, created_at")
+          .eq("deal_id", chat.id)
+          .order("id", { ascending: false })
+          .limit(50);
+        if (stop) return;
+        if (data) return addMissed(data as ChatMessage[]);
+      }
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [supabase, chat.id, catchUps]);
+  useComingBack(() => setCatchUps((n) => n + 1));
+
   // live: listen for new messages on this deal
   useEffect(() => {
     const channel = supabase
@@ -63,19 +96,21 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           const m = payload.new as ChatMessage;
           setLive((prev) => [...prev, m]);
           // a deal update (new stage): reload the pinned deal
-          if (m.kind === "system") router.refresh();
+          if (m.kind === "system") freshen(router.refresh);
         },
       )
-      .subscribe();
+      // connected, or connected again: get what was sent in between
+      .on("system", {}, (p) => p.status === "ok" && setCatchUps((n) => n + 1))
+      .subscribe((status) => status === "SUBSCRIBED" && setCatchUps((n) => n + 1));
     return () => {
       supabase.removeChannel(channel);
     };
   }, [supabase, chat.id, router]);
 
-  // newest message in view
+  // newest message in view, unless you're reading further up
   useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el && atEnd.current) el.scrollTop = el.scrollHeight;
   }, [messages, box]);
 
   // phone: follow the visible screen, so the send box sits on the keyboard
@@ -127,6 +162,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       router.refresh();
       return;
     }
+    atEnd.current = true;
     setLive((prev) => [...prev, data as ChatMessage]);
     // anything typed while it was sending stays
     setText((now) => (now.trim() === body ? "" : now));
@@ -291,7 +327,13 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       </div>
 
       {/* middle: the messages, scrolling on their own */}
-      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        ref={listRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+        }}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <ol className="space-y-1.5 px-4 py-3">
           {messages.map((m, i) => {
             const time = <LocalTime iso={m.created_at} />;

@@ -1,5 +1,7 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { cache } from "react";
+import { createPublicClient, PUBLIC_LIFE } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { CONDITIONS, getUserId, money } from "@/lib/deals";
 import { getItemsById } from "@/lib/items-server";
@@ -106,15 +108,28 @@ async function shopperCards(supabase: Awaited<ReturnType<typeof createClient>>, 
   return new Map((data ?? []).map((s) => [s.id as string, toCard(s)]));
 }
 
+// The public cards, remembered for a moment and shared by everyone.
+// A failed read throws, so a hiccup is never remembered.
+async function publicCards(): Promise<ShopperCard[]> {
+  "use cache";
+  cacheLife(PUBLIC_LIFE);
+  const { data, error } = await createPublicClient()
+    .from("shoppers")
+    .select("*")
+    .eq("suspended", false)
+    .order("vetted", { ascending: false })
+    .order("rating_avg", { ascending: false, nullsFirst: false });
+  if (error) throw new Error(error.message);
+  return data.map(toCard);
+}
+
 // every shopper clients can pick: vetted first, then by rating
 // Shopper lists in the main app. A signed-in shopper never sees themselves
 // here: on the main app they're a client.
 export async function getShoppers() {
-  const [supabase, me] = await Promise.all([createClient(), getUserId()]);
-  let q = supabase.from("shoppers").select("*").eq("suspended", false);
-  if (me) q = q.neq("id", me);
-  const { data } = await q.order("vetted", { ascending: false }).order("rating_avg", { ascending: false, nullsFirst: false });
-  return (data ?? []).map(toCard);
+  const me = await getUserId(); // (waits for a real visit too)
+  const cards = await publicCards().catch(() => []);
+  return cards.filter((s) => s.id !== me);
 }
 
 // how the client's quotes are ordered: waiting, then expired, then withdrawn

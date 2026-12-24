@@ -91,6 +91,12 @@ function niceAmount(usd: number, perUsd: number) {
   return Math.round(x / step) * step;
 }
 
+// the most a budget allows, as budgetLabel shows it (null: no upper limit)
+export function budgetMax(b: (typeof BUDGETS)[number], code: string) {
+  const perUsd = CURRENCIES.find((c) => c.code === code)?.perUsd;
+  return b.max === undefined || !perUsd ? null : niceAmount(b.max, perUsd);
+}
+
 // e.g. "Under £190", "$250 to $750", "₦6.9M+"
 export function budgetLabel(b: (typeof BUDGETS)[number], code: string) {
   if (b.min === undefined && b.max === undefined) return "Flexible";

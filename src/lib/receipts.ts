@@ -51,6 +51,12 @@ export async function markIn(blob: Blob) {
   return MARKS.find(([re]) => re.test(text))?.[1] ?? null;
 }
 
+// more than 5% higher or lower than the quote (the same rule as send_receipt).
+// Another currency can't be compared.
+export function offQuote(paid: number, paidCurrency: string, quoted: number, quotedCurrency: string) {
+  return paidCurrency === quotedCurrency && Math.abs(paid - quoted) > quoted * 0.05 + 0.001;
+}
+
 // how far the price paid is from the quoted one, in %, when they compare
 export function gap(paid: number, paidCurrency: string, quoted: number, quotedCurrency: string) {
   if (paidCurrency !== quotedCurrency || quoted <= 0) return null;

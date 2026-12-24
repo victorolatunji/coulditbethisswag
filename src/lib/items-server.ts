@@ -1,7 +1,10 @@
 import "server-only";
+import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { cache } from "react";
 import { getUserId } from "@/lib/deals";
 import { toItem, type Item } from "@/lib/items";
+import { createPublicClient, PUBLIC_LIFE } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
 // Published items, wishlists and saved searches, read on the server.
@@ -9,18 +12,40 @@ import { createClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+// Remembered for a moment and shared by everyone: published items are the
+// same for all. A failed read throws, so a hiccup is never remembered.
+async function publishedItems(): Promise<Item[]> {
+  "use cache";
+  cacheLife(PUBLIC_LIFE);
+  const { data, error } = await createPublicClient()
+    .from("items")
+    .select("*")
+    .eq("state", "published")
+    .order("published_at", { ascending: false })
+    .limit(500);
+  if (error) throw new Error(error.message);
+  return data.map(toItem);
+}
+
+async function publishedItem(id: string): Promise<Item | null> {
+  "use cache";
+  cacheLife(PUBLIC_LIFE);
+  const { data, error } = await createPublicClient().from("items").select("*").eq("id", id).eq("state", "published").maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? toItem(data) : null;
+}
+
 // every published item, newest first
 export const getItems = cache(async (): Promise<Item[]> => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("items").select("*").eq("state", "published").order("published_at", { ascending: false }).limit(500);
-  return (data ?? []).map(toItem);
+  await connection(); // read on a real visit, never while the site is built
+  return publishedItems().catch(() => []);
 });
 
+// one item, or null if there is none. A failed read throws: "gone" would be wrong.
 export const getItem = cache(async (id: string): Promise<Item | null> => {
   if (!UUID.test(id)) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.from("items").select("*").eq("id", id).eq("state", "published").maybeSingle();
-  return data ? toItem(data) : null;
+  await connection();
+  return publishedItem(id);
 });
 
 export async function getItemsById(ids: (string | null)[]) {

@@ -38,7 +38,7 @@ export function ReceiptDecision({ id }: { id: string }) {
             maxLength={300}
             aria-label="Why"
             placeholder={ask === "again" ? "What's wrong with it? The shopper sees this." : "Why? The shopper sees this and can appeal."}
-            className="w-full border border-card-muted/30 bg-transparent px-2.5 py-2 text-[16px] text-card-text outline-none focus:border-card-accent md:text-[12px]"
+            className="w-full border border-card-muted/30 bg-transparent px-2 py-1.5 text-[13px] text-card-text outline-none focus:border-card-accent md:text-[12px]"
           />
           <div className="mt-1 grid grid-cols-2 gap-2">
             <button type="button" disabled={busy} onClick={() => setAsk(null)} className={outline}>

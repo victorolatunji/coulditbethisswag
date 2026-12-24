@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getDealChat, getUserId } from "@/lib/deals";
+import { ChatLoading } from "./ChatLoading";
 import { ChatRoom } from "./ChatRoom";
 import { GoTo } from "./GoTo";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Deal chat" };
 // (an old link here moves them there), so the two sides never mix.
 export default function Page({ params }: PageProps<"/chats/[id]">) {
   return (
-    <Suspense fallback={<div className="mx-4 mt-4 h-[60dvh] bg-white/5" />}>
+    <Suspense fallback={<ChatLoading side="client" />}>
       <Chat params={params} />
     </Suspense>
   );

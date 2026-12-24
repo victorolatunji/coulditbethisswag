@@ -1,20 +1,34 @@
 import "server-only";
+import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { cache } from "react";
 import type { HeatEntry } from "@/components/ui/HeatChart";
 import { toItem, type Item } from "@/lib/items";
 import { getItems } from "@/lib/items-server";
+import { createPublicClient, PUBLIC_LIFE } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 
 // The weekly Heat Chart. The database makes it every Monday from real
 // views, saves and requests (supabase/migrations/..._heat_views.sql).
 
+type HeatRow = { item_id: string; rank: number; pinned: boolean; last_week: number | null; peak: number; weeks: number };
+
+// this week's ranks, remembered for a moment (the same for everyone)
+async function heatNow(): Promise<HeatRow[]> {
+  "use cache";
+  cacheLife(PUBLIC_LIFE);
+  const { data, error } = await createPublicClient().rpc("heat_now");
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
 // `chart`: the ranked items. `picks`: ticked "Show on Heat", not ranked.
 export const getHeat = cache(async (): Promise<{ chart: HeatEntry[]; picks: Item[] }> => {
-  const supabase = await createClient();
-  const [items, { data }] = await Promise.all([getItems(), supabase.rpc("heat_now")]);
+  await connection();
+  const [items, rows] = await Promise.all([getItems(), heatNow().catch(() => [])]);
   const byId = new Map(items.map((i) => [i.id, i]));
   const chart: HeatEntry[] = [];
-  for (const r of data ?? []) {
+  for (const r of rows) {
     const item = byId.get(r.item_id);
     if (item) chart.push({ item, rank: r.rank, pinned: r.pinned, lastWeek: r.last_week, peak: r.peak, weeks: r.weeks });
   }

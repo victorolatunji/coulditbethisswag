@@ -65,7 +65,7 @@ export function LiveCamera({
     <div className="fixed inset-0 z-[60] flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label={title}>
       <div className="flex items-center justify-between px-4 pb-2.5" style={{ paddingTop: "calc(10px + env(safe-area-inset-top, 0px))" }}>
         <p className="text-[12px] font-semibold">{title}</p>
-        <button type="button" onClick={onClose} className="h-8 border border-white px-3 text-[11px] font-semibold">
+        <button type="button" onClick={onClose} className="h-8 border border-white px-2.5 text-[11px] font-semibold">
           Close
         </button>
       </div>
@@ -82,11 +82,11 @@ export function LiveCamera({
                 setState("starting");
                 setRound(round + 1);
               }}
-              className="h-9 bg-white text-[12px] font-semibold text-cobalt"
+              className="h-8 bg-white text-[11px] font-semibold text-cobalt"
             >
               Try again
             </button>
-            <label className="flex h-9 cursor-pointer items-center justify-center border border-white text-[12px] font-semibold focus-within:outline focus-within:outline-2">
+            <label className="flex h-8 cursor-pointer items-center justify-center border border-white text-[11px] font-semibold focus-within:outline focus-within:outline-2">
               Add it another way
               <input
                 type="file"
@@ -109,7 +109,7 @@ export function LiveCamera({
           onClick={snap}
           disabled={state !== "on"}
           aria-label="Take the photo"
-          className="size-14 rounded-full border-4 border-white p-1 disabled:opacity-30"
+          className="size-12 rounded-full border-4 border-white p-1 disabled:opacity-30"
         >
           <span className="block size-full rounded-full bg-white" />
         </button>

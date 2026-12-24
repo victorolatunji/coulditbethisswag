@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const OTHER = "Other";
 const field =
-  "mt-1 h-9 w-full border border-card-muted/30 bg-card px-2.5 text-[16px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]";
+  "mt-1 h-8 w-full border border-card-muted/30 bg-card px-2 text-[13px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]";
 
 // The shopper's step at Checked: mark it as shipped with the courier and
 // tracking number (the client gets both by email). While it's on its way,
@@ -61,11 +61,11 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
           e.preventDefault();
           if (!busy) save();
         }}
-        className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-4 text-card-text"
-        style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
+        className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-3.5 text-card-text"
+        style={{ paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))" }}
       >
-        <h2 className="text-[14px] font-semibold text-card-heading">{title}</h2>
-        <p className="mt-1 text-[12px] text-card-muted">
+        <h2 className="text-[13px] font-semibold text-card-heading">{title}</h2>
+        <p className="mt-0.5 text-[11px] text-card-muted">
           {chat.other.name} gets these by email.{!shipped && " Nobody can cancel once it has shipped."}
         </p>
 
@@ -106,10 +106,10 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
           </p>
         )}
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={onClose} className="h-9 border border-card-accent text-[12px] font-semibold text-card-heading">
+          <button type="button" onClick={onClose} className="h-8 border border-card-accent text-[11px] font-semibold text-card-heading">
             Go back
           </button>
-          <button type="submit" disabled={busy} className="h-9 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60">
+          <button type="submit" disabled={busy} className="h-8 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60">
             {busy ? "One moment…" : shipped ? "Save" : "Mark as Shipped"}
           </button>
         </div>

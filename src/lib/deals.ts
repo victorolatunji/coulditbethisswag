@@ -45,6 +45,31 @@ function holdLabel(d: Record<string, unknown>) {
   return null;
 }
 
+type Picture = { src: string; cutOut: boolean };
+type PictureRequest = { id: string; product_id: string | null; photos: string[] | null };
+
+// each open order's picture, for the live order cards: our item's photo,
+// or else the client's first photo (a short-lived private link)
+async function orderPictures(supabase: Awaited<ReturnType<typeof createClient>>, requests: (PictureRequest | null)[]) {
+  const pictures = new Map<string, Picture>();
+  const reqs = requests.filter((r) => r !== null);
+  const itemIds = reqs.map((r) => r.product_id).filter(Boolean) as string[];
+  const { data: items } = itemIds.length
+    ? await supabase.from("items").select("id, photos").in("id", itemIds).eq("state", "published")
+    : { data: [] as { id: string; photos: string[] }[] };
+  const own = reqs.filter((r) => !items?.some((i) => i.id === r.product_id && i.photos?.[0]) && r.photos?.[0]);
+  const { data: signed } = own.length
+    ? await supabase.storage.from("request-photos").createSignedUrls(own.map((r) => r.photos![0]), 3600)
+    : { data: [] as { signedUrl: string }[] };
+  for (const r of reqs) {
+    const item = items?.find((i) => i.id === r.product_id)?.photos?.[0];
+    const i = own.indexOf(r);
+    const src = item ?? (i >= 0 ? signed?.[i]?.signedUrl : undefined);
+    if (src) pictures.set(r.id, { src, cutOut: !!item });
+  }
+  return pictures;
+}
+
 // My open deal chats, with the latest message of each.
 // `side`: the main app only shows deals where I'm the client, the shopper
 // side only deals where I'm the shopper (one account can be both).
@@ -56,70 +81,64 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
 
   const { data: deals } = await supabase
     .from("deals")
-    .select("*")
+    .select("*, request:requests(id, product_id, photos)")
     .filter("status", ended ? "neq" : "eq", "active")
     .eq(side === "client" ? "client_id" : "shopper_id", me)
     .order("created_at", { ascending: false });
   if (!deals?.length) return [];
 
-  const { data: msgs } = await supabase
-    .from("messages")
-    .select("deal_id, sender_id, body, created_at")
-    .in(
-      "deal_id",
-      deals.map((d) => d.id),
-    )
-    .order("created_at", { ascending: false })
-    .limit(200);
+  // everything else at once: each trip to the database takes time
+  const [{ data: msgs }, { data: reads }, pictures, others] = await Promise.all([
+    supabase
+      .from("messages")
+      .select("deal_id, sender_id, body, created_at")
+      .in(
+        "deal_id",
+        deals.map((d) => d.id),
+      )
+      .order("created_at", { ascending: false })
+      .limit(200),
+    // what I've read: a chat is new when someone else wrote since then
+    supabase.from("deal_reads").select("deal_id, read_at").eq("user_id", me),
+    ended ? new Map<string, Picture>() : orderPictures(supabase, deals.map((d) => d.request as PictureRequest | null)),
+    Promise.all(deals.map((d) => otherPerson(supabase, me, d))),
+  ]);
 
-  // what I've read: a chat is new when someone else wrote since then
-  const { data: reads } = await supabase.from("deal_reads").select("deal_id, read_at").eq("user_id", me);
-
-  // each open order's picture, for the live order cards: our item's photo,
-  // or else the client's first photo (a short-lived private link)
-  const pictures = new Map<string, { src: string; cutOut: boolean }>();
-  if (!ended) {
-    const { data: reqs } = await supabase.from("requests").select("id, product_id, photos").in("id", deals.map((d) => d.request_id));
-    const itemIds = (reqs ?? []).map((r) => r.product_id).filter(Boolean) as string[];
-    const { data: items } = itemIds.length
-      ? await supabase.from("items").select("id, photos").in("id", itemIds).eq("state", "published")
-      : { data: [] as { id: string; photos: string[] }[] };
-    const own = (reqs ?? []).filter((r) => !items?.some((i) => i.id === r.product_id && i.photos?.[0]) && r.photos?.[0]);
-    const { data: signed } = own.length
-      ? await supabase.storage.from("request-photos").createSignedUrls(own.map((r) => r.photos[0] as string), 3600)
-      : { data: [] as { signedUrl: string }[] };
-    for (const r of reqs ?? []) {
-      const item = items?.find((i) => i.id === r.product_id)?.photos?.[0];
-      const i = own.indexOf(r);
-      const src = item ?? (i >= 0 ? signed?.[i]?.signedUrl : undefined);
-      if (src) pictures.set(r.id as string, { src, cutOut: !!item });
-    }
-  }
-
-  const chats = await Promise.all(
-    deals.map(async (d) => {
-      const last = msgs?.find((m) => m.deal_id === d.id);
-      // messages from the other side (or the app) since I last opened it, newest first
-      const readAt = Date.parse(reads?.find((r) => r.deal_id === d.id)?.read_at ?? "1970-01-01");
-      const fresh = ended ? [] : (msgs ?? []).filter((m) => m.deal_id === d.id && m.sender_id !== me && Date.parse(m.created_at) > readAt);
-      return {
-        id: d.id as string,
-        title: d.title as string,
-        other: await otherPerson(supabase, me, d),
-        last: last ? { body: last.body as string, at: last.created_at as string } : null,
-        hold: ended ? null : holdLabel(d),
-        stage: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
-        unread: fresh.length,
-        newest: (fresh[0]?.body as string | undefined) ?? null,
-        picture: pictures.get(d.request_id as string) ?? null,
-        status: d.status as "active" | "completed" | "cancelled" | "refunded",
-        role: (d.client_id === me ? "client" : "shopper") as "client" | "shopper",
-        at: (last?.created_at ?? d.created_at) as string,
-      };
-    }),
-  );
+  const chats = deals.map((d, i) => {
+    const last = msgs?.find((m) => m.deal_id === d.id);
+    // messages from the other side (or the app) since I last opened it, newest first
+    const readAt = Date.parse(reads?.find((r) => r.deal_id === d.id)?.read_at ?? "1970-01-01");
+    const fresh = ended ? [] : (msgs ?? []).filter((m) => m.deal_id === d.id && m.sender_id !== me && Date.parse(m.created_at) > readAt);
+    return {
+      id: d.id as string,
+      title: d.title as string,
+      other: others[i],
+      last: last ? { body: last.body as string, at: last.created_at as string } : null,
+      hold: ended ? null : holdLabel(d),
+      stage: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
+      unread: fresh.length,
+      newest: (fresh[0]?.body as string | undefined) ?? null,
+      picture: pictures.get(d.request_id as string) ?? null,
+      status: d.status as "active" | "completed" | "cancelled" | "refunded",
+      role: (d.client_id === me ? "client" : "shopper") as "client" | "shopper",
+      at: (last?.created_at ?? d.created_at) as string,
+    };
+  });
   // newest message first
   return chats.sort((a, b) => b.at.localeCompare(a.at));
+}
+
+// the piece's picture: from our items, or else the client's first photo
+async function dealPicture(supabase: Awaited<ReturnType<typeof createClient>>, request: PictureRequest | null): Promise<DealChat["picture"]> {
+  if (request?.product_id) {
+    const { data: item } = await supabase.from("items").select("photos").eq("id", request.product_id).eq("state", "published").maybeSingle();
+    if (item?.photos?.[0]) return { src: item.photos[0], cutOut: true };
+  }
+  if (request?.photos?.[0]) {
+    const { data } = await supabase.storage.from("request-photos").createSignedUrl(request.photos[0], 3600);
+    if (data?.signedUrl) return { src: data.signedUrl, cutOut: false };
+  }
+  return null;
 }
 
 // one deal chat, with its pinned summary and messages; null if not yours
@@ -128,33 +147,23 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   if (!me || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
 
-  const { data: deal } = await supabase
-    .from("deals")
-    .select("*") // all columns, so a missing newer column can't break the page
-    .eq("id", id)
-    .maybeSingle();
-  if (!deal || (deal.client_id !== me && deal.shopper_id !== me)) return null;
-
-  const [{ data: request }, { data: quote }, { data: messages }, { data: rating }, { data: report }, { data: receipts }, other] = await Promise.all([
-    supabase.from("requests").select("*").eq("id", deal.request_id).maybeSingle(),
-    supabase.from("quotes").select("item_price, shopper_fee, shipping, currency").eq("id", deal.quote_id).maybeSingle(),
+  // the deal with its request and quote, and all that hangs off it, at once
+  // (the database only hands over rows from a deal I'm on)
+  const [{ data: deal }, { data: messages }, { data: rating }, { data: report }, { data: receipts }] = await Promise.all([
+    supabase
+      .from("deals")
+      .select("*, request:requests(*), quote:quotes(item_price, shopper_fee, shipping, currency)") // all columns, so a missing newer column can't break the page
+      .eq("id", id)
+      .maybeSingle(),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones; the chat sorts them
     supabase.from("ratings").select("deal_id").eq("deal_id", id).maybeSingle(),
     supabase.from("deal_reports").select("*").eq("deal_id", id).maybeSingle(),
     supabase.from("deal_receipts").select("status, note").eq("deal_id", id).eq("shopper_id", me).order("created_at", { ascending: false }).limit(1), // only the shopper's own
-    otherPerson(supabase, me, deal),
   ]);
+  if (!deal || (deal.client_id !== me && deal.shopper_id !== me)) return null;
+  const { request, quote } = deal;
 
-  // the piece's picture: from our items, or else the client's first photo
-  let picture: DealChat["picture"] = null;
-  if (request?.product_id) {
-    const { data: item } = await supabase.from("items").select("photos").eq("id", request.product_id).eq("state", "published").maybeSingle();
-    if (item?.photos?.[0]) picture = { src: item.photos[0], cutOut: true };
-  }
-  if (!picture && request?.photos?.[0]) {
-    const { data } = await supabase.storage.from("request-photos").createSignedUrl(request.photos[0], 3600);
-    if (data?.signedUrl) picture = { src: data.signedUrl, cutOut: false };
-  }
+  const [other, picture] = await Promise.all([otherPerson(supabase, me, deal), dealPicture(supabase, request)]);
 
   const details: { label: string; value: string }[] = [];
   if (request) {
@@ -194,6 +203,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     tracking: deal.tracking ? { courier: deal.courier ?? "", number: deal.tracking, url: trackingUrl(deal.courier, deal.tracking) } : null,
     receipt: receipts?.[0] ? { status: receipts[0].status, note: receipts[0].note ?? null } : null,
     quoteCurrency: quote?.currency ?? "USD",
+    quotedItem: quote ? Number(quote.item_price) : null,
     report: report ? { kind: report.kind, status: report.status, photos: report.photos ?? [] } : null,
     messages: (messages ?? []) as ChatMessage[],
   };

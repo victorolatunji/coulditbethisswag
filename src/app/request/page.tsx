@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 // the shoppers, and the item it was started from, come from the database
 async function Form({ searchParams }: { searchParams: PageProps<"/request">["searchParams"] }) {
   const { item: id } = await searchParams;
-  const [shoppers, item, me] = await Promise.all([getShoppers(), typeof id === "string" ? getItem(id) : null, getMyProfile()]);
+  const [shoppers, item, me] = await Promise.all([getShoppers(), typeof id === "string" ? getItem(id).catch(() => null) : null, getMyProfile()]);
   return <RequestForm key={item?.id ?? "blank"} shoppers={shoppers} fromItem={item} myWorlds={me?.worlds ?? []} />;
 }
 

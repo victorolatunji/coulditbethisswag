@@ -200,6 +200,7 @@ export type AdminReceipt = {
   bought: Bought;
   quoted: string;
   paid: string;
+  reason: string | null; // the shopper's, when the price is off the quote
   gap: number | null; // % off the quote, when it's the same currency
   signs: string[]; // in words
   files: { url: string; pdf: boolean; label: string }[]; // short-lived links
@@ -230,6 +231,7 @@ async function getReceipts(supabase: Db, deal: Row): Promise<AdminReceipt[]> {
         bought: r.bought,
         quoted: quote ? money(Number(quote.item_price), quote.currency) : "–",
         paid: money(Number(r.paid), r.currency),
+        reason: r.reason ?? null,
         gap: quote ? gap(Number(r.paid), r.currency, Number(quote.item_price), quote.currency) : null,
         signs: ((r.signs ?? []) as string[]).map((s) => (s === "edited" ? `An editing or AI tool's name is inside a file: ${marks}` : (SIGNS[s] ?? s))),
         files: files.flatMap((f, i) => {

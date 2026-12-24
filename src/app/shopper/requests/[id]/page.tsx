@@ -6,7 +6,7 @@ import { AppShell } from "@/components/ui/AppShell";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { getUserId } from "@/lib/deals";
 import { getMyShopper, getRequestForShopper } from "@/lib/requests";
-import { BUDGETS, budgetLabel, worldLabel } from "@/lib/catalog";
+import { BUDGETS, budgetLabel, budgetMax, worldLabel } from "@/lib/catalog";
 import { QuoteForm } from "./QuoteForm";
 
 export const metadata: Metadata = { title: "Send a quote" };
@@ -75,7 +75,7 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
         <PhotoViewer photos={r.photos} alt="Request photo" className="mt-2 grid grid-cols-4 gap-1.5 md:grid-cols-6" />
       )}
 
-      <QuoteForm requestId={r.id} requestOpen={r.status === "open" || r.status === "quoted"} defaultCurrency={r.currency} quote={r.myQuote} />
+      <QuoteForm requestId={r.id} requestOpen={r.status === "open" || r.status === "quoted"} defaultCurrency={r.currency} budget={band ? budgetMax(band, r.currency) : null} quote={r.myQuote} />
     </>
   );
 }

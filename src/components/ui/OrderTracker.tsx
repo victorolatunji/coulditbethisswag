@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { DEAL_STAGES } from "@/lib/chats";
+import { freshen, useComingBack } from "@/lib/fresh";
 import { createClient } from "@/lib/supabase/client";
 import { ItemPhoto } from "./ItemPhoto";
 
@@ -38,17 +39,17 @@ function useLiveDeals(deals: TrackedDeal[], key: string) {
       .channel(`tracker:${key}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `deal_id=in.(${ids})` }, () => {
         clearTimeout(t);
-        t = setTimeout(() => router.refresh(), 400); // a stage move can bring a few lines at once
+        t = setTimeout(() => freshen(router.refresh), 400); // a stage move can bring a few lines at once
       })
       .subscribe();
-    const onShow = () => document.visibilityState === "visible" && router.refresh();
-    document.addEventListener("visibilitychange", onShow);
     return () => {
       clearTimeout(t);
-      document.removeEventListener("visibilitychange", onShow);
       supabase.removeChannel(channel);
     };
   }, [ids, key, router]);
+  useComingBack(() => {
+    if (ids) freshen(router.refresh);
+  });
 }
 
 // Live order cards, like a ride or delivery tracker: the piece, where the

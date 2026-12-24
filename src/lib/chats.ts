@@ -45,6 +45,7 @@ export type DealChat = {
   // the shopper's newest receipt (the client never gets this)
   receipt: { status: "waiting" | "approved" | "again" | "strike"; note: string | null } | null;
   quoteCurrency: string;
+  quotedItem: number | null; // the item price on the accepted quote
   report: { kind: string; status: string; photos: string[] } | null; // a problem report, after Shipped
   messages: ChatMessage[];
 };

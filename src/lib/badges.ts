@@ -8,13 +8,13 @@ import { createClient } from "@/lib/supabase/client";
 // Red number badges: what needs your attention. One small database call
 // (badge_counts), refreshed when the page changes, when you come back to
 // the app, when a chat message or quote arrives, and every minute.
-export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails", number>>;
+export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails" | "live", number>>;
 
 // which menu link shows which count
 export const BADGE_FOR: Record<string, keyof Counts> = {
   "/orders": "orders",
   "/shopper/requests": "requests",
-  "/shopper/deals": "deals",
+  "/shopper/deals": "live", // deals still running, until they end
   "/admin/reports": "reports",
   "/admin/reviews": "reviews",
   "/admin/accounts": "accounts",

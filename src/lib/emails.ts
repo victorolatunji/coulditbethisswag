@@ -82,6 +82,15 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         note: `When it arrives, check it, then tap Item arrived in your deal chat: ${chat.href}`,
       };
     }
+    case "delivered":
+      return {
+        label,
+        title: "It's delivered",
+        subject: `Delivered: ${item}`,
+        lines: [`${who} marked ${item} as delivered. Check it, then tap Item arrived in your deal chat, or report a problem.`],
+        button: chat,
+        note: "If you do neither, the deal finishes by itself in 3 days. You can't report a problem after that.",
+      };
     case "arrived_last":
       return {
         label,
@@ -128,6 +137,47 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         lines: [`${item} was delivered 3 days ago and no problem was reported, so the deal finished by itself.`],
         button: { ...chat, label: "Read the chat" },
       };
+    case "done":
+      return {
+        label,
+        title: "Deal finished",
+        subject: `Finished: ${item}`,
+        lines: [
+          data.reviewed
+            ? `Our team reviewed the problem reported on ${item}, and the deal is finished. The decision is in your deal chat.`
+            : side === "client"
+              ? `Your deal with ${who} for ${item} is finished. Thanks for using CouldItBeThis.`
+              : data.by === "client"
+                ? `${who} confirmed that ${item} arrived, so the deal is finished.`
+                : `Your deal with ${who} for ${item} is finished.`,
+        ],
+        button: { ...chat, label: "Read the chat" },
+      };
+    case "ended": {
+      const mine = data.by === side;
+      const line = data.reviewed
+        ? `Our team reviewed the problem reported on ${item} and closed the deal.`
+        : data.by === "admin"
+          ? `Our team cancelled the deal for ${item}.`
+          : data.agreed
+            ? side === "client"
+              ? `${who} agreed to cancel your deal for ${item}.`
+              : `You agreed to cancel ${item} with ${who}.`
+            : mine
+              ? `You cancelled your deal with ${who} for ${item}.`
+              : data.reason === "cant_get"
+                ? `${who} couldn't get ${item}, so the deal was cancelled.`
+                : data.reason === "failed_auth"
+                  ? `${item} failed ${who}'s authenticity check, so the deal was cancelled.`
+                  : `${who} cancelled the deal for ${item}. There's nothing you need to do.`;
+      return {
+        label,
+        title: data.reviewed ? "Deal closed" : "Deal cancelled",
+        subject: `${data.reviewed ? "Closed" : "Cancelled"}: ${item}`,
+        lines: [side === "client" ? `${line} ${REFUND}` : line],
+        button: { ...chat, label: "Read the chat" },
+      };
+    }
     case "request_ask":
     case "request_closed": {
       const items = list("items");
@@ -174,8 +224,8 @@ export function writeEmail(job: EmailJob): { subject: string; text: string; html
   const w = words(job);
   const text = [...w.lines, ...(w.rows?.map(([k, v]) => `${k}: ${v}`) ?? []), `${w.button.label}: ${w.button.href}`, ...(w.note ? [w.note] : []), "CouldItBeThis"].join("\n\n");
   const p = (s: string) => `<p style="margin:0 0 12px;font-size:14px;line-height:1.55;color:#33384A;">${esc(s)}</p>`;
-  // the chat address in a note is a link
-  const note = w.note && esc(w.note).replace(/https:\/\/\S+$/, (u) => `<br><a href="${u}" style="color:#0A1F5C;word-break:break-all;">${u}</a>`);
+  // the chat address at the end of a note is a short link
+  const note = w.note && esc(w.note).replace(/: (https?:\/\/\S+)$/, (_, u) => `. <a href="${u}" style="color:#0A1F5C;">Open the deal chat</a>`);
 
   const html = `<!doctype html>
 <html lang="en">

@@ -5,15 +5,15 @@ import { useEffect, useRef, useState } from "react";
 import { refreshBadges } from "@/lib/badges";
 import type { DealChat } from "@/lib/chats";
 import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
-import { BOUGHT, FILE_MAX_MB, hashOf, markIn, MAX_FILES, PAID_CURRENCIES, type Bought, type ReceiptFile } from "@/lib/receipts";
+import { BOUGHT, FILE_MAX_MB, hashOf, markIn, MAX_FILES, offQuote, PAID_CURRENCIES, type Bought, type ReceiptFile } from "@/lib/receipts";
 import { createClient } from "@/lib/supabase/client";
 import { LiveCamera } from "./LiveCamera";
 
 const field =
-  "mt-1 h-9 w-full border border-card-muted/30 bg-card px-2.5 text-[16px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]";
+  "mt-1 h-8 w-full border border-card-muted/30 bg-card px-2 text-[13px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]";
 const label = "block text-[10px] font-medium uppercase text-card-muted";
 const tile =
-  "grid size-14 flex-none cursor-pointer place-items-center border border-dashed border-card-accent p-1 text-center text-[10px] font-semibold leading-tight text-card-heading disabled:opacity-60";
+  "grid size-12 flex-none cursor-pointer place-items-center border border-dashed border-card-accent p-1 text-center text-[9px] font-semibold leading-tight text-card-heading disabled:opacity-60";
 
 // The shopper's step at Sourcing: send the receipt, which marks the deal as
 // Checked. Later on, only if our team asked for another one.
@@ -43,6 +43,8 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
   const [currency, setCurrency] = useState(chat.quoteCurrency);
   const [files, setFiles] = useState<ReceiptFile[]>([]);
   const [camera, setCamera] = useState<ReceiptFile["kind"] | null>(null);
+  const [asked, setAsked] = useState(false); // the price is off the quote: check it, or say why
+  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const sent = useRef(new Map<string, string>()); // already uploaded, if sending has to be repeated
@@ -78,6 +80,9 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
     }
   }
 
+  const quoted = chat.quotedItem;
+  const off = quoted !== null && Number(paid) > 0 && offQuote(Number(paid), currency, quoted, chat.quoteCurrency);
+
   async function send() {
     const price = Number(paid);
     if (!bought) return setError("Pick where you bought it.");
@@ -85,6 +90,11 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
     if (!store && !shown.some((f) => f.kind === "piece")) return setError("Take a photo of the piece.");
     if (!paid.trim() || !(price > 0)) return setError("Add the item price you paid.");
     if (shown.length > MAX_FILES) return setError(`${MAX_FILES} files at most.`);
+    if (off && !asked) {
+      setAsked(true);
+      return setError("");
+    }
+    if (off && reason.trim().length < 3) return setError("If the price is right, say why it's different.");
     setBusy(true);
     setError("");
     const supabase = createClient();
@@ -105,6 +115,7 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
       p_paid: price,
       p_currency: currency,
       p_files: shown.map((f) => ({ path: sent.current.get(f.id), kind: f.kind, live: f.live, hash: f.hash, mark: f.mark })),
+      p_reason: off ? reason.trim() : null,
     });
     setBusy(false);
     if (error) return setError(error.message);
@@ -119,7 +130,7 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
     shown
       .filter((f) => f.kind === kind)
       .map((f) => (
-        <span key={f.id} className="relative size-14 flex-none border border-card-muted/30">
+        <span key={f.id} className="relative size-12 flex-none border border-card-muted/30">
           {f.url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={f.url} alt="" className="size-full object-cover" />
@@ -152,11 +163,11 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
           e.preventDefault();
           if (!busy) send();
         }}
-        className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-4 text-card-text"
-        style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
+        className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-3.5 text-card-text"
+        style={{ paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))" }}
       >
-        <h2 className="text-[14px] font-semibold text-card-heading">{title}</h2>
-        <p className="mt-1 text-[12px] text-card-muted">Send your receipt. Only our team sees it. Cover any card numbers.</p>
+        <h2 className="text-[13px] font-semibold text-card-heading">{title}</h2>
+        <p className="mt-0.5 text-[11px] text-card-muted">Send your receipt. Only our team sees it. Cover any card numbers.</p>
 
         <div className="mt-3 grid grid-cols-3 border border-card-accent" role="group" aria-label="Where you bought it">
           {BOUGHT.map((b) => (
@@ -231,6 +242,17 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
                 </select>
               </label>
             </div>
+            {asked && off && (
+              <div className="mt-2.5 border-l-2 border-card-down pl-2.5">
+                <p className="text-[11px] font-semibold">
+                  You quoted {chat.quoteCurrency} {quoted!.toFixed(2)}. Check the price you typed.
+                </p>
+                <label className={`${label} mt-1.5`}>
+                  If it&apos;s right, say why
+                  <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} className={field} />
+                </label>
+              </div>
+            )}
           </>
         )}
 
@@ -244,11 +266,11 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="h-9 border border-card-accent text-[12px] font-semibold text-card-heading disabled:opacity-60"
+            className="h-8 border border-card-accent text-[11px] font-semibold text-card-heading disabled:opacity-60"
           >
             Go back
           </button>
-          <button type="submit" disabled={busy} className="h-9 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60">
+          <button type="submit" disabled={busy} className="h-8 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60">
             {busy ? "One moment…" : again ? "Send" : "Mark as Checked"}
           </button>
         </div>

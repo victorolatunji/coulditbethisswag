@@ -32,7 +32,13 @@ export function PhoneHeader({ shopper, admin }: { shopper?: boolean; admin?: boo
   return (
     <header
       className="sticky top-0 z-40 bg-bg md:hidden"
-      style={{ paddingTop: "var(--safe-top)" }}
+      // pages without the bar start their title right under this strip, so
+      // they get a little more room, clear of the iPhone's blur (only where
+      // the app draws under the status bar; 0 everywhere else)
+      style={{
+        paddingTop:
+          isHome || showWordmark ? "var(--safe-top)" : "calc(var(--safe-top) + min(env(safe-area-inset-top, 0px), 8px))",
+      }}
     >
       <div
         aria-hidden="true"

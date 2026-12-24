@@ -69,11 +69,13 @@ export function QuoteForm({
   requestId,
   requestOpen,
   defaultCurrency,
+  budget,
   quote,
 }: {
   requestId: string;
   requestOpen: boolean;
   defaultCurrency: string;
+  budget: number | null; // the most the client wants to pay, in defaultCurrency
   quote: Quote | null;
 }) {
   const router = useRouter();
@@ -137,6 +139,8 @@ export function QuoteForm({
   // the most you can charge: a share of the item price, or the small minimum
   const rule = rules[currency];
   const maxFee = rule ? Math.round(Math.max((isNaN(n(item)) ? 0 : n(item)) * rule.share, rule.min) * 100) / 100 : null;
+  // only a heads up, and only in the client's own currency
+  const overBudget = budget !== null && currency === defaultCurrency && n(item) > budget;
   const overFee = maxFee !== null && !isNaN(n(fee)) && n(fee) > maxFee;
 
   async function save() {
@@ -226,8 +230,9 @@ export function QuoteForm({
           </div>
         ))}
       </div>
+      {overBudget && <p className="pt-1 text-[10px] font-semibold text-heading">Above the client&apos;s budget.</p>}
       {maxFee !== null && (
-        <p className={`pt-1 text-[11px] ${overFee ? "text-down" : "text-text"}`}>
+        <p className={`pt-1 text-[10px] ${overFee ? "text-down" : "text-text"}`}>
           Your fee: up to {maxFee.toFixed(2)} {currency} ({Math.round(rule!.share * 100)}% of the item price, or {rule!.min} {currency} on cheaper pieces).
         </p>
       )}

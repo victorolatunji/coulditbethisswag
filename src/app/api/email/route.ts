@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         from: "CouldItBeThis <shoppers@coulditbethis.com>",
         to: [job.to],
-        reply_to: "hello@coulditbethis.com",
+        reply_to: "shoppers@coulditbethis.com",
         subject,
         text,
         html,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getDealChat } from "@/lib/deals";
+import { ChatLoading } from "@/app/chats/[id]/ChatLoading";
 import { ChatRoom } from "@/app/chats/[id]/ChatRoom";
 import { Notice, shopperGate } from "../../shared";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Deal chat" };
 // leaves the shopper side (or the shopper home screen app).
 export default function Page({ params }: PageProps<"/shopper/chats/[id]">) {
   return (
-    <Suspense fallback={<div className="mx-4 mt-4 h-[60dvh] bg-white/5" />}>
+    <Suspense fallback={<ChatLoading side="shopper" />}>
       <Chat params={params} />
     </Suspense>
   );

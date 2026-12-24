@@ -33,7 +33,7 @@ const STATUS_NOTES: Record<ItemStatus, { title: string; body: string }> = {
 };
 
 export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promise<Metadata> {
-  const item = await getItem((await params).id);
+  const item = await getItem((await params).id).catch(() => null);
   return item
     ? {
         title: `${item.name}, ${item.brand}`,

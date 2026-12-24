@@ -6,7 +6,7 @@ import type { FailedEmail } from "@/lib/admin";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { createClient } from "@/lib/supabase/client";
 
-const outline = "grid h-9 place-items-center border border-card-accent text-[12px] font-semibold text-card-heading disabled:opacity-60";
+const outline = "grid h-8 place-items-center border border-card-accent text-[11px] font-semibold text-card-heading disabled:opacity-60";
 
 // Emails the app couldn't send: open one in your own mail app with the words
 // filled in, or let the app try again. Done takes it off the list.
@@ -33,12 +33,12 @@ export function FailedEmails({ emails }: { emails: FailedEmail[] }) {
       )}
       <ul className="mt-3 space-y-2">
         {emails.map((e) => (
-          <li key={e.id} className="bg-card p-3.5 text-card-text">
-            <b className="block truncate text-[13px]">{e.subject}</b>
-            <p className="truncate pt-1 text-[11px] text-card-muted">
+          <li key={e.id} className="bg-card p-3 text-card-text">
+            <b className="block truncate text-[12px]">{e.subject}</b>
+            <p className="truncate pt-0.5 text-[11px] text-card-muted">
               To {e.name}, {e.side} · <LocalTime iso={e.at} look="day" />
             </p>
-            <p className="pt-1 text-[11px] text-card-down">{e.error}</p>
+            <p className="pt-0.5 text-[11px] text-card-down">{e.error}</p>
             <div className="mt-2.5 grid grid-cols-3 gap-2">
               {e.email ? (
                 <a href={`mailto:${encodeURIComponent(e.email)}?subject=${encodeURIComponent(e.subject)}&body=${encodeURIComponent(e.text)}`} className={outline}>
