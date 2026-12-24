@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { Side } from "@/lib/home-screen";
+import type { MainSide } from "@/lib/home-screen";
 import type { NotifySettings } from "@/lib/profile";
 import { useSignInFirst } from "@/lib/sign-in-first";
 import { createClient } from "@/lib/supabase/client";
 
-const OPTIONS: Record<Side, { id: keyof NotifySettings; label: string }[]> = {
+const OPTIONS: Record<MainSide, { id: keyof NotifySettings; label: string }[]> = {
   client: [
     { id: "quotes", label: "Quotes and orders" },
     { id: "drops", label: "Drops in my worlds" },
@@ -22,7 +22,7 @@ const OPTIONS: Record<Side, { id: keyof NotifySettings; label: string }[]> = {
 
 // Sliding on/off switches, like a phone's settings: which alerts this person
 // wants. Saved to the account, so they count on every device.
-export function NotificationToggles({ side, settings }: { side: Side; settings: NotifySettings }) {
+export function NotificationToggles({ side, settings }: { side: MainSide; settings: NotifySettings }) {
   const [on, setOn] = useState(settings);
   const signInFirst = useSignInFirst();
 

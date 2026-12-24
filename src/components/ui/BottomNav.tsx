@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { QuestionMark } from "@/components/brand/Wordmark";
 import { CountBadge } from "./CountBadge";
-import { ADMIN_ITEMS, hasSearch, SHOPPER_ITEMS, softBlur } from "./nav-items";
+import { hasSearch, SHOPPER_ITEMS, softBlur, type OwnItem } from "./nav-items";
 import { SearchPanel } from "./SearchPanel";
 
 const LINKS = [
@@ -21,12 +21,13 @@ const LINKS = [
 // pages. A soft fade sits
 // behind both, so words melt away as they reach the menu instead of
 // running underneath it.
-export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boolean }) {
+export function BottomNav({ shopper, own: brought }: { shopper?: boolean; own?: OwnItem[] }) {
   const pathname = usePathname();
-  const own = admin ? ADMIN_ITEMS : shopper ? SHOPPER_ITEMS : null; // the shopper or admin side's items
+  type Item = { href: string; label: string; isRequest?: boolean; count?: OwnItem["count"] };
+  const own: Item[] | null = brought ?? (shopper ? SHOPPER_ITEMS : null); // the shopper side's items, or the page's own
   const showSearch = hasSearch(pathname) && !own;
-  const links = own ? own.filter((i) => !i.isRequest) : LINKS;
-  const request = own ? own.find((i) => i.isRequest)! : { href: "/request" };
+  const links: Item[] = own ? own.filter((i) => !i.isRequest) : LINKS;
+  const request: Item = own ? own.find((i) => i.isRequest)! : { href: "/request", label: "Request" };
   const blur = softBlur(pathname);
   const [searchOpen, setSearchOpen] = useState(false);
   const [boxHidden, setBoxHidden] = useState(false);
@@ -93,7 +94,7 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
   // bar, so the menu steps aside
   if (pathname.startsWith("/chats/") || pathname.startsWith("/shopper/chats/") || pathname.startsWith("/p/")) return null;
 
-  const item = (href: string, label: string) => {
+  const item = ({ href, label, count }: Item) => {
     const active = pathname === href;
     return (
       <li key={href}>
@@ -103,7 +104,7 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
           className={`relative grid h-11 min-w-11 place-items-center uppercase ${active ? "text-white" : "text-white/50"}`}
         >
           {label}
-          <CountBadge href={href} className="-right-2.5 top-0.5" />
+          <CountBadge href={href} count={count} className="-right-2.5 top-0.5" />
         </Link>
       </li>
     );
@@ -149,20 +150,20 @@ export function BottomNav({ shopper, admin }: { shopper?: boolean; admin?: boole
             )}
             <nav aria-label="Main" className="px-2">
               <ul className="flex h-11 items-center justify-around text-[10px] font-medium">
-                {item(links[0].href, links[0].label)}
-                {item(links[1].href, links[1].label)}
+                {item(links[0])}
+                {item(links[1])}
                 <li>
                   <Link
                     href={request.href}
-                    aria-label={admin ? "Reviews" : shopper ? "Requests to quote" : "Request a piece"}
+                    aria-label={brought ? request.label : shopper ? "Requests to quote" : "Request a piece"}
                     className="relative grid size-8 place-items-center rounded-full bg-white text-cobalt"
                   >
                     <QuestionMark size={16} />
-                    <CountBadge href={request.href} className="-right-1.5 -top-1.5" />
+                    <CountBadge href={request.href} count={request.count} className="-right-1.5 -top-1.5" />
                   </Link>
                 </li>
-                {item(links[2].href, links[2].label)}
-                {item(links[3].href, links[3].label)}
+                {item(links[2])}
+                {item(links[3])}
               </ul>
             </nav>
           </div>

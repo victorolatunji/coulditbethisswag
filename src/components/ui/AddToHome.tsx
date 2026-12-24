@@ -14,6 +14,7 @@ export const quiet = (path: string) => QUIET_PAGES.includes(path) || path.starts
 const WORDS: Record<Side, { title: string; text: string }> = {
   client: { title: "Get notified", text: "Quote and message notifications" },
   shopper: { title: "Get notified", text: "Request and message notifications" },
+  own: { title: "Get the app", text: "One tap away" }, // never asked by itself
 };
 
 // The small card that offers to put the app on the home screen (phones only).
@@ -100,11 +101,16 @@ export function AddToHomeRow({ side, onCard, className = "" }: { side: Side; onC
 }
 
 // the icon as it will look on the phone (same as lib/brand-icon.tsx)
+const LOOK: Record<Side, string> = {
+  client: "border-white/25 bg-cobalt text-white",
+  shopper: "border-cobalt/25 bg-white text-cobalt",
+  own: "border-white/25 bg-[#0E0F1A] text-white",
+};
 export function AppIcon({ side }: { side: Side }) {
   return (
     <span
       aria-hidden="true"
-      className={`grid size-8 flex-none place-items-center rounded-[8px] border ${side === "shopper" ? "border-cobalt/25 bg-white text-cobalt" : "border-white/25 bg-cobalt text-white"}`}
+      className={`grid size-8 flex-none place-items-center rounded-[8px] border ${LOOK[side]}`}
     >
       <QuestionMark size={17} />
     </span>

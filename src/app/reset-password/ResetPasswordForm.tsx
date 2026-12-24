@@ -53,7 +53,7 @@ export function ResetPasswordForm() {
       if (error.code === "weak_password") return fail(error.message);
       return setError("This link expired. Ask for a new one.");
     }
-    router.replace(side === "admin" ? "/admin" : side === "shopper" ? "/shopper" : "/me"); // back to the side that asked
+    router.replace(side === "shopper" ? "/shopper" : "/me"); // back to the side that asked
     router.refresh();
   }
 
@@ -87,7 +87,7 @@ export function ResetPasswordForm() {
         </button>
       </form>
       <p className="mt-5 text-center text-[12px] text-text">
-        <Link href={side === "admin" ? "/admin/login" : side === "shopper" ? "/shopper/login" : "/login"} className="font-semibold text-heading underline underline-offset-2">
+        <Link href={side === "shopper" ? "/shopper/login" : "/login"} className="font-semibold text-heading underline underline-offset-2">
           Back to sign in
         </Link>
       </p>

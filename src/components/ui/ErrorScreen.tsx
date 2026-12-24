@@ -17,8 +17,9 @@ function missingFile(error: unknown) {
 // What people see when a page breaks (error.tsx and global-error.tsx). A
 // missing file fixes itself with one reload; anything else waits for a tap.
 // No menus and no app links here: they could need the very thing that broke.
-export function ErrorScreen({ error }: { error: unknown }) {
-  const home = SIDE_HOME[sideOf(usePathname() ?? "/")]; // Home on the same side
+export function ErrorScreen({ error, home: ownHome }: { error: unknown; home?: string }) {
+  const sideHome = SIDE_HOME[sideOf(usePathname() ?? "/")]; // Home on the same side
+  const home = ownHome ?? sideHome;
   useEffect(() => {
     console.error(error);
     if (!missingFile(error)) return;

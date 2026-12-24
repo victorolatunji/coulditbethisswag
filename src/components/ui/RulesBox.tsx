@@ -68,7 +68,7 @@ export function RulesBox({
 export const SHOPPER_RULES: Rule[] = [
   {
     title: "Receipt required",
-    text: "If your quote is accepted, send the receipt before Checked. What you paid must be within 5% of your item price. A fake, edited or AI-made receipt is a strike.",
+    text: "If your quote is accepted, send the receipt before Checked. It goes to our team only, your client never sees it. What you paid must be within 5% of your item price. A fake, edited or AI-made receipt is a strike.",
     strong: true,
   },
   { title: "“Can't get it” counts on your record", text: "Only quote on pieces you can really source." },

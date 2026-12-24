@@ -70,7 +70,8 @@ export const viewport: Viewport = {
 // freshly opened. sessionStorage lasts as long as the tab, so it doesn't
 // show again on reloads or moving between pages; only after the tab (or
 // the home-screen app) is closed and opened again.
-const SPLASH_CHECK = `try{if(sessionStorage.getItem("swag-splash"))document.documentElement.classList.add("splash-seen");else sessionStorage.setItem("swag-splash","1")}catch(e){}`;
+// The shopper side (not /shoppers, the public list) gets its own line.
+const SPLASH_CHECK = `if(/^\\/shopper(\\/|$)/.test(location.pathname))document.documentElement.classList.add("splash-shopper");try{if(sessionStorage.getItem("swag-splash"))document.documentElement.classList.add("splash-seen");else sessionStorage.setItem("swag-splash","1")}catch(e){}`;
 
 // iPhones zoom the page in when you tap a field with small text. This stops
 // that, and pinching to zoom still works. iPhone and iPad only: on Android
@@ -98,7 +99,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <WordmarkHorizontal width={160} />
           <span className="swag-splash-line" />
           <span className="swag-splash-motto">
-            <Motto>{MOTTOS.client[0]}</Motto>
+            <span className="swag-splash-client">
+              <Motto>{MOTTOS.client[0]}</Motto>
+            </span>
+            <span className="swag-splash-shopper">
+              <Motto>{MOTTOS.shopper[0]}</Motto>
+            </span>
           </span>
         </div>
         {children}

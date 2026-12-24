@@ -1,15 +1,16 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { isAdmin } from "@/lib/admin";
+import { ITEMS } from "./nav";
 
 // Pieces shared by the admin pages.
 
-// Every admin page: the admin bars, and only admins get in.
+// Every admin page: the admin bars, and only admins get in. proxy.ts turns
+// everyone else away first; this is the second check.
 export function AdminPage({ children, wide }: { children: React.ReactNode; wide?: boolean }) {
   return (
-    <AppShell admin>
+    <AppShell own={ITEMS}>
       <div className={`px-4 pt-3 md:pt-8 ${wide ? "md:max-w-[900px]" : "md:max-w-[720px]"}`}>
         <Suspense fallback={<div className="mt-3 h-[200px] bg-card/60" />}>
           <Gate>{children}</Gate>
@@ -21,14 +22,7 @@ export function AdminPage({ children, wide }: { children: React.ReactNode; wide?
 
 async function Gate({ children }: { children: React.ReactNode }) {
   if (!(await isAdmin())) {
-    return (
-      <div className="pt-7">
-        <p className="text-[13px] text-heading">Admins only.</p>
-        <Link href="/admin/login" className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
-          Admin sign in
-        </Link>
-      </div>
-    );
+    return <p className="pt-7 text-[13px] text-heading">Not here.</p>;
   }
   return <>{children}</>;
 }

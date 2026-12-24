@@ -78,7 +78,8 @@ export function ChooseUsername() {
         <p className="text-[12px] font-semibold text-heading">Good to know</p>
         <p className="mt-1.5 bg-accent px-2.5 py-2 text-[11px] text-accent-text">
           <b className="block">Receipt required on every deal</b>
-          Quote the item price you&apos;ll really pay. Once a client accepts and you&apos;ve bought it, send the receipt. It must be within 5% of your quote. A
+          Quote the item price you&apos;ll really pay. Once a client accepts and you&apos;ve bought it, send the receipt to our team. Your client never
+          sees it. It must be within 5% of your quote. A
           fake, edited or AI-made receipt is a strike.
         </p>
         <ul className="mt-1.5 space-y-1 text-[11px] text-text">

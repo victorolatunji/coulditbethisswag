@@ -21,12 +21,20 @@ export default function Page({ params }: PageProps<"/shopper/chats/[id]">) {
 async function Chat({ params }: { params: PageProps<"/shopper/chats/[id]">["params"] }) {
   const { id } = await params;
   const { me, notice } = await shopperGate(`/shopper/chats/${id}`);
-  if (!me) return <AppShell shopper>{notice}</AppShell>;
+  if (!me) {
+    return (
+      <AppShell shopper>
+        <div className="px-4 pt-3 md:pt-8">{notice}</div>
+      </AppShell>
+    );
+  }
   const chat = await getDealChat(id);
   if (!chat || chat.myRole !== "shopper") {
     return (
       <AppShell shopper>
-        <Notice text="This chat isn't available." href="/shopper/deals" link="Back to deals" />
+        <div className="px-4 pt-3 md:pt-8">
+          <Notice text="This chat isn't available." href="/shopper/deals" link="Back to deals" />
+        </div>
       </AppShell>
     );
   }

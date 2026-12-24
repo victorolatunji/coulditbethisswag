@@ -62,7 +62,7 @@ export function ShopperReviews({ reviews, total, own = false }: { reviews: Revie
                 onClick={() => remove(r.dealId!)}
                 className="mt-1 text-[10px] text-down underline underline-offset-2 disabled:opacity-50"
               >
-                {busy === r.dealId ? "Removing…" : "Remove (admin)"}
+                {busy === r.dealId ? "Removing…" : "Remove"}
               </button>
             )}
           </li>

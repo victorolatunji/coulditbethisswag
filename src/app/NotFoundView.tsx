@@ -6,11 +6,11 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { sideOf } from "@/lib/sides";
 
 // Not found, on whichever side the address belongs to: a wrong /shopper/…
-// address keeps the shopper menus, a wrong /admin/… one the admin menus.
+// address keeps the shopper menus.
 export function NotFoundView() {
   const side = sideOf(usePathname() ?? "/");
   return (
-    <AppShell shopper={side === "shopper"} admin={side === "admin"}>
+    <AppShell shopper={side === "shopper"}>
       {side === "client" ? (
         <EmptyState title="Not here" body="This page is gone or never was. A shopper can still find your piece." />
       ) : (
@@ -18,7 +18,7 @@ export function NotFoundView() {
           title="Not here"
           body="This page is gone or never was."
           actionLabel="Back to home"
-          actionHref={side === "shopper" ? "/shopper" : "/admin"}
+          actionHref="/shopper"
         />
       )}
     </AppShell>

@@ -63,7 +63,8 @@ export function ShopperEditForm(p: Props) {
     ]);
     if (!b.error && photo !== p.photo) await clearOldAvatars(supabase, p.userId, photo);
     setBusy(false);
-    if (a.error || b.error) return setError("Couldn't save. Try again.");
+    // P0001: the database says why, like a city where shoppers aren't open yet
+    if (a.error || b.error) return setError(a.error?.code === "P0001" ? a.error.message : "Couldn't save. Try again.");
     router.push("/shopper/profile");
     router.refresh();
   }
@@ -92,7 +93,7 @@ export function ShopperEditForm(p: Props) {
         <div>
           <p className={label}>City you shop from</p>
           <div className="mt-1">
-            <CityField className={input} defaultValue={p.city} onChange={setCity} />
+            <CityField className={input} defaultValue={p.city} onChange={setCity} title="City you shop from" />
           </div>
         </div>
         <label className={`${label} block`}>

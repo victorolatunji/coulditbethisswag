@@ -6,20 +6,20 @@ import { QuestionMark, WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { useBadgeRefresher } from "@/lib/badges";
 import { CountBadge } from "./CountBadge";
 import { MenuDrawer } from "./MenuDrawer";
-import { ADMIN_ITEMS, hasSearch, NAV_ITEMS, SHOPPER_ITEMS } from "./nav-items";
+import { hasSearch, NAV_ITEMS, SHOPPER_ITEMS, type OwnItem } from "./nav-items";
 import { WebSearch } from "./WebSearch";
 
 // Web (768px and up): a cobalt bar across the top (deep ink in dark mode),
 // with the search (drop-down panel) and the "?" request button: cobalt "?" on a white circle.
 // Search only on browsing pages. The bar stays fixed at the top.
-export function TopNav({ shopper, admin }: { shopper?: boolean; admin?: boolean }) {
+export function TopNav({ shopper, own }: { shopper?: boolean; own?: OwnItem[] }) {
   const pathname = usePathname();
-  const items = admin ? ADMIN_ITEMS : shopper ? SHOPPER_ITEMS : NAV_ITEMS;
-  const home = admin ? "/admin" : shopper ? "/shopper" : "/";
-  const client = !shopper && !admin;
+  const items: (Omit<OwnItem, "count"> & { count?: OwnItem["count"] })[] = own ?? (shopper ? SHOPPER_ITEMS : NAV_ITEMS);
+  const home = own ? own[0].href : shopper ? "/shopper" : "/";
+  const client = !shopper && !own;
   const links = items.filter((i) => !i.isRequest);
   const request = items.find((i) => i.isRequest)!;
-  useBadgeRefresher(admin ? "admin" : shopper ? "shopper" : "client"); // red numbers (phone menu too)
+  useBadgeRefresher(own ? "own" : shopper ? "shopper" : "client", own); // red numbers (phone menu too)
 
   return (
     <header className="sticky top-0 z-40 hidden border-b border-line bg-bg/80 backdrop-blur-md md:block">
@@ -43,7 +43,7 @@ export function TopNav({ shopper, admin }: { shopper?: boolean; admin?: boolean 
                     className={`relative px-2.5 py-2 uppercase lg:px-3 ${active ? "text-white" : "text-white/50 hover:text-white"}`}
                   >
                     {item.label}
-                    <CountBadge href={item.href} className="-right-1.5 -top-1" />
+                    <CountBadge href={item.href} count={item.count} className="-right-1.5 -top-1" />
                   </Link>
                 </li>
               );
@@ -57,11 +57,11 @@ export function TopNav({ shopper, admin }: { shopper?: boolean; admin?: boolean 
         )}
         <Link
           href={request.href}
-          aria-label={admin ? "Reviews" : shopper ? "Requests to quote" : "Request a piece"}
+          aria-label={own ? request.label : shopper ? "Requests to quote" : "Request a piece"}
           className="relative grid size-9 flex-none place-items-center rounded-full bg-white text-cobalt"
         >
           <QuestionMark size={16} />
-          <CountBadge href={request.href} className="-right-1.5 -top-1.5" />
+          <CountBadge href={request.href} count={request.count} className="-right-1.5 -top-1.5" />
         </Link>
       </div>
     </header>

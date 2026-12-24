@@ -167,7 +167,11 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
         style={{ paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))" }}
       >
         <h2 className="text-[13px] font-semibold text-card-heading">{title}</h2>
-        <p className="mt-0.5 text-[11px] text-card-muted">Send your receipt. Only our team sees it. Cover any card numbers.</p>
+        <div className="mt-1.5 bg-card-accent px-2.5 py-2 text-[11px] text-card-accent-text">
+          <b className="block">For our team only</b>
+          Your client never sees these photos or screenshots.
+        </div>
+        <p className="mt-1.5 text-[11px] text-card-muted">Cover any card numbers.</p>
 
         <div className="mt-3 grid grid-cols-3 border border-card-accent" role="group" aria-label="Where you bought it">
           {BOUGHT.map((b) => (

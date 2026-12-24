@@ -3,7 +3,8 @@
 // Adding the app to the phone's home screen. Clients and shoppers each get
 // their own app (own icon, name and first page), so each side also remembers
 // its own answer.
-export type Side = "client" | "shopper";
+export type MainSide = "client" | "shopper";
+export type Side = MainSide | "own"; // own: a side that brings its own menu
 export type View = "ask" | "iphone" | "android" | "in-app";
 
 // Android's own "Install?" box. layout.tsx keeps it here until it's needed.

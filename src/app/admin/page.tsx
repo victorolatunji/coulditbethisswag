@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { SignOutButton } from "@/app/me/SignOutButton";
+import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import Link from "next/link";
 import { getAdminCounts, getAdminDeals, getFailedEmails, getReports, getReviews } from "@/lib/admin";
+import { WAY_IN } from "./nav";
 import { AdminPage, More, Section, Title } from "./shared";
 import { DealRows } from "./deals/DealRows";
 import { ReportRows } from "./reports/ReportRows";
@@ -34,7 +37,7 @@ async function Home() {
   return (
     <>
       <Title>Admin</Title>
-      <AllowAlerts side="admin" className="mt-3" />
+      <AllowAlerts side="own" className="mt-3" />
       <ul className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-7">
         {tiles.map((t) => (
           <li key={t.href}>
@@ -75,6 +78,10 @@ async function Home() {
           <ReportRows reports={open.slice(0, 3)} />
         </>
       )}
+      <div className="mt-6 space-y-2 md:max-w-[220px]">
+        <AddToHomeRow side="own" />
+        <SignOutButton next={WAY_IN} />
+      </div>
     </>
   );
 }

@@ -151,7 +151,7 @@ export function ruleLine(
     const left = Math.ceil((new Date(chat.movedAt).getTime() + START_DAYS * 864e5 - Date.now()) / 864e5);
     return `Move it to Sourcing ${left > 1 ? `within ${left} days` : "within a day"}, or the deal is cancelled.`;
   }
-  if (chat.stage === 1 && chat.myRole === "shopper") return "Keep your receipt: you need it to mark this as Checked.";
+  if (chat.stage === 1 && chat.myRole === "shopper") return "Keep your receipt: our team needs it before Checked. Your client never sees it.";
   if (chat.myRole === "shopper") return "You can cancel until it ships if you can't get it or it fails authentication.";
   if (chat.stage === 0) return "You can cancel until Sourcing starts. Full refund.";
   return "Sourcing has started: cancelling needs the shopper to agree.";

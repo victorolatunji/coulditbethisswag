@@ -15,19 +15,14 @@ export const BADGE_FOR: Record<string, keyof Counts> = {
   "/orders": "orders",
   "/shopper/requests": "requests",
   "/shopper/deals": "live", // deals still running, until they end
-  "/admin/reports": "reports",
-  "/admin/reviews": "reviews",
-  "/admin/accounts": "accounts",
-  "/admin/deals": "stuck", // deals that stopped moving, or with a receipt to check
-  "/admin": "emails", // emails that couldn't be sent
 };
 // what adds up to the number on the phone's app icon: only what needs you
 // (quotes received, new messages and deal updates, requests sent to you
 // personally), not every open request
-const ICON_KEYS: Record<"client" | "shopper" | "admin", (keyof Counts)[]> = {
+const ICON_KEYS: Record<"client" | "shopper" | "own", (keyof Counts)[]> = {
   client: ["orders"],
   shopper: ["deals", "for_me"],
-  admin: ["reports", "reviews", "accounts", "stuck", "emails"],
+  own: [], // the counts on the menu the page brings (useBadgeRefresher fills it)
 };
 
 let counts: Counts = {};
@@ -82,21 +77,25 @@ export function useBadges() {
 }
 
 export type BadgeSide = keyof typeof ICON_KEYS;
-export const ADMIN_OFF = "swag-icon-off-admin"; // the admin's switch, on this device
+export const OWN_OFF = "swag-icon-off-own"; // the switch of a side with its own menu, on this device
 export function showIconNumber(side: BadgeSide) {
   if (!loaded) return; // just opened: leave the icon's number until we've counted
   const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
   if (!nav.setAppBadge) return;
-  const off = side === "admin" ? localStorage.getItem(ADMIN_OFF) !== null : isOff(side);
+  const off = side === "own" ? localStorage.getItem(OWN_OFF) !== null : isOff(side);
   const total = off ? 0 : ICON_KEYS[side].reduce((n, k) => n + (counts[k] ?? 0), 0);
   (total > 0 ? nav.setAppBadge(total) : nav.clearAppBadge?.())?.catch(() => {});
 }
 
 // Runs once in the app shell: keeps the counts fresh and puts the total for
 // this side on the phone's app icon (where the phone supports it).
-export function useBadgeRefresher(side: BadgeSide) {
+export function useBadgeRefresher(side: BadgeSide, own?: { count: keyof Counts }[]) {
   const pathname = usePathname();
   const c = useBadges();
+
+  useEffect(() => {
+    if (own) ICON_KEYS.own = own.map((i) => i.count);
+  }, [own]);
 
   useEffect(() => {
     refreshBadges();
@@ -111,7 +110,7 @@ export function useBadgeRefresher(side: BadgeSide) {
       t = setTimeout(refreshBadges, 800);
       // its alert lands about now: take it away if it's about the page on screen
       clearTimeout(seen);
-      if (side !== "admin") seen = setTimeout(() => clearSeen(side, false).catch(() => {}), 5000);
+      if (side !== "own") seen = setTimeout(() => clearSeen(side, false).catch(() => {}), 5000);
     };
     const onShow = () => document.visibilityState === "visible" && refreshBadges();
     document.addEventListener("visibilitychange", onShow);
@@ -134,7 +133,7 @@ export function useBadgeRefresher(side: BadgeSide) {
   // seen ones leave the phone's notification list: on a new page, on coming
   // back to the app, and when the numbers change
   useEffect(() => {
-    if (side === "admin") return;
+    if (side === "own") return;
     const clear = () => clearSeen(side, loaded && ICON_KEYS[side].every((k) => !counts[k])).catch(() => {});
     clear();
     document.addEventListener("visibilitychange", clear);

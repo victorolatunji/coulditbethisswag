@@ -76,10 +76,11 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
   }
 
   const supabase = await createClient();
-  const [card, application, profile] = await Promise.all([
+  const [card, application, profile, open] = await Promise.all([
     supabase.from("shoppers").select("id").eq("id", me).maybeSingle(),
     supabase.from("shopper_applications").select("status, decided_at").eq("user_id", me).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     getMyProfile(),
+    supabase.from("shopper_countries").select("code"), // where we can pay shoppers
   ]);
   if (card.error || application.error) throw new Error("Couldn't load your application"); // never show the form by mistake
   if (card.data) redirect("/shopper");
@@ -113,7 +114,7 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
       ) : (
         <>
           <Intro />
-          <ApplyForm name={profile?.name ?? ""} city={profile?.city ?? ""} email={profile?.email ?? ""} />
+          <ApplyForm name={profile?.name ?? ""} city={profile?.city ?? ""} email={profile?.email ?? ""} countries={open.data?.map((c) => c.code as string) ?? []} />
         </>
       )}
       <FaqList groups={APPLY_FAQ} />

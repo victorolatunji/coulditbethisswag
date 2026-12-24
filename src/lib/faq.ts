@@ -109,7 +109,7 @@ export const SHOPPER_FAQ: FaqGroup[] = [
     items: [
       { q: "How long does a quote last?", a: "48 hours. Changing the price restarts the 48 hours. If it expires, tap Renew to send it again with a fresh price." },
       { q: "How much can I charge?", a: "Your fee can be up to 15% of the item price (shipping doesn't count), or a small fixed amount on cheaper pieces, such as 25 USD or 20 GBP. The quote form shows your limit as you type. Quote the item price you'll really pay: you send the receipt later." },
-      { q: "Do I need a receipt?", a: "Yes, on every deal, but only after a client accepts your quote. To move a deal from Sourcing to Checked, send the receipt and the item price you paid. It must be within 5% of the item price on your quote. Only our team sees it, never the client. Cover any card numbers." },
+      { q: "Do I need a receipt?", a: "Yes, on every deal, but only after a client accepts your quote. To move a deal from Sourcing to Checked, send the receipt and the item price you paid. It must be within 5% of the item price on your quote. It goes to our team only: your client never sees your photos or screenshots. Cover any card numbers." },
       { q: "What counts as a receipt?", a: "From a store: a photo of the receipt, taken live in the app. Online: a screenshot or PDF of the order confirmation, plus a live photo of the piece. From a private seller: a screenshot of your payment, plus a live photo of the piece. If your camera won't open, the app shows you another way." },
       { q: "What happens after I send my receipt?", a: "Your deal carries on while our team looks at it. If something isn't clear we ask for another one, and a price that doesn't match gets a closer look (the form asks you why). A fake, edited or AI-made receipt is a strike." },
       { q: "How many deals can I have open?", a: "New shoppers up to 10 at a time, vetted shoppers up to 20." },
@@ -149,11 +149,11 @@ export const APPLY_FAQ: FaqGroup[] = [
   {
     title: "Good to know",
     items: [
-      { q: "Who can apply?", a: "Anyone 18 or older who can find pieces for clients. Our team reads every application." },
+      { q: "Who can apply?", a: "Anyone 18 or older who can find pieces for clients, in a country where we can pay shoppers. The form tells you if yours isn't open yet. Our team reads every application." },
       { q: "Do I need a shopper account?", a: "No. One account works for both. If you already use CouldItBeThis as a client, sign in with the same email." },
       { q: "What happens after I apply?", a: "We email you either way. If you're approved, you pick a username, set up your profile and start quoting as a New shopper. The Vetted badge comes later, with finished deals and good ratings." },
       { q: "What can I charge?", a: "Your fee can be up to 15% of the item price, or a small fixed amount on cheaper pieces. The client sees it on your quote before they accept." },
-      { q: "Do I need receipts?", a: "Yes, for every piece you buy. Only our team sees them." },
+      { q: "Do I need receipts?", a: "Yes, for every piece you buy. They go to our team only: your client never sees them." },
       { q: "Can I apply again?", a: "Yes, 30 days after our answer." },
     ],
   },

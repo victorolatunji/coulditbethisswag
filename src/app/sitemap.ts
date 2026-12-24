@@ -4,7 +4,7 @@ import { getItems } from "@/lib/items-server";
 import { getShoppers } from "@/lib/requests";
 import { SITE_URL } from "@/lib/site";
 
-// Every public page, for search engines (accounts and admin are left out).
+// Every public page, for search engines (accounts are left out).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [items, shoppers] = await Promise.all([getItems(), getShoppers()]);
   const page = (path: string, priority: number, changeFrequency: "daily" | "weekly" | "monthly") => ({

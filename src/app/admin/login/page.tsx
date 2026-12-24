@@ -1,16 +1,7 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { AppShell } from "@/components/ui/AppShell";
-import { LoginForm } from "@/app/login/LoginForm";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Admin sign in" };
-
+// The old sign in page. Admins sign in on the normal one now; an old
+// bookmark still ends up in the right place.
 export default function Page() {
-  return (
-    <AppShell admin bare>
-      <Suspense>
-        <LoginForm admin />
-      </Suspense>
-    </AppShell>
-  );
+  redirect("/admin");
 }

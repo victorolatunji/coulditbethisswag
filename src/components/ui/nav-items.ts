@@ -1,3 +1,5 @@
+import type { Counts } from "@/lib/badges";
+
 // Destinations for the web top bar (TopNav).
 // The phone menu (BottomNav) keeps its own short list: Home, Heat, ?, Orders, Profile.
 export const NAV_ITEMS: { href: string; label: string; isRequest?: boolean; webOnly?: boolean }[] = [
@@ -19,15 +21,10 @@ export const SHOPPER_ITEMS: { href: string; label: string; isRequest?: boolean }
   { href: "/shopper/profile", label: "Profile" },
 ];
 
-// The admin side: its own app, same bars. The "?" opens Reviews
-// (cancel requests the client asked our team to look at).
-export const ADMIN_ITEMS: { href: string; label: string; isRequest?: boolean }[] = [
-  { href: "/admin", label: "Home" },
-  { href: "/admin/reports", label: "Reports" },
-  { href: "/admin/reviews", label: "Reviews", isRequest: true },
-  { href: "/admin/deals", label: "Deals" },
-  { href: "/admin/accounts", label: "Accounts" },
-];
+// A side that brings its own menu: the page hands it over, because this file
+// reaches every visitor. The first item is its home, isRequest is the "?".
+// `count`: which red number the item shows.
+export type OwnItem = { href: string; label: string; isRequest?: boolean; count: keyof Counts };
 
 // Pages where people browse, so search is offered there (phone and web).
 // Pages like Request, Orders and Me show only the menu.

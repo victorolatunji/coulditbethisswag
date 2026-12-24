@@ -85,20 +85,17 @@ export function PasswordInput({
 // `shopper` is the same form for shoppers. Beside Sign in is Become a shopper
 // (/shopper/apply); there, `apply` shows it as a sign up, with what the page
 // says before (`intro`) and after (`outro`) it.
-// `admin`: the admin side's sign in (no sign up, goes to /admin).
 export const RESET_SIDE = "swag-reset-side"; // which side asked for a new password
 export const SIGNUP_NEXT = "swag-signup-next"; // where a new account goes once its email is confirmed
 const TERMS = INFO_PAGES.find((p) => p.slug === "terms");
 
 export function LoginForm({
   shopper = false,
-  admin = false,
   apply = false,
   intro,
   outro,
 }: {
   shopper?: boolean;
-  admin?: boolean;
   apply?: boolean;
   intro?: React.ReactNode;
   outro?: React.ReactNode;
@@ -107,12 +104,12 @@ export function LoginForm({
   const params = useSearchParams();
   const fromApp = params.get("from") === "app"; // came from the main app's menu
   const applyPage = `/shopper/apply${fromApp ? "?from=app" : ""}`;
-  const home = admin ? "/admin" : apply ? applyPage : shopper ? "/shopper" : "/me";
+  const home = apply ? applyPage : shopper ? "/shopper" : "/me";
   const nextParam = params.get("next") ?? home;
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : home;
+  const next = /^\/(?![/\\])/.test(nextParam) ? nextParam : home;
 
   const badReset = params.get("error") === "reset"; // back from a reset link that didn't work
-  const [mode, setMode] = useState<Mode>(badReset ? "forgot" : apply ? "up" : params.get("mode") === "up" && !shopper && !admin ? "up" : "in");
+  const [mode, setMode] = useState<Mode>(badReset ? "forgot" : apply ? "up" : params.get("mode") === "up" && !shopper ? "up" : "in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -164,7 +161,7 @@ export function LoginForm({
       // remember which side asked, so the new-password page returns there
       // (after a link that didn't work, that's already saved)
       if (!badReset) try {
-        localStorage.setItem(RESET_SIDE, admin ? "admin" : shopper ? "shopper" : "client");
+        localStorage.setItem(RESET_SIDE, shopper ? "shopper" : "client");
       } catch {}
       const { error } = await supabase.auth.resetPasswordForEmail(mail, {
         redirectTo: `${window.location.origin}/auth/confirm?next=/reset-password`,
@@ -249,8 +246,8 @@ export function LoginForm({
   const brand = (
     <div className="flex flex-col items-center pb-6">
       <WordmarkStacked width={220} />
-      {(shopper || admin) && (
-        <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">{admin ? "Admin" : "Shoppers"}</span>
+      {shopper && (
+        <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>
       )}
       <p className="mt-2.5 text-[11px] text-text">
         <Motto>{MOTTOS[shopper ? "shopper" : "client"][0]}</Motto>
@@ -345,8 +342,6 @@ export function LoginForm({
             </Link>
           ))}
         </nav>
-      ) : admin ? (
-        <h1 className="font-display text-[17px] text-heading">Sign in</h1>
       ) : (
         <nav className="grid grid-cols-2 border border-line">
           {(
@@ -448,8 +443,8 @@ export function LoginForm({
         )}
       </form>
 
-      {shopper || admin ? (
-        // the shopper and admin sign in open nothing in the main app: the
+      {shopper ? (
+        // the shopper sign in opens nothing in the main app: the
         // terms unfold in place
         <details className="mt-4 text-center text-[10px] text-text/60">
           <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">

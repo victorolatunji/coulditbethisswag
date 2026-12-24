@@ -231,21 +231,21 @@ input[type="search"]::-webkit-search-cancel-button {
   gap: 18px;
   background: var(--bg);
   pointer-events: none;
-  animation: swag-splash-out 0.25s ease 0.75s forwards;
+  animation: swag-splash-out 0.3s ease 1.2s forwards;
 }
 .swag-splash svg { overflow: visible; }
 .swag-splash svg path {
   transform-box: fill-box;
   transform-origin: center;
   opacity: 0;
-  animation: swag-rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: swag-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
-.swag-splash svg path:nth-child(1) { animation-delay: 0s; }
-.swag-splash svg path:nth-child(2) { animation-delay: 0.06s; }
-.swag-splash svg path:nth-child(3) { animation-delay: 0.12s; }
-.swag-splash svg path:nth-child(4) { animation-delay: 0.18s; }
+.swag-splash svg path:nth-child(1) { animation-delay: 0.03s; }
+.swag-splash svg path:nth-child(2) { animation-delay: 0.12s; }
+.swag-splash svg path:nth-child(3) { animation-delay: 0.2s; }
+.swag-splash svg path:nth-child(4) { animation-delay: 0.28s; }
 .swag-splash svg path:nth-child(5) {
-  animation: swag-land 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) 0.3s forwards;
+  animation: swag-land 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) 0.45s forwards;
 }
 .swag-splash-line {
   width: 160px;
@@ -260,14 +260,18 @@ input[type="search"]::-webkit-search-cancel-button {
   background: var(--wm-letters);
   transform: scaleX(0);
   transform-origin: left;
-  animation: swag-load 0.65s ease-in-out 0.05s forwards;
+  animation: swag-load 0.95s ease-in-out 0.1s forwards;
 }
 .swag-splash-motto {
   font-size: 12px;
   color: var(--text);
   opacity: 0;
-  animation: swag-fade 0.25s ease 0.15s forwards;
+  animation: swag-fade 0.3s ease 0.25s forwards;
 }
+/* the shopper side has its own line (the class is set in layout.tsx) */
+.swag-splash-shopper,
+.splash-shopper .swag-splash-client { display: none; }
+.splash-shopper .swag-splash-shopper { display: inline; }
 @media (min-width: 768px) {
   .swag-splash { display: none; }
 }
@@ -293,7 +297,7 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 @media (prefers-reduced-motion: reduce) {
   .swag-splash, .swag-splash svg path, .swag-splash-line::after, .swag-splash-motto { animation-duration: 0.01s; animation-delay: 0s; }
-  .swag-splash { animation-delay: 0.8s; }
+  .swag-splash { animation-delay: 1.2s; }
 }
 
 /* only our own eye button in password boxes: hide the browser's extra

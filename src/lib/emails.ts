@@ -223,7 +223,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
           ["Shopper", text("shopper")],
           ["Client", text("client")],
         ],
-        button: { label: "Open the deal", href: `${SITE_URL}/admin/deals/${deal}` },
+        button: { label: "Open the deal", href: `${SITE_URL}/login?next=${encodeURIComponent(`/admin/deals/${deal}`)}` },
       };
     default:
       return { label, title: "Update", subject: `Update: ${item}`, lines: [`There's an update on ${item}.`], button: chat };
