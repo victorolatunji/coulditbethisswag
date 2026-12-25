@@ -197,6 +197,8 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     const total = Number(quote.item_price) + Number(quote.shopper_fee) + Number(quote.shipping);
     details.push({ label: "Agreed quote", value: `${money(total, quote.currency)} incl. shipping` });
   }
+  // the shopper sees where it's going, not the city in the client's profile
+  if (deal.shopper_id === me) other.city = address ? addressLine({ city: address.city, country: address.country }) : (request?.ship_to ?? other.city);
   if (address) details.push(delivery(address, deal.client_id === me && deal.stage !== "shipped"));
   else if (request?.ship_to) details.push({ label: "Delivery", value: request.ship_to });
   const by = needByLine(request?.need_by);

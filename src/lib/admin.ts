@@ -38,10 +38,12 @@ export type AdminDeal = {
   stage: string; // Accepted, Sourcing...
   status: "active" | "completed" | "cancelled" | "refunded";
   flag: string | null; // what needs our team, if anything
+  paid: string; // what `total` is: Paid, On hold...
   total: string | null;
   at: string;
 };
 
+const PAID_LABEL: Record<string, string> = { held: "Held on card", paid: "Paid", released: "Hold dropped", refunded: "Refunded" };
 const STAGE_LABEL: Record<string, string> = { accepted: "Accepted", sourcing: "Sourcing", checked: "Checked", shipped: "Shipped", delivered: "Delivered" };
 
 // nobody moved it for 7 days at Sourcing or Checked (is_stuck in the database)
@@ -65,17 +67,22 @@ async function toDeals(supabase: Db, rows: Row[]): Promise<AdminDeal[]> {
     ? await supabase.from("quotes").select("id, item_price, shopper_fee, shipping, currency").in("id", rows.map((d) => d.quote_id))
     : { data: [] as Row[] };
   const q = new Map((quotes ?? []).map((x) => [x.id as string, x]));
+  // what the client's card was charged, or is held for, with our fees. Nothing for deals from before payments.
+  const { data: charges } = rows.length ? await supabase.rpc("deal_charges", { p_deals: rows.map((d) => d.id) }) : { data: [] as Row[] };
+  const c = new Map(((charges ?? []) as Row[]).map((x) => [x.deal_id as string, x]));
   return rows.map((d) => {
     const quote = q.get(d.quote_id);
+    const charge = c.get(d.id);
     return {
       id: d.id,
       title: d.title,
       client: n.client(d.client_id),
       shopper: n.shopper(d.shopper_id),
-      stage: STAGE_LABEL[d.stage] ?? d.stage,
+      stage: d.reviewing ? "Checking" : (STAGE_LABEL[d.stage] ?? d.stage),
       status: d.status,
       flag: d.status === "active" ? flagOf(d) : null,
-      total: quote ? money(Number(quote.item_price) + Number(quote.shopper_fee) + Number(quote.shipping), quote.currency) : null,
+      paid: PAID_LABEL[charge?.status as string] ?? (charge ? "Not charged" : "Paid"),
+      total: charge ? money(Number(charge.total), "CAD") : quote ? money(Number(quote.item_price) + Number(quote.shopper_fee) + Number(quote.shipping), quote.currency) : null,
       at: d.created_at,
     };
   });
@@ -321,6 +328,7 @@ export async function getAdminDeal(id: string) {
     clientId: d.client_id as string,
     shopperId: d.shopper_id as string,
     stageIndex: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
+    reviewing: !!d.reviewing,
     endReason: (d.end_reason as string | null) ?? null,
     tracking: d.tracking ? `${d.courier} ${d.tracking}` : null,
     request: request ?? null,

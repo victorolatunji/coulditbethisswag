@@ -111,7 +111,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   useEffect(() => {
     const el = listRef.current;
     if (el && atEnd.current) el.scrollTop = el.scrollHeight;
-  }, [messages, box]);
+  }, [messages, box, open]);
 
   // phone: follow the visible screen, so the send box sits on the keyboard
   useEffect(() => {
@@ -204,8 +204,9 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
       className="fixed inset-x-0 top-0 bottom-0 z-30 flex flex-col bg-bg md:static md:bottom-auto md:z-auto md:mx-auto md:h-[calc(100dvh-65px)] md:max-w-[720px]"
       style={box ? { top: box.top, height: box.height } : undefined}
     >
-      {/* top: who and what, then the deal */}
-      <div className="max-h-[60%] flex-none overflow-y-auto border-b border-line px-4 pb-3 pt-[calc(14px+var(--safe-top))] md:max-h-none md:pt-5">
+      {/* top: who and what, then the deal. It takes the room it needs, and
+          the messages always keep a few lines. */}
+      <div className="min-h-0 flex-initial overflow-y-auto border-b border-line px-4 pb-3 pt-[calc(14px+var(--safe-top))] md:pt-5">
         <div className="flex items-center gap-3">
           <Link
             href={chat.myRole === "shopper" ? "/shopper/deals" : "/orders?tab=orders"}
@@ -345,7 +346,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           const el = e.currentTarget;
           atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
         }}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        className="min-h-20 flex-1 overflow-y-auto overscroll-contain">
         <ol className="space-y-1.5 px-4 py-3">
           {messages.map((m, i) => {
             const time = <LocalTime iso={m.created_at} />;

@@ -1,6 +1,6 @@
 import type { OwnItem } from "@/components/ui/nav-items";
 
-export const APP_NAME = "CIBT?"; // under the home screen icon
+export const APP_NAME = "CIBT"; // under the home screen icon
 
 // The way in: the normal sign in, then on to admin (straight there when
 // signed in). It works on any device; /admin itself shows "Not here" on one

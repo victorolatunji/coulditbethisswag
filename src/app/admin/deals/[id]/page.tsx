@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminDeal } from "@/lib/admin";
 import { LocalTime } from "@/components/ui/LocalTime";
-import { DEAL_STAGES, END_LABELS } from "@/lib/chats";
+import { DEAL_STAGES, END_LABELS, stageName } from "@/lib/chats";
 import { CONDITIONS } from "@/lib/deals";
 import { AdminPage, Badge, Title } from "../../shared";
 import { ReceiptCard } from "./ReceiptCard";
@@ -28,7 +28,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
   const facts: [string, string | null][] = [
     ["Client", d.client],
     ["Shopper", d.shopper],
-    ["Paid", d.total],
+    [d.paid, d.total],
     ["Size", d.request?.size ?? null],
     ["Condition", d.request ? (CONDITIONS[d.request.condition] ?? d.request.condition) : null],
     ["Ship to", d.address ?? d.request?.ship_to ?? null],
@@ -50,7 +50,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
       <ol className="mt-3 grid grid-cols-5 gap-px bg-line">
         {DEAL_STAGES.map((s, i) => (
           <li key={s} className={`py-1.5 text-center text-[10px] font-semibold uppercase ${i <= d.stageIndex ? "bg-accent text-accent-text" : "bg-bg text-text"}`}>
-            {s}
+            {stageName(i, d.reviewing)}
           </li>
         ))}
       </ol>
