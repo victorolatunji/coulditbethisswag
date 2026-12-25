@@ -293,7 +293,7 @@ export function writeEmail(job: EmailJob): { subject: string; text: string; html
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0A1F5C" style="background:#0A1F5C;"><tr><td align="center" style="padding:24px 12px 40px;">
     <!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;">
-      <tr><td style="padding:8px 0 20px;"><a href="${SITE_URL}"><img src="${SITE_URL}/email-logo.png" width="220" alt="COULD IT BE THIS?" style="display:block;width:100%;max-width:220px;height:auto;border:0;color:#FFFFFF;font-family:Impact,'Arial Narrow Bold',Arial,sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.5px;"></a></td></tr>
+      <tr><td style="padding:8px 0 20px;"><a href="${SITE_URL}"><img src="${SITE_URL}/email-logo.png" width="220" alt="COULD IT BE THIS?" style="display:block;width:100%;max-width:220px;height:auto;border:0;color:#FFFFFF;font-family:Impact,'Arial Narrow Bold',Arial,sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.5px;"></a></td></tr>
       <tr><td class="card" bgcolor="#FFFFFF" style="background:#FFFFFF;padding:28px 22px;${FONT}">
         <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6B7390;">${esc(w.label)}</p>
         <h1 class="title" style="margin:0 0 10px;${FONT}font-weight:700;font-size:21px;line-height:1.2;letter-spacing:0.3px;color:#0A1F5C;text-transform:uppercase;">${esc(w.title)}</h1>

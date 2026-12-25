@@ -15,7 +15,7 @@ const input =
 const label = "text-[10px] font-medium uppercase text-text";
 const LINK_EXPIRED = "That link didn't work. Type your email, then";
 const RESET_EXPIRED = "That link didn't work. Get a new one.";
-const wrap = "px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-14";
+const wrap = "px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-12";
 
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD = 8;
@@ -244,12 +244,12 @@ export function LoginForm({
 
   // the brand on top: wordmark, plus a small SHOPPERS tag on the shopper side
   const brand = (
-    <div className="flex flex-col items-center pb-6">
-      <WordmarkStacked width={160} />
+    <div className="flex flex-col items-center pb-5">
+      <WordmarkStacked width={116} />
       {shopper && (
-        <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>
+        <span className="mt-1.5 border border-line px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>
       )}
-      <p className="mt-2.5 text-[11px] text-text">
+      <p className="mt-2 text-[11px] text-text">
         <Motto>{MOTTOS[shopper ? "shopper" : "client"][0]}</Motto>
       </p>
     </div>

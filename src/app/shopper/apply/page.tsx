@@ -90,11 +90,11 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
   const waiting = last?.status === "waiting";
 
   return (
-    <div className="px-4 pb-10 pt-8 md:mx-auto md:max-w-[400px] md:pt-14">
+    <div className="px-4 pb-10 pt-8 md:mx-auto md:max-w-[400px] md:pt-12">
       {fromApp && <BackToApp />}
       <div className="flex flex-col items-center">
-        <WordmarkStacked width={160} />
-        <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>
+        <WordmarkStacked width={116} />
+        <span className="mt-1.5 border border-line px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>
       </div>
       {waiting || again ? (
         <div className="mt-6 bg-card p-4 text-card-text">

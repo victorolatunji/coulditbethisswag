@@ -3,12 +3,12 @@ import { WORDMARK_RATIO, wordmarkSrc } from "@/lib/wordmark-image";
 
 // The COULD IT BE THIS? logo as a picture, for emails (which can't draw SVG).
 // Sharp on phones; transparent background. The emails show it 220 wide, and
-// the empty space on the right is part of it: the logo itself comes out 160
+// the empty space on the right is part of it: the logo itself comes out 116
 // wide. So its size is set here, for every email, also the ones pasted into
 // Supabase and the ones already sent.
 export function GET() {
   const width = 1000;
-  const logo = Math.round((width * 160) / 220);
+  const logo = Math.round((width * 116) / 220);
   const height = Math.round(logo * WORDMARK_RATIO);
   return new ImageResponse(
     (

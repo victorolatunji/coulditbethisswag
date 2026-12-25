@@ -36,9 +36,9 @@ export function ContinueForm() {
   const next = ((type === "signup" || type === "email") && saved) || (params.get("next") ?? "");
 
   return (
-    <form method="post" action="/auth/confirm" onSubmit={() => setBusy(true)} className="px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-14">
-      <div className="flex justify-center pb-6">
-        <WordmarkHorizontal width={160} />
+    <form method="post" action="/auth/confirm" onSubmit={() => setBusy(true)} className="px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-12">
+      <div className="flex justify-center pb-5">
+        <WordmarkHorizontal width={116} />
       </div>
       <h1 className="font-display text-[17px] text-heading">{copy.title}</h1>
       <p className="mt-1 text-[12px] text-text">One more tap to finish.</p>
