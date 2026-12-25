@@ -12,6 +12,7 @@ import { APPLY_FAQ } from "@/lib/faq";
 import { getMyProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { ApplyForm } from "./ApplyForm";
+import { OpenShopperSide } from "./OpenShopperSide";
 
 // The one public page on the shopper side, so search engines may list it.
 export const metadata: Metadata = {
@@ -38,16 +39,16 @@ export default function Page({ searchParams }: PageProps<"/shopper/apply">) {
   );
 }
 
-const STEPS = ["Apply below. Our team reads every application.", "Clients ask for a piece. You find it and send a quote, with your own fee.", "They accept. You buy it, check it and ship it."];
+const STEPS = ["Apply with your CouldItBeThis account.", "We email you a yes or no.", "Set up your profile and start quoting."];
 
 function Intro() {
   return (
     <div className="mt-5">
-      <h1 className="font-display text-[17px] leading-tight text-heading">Know where to find it? Get paid for it.</h1>
+      <h1 className="font-display text-[14px] leading-tight text-heading">Know where to find it? Get paid for it.</h1>
       <ol className="mt-3 space-y-px bg-card-muted/15">
         {STEPS.map((s, i) => (
-          <li key={s} className="flex gap-3 bg-card px-3.5 py-2.5 text-[12px] text-card-text">
-            <span className="font-display text-[13px] text-card-heading">{i + 1}</span>
+          <li key={s} className="flex gap-2.5 bg-card px-3 py-2 text-[11px] text-card-text">
+            <span className="w-2 flex-none font-display text-[11px] text-card-heading">{i + 1}</span>
             {s}
           </li>
         ))}
@@ -64,12 +65,7 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
       <LoginForm
         shopper
         apply
-        intro={
-          <>
-            <Intro />
-            <h2 className="mt-5 text-[13px] font-semibold text-heading">First, create your account</h2>
-          </>
-        }
+        intro={<Intro />}
         outro={<FaqList groups={APPLY_FAQ} />}
       />
     );
@@ -83,7 +79,7 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
     supabase.from("shopper_countries").select("code"), // where we can pay shoppers
   ]);
   if (card.error || application.error) throw new Error("Couldn't load your application"); // never show the form by mistake
-  if (card.data) redirect("/shopper");
+  if (card.data && !fromApp) redirect("/shopper");
 
   const last = application.data;
   const again = last?.status === "declined" && last.decided_at ? againFrom(last.decided_at) : null;
@@ -96,7 +92,13 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
         <WordmarkStacked width={116} />
         <span className="mt-1.5 border border-line px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>
       </div>
-      {waiting || again ? (
+      {card.data ? (
+        // came from the main app's menu: the two stay apart, so no jump straight in
+        <div className="mt-6 bg-card p-4 text-card-text">
+          <h1 className="text-[13px] font-semibold text-card-heading">You&apos;re already a shopper</h1>
+          <OpenShopperSide />
+        </div>
+      ) : waiting || again ? (
         <div className="mt-6 bg-card p-4 text-card-text">
           <h1 className="font-display text-[15px] text-card-heading">{waiting ? "We're reviewing your application" : "Not this time"}</h1>
           <p className="mt-1 text-[12px] text-card-muted">
@@ -119,7 +121,7 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
       )}
       <FaqList groups={APPLY_FAQ} />
       <div className="mt-6">
-        <SignOutButton next="/shopper/login" />
+        <SignOutButton next={fromApp ? "/shopper/login?from=app" : "/shopper/login"} />
       </div>
     </div>
   );

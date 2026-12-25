@@ -200,8 +200,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         title: "You're in",
         subject: "You're approved as a shopper",
         lines: [
-          "Welcome to CouldItBeThis. Sign in with this email address and pick your username.",
-          "Then finish your profile, add the app to your phone and turn on alerts, so you know when a request comes in or a client accepts your quote.",
+          "Congratulations. Sign in with the same email and password, then finish your short to-do list.",
         ],
         button: { label: "Set up your profile", href: `${SITE_URL}/shopper` },
       };
@@ -210,7 +209,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         label: "Your application",
         title: "Not this time",
         subject: "Your shopper application",
-        lines: ["Thank you for applying to be a shopper. We can't take you on right now.", "You're welcome to apply again in 30 days, and you can still use CouldItBeThis as a client."],
+        lines: ["Thank you for applying. We can't take you on right now.", "You can apply again in 30 days."],
         button: { label: "Open CouldItBeThis", href: SITE_URL },
       };
     case "chat_unread": {

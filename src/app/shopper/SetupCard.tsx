@@ -10,40 +10,41 @@ import { createClient } from "@/lib/supabase/client";
 type Device = "app" | "iphone" | "android" | "computer";
 const device = (): Device => (inHomeApp() ? "app" : (phoneKind() ?? "computer"));
 
-// A new shopper's first setup, on their Home: profile, home screen, alerts.
-// Every step can be skipped. The step is saved on their shopper card, so it
-// carries on inside the home screen app. iPhones only allow alerts in there,
-// so in Safari the last step is adding the app.
+const button = "h-7 flex-none bg-card-accent px-3 text-[11px] font-semibold text-card-accent-text disabled:opacity-60";
+
+// A new shopper's to-do list, on their Home. Each line ticks itself, and the
+// list goes away once all are done. What's saved on the shopper card
+// (setup_step), so every device knows: 1 app not added yet, 2 app added,
+// 3 alerts on too, null all done. The rest is read from their profile.
 export function SetupCard({ id, saved, profileDone }: { id: string; saved: number; profileDone: boolean }) {
   const router = useRouter();
   const on = useSyncExternalStore<Device | null>(() => () => {}, device, () => null);
   const alerts = useSyncExternalStore(subscribe, getState, () => null);
   const [checked, setChecked] = useState(false); // looked at how alerts are on this device
   const [step, setStep] = useState<number | null>(saved);
-  const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
 
   const save = useCallback(
     async (next: number | null) => {
-      setBusy(true);
-      setError("");
       const { error } = await createClient().from("shoppers").update({ setup_step: next }).eq("id", id);
-      setBusy(false);
-      if (error) return setError("Couldn't save. Try again.");
+      if (error) return; // the next visit tries again
       setStep(next);
-      setTried(false);
       if (next === null) router.refresh();
     },
     [id, router],
   );
 
-  // the step to show here: what's already done, or can't be done, is passed over
-  let show = step;
-  if (show === 1 && profileDone) show = 2;
-  if (show === 2 && (on === "app" || on === "computer")) show = 3;
-  if (show === 3 && on === "iphone") show = 2;
-  const finished = show === 3 && checked && (alerts === "on" || alerts === null);
+  const appDone = on === "app" || (step ?? 3) >= 2;
+  // an app that can't have alerts has nothing to turn on
+  const alertsDone = (step ?? 3) >= 3 || (checked && (alerts === "on" || (alerts === null && on === "app")));
+
+  // keep what's done, one way only
+  const now = appDone ? (alertsDone ? (profileDone ? null : 3) : 2) : 1;
+  useEffect(() => {
+    if (on === null || step === null || now === step) return;
+    const t = setTimeout(() => void save(now), 0);
+    return () => clearTimeout(t);
+  }, [on, step, now, save]);
 
   // the usual pop-ups ask for the same things: they wait
   useEffect(() => {
@@ -55,85 +56,80 @@ export function SetupCard({ id, saved, profileDone }: { id: string; saved: numbe
   }, []);
   // Android: added from the browser's own box
   useEffect(() => {
-    const onAdded = () => void save(3);
-    window.addEventListener("appinstalled", onAdded);
-    return () => window.removeEventListener("appinstalled", onAdded);
-  }, [save]);
-  // alerts are on, or can't work on this device: nothing left to do
-  useEffect(() => {
-    if (!finished) return;
-    const t = setTimeout(() => void save(null), 0);
-    return () => clearTimeout(t);
-  }, [finished, save]);
+    if (step !== 1) return;
+    const added = () => void save(2);
+    window.addEventListener("appinstalled", added);
+    return () => window.removeEventListener("appinstalled", added);
+  }, [step, save]);
 
-  if (step === null || on === null || finished || (show === 3 && !checked)) return null;
+  if (step === null || on === null || now === null) return null;
 
-  const total = on === "computer" ? 2 : 3;
-  const main = "grid h-8 flex-1 place-items-center bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60";
-  const words =
-    show === 1
-      ? { title: "Finish your profile", text: "Add a photo and a few words about you. Clients see them with your quotes." }
-      : show === 2
-        ? {
-            title: "Add the app to your home screen",
-            text: on === "iphone" ? (tried ? "Once it's added, open it from your home screen and sign in. You turn on alerts there." : "iPhones only allow alerts from the home screen app.") : "Open it in one tap, like any other app.",
-          }
-        : { title: "Turn on alerts", text: alerts === "blocked" ? "They're blocked. Allow notifications in your phone or browser settings." : "Know when a request comes in or a client accepts your quote." };
-
-  return (
-    <section aria-label="Set up" className="mt-4 bg-card p-3.5 text-card-text">
-      <p className="text-[10px] font-medium uppercase text-card-muted">
-        Set up · {show === 3 ? total : show} of {total}
-      </p>
-      <h2 className="pt-0.5 text-[13px] font-semibold text-card-heading">{words.title}</h2>
-      <p className="pt-0.5 text-[11px] text-card-muted">{words.text}</p>
-      {error && (
-        <p role="alert" className="pt-1.5 text-[11px] text-card-down">
-          {error}
-        </p>
-      )}
-      <div className="mt-2.5 flex gap-2">
-        {show === 1 ? (
-          <Link href="/shopper/profile/edit" className={main}>
-            Finish profile
-          </Link>
-        ) : show === 2 ? (
-          <button
-            type="button"
-            className={main}
-            onClick={() => {
-              setTried(true);
-              void addIt("shopper", "/shopper");
-            }}
-          >
-            Add app
-          </button>
-        ) : (
-          alerts !== "blocked" && (
-            <button
-              type="button"
-              disabled={busy}
-              className={main}
-              onClick={async () => {
-                setBusy(true);
-                await turnOn("shopper"); // once they're on, the card goes away
-                setBusy(false);
-              }}
-            >
-              Turn on
-            </button>
-          )
-        )}
+  // the ID check gets its own line here once payments are in
+  const todo: { label: string; done: boolean; note?: string; action?: React.ReactNode }[] = [
+    { label: "Pick a username", done: true }, // asked before anything else
+    {
+      label: "Add your photo and bio",
+      done: profileDone,
+      action: (
+        <Link href="/shopper/profile/edit" className={`${button} grid place-items-center`}>
+          Add
+        </Link>
+      ),
+    },
+    {
+      label: "Add the app to your home screen",
+      done: appDone,
+      note: on === "computer" ? "On your phone" : undefined,
+      action: (
+        <button type="button" className={button} onClick={() => void addIt("shopper", "/shopper")}>
+          Add
+        </button>
+      ),
+    },
+    {
+      label: "Turn on alerts",
+      done: alertsDone,
+      note: on === "iphone" ? "In the app" : !checked ? " " : alerts === "blocked" ? "Blocked in settings" : alerts === null ? "On your phone" : undefined,
+      action: (
         <button
           type="button"
           disabled={busy}
-          // on an iPhone in Safari there's nothing after this one
-          onClick={() => save(show === 1 ? 2 : show === 2 && on === "android" ? 3 : null)}
-          className="h-8 border border-card-accent px-5 text-[11px] font-semibold text-card-heading disabled:opacity-60"
+          className={button}
+          onClick={async () => {
+            setBusy(true);
+            await turnOn("shopper");
+            setBusy(false);
+          }}
         >
-          {show === 2 && on === "android" && tried ? "Next" : "Skip"}
+          Turn on
         </button>
-      </div>
+      ),
+    },
+  ];
+
+  return (
+    <section aria-label="To do" className="mt-4 bg-card px-3.5 py-2.5 text-card-text">
+      <h2 className="flex justify-between text-[10px] font-medium uppercase text-card-muted">
+        To do
+        <span>
+          {todo.filter((t) => t.done).length} of {todo.length}
+        </span>
+      </h2>
+      <ul className="mt-1 divide-y divide-card-muted/15">
+        {todo.map((t) => (
+          <li key={t.label} className="flex min-h-10 items-center gap-2.5 py-1.5 text-[12px]">
+            <span
+              role="img"
+              aria-label={t.done ? "Done" : "To do"}
+              className={`grid size-4 flex-none place-items-center border border-card-accent text-[10px] font-bold leading-none ${t.done ? "bg-card-accent text-card-accent-text" : ""}`}
+            >
+              {t.done && "✓"}
+            </span>
+            <span className={`min-w-0 flex-1 ${t.done ? "text-card-muted" : "font-semibold text-card-heading"}`}>{t.label}</span>
+            {!t.done && (t.note ? <span className="flex-none text-[11px] text-card-muted">{t.note}</span> : t.action)}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+
 // Adding the app to the phone's home screen. Clients and shoppers each get
 // their own app (own icon, name and first page), so each side also remembers
 // its own answer.
@@ -41,6 +43,9 @@ const markNotNow = (side: Side) => write(answerKey(side), String(Date.now()));
 // opened from the home screen already?
 export const inHomeApp = () =>
   matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+// the same for components; false until the page has loaded
+export const useInHomeApp = () => useSyncExternalStore(() => () => {}, inHomeApp, () => false);
 
 // which steps this phone needs; null on computers
 export function phoneKind(): "iphone" | "android" | null {

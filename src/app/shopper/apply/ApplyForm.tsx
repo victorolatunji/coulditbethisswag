@@ -70,8 +70,9 @@ export function ApplyForm(p: { name: string; city: string; email: string; countr
         Signed in as <b className="break-all text-heading">{p.email}</b>
       </p>
       <label className={`${label} block`}>
-        Name
-        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={60} className={`${input} mt-1 normal-case`} />
+        Name clients see
+        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" maxLength={60} className={`${input} mt-1 normal-case`} />
+        <span className="mt-1 block text-[11px] font-normal normal-case text-text">A first name or nickname is fine.</span>
       </label>
       <div>
         <p className={label}>City you shop from</p>

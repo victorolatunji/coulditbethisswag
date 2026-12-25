@@ -151,11 +151,12 @@ export const APPLY_FAQ: FaqGroup[] = [
   {
     title: "Good to know",
     items: [
-      { q: "Who can apply?", a: "Anyone 18 or older who can find pieces for clients, in a country where we can pay shoppers. The form tells you if yours isn't open yet. Our team reads every application." },
-      { q: "Do I need a shopper account?", a: "No. One account works for both. If you already use CouldItBeThis as a client, sign in with the same email." },
-      { q: "What happens after I apply?", a: "We email you either way. If you're approved, you pick a username, set up your profile and start quoting as a New shopper. The Vetted badge comes later, with finished deals and good ratings." },
-      { q: "What can I charge?", a: "Your fee can be up to 15% of the item price, or a small fixed amount on cheaper pieces. The client sees it on your quote before they accept." },
-      { q: "Do I need receipts?", a: "Yes, for every piece you buy. They go to our team only: your client never sees them." },
+      { q: "Who can apply?", a: "Anyone 18 or older, in a country where we can pay shoppers. The form tells you if yours isn't open yet." },
+      { q: "Do I need a shopper account?", a: "No. Use the same email and password as your client account. It's one shopper account per person." },
+      { q: "Do clients see my full name?", a: "No. They see the name you pick. A first name or nickname is fine." },
+      { q: "What happens after I apply?", a: "We email you a yes or no. If it's a yes, you get a short to-do list, then you can quote." },
+      { q: "What can I charge?", a: "Up to 15% of the item price, or a small fixed amount on cheaper pieces." },
+      { q: "Do I need receipts?", a: "Yes, for every piece. Only our team sees them, never your client." },
       { q: "Can I apply again?", a: "Yes, 30 days after our answer." },
     ],
   },

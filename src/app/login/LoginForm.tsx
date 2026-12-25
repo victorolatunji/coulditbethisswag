@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { Motto } from "@/components/brand/Motto";
 import { WordmarkStacked } from "@/components/brand/Wordmark";
+import { useInHomeApp } from "@/lib/home-screen";
 import { MOTTOS } from "@/lib/motto";
 import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
@@ -83,8 +84,9 @@ export function PasswordInput({
 // If something's wrong, the box with the problem is cleared and focused,
 // so you can type it again straight away.
 // `shopper` is the same form for shoppers. Beside Sign in is Become a shopper
-// (/shopper/apply); there, `apply` shows it as a sign up, with what the page
-// says before (`intro`) and after (`outro`) it.
+// (/shopper/apply); there, `apply` says to sign in or sign up to apply, with
+// what the page says before (`intro`) and after (`outro`) it. It opens on sign
+// in, because most people who apply are clients already.
 export const RESET_SIDE = "swag-reset-side"; // which side asked for a new password
 export const SIGNUP_NEXT = "swag-signup-next"; // where a new account goes once its email is confirmed
 const TERMS = INFO_PAGES.find((p) => p.slug === "terms");
@@ -109,7 +111,7 @@ export function LoginForm({
   const next = /^\/(?![/\\])/.test(nextParam) ? nextParam : home;
 
   const badReset = params.get("error") === "reset"; // back from a reset link that didn't work
-  const [mode, setMode] = useState<Mode>(badReset ? "forgot" : apply ? "up" : params.get("mode") === "up" && !shopper ? "up" : "in");
+  const [mode, setMode] = useState<Mode>(badReset ? "forgot" : params.get("mode") === "up" && !shopper ? "up" : "in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -209,6 +211,14 @@ export function LoginForm({
       setMode("in");
       setPassword("");
       setNotice("Account created. Sign in.");
+      return;
+    }
+    // Supabase doesn't say so, but no identities means the email already has an
+    // account and nothing was sent
+    if (data.user?.identities?.length === 0) {
+      setMode("in");
+      setPassword("");
+      setNotice("You already have an account. Sign in.");
       return;
     }
     setSentTo({ email: mail, why: "confirm" });
@@ -369,7 +379,18 @@ export function LoginForm({
         </p>
       )}
 
-      {mode === "up" && intro}
+      {mode !== "forgot" && intro}
+      {apply && mode !== "forgot" && (
+        <div className="mt-5">
+          <h2 className="text-[13px] font-semibold text-heading">{mode === "in" ? "Sign in to apply" : "Create an account to apply"}</h2>
+          <p className="mt-0.5 text-[11px] text-text">
+            {mode === "in" ? "New to CouldItBeThis?" : "Already use CouldItBeThis?"}{" "}
+            <button type="button" onClick={() => switchTo(mode === "in" ? "up" : "in")} className="py-1 font-semibold text-heading underline underline-offset-2">
+              {mode === "in" ? "Create an account" : "Sign in"}
+            </button>
+          </p>
+        </div>
+      )}
 
       <form onSubmit={submit} noValidate className="mt-4 space-y-3">
         {mode === "up" && (
@@ -461,13 +482,16 @@ export function LoginForm({
           .
         </p>
       )}
-      {mode === "up" && outro}
+      {mode !== "forgot" && outro}
     </div>
   );
 }
 
-// the way back for someone who opened Become a shopper from the main app
+// The way back for someone who opened Become a shopper inside the main app on
+// their phone: there are no tabs there. On the web it's a tab they can close,
+// so nothing links the two sides.
 export function BackToApp() {
+  if (!useInHomeApp()) return null;
   return (
     <Link href="/" className="-mt-4 mb-4 inline-flex h-8 items-center text-[12px] font-semibold text-heading">
       ‹&nbsp;Back to CouldItBeThis
