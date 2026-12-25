@@ -69,20 +69,24 @@ export function QuoteForm({
   requestId,
   requestOpen,
   defaultCurrency,
+  cadOnly,
   budget,
   quote,
 }: {
   requestId: string;
   requestOpen: boolean;
   defaultCurrency: string;
+  cadOnly: boolean; // clients pay in Canadian dollars, so quotes are too
   budget: number | null; // the most the client wants to pay, in defaultCurrency
   quote: Quote | null;
 }) {
   const router = useRouter();
-  const [item, setItem] = useState(quote ? quote.itemPrice.toFixed(2) : "");
-  const [fee, setFee] = useState(quote ? quote.fee.toFixed(2) : "");
-  const [shipping, setShipping] = useState(quote ? quote.shipping.toFixed(2) : "");
-  const [currency, setCurrency] = useState(quote?.currency ?? defaultCurrency);
+  // the prices already sent, unless they were in another currency
+  const old = cadOnly && quote?.currency !== "CAD" ? null : quote;
+  const [item, setItem] = useState(old ? old.itemPrice.toFixed(2) : "");
+  const [fee, setFee] = useState(old ? old.fee.toFixed(2) : "");
+  const [shipping, setShipping] = useState(old ? old.shipping.toFixed(2) : "");
+  const [currency, setCurrency] = useState(old?.currency ?? defaultCurrency);
   const [note, setNote] = useState(quote?.note ?? "");
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -230,6 +234,7 @@ export function QuoteForm({
           </div>
         ))}
       </div>
+      <p className="pt-1.5 text-[11px] font-semibold text-heading">Quote what you&apos;ll really pay for the item. If it costs more, you cover it.</p>
       {overBudget && <p className="pt-1 text-[10px] font-semibold text-heading">Above the client&apos;s budget.</p>}
       {maxFee !== null && (
         <p className={`pt-1 text-[10px] ${overFee ? "text-down" : "text-text"}`}>
@@ -239,14 +244,14 @@ export function QuoteForm({
       <div className="mt-2 flex items-end gap-2">
         <label className={`${label} w-20`}>
           Currency
-          <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={`${input} mt-1 bg-bg`}>
-            {CURRENCIES.map((c) => (
+          <select value={currency} disabled={cadOnly} onChange={(e) => setCurrency(e.target.value)} className={`${input} mt-1 bg-bg`}>
+            {CURRENCIES.filter((c) => !cadOnly || c.code === "CAD").map((c) => (
               <option key={c.code}>{c.code}</option>
             ))}
           </select>
         </label>
         <p className="flex-1 pb-2 text-right text-[12px] text-heading">
-          Client pays <b>{total.toFixed(2)} {currency}</b>
+          {cadOnly ? "Your quote" : "Client pays"} <b>{total.toFixed(2)} {currency}</b>
         </p>
       </div>
       <label className={`${label} mt-2 block`}>

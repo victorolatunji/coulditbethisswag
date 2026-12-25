@@ -31,7 +31,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
     ["Paid", d.total],
     ["Size", d.request?.size ?? null],
     ["Condition", d.request ? (CONDITIONS[d.request.condition] ?? d.request.condition) : null],
-    ["Ship to", d.request?.ship_to ?? null],
+    ["Ship to", d.address ?? d.request?.ship_to ?? null],
     ["Tracking", d.tracking],
   ];
   const who = (sender: string | null) => (sender === d.clientId ? d.client : sender === d.shopperId ? d.shopper : "Team");
@@ -61,7 +61,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
           .map(([k, v]) => (
             <div key={k} className="min-w-0">
               <dt className="text-[10px] font-medium uppercase text-card-muted">{k}</dt>
-              <dd className="truncate text-[12px]">{v}</dd>
+              <dd className={`text-[12px] ${k === "Ship to" ? "break-words" : "truncate"}`}>{v}</dd>
             </div>
           ))}
       </dl>

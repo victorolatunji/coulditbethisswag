@@ -82,6 +82,22 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         note: `When it arrives, check it, then tap Item arrived in your deal chat: ${chat.href}`,
       };
     }
+    case "charged": {
+      const total = `CA$${Number(data.total).toFixed(2)}`;
+      return {
+        label,
+        title: "Your card was charged",
+        subject: `Paid: ${item}`,
+        lines: [
+          data.luxury
+            ? `Your payment for ${item} went through. ${who} starts sourcing once it's confirmed, in about a week.`
+            : `${who} has started sourcing ${item}, so your card was charged.`,
+        ],
+        rows: [["Total", total]],
+        button: chat,
+        ...(data.test ? { note: "This was a test payment. No real money was taken." } : {}),
+      };
+    }
     case "delivered":
       return {
         label,

@@ -117,6 +117,7 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
       last: last ? { body: last.body as string, at: last.created_at as string } : null,
       hold: ended ? null : holdLabel(d),
       stage: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
+      reviewing: !!d.reviewing,
       unread: fresh.length,
       newest: (fresh[0]?.body as string | undefined) ?? null,
       picture: pictures.get(d.request_id as string) ?? null,
@@ -142,6 +143,22 @@ async function dealPicture(supabase: Awaited<ReturnType<typeof createClient>>, r
   return null;
 }
 
+// the address from the pay page, on one line
+export type Address = Record<string, string | null>;
+export function addressLine(a: Address) {
+  const country = a.country === "GB" ? "UK" : a.country;
+  return [a.name, a.line1, a.line2, a.city, [a.state, a.postal_code].filter(Boolean).join(" "), country, a.phone].filter(Boolean).join(", ");
+}
+
+// the full address while it's needed, else only the city and country
+function delivery(a: Address, notShared: boolean): DealChat["details"][number] {
+  if (a.waiting) {
+    return { label: "Delivery", value: addressLine(a), note: a.waiting === "approved" ? "Full address once your receipt is approved." : "Full address once it's Checked." };
+  }
+  if (!a.line1) return { label: "Delivery", value: addressLine(a) };
+  return { label: "Deliver to", value: addressLine(a), note: notShared ? "Only shared when it's ready to ship." : undefined };
+}
+
 // one deal chat, with its pinned summary and messages; null if not yours
 export async function getDealChat(id: string): Promise<DealChat | null> {
   const me = await getUserId();
@@ -150,7 +167,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
 
   // the deal with its request and quote, and all that hangs off it, at once
   // (the database only hands over rows from a deal I'm on)
-  const [{ data: deal }, { data: messages }, { data: rating }, { data: report }, { data: receipts }] = await Promise.all([
+  const [{ data: deal }, { data: messages }, { data: rating }, { data: report }, { data: receipts }, { data: address }, { data: charged }] = await Promise.all([
     supabase
       .from("deals")
       .select("*, request:requests(*), quote:quotes(item_price, shopper_fee, shipping, currency)") // all columns, so a missing newer column can't break the page
@@ -160,6 +177,8 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     supabase.from("ratings").select("deal_id").eq("deal_id", id).maybeSingle(),
     supabase.from("deal_reports").select("*").eq("deal_id", id).maybeSingle(),
     supabase.from("deal_receipts").select("status, note").eq("deal_id", id).eq("shopper_id", me).order("created_at", { ascending: false }).limit(1), // only the shopper's own
+    supabase.rpc("deal_address", { p_deal: id }), // from the pay page; the database decides who sees it and when
+    supabase.rpc("my_charge", { p_deal: id }), // only the client gets this
   ]);
   if (!deal || (deal.client_id !== me && deal.shopper_id !== me)) return null;
   const { request, quote } = deal;
@@ -178,7 +197,8 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     const total = Number(quote.item_price) + Number(quote.shopper_fee) + Number(quote.shipping);
     details.push({ label: "Agreed quote", value: `${money(total, quote.currency)} incl. shipping` });
   }
-  if (request?.ship_to) details.push({ label: "Delivery", value: request.ship_to });
+  if (address) details.push(delivery(address, deal.client_id === me && deal.stage !== "shipped"));
+  else if (request?.ship_to) details.push({ label: "Delivery", value: request.ship_to });
   const by = needByLine(request?.need_by);
   if (by) details.push({ label: "Timing", value: by.replace("Needed by", "By") });
 
@@ -206,6 +226,11 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     quoteCurrency: quote?.currency ?? DEFAULT_CURRENCY,
     quotedItem: quote ? Number(quote.item_price) : null,
     report: report ? { kind: report.kind, status: report.status, photos: report.photos ?? [] } : null,
+    payState: deal.pay_state ?? null,
+    luxury: deal.luxury ?? false,
+    startFrom: deal.start_from ?? null,
+    reviewing: deal.reviewing ?? false,
+    charged: charged ? money(Number(charged), "CAD") : null,
     messages: (messages ?? []) as ChatMessage[],
   };
 }

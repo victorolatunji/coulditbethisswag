@@ -1,5 +1,5 @@
 import "server-only";
-import { DEAL_STAGES, END_LABELS, STAGE_KEYS } from "@/lib/chats";
+import { END_LABELS, STAGE_KEYS, stageName } from "@/lib/chats";
 import { getUserId } from "@/lib/deals";
 import { FAQ, SHOPPER_FAQ, type FaqGroup } from "@/lib/faq";
 import { createClient } from "@/lib/supabase/server";
@@ -41,7 +41,9 @@ function clientHelp(d: Row): Help[] {
   const where: Record<string, string> = {
     accepted: "Your shopper hasn't started yet. They have 3 days to start after you accept, or the deal is cancelled by itself and you get a full refund.",
     sourcing: "Your shopper is getting it now. Next, they check it, then they ship it.",
-    checked: "Your shopper has checked it. Next, they ship it and you get the tracking number.",
+    checked: d.reviewing
+      ? "Your shopper has it, and our team is reviewing it before it ships."
+      : "Your shopper has checked it. Next, they ship it and you get the tracking number.",
     shipped: `It's on its way. ${parcel}`,
     delivered: `Your shopper marked it as delivered.${d.tracking ? ` ${parcel}` : ""} If it isn't there, tap ${WRONG}.`,
   };
@@ -76,14 +78,18 @@ function shopperHelp(d: Row, receipt: Row | undefined): Help[] {
           a:
             receipt.status === "again"
               ? `Not yet. Our team asked for another one${receipt.note ? `: "${receipt.note}"` : "."} Send it in the deal chat.`
-              : (RECEIPT[receipt.status as string] ?? RECEIPT.waiting),
+              : d.reviewing && receipt.status === "waiting"
+                ? "Our team is looking at it. You can ship once it's approved."
+                : (RECEIPT[receipt.status as string] ?? RECEIPT.waiting),
         },
       ];
   if (d.status !== "active") return [...mine, ...paid];
   const next: Record<string, string> = {
     accepted: "Move it to Sourcing when you start. You have 3 days after the client accepts, or the deal is cancelled by itself.",
     sourcing: "Buy the piece and check it. Then send your receipt in the deal chat to move it to Checked.",
-    checked: "Ship it, then add the courier and the tracking number in the deal chat.",
+    checked: d.reviewing
+      ? "Our team needs to approve your receipt first. Then you can ship it."
+      : "Ship it, then add the courier and the tracking number in the deal chat.",
     shipped: "Mark it as Delivered once it arrives.",
     delivered: "Nothing. The client taps Item arrived, or the deal finishes by itself 3 days after delivery.",
   };
@@ -103,7 +109,7 @@ const GENERAL: Record<SupportSide, Help[]> = {
 };
 
 const DEAL_COLUMNS =
-  "id, title, stage, status, end_reason, courier, tracking, payout_hold, cancel_requested_at, escalated_at, escalation_done_at, created_at";
+  "id, title, stage, reviewing, status, end_reason, courier, tracking, payout_hold, cancel_requested_at, escalated_at, escalation_done_at, created_at";
 
 // Everything the pop-up needs. null: signed out, or not a shopper.
 // `about`: the deal it was opened from, in case it's an older one.
@@ -160,7 +166,7 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
       return {
         id: d.id,
         title: d.title,
-        status: active ? (DEAL_STAGES[STAGE_KEYS.indexOf(d.stage)] ?? "Open") : d.status === "completed" ? "Finished" : "Cancelled",
+        status: active ? (stageName(STAGE_KEYS.indexOf(d.stage), d.reviewing) ?? "Open") : d.status === "completed" ? "Finished" : "Cancelled",
         active,
         paused: !!onHold(d, side),
         canReport: side === "client" && active && shipped && !reported.has(d.id),

@@ -76,7 +76,12 @@ export function DealActions({ chat }: { chat: DealChat }) {
     openLabel = "Cancel deal";
     open = {
       title: "Cancel this deal?",
-      intro: "Ends the deal now. Full refund.",
+      intro:
+        chat.payState === "held"
+          ? "Ends the deal now. Your card isn't charged."
+          : chat.luxury
+            ? "Ends the deal now. You get your money back, minus the card fee."
+            : "Ends the deal now. Full refund.",
       choices: CLIENT_CANCEL_REASONS,
       confirm: "Cancel deal",
       run: (reason) => supabase.rpc("cancel_deal", { p_deal: chat.id, p_reason: reason }),
@@ -218,6 +223,9 @@ export function DealActions({ chat }: { chat: DealChat }) {
           onClose={() => setSheet(null)}
           onDone={() => {
             setSheet(null);
+            // the deal ended with a card still on hold: drop the hold now
+            // (if this doesn't arrive, the database asks again)
+            if (chat.payState === "held") fetch("/api/pay/tidy", { method: "POST", keepalive: true }).catch(() => {});
             router.refresh();
           }}
         />

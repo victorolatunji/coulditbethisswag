@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { getUserId } from "@/lib/deals";
+import { paymentsOn } from "@/lib/payments";
 import { getMyShopper, getRequestForShopper } from "@/lib/requests";
 import { BUDGETS, budgetLabel, budgetMax, worldLabel } from "@/lib/catalog";
 import { QuoteForm } from "./QuoteForm";
@@ -38,10 +39,12 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
   if (!r) return <Notice text="This request isn't available any more." href="/shopper" link="Back to dashboard" />;
 
   const band = BUDGETS.find((b) => b.id === r.budget);
+  const cadOnly = paymentsOn(); // paid in Canadian dollars, so quoted in them
+  const currency = cadOnly ? "CAD" : r.currency;
   const facts: [string, string | null][] = [
     ["World", r.world && worldLabel(r.world)],
     ["Details", r.details || null],
-    ["Budget", band ? budgetLabel(band, r.currency) : null],
+    ["Budget", band ? budgetLabel(band, currency) : null],
     ["Ship to", r.shipTo],
   ];
 
@@ -75,7 +78,14 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
         <PhotoViewer photos={r.photos} alt="Request photo" className="mt-2 grid grid-cols-4 gap-1.5 md:grid-cols-6" />
       )}
 
-      <QuoteForm requestId={r.id} requestOpen={r.status === "open" || r.status === "quoted"} defaultCurrency={r.currency} budget={band ? budgetMax(band, r.currency) : null} quote={r.myQuote} />
+      <QuoteForm
+        requestId={r.id}
+        requestOpen={r.status === "open" || r.status === "quoted"}
+        defaultCurrency={currency}
+        cadOnly={cadOnly}
+        budget={band ? budgetMax(band, currency) : null}
+        quote={r.myQuote}
+      />
     </>
   );
 }

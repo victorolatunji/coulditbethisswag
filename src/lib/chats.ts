@@ -10,6 +10,8 @@ export const MAX_CHATS = 5;
 // the stages as the database names them, and how the app shows them
 export const STAGE_KEYS = ["accepted", "sourcing", "checked", "shipped", "delivered"] as const;
 export const DEAL_STAGES = ["Accepted", "Sourcing", "Checked", "Shipped", "Delivered"] as const;
+// its name on screen. Checked is Checking while our team reviews the receipt.
+export const stageName = (stage: number, reviewing: boolean) => (stage === 2 && reviewing ? "Checking" : DEAL_STAGES[stage]);
 export type StageKey = (typeof STAGE_KEYS)[number];
 
 export type ChatMessage = {
@@ -29,7 +31,7 @@ export type DealChat = {
   myRole: "client" | "shopper";
   me: string; // my user id
   other: { id: string; name: string; city: string | null; photo: string | null };
-  details: { label: string; value: string }[];
+  details: { label: string; value: string; note?: string }[];
   // the piece: our own item photo (a cut-out), or the client's request photo
   picture: { src: string; cutOut: boolean } | null;
   rated: boolean; // has the client rated this deal yet
@@ -47,6 +49,11 @@ export type DealChat = {
   quoteCurrency: string;
   quotedItem: number | null; // the item price on the accepted quote
   report: { kind: string; status: string; photos: string[] } | null; // a problem report, after Shipped
+  payState: "held" | "paid" | null; // the client's card; null: a deal from before payments
+  luxury: boolean; // charged at Accept, with its own timings
+  startFrom: string | null; // Sourcing opens then
+  reviewing: boolean; // at Checked, and our team hasn't approved the receipt yet
+  charged: string | null; // what the client paid, only for them
   messages: ChatMessage[];
 };
 
@@ -123,12 +130,17 @@ export function timeLeft(fromIso: string, hours: number) {
   return h >= 1 ? `${h}h` : `${Math.max(1, Math.round(ms / 6e4))}m`;
 }
 
+// days until the payment is confirmed and Sourcing opens, 0 when it's open
+export function startsIn(chat: Pick<DealChat, "startFrom">) {
+  return chat.startFrom ? Math.max(0, Math.ceil((new Date(chat.startFrom).getTime() - Date.now()) / 864e5)) : 0;
+}
+
 // the one rule line under the stage bar, for where the deal is now
 export const AUTO_FINISH_DAYS = 3;
 export const START_DAYS = 3; // to move an accepted deal to Sourcing
 
 export function ruleLine(
-  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "report" | "deliveredAt" | "movedAt" | "review">,
+  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "report" | "deliveredAt" | "movedAt" | "review" | "payState" | "luxury" | "startFrom" | "charged" | "reviewing" | "receipt">,
 ) {
   if (chat.status !== "active") return "";
   if (chat.review === "waiting") return "Paused: our team is reviewing the cancel request.";
@@ -147,13 +159,29 @@ export function ruleLine(
   }
   if (chat.stage >= 3) return "Shipped: cancelling is closed. Problems can be reported.";
   if (chat.cancelRequest) return "Paused: a cancel request is waiting for the shopper's answer.";
+  if (chat.stage === 2 && chat.reviewing) {
+    if (chat.myRole === "client") return "Our team is reviewing it before it ships.";
+    if (chat.receipt?.status === "again") return "Our team needs another receipt before you can ship.";
+    if (chat.receipt?.status === "strike") return "Our team didn't accept your receipt. Don't ship it.";
+    return "Our team is reviewing your receipt. You can ship once it's approved.";
+  }
+  if (chat.stage === 0 && startsIn(chat) > 0) {
+    const n = startsIn(chat);
+    const when = `Sourcing opens in ${n === 1 ? "1 day" : `${n} days`}, once the payment is confirmed.`;
+    return chat.myRole === "shopper" ? `Don't buy yet. ${when}` : `${when} Luxury pieces take longer.`;
+  }
+  if (chat.stage === 0 && chat.luxury) {
+    return chat.myRole === "shopper" ? "Payment confirmed. You can start sourcing." : "You can cancel until Sourcing starts, minus the card fee.";
+  }
   if (chat.stage === 0 && chat.myRole === "shopper" && chat.movedAt) {
     const left = Math.ceil((new Date(chat.movedAt).getTime() + START_DAYS * 864e5 - Date.now()) / 864e5);
     return `Move it to Sourcing ${left > 1 ? `within ${left} days` : "within a day"}, or the deal is cancelled.`;
   }
   if (chat.stage === 1 && chat.myRole === "shopper") return "Keep your receipt: our team needs it before Checked. Your client never sees it.";
   if (chat.myRole === "shopper") return "You can cancel until it ships if you can't get it or it fails authentication.";
+  if (chat.stage === 0 && chat.payState === "held") return "Your card is held, not charged. You can cancel until Sourcing starts.";
   if (chat.stage === 0) return "You can cancel until Sourcing starts. Full refund.";
+  if (chat.stage === 1 && chat.charged) return `Your card was charged ${chat.charged}. Cancelling now needs the shopper to agree.`;
   return "Sourcing has started: cancelling needs the shopper to agree.";
 }
 

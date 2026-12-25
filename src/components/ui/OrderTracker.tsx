@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { QuestionMark } from "@/components/brand/Wordmark";
-import { DEAL_STAGES } from "@/lib/chats";
+import { DEAL_STAGES, stageName } from "@/lib/chats";
 import { freshen, useComingBack } from "@/lib/fresh";
 import { createClient } from "@/lib/supabase/client";
 import { ItemPhoto } from "./ItemPhoto";
@@ -13,6 +13,7 @@ export type TrackedDeal = {
   id: string;
   title: string;
   stage: number; // index in DEAL_STAGES
+  reviewing: boolean; // Checked waits for our team
   hold: string | null;
   picture: { src: string; cutOut: boolean } | null;
   other: { name: string };
@@ -25,6 +26,9 @@ const NEXT: Record<"client" | "shopper", string[]> = {
   client: ["Next: your shopper starts sourcing", "Next: checked before it ships", "Next: it ships to you, tracked", "Next: delivered to you", "Arrived? Rate and finish"],
   shopper: ["Next: mark as Sourcing", "Next: mark as Checked", "Next: mark as Shipped", "Next: mark as Delivered", "Waiting for the client to finish"],
 };
+
+const next = (d: TrackedDeal, side: "client" | "shopper") =>
+  d.reviewing ? (side === "client" ? "Our team is reviewing it before it ships" : "Our team is reviewing your receipt") : NEXT[side][d.stage];
 
 // refresh the page when a line lands in any of these deals (a stage move or
 // a hold posts one), and on coming back to the app, since a phone drops the
@@ -91,12 +95,12 @@ export function OrderTracker({ deals, side, base }: { deals: TrackedDeal[]; side
                 </span>
                 <span className="flex flex-none items-center gap-1.5 text-[10px] font-bold uppercase">
                   <LiveLight deal={d} />
-                  {DEAL_STAGES[d.stage]}
+                  {stageName(d.stage, d.reviewing)}
                 </span>
               </div>
 
               {/* the steps */}
-              <div className="mt-2 grid grid-cols-5 gap-0.5" aria-label={`Step ${d.stage + 1} of ${DEAL_STAGES.length}: ${DEAL_STAGES[d.stage]}`}>
+              <div className="mt-2 grid grid-cols-5 gap-0.5" aria-label={`Step ${d.stage + 1} of ${DEAL_STAGES.length}: ${stageName(d.stage, d.reviewing)}`}>
                 {DEAL_STAGES.map((s, i) => (
                   <span key={s} className={`h-[3px] ${i <= d.stage ? "bg-white" : "bg-white/20"}`} />
                 ))}
@@ -104,7 +108,7 @@ export function OrderTracker({ deals, side, base }: { deals: TrackedDeal[]; side
 
               {/* what's next, or what's holding it */}
               <p className={`mt-1 truncate text-[10px] ${d.hold || (done && side === "client") ? "font-semibold text-white" : "text-white/60"}`}>
-                {d.hold ?? NEXT[side][d.stage]}
+                {d.hold ?? next(d, side)}
               </p>
             </Link>
           </li>
@@ -140,7 +144,7 @@ export function HomeOrderStrip({ deals }: { deals: TrackedDeal[] }) {
             <small className={`flex items-center gap-1.5 truncate text-[10px] ${d.hold ? "font-semibold text-white" : "text-white/60"}`}>
               <LiveLight deal={d} />
               <span className="truncate">
-                <b className="font-bold uppercase text-white">{DEAL_STAGES[d.stage]}</b> · {d.hold ?? NEXT.client[d.stage]}
+                <b className="font-bold uppercase text-white">{stageName(d.stage, d.reviewing)}</b> · {d.hold ?? next(d, "client")}
               </span>
             </small>
           </span>
@@ -170,7 +174,7 @@ function LiveLight({ deal }: { deal: TrackedDeal }) {
   const moving = !deal.hold && deal.stage < DEAL_STAGES.length - 1;
   return (
     <span
-      className={`size-1.5 flex-none rounded-full bg-current ${deal.hold ? "text-white/40" : LIGHT[deal.stage]} ${moving ? "live-light" : ""}`}
+      className={`size-1.5 flex-none rounded-full bg-current ${deal.hold ? "text-white/40" : LIGHT[deal.reviewing ? 1 : deal.stage]} ${moving ? "live-light" : ""}`}
       aria-label={moving ? "Live" : undefined}
     />
   );

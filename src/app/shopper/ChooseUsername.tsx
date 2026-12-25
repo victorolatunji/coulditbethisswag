@@ -77,10 +77,9 @@ export function ChooseUsername() {
       <div className="mt-6 border border-line p-3">
         <p className="text-[12px] font-semibold text-heading">Good to know</p>
         <p className="mt-1.5 bg-accent px-2.5 py-2 text-[11px] text-accent-text">
-          <b className="block">Receipt required on every deal</b>
-          Quote the item price you&apos;ll really pay. Once a client accepts and you&apos;ve bought it, send the receipt to our team. Your client never
-          sees it. It must be within 5% of your quote. A
-          fake, edited or AI-made receipt is a strike.
+          <b className="block">Keep your receipt</b>
+          Quote the item price you&apos;ll really pay. After you buy, send the receipt to our team. Your client never sees it. Fake receipts get a
+          strike.
         </p>
         <ul className="mt-1.5 space-y-1 text-[11px] text-text">
           <li>Your fee can be up to 15% of the item price, or a small fixed amount on cheaper pieces. The quote form shows your limit.</li>

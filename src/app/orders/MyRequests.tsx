@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { refreshBadges } from "@/lib/badges";
 import { END_LABELS, initials, timeLeft } from "@/lib/chats";
 import type { MyRequest, Quote } from "@/lib/requests";
@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
-import { CLIENT_RULES, RulesBox } from "@/components/ui/RulesBox";
+import { CLIENT_RULES, payRules, RulesBox } from "@/components/ui/RulesBox";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 
 const STATUS: Record<MyRequest["status"], string> = {
@@ -40,8 +40,15 @@ function badge(r: MyRequest, asRequest: boolean) {
 const outline = "border border-card-accent px-3 py-2 text-[12px] font-semibold text-card-heading disabled:opacity-60";
 const solid = "bg-card-accent px-3 py-2 text-[12px] font-semibold text-card-accent-text disabled:opacity-60";
 
+// back from the pay page without a deal: what happened
+const PAY_NOTES: Record<string, string> = {
+  back: "That quote changed or closed while you were paying, so the deal didn't start. Your money goes back to your card.",
+  soon: "We're confirming your payment. Your deal opens here in a moment, so don't pay again.",
+};
+
 // Two tabs: Requests (with the quotes to compare and accept) and Orders.
-export function MyRequests({ requests }: { requests: MyRequest[] }) {
+// `payments`: the client pays when they accept.
+export function MyRequests({ requests, payments }: { requests: MyRequest[]; payments: boolean }) {
   const [accepting, setAccepting] = useState<{ request: MyRequest; quote: Quote } | null>(null);
   useOnLeave(() => setAccepting(null));
   const params = useSearchParams();
@@ -53,6 +60,7 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
   const live = orders.filter(isLiveOrder);
   const pastOrders = orders.filter((r) => !isLiveOrder(r));
   const asRequest = tab === "requests";
+  const payNote = PAY_NOTES[params.get("pay") ?? ""];
 
   const empty = (text: string) => (
     <p className="mt-2 bg-card p-4 text-[12px] text-card-muted">
@@ -68,6 +76,11 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
 
   return (
     <>
+      {payNote && (
+        <p role="status" className="mt-5 bg-card p-3 text-[12px] font-semibold text-card-heading">
+          {payNote}
+        </p>
+      )}
       <nav className="mt-5 grid grid-cols-2 border border-line">
         {(
           [
@@ -100,7 +113,7 @@ export function MyRequests({ requests }: { requests: MyRequest[] }) {
           <Past label="History" items={pastOrders} render={card} />
         </>
       )}
-      {accepting && <AcceptBox {...accepting} onClose={() => setAccepting(null)} />}
+      {accepting && <AcceptBox {...accepting} payments={payments} onClose={() => setAccepting(null)} />}
     </>
   );
 }
@@ -315,12 +328,41 @@ function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: b
   );
 }
 
-// the rules box: tick to agree, then the deal chat opens
-function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quote; onClose: () => void }) {
+// what a quote comes to with our fees, from the database (my_quote_price)
+type Price = {
+  item_price: number;
+  shopper_fee: number;
+  shipping: number;
+  service_fee: number;
+  international_fee: number;
+  total: number;
+  currency: string;
+  luxury: boolean;
+};
+
+// The rules box: tick to agree, then the deal chat opens. With payments on,
+// it shows the full price first and goes to the pay page.
+function AcceptBox({ request, quote, payments, onClose }: { request: MyRequest; quote: Quote; payments: boolean; onClose: () => void }) {
   const router = useRouter();
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [price, setPrice] = useState<Price | null>(null);
+  useEffect(() => {
+    if (!payments) return;
+    let here = true;
+    createClient()
+      .rpc("my_quote_price", { p_quote: quote.id })
+      .then(({ data, error }) => {
+        if (!here) return;
+        if (error || !data) setError("Couldn't load the price. Close this and try again.");
+        else if (data.currency !== "CAD") setError("Payments are in Canadian dollars. Ask the shopper to update this quote.");
+        else setPrice(data as Price);
+      });
+    return () => {
+      here = false;
+    };
+  }, [payments, quote.id]);
   const others = request.quotes.filter((q) => q.id !== quote.id && q.status !== "withdrawn").length;
 
   async function accept() {
@@ -334,15 +376,43 @@ function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quo
     router.push(`/chats/${data}`);
   }
 
+  // to Stripe's pay page; the deal starts when they come back from it
+  async function pay() {
+    setBusy(true);
+    setError("");
+    const answer = await fetch("/api/pay/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ quote: quote.id, total: price!.total }),
+    })
+      .then((r) => r.json())
+      .catch(() => null);
+    if (answer?.url) return window.location.assign(answer.url);
+    setBusy(false);
+    setError(answer?.error ?? "Couldn't open the pay page. Try again.");
+  }
+
   return (
     <div role="dialog" aria-modal="true" aria-label="Accept quote" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
       <div className="w-full max-w-[400px] bg-card p-5 text-card-text">
         <h2 className="text-[14px] font-semibold text-card-heading">Accept {quote.shopper?.name ?? "this"}&apos;s quote</h2>
         <p className="pt-1 text-[12px] text-card-muted">
-          {request.title} · <b className="text-card-heading">{quote.totalLabel}</b>
+          {request.title}
+          {!payments && (
+            <>
+              {" "}
+              · <b className="text-card-heading">{quote.totalLabel}</b>
+            </>
+          )}
         </p>
+        {price && <PriceLines price={price} />}
         <div className="mt-3">
-          <RulesBox title="Deal rules" rules={CLIENT_RULES} agreed={agreed} onAgree={setAgreed} />
+          <RulesBox
+            title="Deal rules"
+            rules={payments ? payRules(price?.luxury ?? false) : CLIENT_RULES}
+            agreed={agreed}
+            onAgree={setAgreed}
+          />
         </div>
         {others > 0 && (
           <p className="pt-2 text-[11px] text-card-muted">
@@ -355,14 +425,49 @@ function AcceptBox({ request, quote, onClose }: { request: MyRequest; quote: Quo
           </p>
         )}
         <div className="mt-4 flex gap-2">
-          <button type="button" onClick={accept} disabled={!agreed || busy} className={`${solid} flex-1 py-2.5`}>
-            {busy ? "Accepting…" : "Accept and open chat"}
-          </button>
+          {payments ? (
+            <button type="button" onClick={pay} disabled={!agreed || busy || !price} className={`${solid} flex-1 py-2.5`}>
+              {busy ? "One moment…" : price ? `Accept and pay ${cad(price.total)}` : "Accept and pay"}
+            </button>
+          ) : (
+            <button type="button" onClick={accept} disabled={!agreed || busy} className={`${solid} flex-1 py-2.5`}>
+              {busy ? "Accepting…" : "Accept and open chat"}
+            </button>
+          )}
           <button type="button" onClick={onClose} disabled={busy} className={`${outline} py-2.5`}>
             Back
           </button>
         </div>
       </div>
     </div>
+  );
+}
+
+const cad = (n: number) => `CA$${Number(n).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// every part of the price, before they pay
+function PriceLines({ price }: { price: Price }) {
+  const lines: [string, number][] = [
+    ["Item", price.item_price],
+    ["Shopper's fee", price.shopper_fee],
+    ["Shipping", price.shipping],
+    ["Service fee", price.service_fee],
+    ["International fee", price.international_fee],
+  ];
+  return (
+    <dl className="mt-3 border border-line px-3 py-2 text-[12px]">
+      {lines
+        .filter(([, amount]) => Number(amount) > 0)
+        .map(([name, amount]) => (
+          <div key={name} className="flex justify-between py-0.5 text-card-muted">
+            <dt>{name}</dt>
+            <dd>{cad(amount)}</dd>
+          </div>
+        ))}
+      <div className="mt-1 flex justify-between border-t border-line pt-1.5 font-semibold text-card-heading">
+        <dt>Total</dt>
+        <dd>{cad(price.total)}</dd>
+      </div>
+    </dl>
   );
 }

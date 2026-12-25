@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
+import { DEAL_STAGES, END_LABELS, initials, ruleLine, STAGE_KEYS, stageName, startsIn, type ChatMessage, type DealChat } from "@/lib/chats";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { refreshBadges } from "@/lib/badges";
@@ -172,13 +172,24 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   async function nextStage() {
     setActing(true);
     setError("");
-    const { error } = await supabase.rpc("set_deal_stage", { p_deal: chat.id, p_stage: STAGE_KEYS[chat.stage + 1] });
+    // starting to source charges the client's card first, so that goes
+    // through our server
+    const problem =
+      chat.stage === 0 && chat.payState
+        ? await fetch("/api/pay/charge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ deal: chat.id }),
+          })
+            .then(async (r) => (r.ok ? null : ((await r.json()).error as string)))
+            .catch(() => "Couldn't reach us. Try again.")
+        : ((await supabase.rpc("set_deal_stage", { p_deal: chat.id, p_stage: STAGE_KEYS[chat.stage + 1] })).error?.message ?? null);
     setActing(false);
-    if (error) setError(error.message);
+    if (problem) setError(problem);
     else router.refresh();
   }
 
-  const stageName = DEAL_STAGES[chat.stage];
+  const step = stageName(chat.stage, chat.reviewing);
   const active = chat.status === "active";
   const delivered = chat.stage === DEAL_STAGES.length - 1;
   // paused while a cancel request waits for the shopper's answer
@@ -228,7 +239,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           >
             <span className="flex-none text-[10px] font-bold uppercase text-card-muted">Deal</span>
             <span className="min-w-0 flex-1 truncate text-[11px] font-semibold">
-              {!active ? ended : reportOpen ? `${stageName} · On hold` : `${stageName} · step ${chat.stage + 1} of ${DEAL_STAGES.length}`}
+              {!active ? ended : reportOpen ? `${step} · On hold` : `${step} · step ${chat.stage + 1} of ${DEAL_STAGES.length}`}
             </span>
             <span className="flex-none border border-card-accent px-2 py-0.5 text-[10px] font-semibold text-card-heading">
               {open && !typing ? "Hide" : "Details"}
@@ -247,7 +258,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               <ol className="grid grid-cols-5 border-t border-card-muted/15 text-center">
                 {DEAL_STAGES.map((s, i) => (
                   <li key={s} className={`py-1.5 text-[10px] font-semibold uppercase ${i <= chat.stage ? "text-card-heading" : "text-card-muted/70"}`}>
-                    {s}
+                    {stageName(i, chat.reviewing)}
                   </li>
                 ))}
               </ol>
@@ -268,6 +279,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
                     <div key={d.label} className="bg-card px-3 py-1.5 odd:last:col-span-2">
                       <dt className="text-[10px] uppercase text-card-muted">{d.label}</dt>
                       <dd className="text-[11px] font-semibold leading-tight">{d.value}</dd>
+                      {d.note && <dd className="pt-0.5 text-[10px] leading-tight text-card-muted">{d.note}</dd>}
                     </div>
                   ))}
                 </dl>
@@ -295,12 +307,12 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           )}
           {/* the next step on the deal, for whoever takes it. Shipping asks for
               the tracking number, and it can be corrected on the way. */}
-          {active && chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 2) || chat.stage === 3) && <ShipDeal chat={chat} />}
+          {active && chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 2 && !chat.reviewing) || chat.stage === 3) && <ShipDeal chat={chat} />}
           {/* Checked needs the receipt first, or our team asked for another one */}
           {chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 1) || (chat.receipt?.status === "again" && (active || chat.status === "completed"))) && (
             <SendReceipt chat={chat} />
           )}
-          {canMove && (chat.stage === 0 || chat.stage === 3) && !typing && (
+          {canMove && ((chat.stage === 0 && !startsIn(chat)) || chat.stage === 3) && !typing && (
             <div className="border-t border-card-muted/15 p-2">
               <button
                 type="button"

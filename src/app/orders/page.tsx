@@ -6,6 +6,7 @@ import { MAX_CHATS } from "@/lib/chats";
 import { getOpenChats } from "@/lib/deals";
 import { AskToAdd } from "@/components/ui/AddToHome";
 import { OrderTracker } from "@/components/ui/OrderTracker";
+import { paymentsOn } from "@/lib/payments";
 import { getMyRequests } from "@/lib/requests";
 import { MyRequests } from "./MyRequests";
 
@@ -46,7 +47,7 @@ async function Requests() {
     <>
       {/* a quote is waiting: the moment to offer alerts on the phone */}
       {requests.some((r) => !r.deal && r.quotes.some((q) => q.status === "pending")) && <AskToAdd side="client" />}
-      <MyRequests requests={requests} />
+      <MyRequests requests={requests} payments={paymentsOn()} />
     </>
   );
 }

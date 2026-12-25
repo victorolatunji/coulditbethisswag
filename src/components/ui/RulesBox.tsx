@@ -67,14 +67,14 @@ export function RulesBox({
 
 export const SHOPPER_RULES: Rule[] = [
   {
-    title: "Receipt required",
-    text: "If your quote is accepted, send the receipt before Checked. It goes to our team only, your client never sees it. What you paid must be within 5% of your item price. A fake, edited or AI-made receipt is a strike.",
+    title: "Keep your receipt",
+    text: "After you buy, send it to our team. Your client never sees it. Fake receipts get a strike.",
     strong: true,
   },
   { title: "“Can't get it” counts on your record", text: "Only quote on pieces you can really source." },
   { title: "No cancelling after Shipped", text: "Once the piece ships, the deal runs to delivery." },
   { title: "Your quote lasts 48 hours", text: "If the client picks another quote, yours is declined." },
-  { title: "Your fee: up to 15% of the item", text: "Or a small fixed amount on cheaper pieces. Quote the item price you'll really pay." },
+  { title: "Your fee: up to 15% of the item", text: "Or a small fixed amount on cheaper pieces." },
 ];
 
 export const CLIENT_RULES: Rule[] = [
@@ -82,3 +82,13 @@ export const CLIENT_RULES: Rule[] = [
   { title: "No cancelling after Shipped", text: "Once the piece ships, the deal runs to delivery." },
   { title: "Problems are reviewed by our team", text: "Report anything wrong from the deal chat, with photos." },
 ];
+
+// the same rules when the client pays at Accept: what happens to the money first
+export const payRules = (luxury: boolean): Rule[] =>
+  luxury
+    ? [
+        { title: "Luxury pieces take longer", text: "You're charged now. Sourcing starts once the payment is confirmed, about a week." },
+        { title: "Cancelling before Sourcing", text: "You get your money back, minus the card fee. After that, your shopper has to agree." },
+        ...CLIENT_RULES.slice(1),
+      ]
+    : [{ title: "Your card is only held now", text: "It's charged when your shopper starts sourcing." }, ...CLIENT_RULES];
