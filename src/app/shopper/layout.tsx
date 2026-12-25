@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   ...NO_INDEX,
   manifest: "/shopper.webmanifest",
   appleWebApp: { capable: true, title: SHOPPER_APP_NAME, statusBarStyle: "default" },
-  icons: { icon: { url: "/icons/white.svg", sizes: "any", type: "image/svg+xml" }, apple: { url: "/icons/white-180", sizes: "180x180", type: "image/png" } },
+  icons: { icon: { url: "/icons/white.svg", sizes: "any", type: "image/svg+xml" }, apple: { url: "/icons/silver-white-180", sizes: "180x180", type: "image/png" } },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

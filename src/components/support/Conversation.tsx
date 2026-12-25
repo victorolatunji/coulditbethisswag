@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { QuestionMark } from "@/components/brand/Wordmark";
 import { LocalTime } from "@/components/ui/LocalTime";
+import { initials } from "@/lib/chats";
 import { useComingBack } from "@/lib/fresh";
 import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
-import { MESSAGE_COLUMNS, type SupportMessage } from "@/lib/support";
+import { MESSAGE_COLUMNS, type SupportMessage, type SupportSide } from "@/lib/support";
 
 // The parts of a chat with our team that both ends share: the live messages,
 // how they look, and the box to write in.
@@ -49,9 +51,36 @@ export function useMessages(chatId: string | null, loaded: SupportMessage[]) {
   return { messages, add };
 }
 
-// `them`: our team is reading, and this is the person's name. Without it the
-// person is reading, and our team is CouldItBeThis.
-export function Messages({ messages, titles, them }: { messages: SupportMessage[]; titles: Record<string, string>; them?: string }) {
+// the other end's box: a thin edge, and in dark mode darker than the card behind it
+export const BUBBLE = "border border-card-muted/20 bg-surface text-surface-text dark:border-card-muted/35 dark:bg-deep-ink";
+
+// someone's round photo, or their initials
+export function Face({ name, photo, className }: { name: string; photo: string | null; className: string }) {
+  return (
+    <span aria-hidden="true" className={`grid flex-none place-items-center overflow-hidden rounded-full border border-white/25 bg-cobalt font-bold text-white ${className}`}>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" className="size-full object-cover" />
+      ) : (
+        initials(name)
+      )}
+    </span>
+  );
+}
+
+// `them`: our team is reading, and this is the person. Without it the person
+// is reading, and our team is CouldItBeThis, with the ? of their app (`side`).
+export function Messages({
+  messages,
+  titles,
+  them,
+  side,
+}: {
+  messages: SupportMessage[];
+  titles: Record<string, string>;
+  them?: { name: string; photo: string | null };
+  side?: SupportSide;
+}) {
   return (
     <ol className="space-y-1.5">
       {messages.map((m, i) => {
@@ -72,10 +101,22 @@ export function Messages({ messages, titles, them }: { messages: SupportMessage[
         const first = !prev || prev.kind === "system" || prev.from_team !== m.from_team;
         const tag = [about, m.topic].filter(Boolean).join(" · ");
         return (
-          <li key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"} ${first && i > 0 ? "pt-1.5" : ""}`}>
-            {first && !mine && <span className="pb-0.5 text-[10px] font-semibold text-card-muted">{them ?? "CouldItBeThis"}</span>}
+          <li key={m.id} className={`relative flex flex-col ${mine ? "items-end" : "items-start pl-[30px]"} ${first && i > 0 ? "pt-1.5" : ""}`}>
+            {/* once, at the start of each run of their messages */}
+            {first && !mine && (
+              <span className="absolute left-0">
+                {them ? (
+                  <Face name={them.name} photo={them.photo} className="size-6 text-[9px]" />
+                ) : (
+                  <span aria-hidden="true" className={`grid size-6 place-items-center rounded-full border ${side === "shopper" ? "border-cobalt/25 bg-white text-cobalt" : "border-white/25 bg-cobalt text-white"}`}>
+                    <QuestionMark size={13} />
+                  </span>
+                )}
+              </span>
+            )}
+            {first && !mine && <span className="pb-0.5 text-[10px] font-semibold text-card-muted">{them?.name ?? "CouldItBeThis"}</span>}
             {tag && <span className="max-w-[85%] truncate pb-0.5 text-[10px] text-card-muted">{tag}</span>}
-            <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-snug ${mine ? "bg-card-accent text-card-accent-text" : "bg-surface text-surface-text"}`}>
+            <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-snug ${mine ? "bg-card-accent text-card-accent-text" : BUBBLE}`}>
               {m.photos.length > 0 && <Photos paths={m.photos} />}
               <p className="whitespace-pre-wrap break-words">
                 {m.body}

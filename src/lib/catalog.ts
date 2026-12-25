@@ -73,13 +73,16 @@ export const BUDGETS: { id: string; min?: number; max?: number }[] = [
   { id: "5000-plus", min: 5000 },
 ];
 
+// until someone picks their own in Profile (the database starts accounts with it too)
+export const DEFAULT_CURRENCY = "CAD";
+
 // Rough rates per 1 US dollar (Dec 2026) so budgets read naturally in
 // each currency. Swap for live rates when payments are built.
 export const CURRENCIES: { code: string; perUsd: number }[] = [
+  { code: "CAD", perUsd: 1.4 },
   { code: "USD", perUsd: 1 },
   { code: "GBP", perUsd: 0.75 },
   { code: "EUR", perUsd: 0.87 },
-  { code: "CAD", perUsd: 1.4 },
   { code: "AUD", perUsd: 1.53 },
   { code: "JPY", perUsd: 158 },
   { code: "NGN", perUsd: 1370 },
@@ -106,7 +109,7 @@ export function budgetLabel(b: (typeof BUDGETS)[number], code: string) {
     return new Intl.NumberFormat("en", {
       style: "currency",
       currency: code,
-      currencyDisplay: "narrowSymbol",
+      currencyDisplay: code === "CAD" || code === "AUD" ? "symbol" : "narrowSymbol", // CA$ and A$, so nobody reads US dollars
       notation: n >= 100000 ? "compact" : "standard",
       maximumFractionDigits: n >= 100000 ? 1 : 0,
     }).format(n);

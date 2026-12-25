@@ -12,6 +12,7 @@ export function TeamReply({
   chatId,
   userId,
   name,
+  photo,
   waiting,
   messages: loaded,
   titles,
@@ -19,6 +20,7 @@ export function TeamReply({
   chatId: string;
   userId: string;
   name: string;
+  photo: string | null;
   waiting: boolean;
   messages: SupportMessage[];
   titles: Record<string, string>;
@@ -70,7 +72,7 @@ export function TeamReply({
   return (
     <div className="mt-2 bg-card text-card-text">
       <div ref={list} className="max-h-[52dvh] min-h-[120px] overflow-y-auto px-3.5 py-3">
-        <Messages messages={messages} titles={titles} them={name} />
+        <Messages messages={messages} titles={titles} them={{ name, photo }} />
       </div>
       <div className="border-t border-card-muted/15 p-3">
         <Composer folder={userId} placeholder="Reply as CouldItBeThis" send={send} />

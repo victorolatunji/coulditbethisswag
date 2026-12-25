@@ -15,9 +15,9 @@ export function GET() {
       scope: "/", // the sign in is part of it
       background_color: "#0E0F1A",
       icons: [
-        { src: "/icons/black-192", sizes: "192x192", type: "image/png" },
-        { src: "/icons/black-512", sizes: "512x512", type: "image/png" },
-        { src: "/icons/black-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        { src: "/icons/silver-black-192", sizes: "192x192", type: "image/png" },
+        { src: "/icons/silver-black-512", sizes: "512x512", type: "image/png" },
+        { src: "/icons/silver-black-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
       ],
     },
     { headers: { "content-type": "application/manifest+json" } },

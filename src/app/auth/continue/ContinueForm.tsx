@@ -38,7 +38,7 @@ export function ContinueForm() {
   return (
     <form method="post" action="/auth/confirm" onSubmit={() => setBusy(true)} className="px-4 pt-8 pb-10 md:mx-auto md:max-w-[400px] md:pt-14">
       <div className="flex justify-center pb-6">
-        <WordmarkHorizontal width={220} />
+        <WordmarkHorizontal width={160} />
       </div>
       <h1 className="font-display text-[17px] text-heading">{copy.title}</h1>
       <p className="mt-1 text-[12px] text-text">One more tap to finish.</p>

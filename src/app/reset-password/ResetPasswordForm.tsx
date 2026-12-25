@@ -60,7 +60,7 @@ export function ResetPasswordForm() {
   return (
     <div className="px-4 pt-8 md:mx-auto md:max-w-[400px] md:pt-16">
       <div className="flex justify-center pb-6">
-        <WordmarkHorizontal width={220} />
+        <WordmarkHorizontal width={160} />
       </div>
       <h1 className="font-display text-[17px] text-heading">Choose a new password</h1>
       <form onSubmit={submit} noValidate className="mt-4 space-y-3">

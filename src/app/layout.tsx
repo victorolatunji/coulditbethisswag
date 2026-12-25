@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   // the "?" logo (lib/logo.ts). ?blue is there so browsers fetch the new one
   icons: {
     icon: { url: "/icon.svg?blue", sizes: "any", type: "image/svg+xml" },
-    apple: { url: "/icons/blue-180", sizes: "180x180", type: "image/png" },
+    apple: { url: "/icons/silver-blue-180", sizes: "180x180", type: "image/png" },
   },
   appleWebApp: {
     capable: true,
@@ -101,7 +101,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* who we are, for search engines */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
         <div aria-hidden="true" className="swag-splash">
-          <WordmarkHorizontal width={160} />
+          <WordmarkHorizontal width={116} />
           <span className="swag-splash-line" />
           <span className="swag-splash-motto">
             <span className="swag-splash-client">

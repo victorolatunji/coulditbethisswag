@@ -27,8 +27,8 @@ export function TopNav({ shopper, own }: { shopper?: boolean; own?: OwnItem[] })
         {/* the menu and the logo sit together at the left edge */}
         <div className="-ml-1 flex flex-none items-center">
           {pathname === "/" && client && <MenuDrawer className="-ml-1" />}
-          <Link href={home} aria-label="Home">
-            <WordmarkHorizontal width={140} />
+          <Link href={home} aria-label="Home" className="flex h-11 items-center">
+            <WordmarkHorizontal width={100} />
           </Link>
         </div>
         <nav aria-label="Main">

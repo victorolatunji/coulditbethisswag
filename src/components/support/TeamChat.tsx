@@ -8,7 +8,7 @@ import { refreshBadges } from "@/lib/badges";
 import { askForAlerts } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
 import { REPLY_TIME, WRONG, type Help, type SupportMessage, type SupportSide, type SupportStart } from "@/lib/support";
-import { Composer, Messages, sendProblem, useMessages } from "./Conversation";
+import { BUBBLE, Composer, Messages, sendProblem, useMessages } from "./Conversation";
 
 const OTHER = "other"; // not about a deal
 const RECENT = 7 * 864e5; // still going: the box to write in is there straight away
@@ -186,7 +186,7 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
         {messages.length > 0 && (
           <div className="mb-4">
-            <Messages messages={messages} titles={start.titles} />
+            <Messages messages={messages} titles={start.titles} side={side} />
           </div>
         )}
 
@@ -241,7 +241,7 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
         {asked.length > 0 && (
           <ul className="mt-3 space-y-2" aria-live="polite">
             {asked.map((h) => (
-              <li key={h.q} className="bg-surface px-3 py-2 text-surface-text">
+              <li key={h.q} className={`${BUBBLE} px-3 py-2`}>
                 <p className="text-[10px] font-medium uppercase text-surface-muted">Automatic</p>
                 <p className="pt-0.5 text-[12px] font-semibold">{h.q}</p>
                 <p className="pt-0.5 text-[12px] leading-snug">{h.a}</p>

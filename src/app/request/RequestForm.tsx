@@ -99,7 +99,7 @@ type Draft = {
 // The "?" request: the client describes the piece, a vetted shopper quotes.
 // Anyone can fill it in; sending needs an account. If you're signed out,
 // what you typed is kept while you sign in, then you send it.
-export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: ShopperCard[]; fromItem: Item | null; myWorlds: string[] }) {
+export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shoppers: ShopperCard[]; fromItem: Item | null; myWorlds: string[]; myCurrency: string }) {
   const params = useSearchParams();
   const router = useRouter();
   const fromParam = params.get("shopper");
@@ -114,7 +114,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds }: { shoppers: Shoppe
   const [size, setSize] = useState(fromItem ? (params.get("size") ?? "").slice(0, 40) : "");
   const [condition, setCondition] = useState(CONDITIONS.find((c) => c === params.get("condition")) ?? CONDITIONS[0]);
   const [budget, setBudget] = useState(BUDGETS[0].id);
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState(myCurrency);
   const [link, setLink] = useState("");
   const [notes, setNotes] = useState("");
   const [city, setCity] = useState("");

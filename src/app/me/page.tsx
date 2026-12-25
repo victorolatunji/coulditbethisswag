@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { ProductRail } from "@/components/ui/ProductCard";
-import { WORLDS } from "@/lib/catalog";
+import { DEFAULT_CURRENCY, WORLDS } from "@/lib/catalog";
 import { getMyRequestedItemIds, getMySearches, getMyWishlist, getMyWishlistToken } from "@/lib/items-server";
 import { getMyProfile, getNotifySettings, SIZE_FIELDS } from "@/lib/profile";
 import { getMyRequests } from "@/lib/requests";
@@ -136,7 +136,7 @@ async function MyRequestRows() {
 
 async function Currency() {
   const me = await getMe();
-  return <>{me?.currency ?? "USD"}</>;
+  return <>{me?.currency ?? DEFAULT_CURRENCY}</>;
 }
 
 // sizes, worlds and saved searches (only once you're signed in)

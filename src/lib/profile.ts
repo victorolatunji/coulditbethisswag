@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from "@/lib/catalog";
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -51,7 +52,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
     name: p?.display_name || email.split("@")[0],
     city: p?.city ?? "",
     photo: p?.avatar_url ?? null,
-    currency: p?.currency ?? "USD",
+    currency: p?.currency ?? DEFAULT_CURRENCY,
     sizes: (p?.sizes as Record<string, string> | null) ?? {},
     worlds: p?.worlds ?? [],
     role: p?.role ?? "client",

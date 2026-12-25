@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY } from "@/lib/catalog";
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -202,7 +203,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     movedAt: deal.moved_at ?? null,
     tracking: deal.tracking ? { courier: deal.courier ?? "", number: deal.tracking, url: trackingUrl(deal.courier, deal.tracking) } : null,
     receipt: receipts?.[0] ? { status: receipts[0].status, note: receipts[0].note ?? null } : null,
-    quoteCurrency: quote?.currency ?? "USD",
+    quoteCurrency: quote?.currency ?? DEFAULT_CURRENCY,
     quotedItem: quote ? Number(quote.item_price) : null,
     report: report ? { kind: report.kind, status: report.status, photos: report.photos ?? [] } : null,
     messages: (messages ?? []) as ChatMessage[],

@@ -26,7 +26,7 @@ export function WordmarkHorizontal({ width = 200, className, letters = "var(--wm
 }
 
 // The sign in pages use the same tight one-line logo as the top bar.
-export function WordmarkStacked({ width = 220, className }: Props) {
+export function WordmarkStacked({ width = 160, className }: Props) {
   return <WordmarkHorizontal width={width} className={className} />;
 }
 

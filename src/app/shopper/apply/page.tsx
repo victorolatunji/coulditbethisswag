@@ -93,7 +93,7 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
     <div className="px-4 pb-10 pt-8 md:mx-auto md:max-w-[400px] md:pt-14">
       {fromApp && <BackToApp />}
       <div className="flex flex-col items-center">
-        <WordmarkStacked width={220} />
+        <WordmarkStacked width={160} />
         <span className="mt-2 border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-heading">Shoppers</span>
       </div>
       {waiting || again ? (

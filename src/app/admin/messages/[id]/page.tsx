@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Face } from "@/components/support/Conversation";
 import { getSupportChat } from "@/lib/admin";
 import { AdminPage, Title } from "../../shared";
 import { TeamReply } from "./TeamReply";
@@ -24,9 +25,12 @@ async function Chat({ params }: { params: PageProps<"/admin/messages/[id]">["par
       <Link href={`/admin/messages?tab=${c.side}`} className="text-[11px] font-medium text-text underline underline-offset-2">
         ‹ Messages
       </Link>
-      <div className="mt-3">
-        <Title>{c.name}</Title>
-        <p className="pt-0.5 text-[11px] text-text">{c.side === "client" ? "Client" : "Shopper"}</p>
+      <div className="mt-3 flex items-center gap-2.5">
+        <Face name={c.name} photo={c.photo} className="size-9 text-[11px]" />
+        <div className="min-w-0">
+          <Title>{c.name}</Title>
+          <p className="pt-0.5 text-[11px] text-text">{c.side === "client" ? "Client" : "Shopper"}</p>
+        </div>
       </div>
       {c.deals.length > 0 && (
         <ul className="mt-3 divide-y divide-card-muted/15 bg-card text-card-text">
@@ -46,6 +50,7 @@ async function Chat({ params }: { params: PageProps<"/admin/messages/[id]">["par
         chatId={c.id}
         userId={c.userId}
         name={c.name}
+        photo={c.photo}
         waiting={c.waiting}
         messages={c.messages}
         titles={Object.fromEntries(c.deals.map((d) => [d.id, d.title]))}

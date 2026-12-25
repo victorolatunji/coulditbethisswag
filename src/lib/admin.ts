@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { worldLabel } from "@/lib/catalog";
+import { DEFAULT_CURRENCY, worldLabel } from "@/lib/catalog";
 import { money } from "@/lib/deals";
 import { toItem, type Item } from "@/lib/items";
 import { getMyProfile } from "@/lib/profile";
@@ -21,12 +21,13 @@ export const isAdmin = cache(async () => (await getMyProfile())?.role === "admin
 // names for a set of people: shoppers by their card, clients by their profile
 async function names(supabase: Db, clientIds: string[], shopperIds: string[]) {
   const [{ data: clients }, { data: shoppers }] = await Promise.all([
-    clientIds.length ? supabase.from("profiles").select("id, display_name").in("id", clientIds) : Promise.resolve({ data: [] as Row[] }),
-    shopperIds.length ? supabase.from("shoppers").select("id, name").in("id", shopperIds) : Promise.resolve({ data: [] as Row[] }),
+    clientIds.length ? supabase.from("profiles").select("id, display_name, avatar_url").in("id", clientIds) : Promise.resolve({ data: [] as Row[] }),
+    shopperIds.length ? supabase.from("shoppers").select("id, name, photo_url").in("id", shopperIds) : Promise.resolve({ data: [] as Row[] }),
   ]);
   const c = new Map((clients ?? []).map((p) => [p.id as string, (p.display_name as string) || "Client"]));
   const s = new Map((shoppers ?? []).map((p) => [p.id as string, p.name as string]));
-  return { client: (id: string) => c.get(id) ?? "Client", shopper: (id: string) => s.get(id) ?? "Shopper" };
+  const photos = new Map([...(clients ?? []).map((p) => [p.id as string, p.avatar_url]), ...(shoppers ?? []).map((p) => [p.id as string, p.photo_url])] as [string, string | null][]);
+  return { client: (id: string) => c.get(id) ?? "Client", shopper: (id: string) => s.get(id) ?? "Shopper", photo: (id: string) => photos.get(id) ?? null };
 }
 
 export type AdminDeal = {
@@ -167,7 +168,7 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
   const { data: dealRows } = await supabase.from("deals").select("*").in("id", rows.map((r) => r.deal_id));
   const deals = new Map((await toDeals(supabase, dealRows ?? [])).map((d) => [d.id, d]));
   const { data: quotes } = await supabase.from("quotes").select("id, currency").in("id", (dealRows ?? []).map((d) => d.quote_id));
-  const currency = new Map((dealRows ?? []).map((d) => [d.id as string, (quotes ?? []).find((q) => q.id === d.quote_id)?.currency ?? "USD"]));
+  const currency = new Map((dealRows ?? []).map((d) => [d.id as string, (quotes ?? []).find((q) => q.id === d.quote_id)?.currency ?? DEFAULT_CURRENCY]));
 
   return Promise.all(
     rows.map(async (r) => {
@@ -190,7 +191,7 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
         refund: r.refund_amount === null ? null : Number(r.refund_amount),
         adminNote: r.admin_note ?? null,
         total: d?.total ?? null,
-        currency: currency.get(r.deal_id) ?? "USD",
+        currency: currency.get(r.deal_id) ?? DEFAULT_CURRENCY,
         at: r.created_at,
       };
     }),
@@ -299,7 +300,7 @@ export async function getSupportChat(id: string) {
   const { data: rows } = ids.length ? await supabase.from("deals").select("*").in("id", ids) : { data: [] as Row[] };
   const deals = await toDeals(supabase, rows ?? []);
   deals.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); // the latest one it's about first
-  return { id, side, userId: chat.user_id as string, name: n[side](chat.user_id), waiting: !!chat.waiting_since, messages, deals };
+  return { id, side, userId: chat.user_id as string, name: n[side](chat.user_id), photo: n.photo(chat.user_id), waiting: !!chat.waiting_since, messages, deals };
 }
 
 // One deal with its whole chat, read only

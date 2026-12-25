@@ -28,7 +28,7 @@ async function show(data) {
     body: n.body || "",
     tag: n.tag,
     renotify: Boolean(n.tag),
-    icon: n.icon || (side === "shopper" ? "/icons/white-192" : "/icons/blue-192"),
+    icon: n.icon || (side === "shopper" ? "/icons/silver-white-192" : "/icons/silver-blue-192"),
     badge: "/icons/badge",
     image: n.image,
     data: { url, side },

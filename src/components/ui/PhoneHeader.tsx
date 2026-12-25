@@ -53,8 +53,8 @@ export function PhoneHeader({ shopper, home }: { shopper?: boolean; home?: strin
         <div className="relative flex h-11 items-center px-3">
           {isHome && <MenuDrawer className="-ml-1" />}
           {showWordmark && (
-            <Link href={home ?? (shopper ? "/shopper" : "/")} aria-label="Home">
-              <WordmarkHorizontal width={130} />
+            <Link href={home ?? (shopper ? "/shopper" : "/")} aria-label="Home" className="flex h-11 items-center pr-3">
+              <WordmarkHorizontal width={96} />
             </Link>
           )}
         </div>

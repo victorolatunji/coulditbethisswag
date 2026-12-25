@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { QuestionMark } from "@/components/brand/Wordmark";
 import { addIt, askLater, askNow, canAdd, close, countPage, getOpen, inHomeApp, markAdded, subscribe, type Side, type View } from "@/lib/home-screen";
 import { hasSearch } from "./nav-items";
 
@@ -100,20 +99,17 @@ export function AddToHomeRow({ side, onCard, className = "" }: { side: Side; onC
   );
 }
 
-// the icon as it will look on the phone (same as lib/logo.ts)
-const LOOK: Record<Side, string> = {
-  client: "border-white/25 bg-cobalt text-white",
-  shopper: "border-cobalt/25 bg-white text-cobalt",
-  own: "border-white/25 bg-[#0E0F1A] text-white",
+// the icon as it will look on the phone: the same picture
+const ICON: Record<Side, string> = {
+  client: "/icons/silver-blue-192",
+  shopper: "/icons/silver-white-192",
+  own: "/icons/silver-black-192",
 };
 export function AppIcon({ side }: { side: Side }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`grid size-8 flex-none place-items-center rounded-[8px] border ${LOOK[side]}`}
-    >
-      <QuestionMark size={17} />
-    </span>
+    // small already, and the phone keeps it for the home screen
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={ICON[side]} alt="" width={32} height={32} className={`size-8 flex-none rounded-[8px] border ${side === "shopper" ? "border-cobalt/25" : "border-white/25"}`} />
   );
 }
 

@@ -34,7 +34,7 @@ export function ErrorScreen({ error, home: ownHome }: { error: unknown; home?: s
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-bg px-8 text-center">
-      <WordmarkHorizontal width={160} />
+      <WordmarkHorizontal width={116} />
       <span className="mt-10 grid size-12 place-items-center rounded-full border border-line text-icy">
         <QuestionMark size={20} />
       </span>

@@ -14,9 +14,9 @@ export function GET() {
       start_url: "/shopper",
       scope: "/shopper", // the whole shopper side, deal chats included (/shopper/chats)
       icons: [
-        { src: "/icons/white-192", sizes: "192x192", type: "image/png" },
-        { src: "/icons/white-512", sizes: "512x512", type: "image/png" },
-        { src: "/icons/white-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        { src: "/icons/silver-white-192", sizes: "192x192", type: "image/png" },
+        { src: "/icons/silver-white-512", sizes: "512x512", type: "image/png" },
+        { src: "/icons/silver-white-512", sizes: "512x512", type: "image/png", purpose: "maskable" },
       ],
     },
     { headers: { "content-type": "application/manifest+json" } },

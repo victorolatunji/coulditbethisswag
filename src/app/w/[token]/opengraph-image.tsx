@@ -5,25 +5,27 @@ import { getSharedWishlist } from "@/lib/items-server";
 import { WORDMARK_RATIO, wordmarkSrc } from "@/lib/wordmark-image";
 
 // The picture shown when a wishlist link is sent (WhatsApp, iMessage, X…):
-// up to four of its pieces on cobalt, whose list it is, and the wordmark.
+// up to four of its pieces in a row on cobalt, with small words under them:
+// whose list it is, how many pieces, and the wordmark. Some apps cut out the
+// middle square (630 x 630), so everything stays inside it.
 // An empty list, a stopped link or any trouble gives the site's own picture.
 export const alt = "A wishlist on CouldItBeThis";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/jpeg";
 
-// room for each piece, by how many there are. One or two stand big beside the
-// words, three or four in a row above them.
+// room for each piece, by how many there are
 const ROOM = [
-  { width: 500, height: 480 },
-  { width: 290, height: 480 },
-  { width: 330, height: 290 },
-  { width: 250, height: 290 },
+  { width: 380, height: 236 },
+  { width: 250, height: 220 },
+  { width: 170, height: 190 },
+  { width: 122, height: 160 },
 ];
 type Room = (typeof ROOM)[number];
 const EDGE = 3; // the thin light outline, like on the site (.cut-out in globals.css)
-const WORDMARK = 300;
-const SIDE = 70; // empty space left and right
-const TOP = 64;
+const WORDMARK = 158;
+const WIDE = 580; // the most the row or the words may take, inside the square
+const GAP = 30; // between pieces
+const MIDDLE = 235; // the height the pieces are centred on
 
 // WhatsApp only waits a moment for a picture. So it's drawn as quickly as we
 // can, and kept ready for two minutes: tapping Share asks for it first
@@ -62,53 +64,31 @@ async function draw(token: string) {
 
   const title = list.name ? `${list.name}'s wishlist` : "A wishlist";
   const count = `${list.items.length} ${list.items.length === 1 ? "piece" : "pieces"}`;
-  const beside = photos.length < 3;
-  // as big as fits: its longest word on one line beside the pieces, or all of it under them
-  const longest = beside ? Math.max(...title.split(" ").map((w) => w.length)) : title.length;
-  const fontSize = Math.min(68, Math.floor((beside ? 430 : 1060) / (longest * 0.6)));
-  const wordmark = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={wordmarkSrc()} width={WORDMARK} height={Math.round(WORDMARK * WORDMARK_RATIO)} alt="" />
-  );
-  const heading = <div style={{ display: "flex", fontSize, lineHeight: 1.1, color: "#FFFFFF" }}>{title}</div>;
-  const total = <div style={{ display: "flex", fontSize: 32, color: "#A7AEBB" }}>{count}</div>;
-  const page = { width: "100%", height: "100%", display: "flex", justifyContent: "space-between", padding: `${TOP}px ${SIDE}px 56px`, background: "#0A1F5C" } as const;
+  // a long name gets smaller, and a very long one ends in …
+  const fontSize = Math.max(18, Math.min(28, Math.floor(WIDE / (title.length * 0.6))));
   const drawn = new ImageResponse(
-    beside ? (
-      <div style={{ ...page, alignItems: "center" }}>
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 430, height: "100%" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {heading}
-            {total}
-          </div>
-          {wordmark}
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 366, background: "#0A1F5C" }}>
+        <div style={{ display: "flex", height: 36, alignItems: "center" }}>
+          <div style={{ display: "block", maxWidth: WIDE, fontSize, color: "#FFFFFF", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</div>
         </div>
-      </div>
-    ) : (
-      <div style={{ ...page, flexDirection: "column", justifyContent: "flex-end" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {heading}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            {total}
-            {wordmark}
-          </div>
-        </div>
+        <div style={{ display: "flex", marginTop: 4, fontSize: 18, color: "#A7AEBB" }}>{count}</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={wordmarkSrc()} width={WORDMARK} height={Math.round(WORDMARK * WORDMARK_RATIO)} alt="" style={{ position: "absolute", top: 480, left: (size.width - WORDMARK) / 2 }} />
       </div>
     ),
     size,
   );
-  // The pieces go on top of the words' picture: beside them on the right, or
-  // in a row above them.
-  const used = pieces.reduce((sum, p) => sum + p.width, 0);
-  const gap = beside ? 24 : pieces.length > 1 ? Math.floor((size.width - 2 * SIDE - used) / (pieces.length - 1)) : 0;
-  let left = beside ? size.width - SIDE - used - gap * (pieces.length - 1) : SIDE;
+  // the pieces go on top of the words' picture, in a row in the middle
+  const used = pieces.reduce((sum, p) => sum + p.width, 0) + GAP * (pieces.length - 1);
+  let left = Math.round((size.width - used) / 2);
   const placed = pieces.map((p) => {
-    const at = { input: p.data, raw: { width: p.width, height: p.height, channels: 4 as const }, left, top: beside ? Math.round((size.height - p.height) / 2) : TOP + room.height - p.height };
-    left += p.width + gap;
+    const at = { input: p.data, raw: { width: p.width, height: p.height, channels: 4 as const }, left, top: Math.round(MIDDLE - p.height / 2) };
+    left += p.width + GAP;
     return at;
   });
   // a JPG is far lighter, and WhatsApp skips heavy pictures
-  const jpg = await sharp(Buffer.from(await drawn.arrayBuffer())).composite(placed).jpeg({ quality: 80 }).toBuffer();
+  const jpg = await sharp(Buffer.from(await drawn.arrayBuffer())).composite(placed).jpeg({ quality: 88 }).toBuffer();
   return answer(new Uint8Array(jpg), contentType, KEEP);
 }
 
