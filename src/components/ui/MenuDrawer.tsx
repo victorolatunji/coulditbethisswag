@@ -68,12 +68,12 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
               style={{ paddingTop: "var(--safe-top)" }}
             >
               <div className="flex items-center justify-between px-5 pb-2 pt-4">
-                <span className="font-display text-[14px]">Menu</span>
+                <span className="font-display text-[13px]">Menu</span>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close menu"
-                  className="grid size-8 place-items-center rounded-full bg-white/10 text-[16px] leading-none"
+                  className="grid size-8 place-items-center rounded-full bg-white/10 text-[14px] leading-none"
                 >
                   ×
                 </button>
@@ -90,7 +90,7 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                       target={l.newTab && !inHomeApp() ? "_blank" : undefined}
                       className={`flex justify-between bg-white p-3 text-cobalt ${i === 2 ? "col-span-2 h-12 flex-row items-center" : "min-h-[72px] flex-col"}`}
                     >
-                      <b className="text-[12px] leading-tight">{l.label}</b>
+                      <b className="text-[11px] leading-tight">{l.label}</b>
                       <small className="text-[10px] text-cobalt/70">{l.blurb}</small>
                     </Link>
                   ))}
@@ -104,7 +104,7 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                       <Link
                         href={l.href}
                         aria-current={pathname === l.href ? "page" : undefined}
-                        className="flex items-center justify-between border-b border-white/10 py-2.5 text-[12px] hover:text-white/70"
+                        className="flex items-center justify-between border-b border-white/10 py-2.5 text-[11px] hover:text-white/70"
                       >
                         {l.label}
                         <span aria-hidden="true" className="text-white/40">›</span>

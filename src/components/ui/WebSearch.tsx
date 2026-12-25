@@ -61,7 +61,7 @@ export function WebSearch({ className = "" }: { className?: string }) {
                   type="button"
                   onClick={close}
                   aria-label="Close search"
-                  className="ml-auto grid size-8 place-items-center rounded-full bg-dock text-[16px] leading-none text-white"
+                  className="ml-auto grid size-8 place-items-center rounded-full bg-dock text-[14px] leading-none text-white"
                 >
                   ×
                 </button>
@@ -78,7 +78,7 @@ export function WebSearch({ className = "" }: { className?: string }) {
                 s.remember(s.fullQuery);
                 close();
               }}
-              className="flex h-9 flex-none items-center justify-center border-t border-line text-[12px] font-semibold text-heading hover:bg-dock"
+              className="flex h-9 flex-none items-center justify-center border-t border-line text-[11px] font-semibold text-heading hover:bg-dock"
             >
               See all results with filters
             </Link>

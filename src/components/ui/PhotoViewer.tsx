@@ -40,15 +40,15 @@ export function PhotoViewer({ photos, alt, className }: { photos: string[]; alt:
         <div role="dialog" aria-modal="true" aria-label={alt} onClick={() => setOpen(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photos[open]} alt={alt} onClick={(e) => e.stopPropagation()} className="max-h-[85dvh] max-w-full object-contain" />
-          <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 grid size-9 place-items-center text-[20px] text-white" style={{ marginTop: "var(--safe-top)" }}>
+          <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="absolute right-3 top-3 grid size-9 place-items-center text-[16px] text-white" style={{ marginTop: "var(--safe-top)" }}>
             ✕
           </button>
           {photos.length > 1 && (
             <>
-              <button type="button" onClick={(e) => (e.stopPropagation(), step(-1))} aria-label="Previous photo" className="absolute left-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center text-[26px] text-white">
+              <button type="button" onClick={(e) => (e.stopPropagation(), step(-1))} aria-label="Previous photo" className="absolute left-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center text-[20px] text-white">
                 ‹
               </button>
-              <button type="button" onClick={(e) => (e.stopPropagation(), step(1))} aria-label="Next photo" className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center text-[26px] text-white">
+              <button type="button" onClick={(e) => (e.stopPropagation(), step(1))} aria-label="Next photo" className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center text-[20px] text-white">
                 ›
               </button>
               <p className="absolute bottom-4 left-0 right-0 text-center text-[11px] text-white/70" style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}>

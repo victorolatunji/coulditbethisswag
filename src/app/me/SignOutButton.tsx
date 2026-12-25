@@ -22,7 +22,7 @@ export function SignOutButton({ next = "/login" }: { next?: string }) {
         router.replace(next);
         router.refresh();
       }}
-      className="h-9 w-full border border-line text-[12px] font-medium text-heading disabled:opacity-60"
+      className="h-9 w-full border border-line text-[11px] font-medium text-heading disabled:opacity-60"
     >
       {busy ? "Signing out…" : "Sign out"}
     </button>

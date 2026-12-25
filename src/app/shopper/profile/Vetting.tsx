@@ -23,7 +23,7 @@ export function ApplyButton({ ready }: { ready: boolean }) {
         type="button"
         onClick={apply}
         disabled={!ready || busy}
-        className="mt-3 h-9 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-40"
+        className="mt-3 h-9 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-40"
       >
         {busy ? "One moment…" : "Apply to be vetted"}
       </button>
@@ -66,7 +66,7 @@ export function AppealForm({ flagId }: { flagId: string }) {
         onChange={(e) => setText(e.target.value)}
         maxLength={500}
         placeholder="What happened?"
-        className="w-full border border-card-muted/30 bg-transparent px-2.5 py-2 text-[16px] text-card-text outline-none focus:border-card-accent md:text-[12px]"
+        className="w-full border border-card-muted/30 bg-transparent px-2.5 py-2 text-[12px] text-card-text outline-none focus:border-card-accent md:text-[11px]"
       />
       {error && (
         <p role="alert" className="text-[11px] text-card-down">

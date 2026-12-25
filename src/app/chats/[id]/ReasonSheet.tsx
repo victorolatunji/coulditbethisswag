@@ -113,15 +113,15 @@ export function ReasonSheet({
         className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-4 text-card-text"
         style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
       >
-        <h2 className="text-[14px] font-semibold text-card-heading">{sheet.title}</h2>
-        <p className="mt-1 text-[12px] text-card-muted">{sheet.intro}</p>
+        <h2 className="text-[13px] font-semibold text-card-heading">{sheet.title}</h2>
+        <p className="mt-1 text-[11px] text-card-muted">{sheet.intro}</p>
 
         <fieldset className="mt-3 space-y-1.5">
           <legend className="pb-1 text-[10px] font-medium uppercase text-card-muted">Reason</legend>
           {sheet.choices.map((c) => (
             <label
               key={c.id}
-              className={`flex cursor-pointer items-center gap-2.5 border px-3 py-2 text-[12px] ${reason === c.id ? "border-card-accent" : "border-card-muted/25"}`}
+              className={`flex cursor-pointer items-center gap-2.5 border px-3 py-2 text-[11px] ${reason === c.id ? "border-card-accent" : "border-card-muted/25"}`}
             >
               <input
                 type="radio"
@@ -146,7 +146,7 @@ export function ReasonSheet({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={sheet.note.placeholder}
-            className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[13px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]"
+            className="mt-2 w-full border border-card-muted/30 bg-transparent px-3 py-2 text-[12px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[11px]"
           />
         )}
 
@@ -174,7 +174,7 @@ export function ReasonSheet({
                 </div>
               ))}
               {files.length < MAX_PHOTOS && (
-                <label className="grid size-12 cursor-pointer place-items-center border border-dashed border-card-muted/40 text-[16px] text-card-muted">
+                <label className="grid size-12 cursor-pointer place-items-center border border-dashed border-card-muted/40 text-[14px] text-card-muted">
                   +
                   <input
                     type="file"
@@ -197,14 +197,14 @@ export function ReasonSheet({
         {error && <p className="mt-2 text-[11px] text-card-down">{error}</p>}
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={onClose} className="h-9 border border-card-accent text-[12px] font-semibold text-card-heading">
+          <button type="button" onClick={onClose} className="h-9 border border-card-accent text-[11px] font-semibold text-card-heading">
             Go back
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={confirm}
-            className="h-9 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60"
+            className="h-9 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60"
           >
             {busy ? "One moment…" : sheet.confirm}
           </button>

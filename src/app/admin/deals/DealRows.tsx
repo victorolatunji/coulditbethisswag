@@ -13,7 +13,7 @@ export function DealRows({ deals, href = (d) => `/admin/deals/${d.id}`, empty = 
         <li key={d.id}>
           <Link href={href(d)} className={`block bg-card p-3.5 text-card-text ${d.status !== "active" ? "opacity-70" : ""}`}>
             <div className="flex items-start justify-between gap-3">
-              <b className="min-w-0 truncate text-[13px]">{d.title}</b>
+              <b className="min-w-0 truncate text-[12px]">{d.title}</b>
               {d.flag ? <Badge strong>{d.flag}</Badge> : <Badge>{d.status === "active" ? d.stage : ENDED[d.status]}</Badge>}
             </div>
             <p className="truncate pt-1 text-[11px] text-card-muted">

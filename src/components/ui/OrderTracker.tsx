@@ -84,7 +84,7 @@ export function OrderTracker({ deals, side, base }: { deals: TrackedDeal[]; side
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
-                    <b className="truncate text-[12px]">{d.title}</b>
+                    <b className="truncate text-[11px]">{d.title}</b>
                     {d.unread > 0 && <MessageCount n={d.unread} />}
                   </span>
                   {d.unread > 0 && d.newest ? (
@@ -138,7 +138,7 @@ export function HomeOrderStrip({ deals }: { deals: TrackedDeal[] }) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
-              <b className="truncate text-[12px]">{d.title}</b>
+              <b className="truncate text-[11px]">{d.title}</b>
               {d.unread > 0 && <MessageCount n={d.unread} />}
             </span>
             <small className={`flex items-center gap-1.5 truncate text-[10px] ${d.hold ? "font-semibold text-white" : "text-white/60"}`}>

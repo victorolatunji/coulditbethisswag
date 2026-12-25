@@ -110,8 +110,8 @@ export function ShareWishlist({ token: current, empty }: { token: string | null;
   );
 }
 
-const solid = "h-9 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60";
-const outline = "h-9 w-full border border-card-accent text-[12px] font-semibold text-card-heading disabled:opacity-60";
+const solid = "h-9 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60";
+const outline = "h-9 w-full border border-card-accent text-[11px] font-semibold text-card-heading disabled:opacity-60";
 
 function Options({ token, empty, onClose, onStopped }: { token: string; empty: boolean; onClose: () => void; onStopped: () => void }) {
   const [busy, setBusy] = useState(false);
@@ -171,8 +171,8 @@ function Options({ token, empty, onClose, onStopped }: { token: string; empty: b
         style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[14px] font-semibold text-card-heading">Your wishlist is shared</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid size-8 flex-none place-items-center text-[16px] leading-none text-card-muted">
+          <h2 className="text-[13px] font-semibold text-card-heading">Your wishlist is shared</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 grid size-8 flex-none place-items-center text-[14px] leading-none text-card-muted">
             ×
           </button>
         </div>
@@ -187,7 +187,7 @@ function Options({ token, empty, onClose, onStopped }: { token: string; empty: b
               <span aria-live="polite">{copied ? "Copied" : "Copy link"}</span>
             </button>
           )}
-          <button type="button" onClick={stop} disabled={busy} className="h-9 w-full border border-card-down text-[12px] font-semibold text-card-down disabled:opacity-60">
+          <button type="button" onClick={stop} disabled={busy} className="h-9 w-full border border-card-down text-[11px] font-semibold text-card-down disabled:opacity-60">
             {busy ? "Stopping…" : "Stop sharing"}
           </button>
         </div>

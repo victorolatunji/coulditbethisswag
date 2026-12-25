@@ -22,13 +22,13 @@ export function AdminPage({ children, wide }: { children: React.ReactNode; wide?
 
 async function Gate({ children }: { children: React.ReactNode }) {
   if (!(await isAdmin())) {
-    return <p className="pt-7 text-[13px] text-heading">Not here.</p>;
+    return <p className="pt-7 text-[12px] text-heading">Not here.</p>;
   }
   return <>{children}</>;
 }
 
 export function Title({ children }: { children: React.ReactNode }) {
-  return <h1 className="font-display text-[17px] text-heading md:text-[20px]">{children}</h1>;
+  return <h1 className="font-display text-[14px] text-heading md:text-[16px]">{children}</h1>;
 }
 
 export function Section({ children }: { children: React.ReactNode }) {
@@ -36,7 +36,7 @@ export function Section({ children }: { children: React.ReactNode }) {
 }
 
 export function Empty({ text }: { text: string }) {
-  return <p className="mt-3 bg-card p-4 text-[12px] text-card-muted">{text}</p>;
+  return <p className="mt-3 bg-card p-4 text-[11px] text-card-muted">{text}</p>;
 }
 
 export function Badge({ children, strong }: { children: React.ReactNode; strong?: boolean }) {
@@ -59,7 +59,7 @@ export function More<T>({ items, render, shown = 5 }: { items: T[]; render: (lis
       {render(items.slice(0, shown))}
       {items.length > shown && (
         <details className="group">
-          <summary className="mt-2 flex h-9 cursor-pointer list-none items-center justify-center border border-line text-[12px] font-semibold text-heading group-open:hidden">
+          <summary className="mt-2 flex h-9 cursor-pointer list-none items-center justify-center border border-line text-[11px] font-semibold text-heading group-open:hidden">
             Show {items.length - shown} more
           </summary>
           {render(items.slice(shown))}

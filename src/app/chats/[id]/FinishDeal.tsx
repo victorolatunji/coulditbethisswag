@@ -22,7 +22,7 @@ export function FinishDeal({ chat, onFinished }: { chat: DealChat; onFinished: (
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="h-8 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text"
+        className="h-8 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text"
       >
         Item arrived: rate and finish
       </button>
@@ -83,7 +83,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
       <div className="w-full max-w-[440px] bg-card p-3.5 text-card-text" style={{ paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))" }}>
         {sent ? (
           <>
-            <h2 className="text-[13px] font-semibold text-card-heading">Thanks!</h2>
+            <h2 className="text-[12px] font-semibold text-card-heading">Thanks!</h2>
             <p className="mt-0.5 text-[11px] text-card-muted">
               {needsRating ? `You gave ${chat.other.name} ${stars} ${stars === 1 ? "star" : "stars"}. ` : ""}
               {sent === "done" ? "The deal is finished." : "Finishing the deal…"}
@@ -102,7 +102,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
           </>
         ) : (
         <>
-        <h2 className="text-[13px] font-semibold text-card-heading">
+        <h2 className="text-[12px] font-semibold text-card-heading">
           {needsRating ? `How was ${chat.other.name}?` : "Finish this deal?"}
         </h2>
         <p className="mt-0.5 text-[11px] text-card-muted">
@@ -123,7 +123,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
                     setError("");
                   }}
                   onMouseEnter={() => setHover(n)}
-                  className={`grid size-8 place-items-center border text-[14px] ${n <= shown ? "border-card-accent bg-card-accent text-card-accent-text" : "border-card-muted/30 text-card-muted"}`}
+                  className={`grid size-8 place-items-center border text-[13px] ${n <= shown ? "border-card-accent bg-card-accent text-card-accent-text" : "border-card-muted/30 text-card-muted"}`}
                 >
                   ★
                 </button>
@@ -138,7 +138,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Add feedback (optional)"
-              className="mt-2 w-full border border-card-muted/30 bg-transparent px-2 py-1.5 text-[13px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]"
+              className="mt-2 w-full border border-card-muted/30 bg-transparent px-2 py-1.5 text-[12px] outline-none placeholder:text-card-muted focus:border-card-accent md:text-[11px]"
             />
             <p className="pt-1 text-[10px] text-card-muted">Shown on their profile with your first name.</p>
           </>

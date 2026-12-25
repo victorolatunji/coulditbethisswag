@@ -15,7 +15,7 @@ export function ShopperReviews({ reviews, total, own = false }: { reviews: Revie
   const [all, setAll] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   if (!reviews.length) {
-    return <p className="px-4 pt-2 text-[12px] text-text">{own ? "Your ratings show here after your first finished deal." : "No ratings yet."}</p>;
+    return <p className="px-4 pt-2 text-[11px] text-text">{own ? "Your ratings show here after your first finished deal." : "No ratings yet."}</p>;
   }
   const shown = all ? reviews : reviews.slice(0, SHOWN);
 

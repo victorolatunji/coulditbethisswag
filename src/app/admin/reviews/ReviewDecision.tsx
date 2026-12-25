@@ -27,7 +27,7 @@ export function ReviewDecision({ dealId }: { dealId: string }) {
         onChange={(e) => setNote(e.target.value)}
         maxLength={300}
         placeholder="Note for both (optional)"
-        className="h-9 w-full border border-card-muted/30 bg-transparent px-3 text-[16px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]"
+        className="h-9 w-full border border-card-muted/30 bg-transparent px-3 text-[12px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[11px]"
       />
       {error && (
         <p role="alert" className="pt-2 text-[11px] text-card-down">
@@ -35,10 +35,10 @@ export function ReviewDecision({ dealId }: { dealId: string }) {
         </p>
       )}
       <div className="mt-2 grid grid-cols-2 gap-2">
-        <button type="button" disabled={busy} onClick={() => decide(true)} className="h-9 bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={() => decide(true)} className="h-9 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60">
           Cancel + refund
         </button>
-        <button type="button" disabled={busy} onClick={() => decide(false)} className="h-9 border border-card-accent text-[12px] font-semibold text-card-heading disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={() => decide(false)} className="h-9 border border-card-accent text-[11px] font-semibold text-card-heading disabled:opacity-60">
           Carry on
         </button>
       </div>

@@ -33,7 +33,7 @@ async function Requests() {
       <RequestList requests={mine} empty="No open requests in your worlds right now." />
       {other.length > 0 && (
         <details className="mt-5" open={!mine.length}>
-          <summary className="cursor-pointer text-[12px] font-semibold text-heading underline underline-offset-2">
+          <summary className="cursor-pointer text-[11px] font-semibold text-heading underline underline-offset-2">
             Other worlds ({other.length})
           </summary>
           <RequestList requests={other} />

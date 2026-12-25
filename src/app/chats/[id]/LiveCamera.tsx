@@ -64,17 +64,17 @@ export function LiveCamera({
   return (
     <div className="fixed inset-0 z-[60] flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label={title}>
       <div className="flex items-center justify-between px-4 pb-2.5" style={{ paddingTop: "calc(10px + env(safe-area-inset-top, 0px))" }}>
-        <p className="text-[12px] font-semibold">{title}</p>
+        <p className="text-[11px] font-semibold">{title}</p>
         <button type="button" onClick={onClose} className="h-8 border border-white px-2.5 text-[11px] font-semibold">
           Close
         </button>
       </div>
       <div className="relative min-h-0 flex-1">
         <video ref={video} playsInline muted autoPlay className={`size-full object-contain ${state === "on" ? "" : "invisible"}`} />
-        {state === "starting" && <p className="absolute inset-0 grid place-items-center text-[12px]">Opening the camera…</p>}
+        {state === "starting" && <p className="absolute inset-0 grid place-items-center text-[11px]">Opening the camera…</p>}
         {state === "off" && (
           <div className="absolute inset-0 mx-auto flex max-w-[300px] flex-col justify-center gap-2 px-4 text-center">
-            <p className="text-[13px] font-semibold">The camera is off</p>
+            <p className="text-[12px] font-semibold">The camera is off</p>
             <p className="pb-2 text-[11px] text-white/80">Allow the camera for this app in your phone or browser settings, then try again.</p>
             <button
               type="button"

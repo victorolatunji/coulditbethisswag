@@ -49,7 +49,7 @@ export function AddToHome({ side }: { side: Side }) {
       <div className="flex items-center gap-2.5">
         <AppIcon side={side} />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-[13px] leading-tight text-card-heading">{asking ? WORDS[side].title : "Add to home screen"}</h2>
+          <h2 className="truncate font-display text-[12px] leading-tight text-card-heading">{asking ? WORDS[side].title : "Add to home screen"}</h2>
           {asking && <p className="truncate text-[10px] text-card-muted">{WORDS[side].text}</p>}
         </div>
         <button
@@ -59,7 +59,7 @@ export function AddToHome({ side }: { side: Side }) {
         >
           {asking ? "Add app" : open.view === "in-app" ? "Got it" : "It's added"}
         </button>
-        <button type="button" onClick={() => close(side, false)} aria-label="Not now" className="-ml-1.5 grid h-9 w-8 flex-none place-items-center text-[16px] leading-none text-card-muted">
+        <button type="button" onClick={() => close(side, false)} aria-label="Not now" className="-ml-1.5 grid h-9 w-8 flex-none place-items-center text-[14px] leading-none text-card-muted">
           ×
         </button>
       </div>
@@ -92,7 +92,7 @@ export function AddToHomeRow({ side, onCard, className = "" }: { side: Side; onC
     <button
       type="button"
       onClick={() => addIt(side, pathname)}
-      className={`flex w-full items-center justify-between text-[12px] font-semibold ${onCard ? "h-11 bg-card px-4 text-card-heading" : "h-9 border border-line px-3.5 text-heading"} ${className}`}
+      className={`flex w-full items-center justify-between text-[11px] font-semibold ${onCard ? "h-11 bg-card px-4 text-card-heading" : "h-9 border border-line px-3.5 text-heading"} ${className}`}
     >
       Add to home screen <span aria-hidden="true">›</span>
     </button>

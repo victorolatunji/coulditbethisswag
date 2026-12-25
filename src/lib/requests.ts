@@ -48,6 +48,7 @@ export type MyRequest = {
   closesAt: string | null; // we asked "Still want this?": it closes then
   details: string; // "Supreme · M · Brand new"
   toShopper: string | null; // the chosen shopper's name, or null for any shopper
+  turnedDown: boolean; // that shopper can't do it: open it to everyone, or cancel
   photo: string | null; // the picture of the item it was started from, if any
   acceptedFrom: string | null; // the shopper whose quote was accepted
   quotes: Quote[]; // waiting quotes cheapest first, then expired, then withdrawn
@@ -179,6 +180,7 @@ export const getMyRequests = cache(async (): Promise<MyRequest[] | null> => {
       closesAt: r.asked_at ? new Date(new Date(r.asked_at).getTime() + 7 * 864e5).toISOString() : null,
       details: requestDetails(r),
       toShopper: r.shopper_id ? (cards.get(r.shopper_id)?.name ?? "A shopper") : null,
+      turnedDown: !!r.turned_down_at,
       photo: items.get(r.product_id)?.photos[0] ?? null,
       acceptedFrom: (() => {
         const a = ((r.quotes ?? []) as Row[]).find((q) => q.status === "accepted");
@@ -296,7 +298,8 @@ export async function getShopperDashboard() {
   const [{ data: requests }, { data: quotes }, { data: shopper }] = await Promise.all([
     supabase
       .from("requests")
-      .select("*")
+      .select("*, cleared_requests()")
+      .is("cleared_requests", null) // not the ones I cleared
       .in("status", ["open", "quoted"])
       .neq("client_id", me)
       .order("created_at", { ascending: false })
@@ -333,6 +336,7 @@ export async function getRequestForShopper(id: string) {
   ]);
   // your own request never shows on the shopper side (you can't quote yourself)
   if (!r || r.client_id === me) return null;
+  if (r.turned_down_at && r.shopper_id === me) return null; // I turned it down
 
   // the photos, as short-lived private links
   let photos: string[] = [];

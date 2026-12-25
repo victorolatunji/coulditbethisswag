@@ -33,11 +33,25 @@ export type SupportDeal = {
 export type SupportStart = {
   me: string;
   chatId: string | null; // null: never wrote to us
+  readId: number; // the last message they've seen
   messages: SupportMessage[];
   deals: SupportDeal[];
   help: Help[]; // for questions that aren't about a deal
-  titles: Record<string, string>; // the deals its messages are about
+  labels: Record<string, TopicLabel>; // the deals its messages are about, and General
 };
+
+// What a message is about: its deal, or General
+export const GENERAL = "general";
+export type TopicLabel = { title: string; stage: string }; // stage: "" for General
+export type Topic = { key: string; messages: SupportMessage[] };
+export const topicOf = (m: SupportMessage) => m.deal_id ?? GENERAL;
+
+// one group for each thing they wrote about, the newest one last
+export function byTopic(messages: SupportMessage[]): Topic[] {
+  const groups = new Map<string, SupportMessage[]>();
+  for (const m of messages) groups.set(topicOf(m), [...(groups.get(topicOf(m)) ?? []), m]);
+  return [...groups].map(([key, list]) => ({ key, messages: list })).sort((a, b) => a.messages.at(-1)!.id - b.messages.at(-1)!.id);
+}
 
 export const REPLY_TIME = "We usually reply within 24 hours";
 export const WRONG = "Something's wrong with this deal";

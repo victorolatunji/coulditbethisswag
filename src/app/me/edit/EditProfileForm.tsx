@@ -75,7 +75,7 @@ export function EditProfileForm(p: Props) {
         </label>
         <div>
           <p className={label}>Email</p>
-          <p className="mt-1 truncate text-[12px] leading-8 text-heading">{p.email}</p>
+          <p className="mt-1 truncate text-[11px] leading-8 text-heading">{p.email}</p>
         </div>
         <div>
           <p className={label}>City</p>
@@ -94,7 +94,7 @@ export function EditProfileForm(p: Props) {
       </div>
 
       <div className={section}>
-        <h2 className="text-[13px] font-semibold text-heading">My sizes</h2>
+        <h2 className="text-[12px] font-semibold text-heading">My sizes</h2>
         <p className="pt-0.5 text-[11px] text-text">Shoppers see these on your requests.</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {p.sizeFields.map((f) => (
@@ -113,7 +113,7 @@ export function EditProfileForm(p: Props) {
       </div>
 
       <div className={section}>
-        <h2 className="text-[13px] font-semibold text-heading">Worlds I&apos;m into</h2>
+        <h2 className="text-[12px] font-semibold text-heading">Worlds I&apos;m into</h2>
         <p className="pb-2 pt-0.5 text-[11px] text-text">We&apos;ll show you more from these.</p>
         <WorldPicker value={worlds} onChange={setWorlds} />
       </div>
@@ -124,10 +124,10 @@ export function EditProfileForm(p: Props) {
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy || uploading} className="h-8 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy || uploading} className="h-8 flex-1 bg-accent text-[11px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
-        <Link href="/me" className="grid h-8 place-items-center border border-heading px-5 text-[12px] font-semibold text-heading">
+        <Link href="/me" className="grid h-8 place-items-center border border-heading px-5 text-[11px] font-semibold text-heading">
           Cancel
         </Link>
       </div>

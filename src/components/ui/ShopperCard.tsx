@@ -49,7 +49,7 @@ export function ShopperCard({ shopper }: { shopper: Shopper }) {
         <ShopperAvatar shopper={shopper} size={32} className="bg-accent text-accent-text" />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
-            <b className="truncate text-[12px] font-semibold">{shopper.name}</b>
+            <b className="truncate text-[11px] font-semibold">{shopper.name}</b>
             {shopper.vetted ? <VettedBadge on="page" icon /> : <NewBadge on="page" />}
           </span>
           <small className="block truncate pt-0.5 text-[10px] text-text">{shopper.city}</small>

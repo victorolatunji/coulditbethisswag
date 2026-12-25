@@ -12,7 +12,7 @@ import { RulesBox, SHOPPER_RULES } from "@/components/ui/RulesBox";
 
 // same boxes as the rest of the app: clear, with a thin line and white text
 const input =
-  "h-8 w-full border border-line bg-transparent px-2.5 text-[13px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]";
+  "h-8 w-full border border-line bg-transparent px-2.5 text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[11px]";
 const label = "text-[10px] font-medium uppercase text-text";
 const outline = "h-8 border border-heading px-3 text-[11px] font-semibold text-heading disabled:opacity-60";
 const solid = "h-8 bg-accent px-3 text-[11px] font-semibold text-accent-text disabled:opacity-60";
@@ -32,7 +32,7 @@ function Done({ status, quote }: { status: string; quote?: Quote | null }) {
     <>
     {/* the quote as it was sent, for accepted and declined quotes */}
     {quote && (status === "accepted" || status === "declined") && (
-      <dl className="mt-4 grid grid-cols-2 gap-px bg-line text-[12px]">
+      <dl className="mt-4 grid grid-cols-2 gap-px bg-line text-[11px]">
         {[
           ["Item", money(quote.itemPrice)],
           ["Your fee", money(quote.fee)],
@@ -53,7 +53,7 @@ function Done({ status, quote }: { status: string; quote?: Quote | null }) {
       </dl>
     )}
     <div className="mt-4 flex items-center justify-between gap-3 border border-line px-3 py-2">
-      <p className="text-[12px] text-heading">{DONE[status]}</p>
+      <p className="text-[11px] text-heading">{DONE[status]}</p>
       {status === "accepted" && (
         <Link href="/shopper/deals" className="flex-none bg-accent px-3 py-1.5 text-[11px] font-semibold text-accent-text">
           Go to deals
@@ -195,7 +195,7 @@ export function QuoteForm({
       }}
       className="mt-4 border-t border-line pt-3"
     >
-      <h2 className="text-[13px] font-semibold text-heading">{title}</h2>
+      <h2 className="text-[12px] font-semibold text-heading">{title}</h2>
       {status === "pending" && quote && (
         <p suppressHydrationWarning className="pt-0.5 text-[11px] text-text">
           Open for {timeLeft(quote.expiresAt, 0)}.
@@ -250,7 +250,7 @@ export function QuoteForm({
             ))}
           </select>
         </label>
-        <p className="flex-1 pb-2 text-right text-[12px] text-heading">
+        <p className="flex-1 pb-2 text-right text-[11px] text-heading">
           {cadOnly ? "Your quote" : "Client pays"} <b>{total.toFixed(2)} {currency}</b>
         </p>
       </div>
@@ -262,7 +262,7 @@ export function QuoteForm({
           onChange={(e) => setNote(e.target.value)}
           maxLength={1000}
           placeholder="Where you'll buy it, how long it takes..."
-          className="mt-1 w-full border border-line bg-transparent px-2.5 py-1.5 text-[13px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]"
+          className="mt-1 w-full border border-line bg-transparent px-2.5 py-1.5 text-[12px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[11px]"
         />
       </label>
 
@@ -278,7 +278,7 @@ export function QuoteForm({
       {confirm ? (
         // ask first, so nobody withdraws by mistake
         <div className="mt-3 border border-line p-3">
-          <p className="text-[12px] text-heading">Withdraw this quote?</p>
+          <p className="text-[11px] text-heading">Withdraw this quote?</p>
           <div className="mt-2.5 flex gap-2">
             <button type="button" onClick={withdraw} disabled={busy} className={`${solid} flex-1`}>
               {busy ? "One moment…" : "Yes, withdraw"}

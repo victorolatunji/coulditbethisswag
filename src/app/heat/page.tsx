@@ -29,8 +29,8 @@ async function Heat() {
   return (
     <>
       <div className="px-4 pt-4 md:pt-8">
-        <h1 className="font-display text-[17px] leading-tight text-heading md:text-[20px]">Heat Chart</h1>
-        <p className="text-[12px] text-text">
+        <h1 className="font-display text-[14px] leading-tight text-heading md:text-[16px]">Heat Chart</h1>
+        <p className="text-[11px] text-text">
           {chart.length ? "Views, saves and requests. New every Monday." : "Our picks. Ranks land on Mondays."}
         </p>
       </div>
@@ -43,7 +43,7 @@ async function Heat() {
       )}
       {picks.length > 0 && (
         <section className={chart.length ? "pt-7" : ""}>
-          {chart.length > 0 && <h2 className="px-4 font-display text-[14px] text-heading md:text-[16px]">Our picks</h2>}
+          {chart.length > 0 && <h2 className="px-4 font-display text-[13px] text-heading md:text-[14px]">Our picks</h2>}
           <ProductGrid items={picks} />
         </section>
       )}

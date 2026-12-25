@@ -14,14 +14,14 @@ export default function Page() {
   return (
     <AppShell>
       <div className="px-4 pt-4 md:max-w-[720px] md:pt-10">
-        <h1 className="font-display text-[17px] leading-tight text-heading md:text-[20px]">FAQ</h1>
-        <p className="pt-1 text-[12px] text-text">The things people ask us most.</p>
+        <h1 className="font-display text-[14px] leading-tight text-heading md:text-[16px]">FAQ</h1>
+        <p className="pt-1 text-[11px] text-text">The things people ask us most.</p>
 
         <FaqList groups={FAQ} />
 
         <div className="mt-8 flex items-center justify-between gap-3 bg-dock p-4 text-white">
-          <span className="text-[12px]">Still have a question?</span>
-          <Link href="/info/contact" className="flex-none bg-white px-4 py-2 text-[12px] font-semibold text-cobalt">
+          <span className="text-[11px]">Still have a question?</span>
+          <Link href="/info/contact" className="flex-none bg-white px-4 py-2 text-[11px] font-semibold text-cobalt">
             Contact us
           </Link>
         </div>

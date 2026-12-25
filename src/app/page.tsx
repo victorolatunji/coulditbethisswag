@@ -28,7 +28,7 @@ export default function Home() {
           </Suspense>
 
           {/* greeting */}
-          <p className="px-4 pt-3 text-[13px] font-medium text-heading md:pt-5">
+          <p className="px-4 pt-3 text-[12px] font-medium text-heading md:pt-5">
             <Suspense fallback="Hey">
               <Hey />
             </Suspense>
@@ -46,7 +46,7 @@ export default function Home() {
           {/* On the radar: swipe rail on phone, grid from tablet up */}
           <section className="pt-4 md:pt-6">
             <div className="flex items-baseline justify-between px-4">
-              <h2 className="font-display text-[14px] text-heading md:text-[16px]">On the radar</h2>
+              <h2 className="font-display text-[13px] text-heading md:text-[14px]">On the radar</h2>
               <Link href="/search" className="text-[11px] opacity-75 hover:opacity-100">
                 See all
               </Link>
@@ -63,7 +63,7 @@ export default function Home() {
 
         {/* Heat Chart: under the page on phone, outlined side card on desktop */}
         <aside className="pt-5 md:mx-4 md:mt-1.5 md:self-start md:border md:border-line md:pb-4 md:pt-4">
-          <h2 className="px-4 font-display text-[14px] text-heading md:text-[16px]">Heat Chart</h2>
+          <h2 className="px-4 font-display text-[13px] text-heading md:text-[14px]">Heat Chart</h2>
           <Suspense fallback={<div className="h-9" />}>
             <Heat />
           </Suspense>
@@ -114,7 +114,7 @@ async function OpenRequest() {
       <Link href="/orders" className="flex items-center gap-2.5 border border-line px-2.5 py-1.5 text-heading hover:border-heading">
         <ItemPhoto src={r.photo ?? undefined} px={48} className="size-9 flex-none" />
         <span className="min-w-0">
-          <b className="block truncate text-[12px]">{r.title}</b>
+          <b className="block truncate text-[11px]">{r.title}</b>
           <small className="block text-[10px] text-text">{quoted ? "Quote ready · tap to review" : "Waiting for quotes"}</small>
         </span>
         <span className="ml-auto font-bold text-heading" aria-hidden="true">›</span>
@@ -139,16 +139,16 @@ async function Radar() {
 async function Heat() {
   const { chart, picks } = await getHeat();
   const rows = chart.length ? chart.slice(0, 5) : picks.slice(0, 5).map((item) => ({ item, rank: null }));
-  if (!rows.length) return <p className="px-4 pt-1 text-[12px] text-text">The first chart is coming.</p>;
+  if (!rows.length) return <p className="px-4 pt-1 text-[11px] text-text">The first chart is coming.</p>;
   return (
     <>
       <ul className="pt-1">
         {rows.map(({ item: i, ...row }) => (
           <li key={i.id}>
             <Link href={`/p/${i.id}`} className="flex items-center gap-2.5 px-4 py-1.5">
-              {row.rank !== null && <span className="w-5 flex-none text-center font-display text-[15px] leading-none text-heading">{row.rank}</span>}
-              <ItemPhoto src={i.photos[0]} px={48} className="size-9 flex-none" />
-              <span className="min-w-0 text-[12px] font-semibold leading-tight text-heading">
+              {row.rank !== null && <span className="w-5 flex-none text-center font-display text-[13px] leading-none text-heading">{row.rank}</span>}
+              <ItemPhoto src={i.photos[0]} px={48} className="size-8 flex-none" />
+              <span className="min-w-0 text-[11px] font-semibold leading-tight text-heading">
                 <span className="block truncate">{i.name}</span>
                 <span className="block truncate text-[10px] font-normal text-text">{i.brand}</span>
               </span>
@@ -174,7 +174,7 @@ async function Shoppers() {
   return (
     <section className="pt-5 md:pt-6">
       <div className="flex items-baseline justify-between px-4">
-        <h2 className="font-display text-[14px] text-heading md:text-[16px]">Shoppers</h2>
+        <h2 className="font-display text-[13px] text-heading md:text-[14px]">Shoppers</h2>
         <Link href="/shoppers" className="text-[11px] opacity-75 hover:opacity-100">
           Meet them
         </Link>

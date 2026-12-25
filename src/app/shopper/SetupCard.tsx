@@ -117,7 +117,7 @@ export function SetupCard({ id, saved, profileDone }: { id: string; saved: numbe
       </h2>
       <ul className="mt-1 divide-y divide-card-muted/15">
         {todo.map((t) => (
-          <li key={t.label} className="flex min-h-10 items-center gap-2.5 py-1.5 text-[12px]">
+          <li key={t.label} className="flex min-h-10 items-center gap-2.5 py-1.5 text-[11px]">
             <span
               role="img"
               aria-label={t.done ? "Done" : "To do"}

@@ -15,12 +15,12 @@ export function EmptyState({ title, body, actionLabel = "Request a piece", actio
       <span className="grid size-12 place-items-center rounded-full border border-line text-icy">
         <QuestionMark size={20} />
       </span>
-      <h2 className="font-display mt-4 text-[16px] leading-tight text-heading">{title}</h2>
-      <p className="mt-1.5 max-w-[30ch] text-[12px] text-text">{body}</p>
+      <h2 className="font-display mt-4 text-[14px] leading-tight text-heading">{title}</h2>
+      <p className="mt-1.5 max-w-[30ch] text-[11px] text-text">{body}</p>
       {actionHref && (
         <Link
           href={actionHref}
-          className="mt-5 inline-flex h-9 items-center bg-accent px-6 text-[13px] font-semibold text-accent-text"
+          className="mt-5 inline-flex h-9 items-center bg-accent px-6 text-[12px] font-semibold text-accent-text"
         >
           {actionLabel}
         </Link>

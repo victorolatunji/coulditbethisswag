@@ -32,7 +32,7 @@ export function MoveMark({ dir, label, onCard }: ReturnType<typeof heatMove> & {
       aria-label={label}
       className={
         dir === "new" || dir === "back"
-          ? `px-1 text-[10px] font-bold leading-[14px] ${onCard ? "bg-card-accent text-card-accent-text" : "bg-white text-cobalt"}`
+          ? `px-1 text-[9px] font-bold leading-[12px] ${onCard ? "bg-card-accent text-card-accent-text" : "bg-white text-cobalt"}`
           : `text-[10px] font-bold leading-none ${colour[dir]}`
       }
     >
@@ -49,16 +49,16 @@ export function HeatRow({ row }: { row: HeatEntry }) {
     <li>
       <Link
         href={`/p/${row.item.id}`}
-        className={`grid grid-cols-[34px_44px_minmax(0,1fr)_auto] items-center gap-2.5 px-3 md:grid-cols-[44px_56px_minmax(0,1fr)_auto] md:gap-3 py-2.5 ${top ? "bg-card text-card-text" : "border-b border-line text-heading"}`}
+        className={`grid grid-cols-[30px_40px_minmax(0,1fr)_auto] items-center gap-2.5 px-3 md:grid-cols-[36px_50px_minmax(0,1fr)_auto] md:gap-3 py-2 ${top ? "bg-card text-card-text" : "border-b border-line text-heading"}`}
       >
         <span className="flex flex-col items-center gap-1">
-          <span className={`font-display leading-none ${top ? "text-[22px] text-card-heading" : "text-[20px]"}`}>{row.rank}</span>
+          <span className={`font-display leading-none ${top ? "text-[14px] text-card-heading" : "text-[13px]"}`}>{row.rank}</span>
           <MoveMark {...heatMove(row)} onCard={top} />
         </span>
-        <ItemPhoto src={row.item.photos[0]} px={48} className="h-9 w-full md:h-10" />
+        <ItemPhoto src={row.item.photos[0]} px={48} className="h-8 w-full md:h-9" />
         <span className="min-w-0">
-          <b className="line-clamp-2 text-[12px] leading-tight md:text-[12px]">{row.item.name}</b>
-          <small className={`block truncate text-[11px] ${top ? "text-card-muted" : "text-text"}`}>{row.pinned ? `${row.item.brand} · Our pick` : row.item.brand}</small>
+          <b className="line-clamp-2 text-[11px] leading-tight md:text-[11px]">{row.item.name}</b>
+          <small className={`block truncate text-[10px] ${top ? "text-card-muted" : "text-text"}`}>{row.pinned ? `${row.item.brand} · Our pick` : row.item.brand}</small>
         </span>
         <span className={`grid grid-cols-3 gap-1 text-center text-[11px] md:gap-2.5 font-semibold ${top ? "" : "text-heading"}`}>
           {[

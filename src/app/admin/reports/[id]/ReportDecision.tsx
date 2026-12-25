@@ -10,7 +10,7 @@ const CHOICES = [
   { id: "rejected", label: "No refund" },
 ] as const;
 
-const box = "h-9 w-full border border-line bg-transparent px-3 text-[16px] text-heading outline-none focus:border-heading md:text-[13px]";
+const box = "h-9 w-full border border-line bg-transparent px-3 text-[12px] text-heading outline-none focus:border-heading md:text-[12px]";
 
 // Decide a report. The database posts the outcome in the deal chat.
 export function ReportDecision({ id, currency }: { id: string; currency: string }) {
@@ -40,7 +40,7 @@ export function ReportDecision({ id, currency }: { id: string; currency: string 
 
   return (
     <div className="mt-5 border-t border-line pt-4">
-      <h2 className="text-[14px] font-semibold text-heading">Decide</h2>
+      <h2 className="text-[13px] font-semibold text-heading">Decide</h2>
       <div className="mt-2 grid grid-cols-3 border border-line">
         {CHOICES.map((c) => (
           <button
@@ -48,7 +48,7 @@ export function ReportDecision({ id, currency }: { id: string; currency: string 
             type="button"
             aria-pressed={pick === c.id}
             onClick={() => setPick(c.id)}
-            className={`h-9 text-[12px] font-semibold ${pick === c.id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`h-9 text-[11px] font-semibold ${pick === c.id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {c.label}
           </button>
@@ -69,7 +69,7 @@ export function ReportDecision({ id, currency }: { id: string; currency: string 
           {error}
         </p>
       )}
-      <button type="button" onClick={decide} disabled={busy} className="mt-3 h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+      <button type="button" onClick={decide} disabled={busy} className="mt-3 h-9 w-full bg-accent text-[11px] font-semibold text-accent-text disabled:opacity-60">
         {busy ? "One moment…" : "Confirm"}
       </button>
     </div>

@@ -38,7 +38,7 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/admin/repor
             key={t.id}
             href={t.id === "problems" ? "/admin/reports" : `/admin/reports?tab=${t.id}`}
             aria-current={t.id === tab.id ? "page" : undefined}
-            className={`flex h-8 items-center justify-center text-[12px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`flex h-8 items-center justify-center text-[11px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {t.label} ({counts[t.id]})
           </Link>
@@ -90,7 +90,7 @@ function FlagList({ flags, empty = "No flags." }: { flags: AdminFlag[]; empty?: 
         return (
           <li key={f.id} className={`bg-card p-3.5 text-card-text ${open ? "" : "opacity-70"}`}>
             <div className="flex items-start justify-between gap-3">
-              <b className="min-w-0 truncate text-[13px]">
+              <b className="min-w-0 truncate text-[12px]">
                 {f.who} <span className="font-normal text-card-muted">· {f.isShopper ? "shopper" : "client"}</span>
               </b>
               <Badge strong={open}>{appeal ? "Appeal" : f.status === "open" ? "Open" : f.status === "strike" ? "Strike" : "Dismissed"}</Badge>
@@ -101,8 +101,8 @@ function FlagList({ flags, empty = "No flags." }: { flags: AdminFlag[]; empty?: 
                 {f.title}
               </Link>
             </p>
-            <p className="mt-2 border-l-2 border-card-down pl-2.5 text-[12px]">&ldquo;{f.original}&rdquo;</p>
-            {f.appeal && <p className="mt-2 border-l-2 border-card-accent pl-2.5 text-[12px]">Appeal: &ldquo;{f.appeal}&rdquo;</p>}
+            <p className="mt-2 border-l-2 border-card-down pl-2.5 text-[11px]">&ldquo;{f.original}&rdquo;</p>
+            {f.appeal && <p className="mt-2 border-l-2 border-card-accent pl-2.5 text-[11px]">Appeal: &ldquo;{f.appeal}&rdquo;</p>}
             {f.appealStatus === "removed" && <p className="pt-1 text-[11px] text-card-muted">Strike removed.</p>}
             {open && <FlagDecision id={f.id} appeal={appeal} canStrike={f.isShopper} />}
           </li>

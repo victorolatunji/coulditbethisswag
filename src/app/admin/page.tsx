@@ -52,7 +52,7 @@ async function Home() {
         {tiles.map((t) => (
           <li key={t.href}>
             <Link href={t.href} className="block bg-card p-3 text-card-text">
-              <b className={`block text-[17px] leading-none ${t.n && t.href !== "/admin/deals" ? "text-card-down" : "text-card-heading"}`}>{t.n}</b>
+              <b className={`block text-[14px] leading-none ${t.n && t.href !== "/admin/deals" ? "text-card-down" : "text-card-heading"}`}>{t.n}</b>
               <small className="block pt-1 text-[10px] text-card-muted">{t.label}</small>
             </Link>
           </li>

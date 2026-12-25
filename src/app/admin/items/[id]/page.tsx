@@ -30,7 +30,7 @@ async function Edit({ params }: { params: PageProps<"/admin/items/[id]">["params
           <ItemForm key={item.id} item={item} />
         </>
       ) : (
-        <p className="pt-6 text-[13px] text-heading">Item not found.</p>
+        <p className="pt-6 text-[12px] text-heading">Item not found.</p>
       )}
     </>
   );

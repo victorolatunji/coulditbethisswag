@@ -29,7 +29,7 @@ const isOpenRequest = (r: MyRequest) => !r.deal && (r.status === "open" || r.sta
 const isLiveOrder = (r: MyRequest) => r.deal?.status === "active";
 
 function badge(r: MyRequest, asRequest: boolean) {
-  if (!r.deal) return STATUS[r.status];
+  if (!r.deal) return isOpenRequest(r) && r.turnedDown ? "Turned down" : STATUS[r.status];
   if (asRequest) return "Accepted";
   if (r.deal.status === "active") return "In progress";
   if (r.deal.status === "completed") return "Finished";
@@ -37,8 +37,8 @@ function badge(r: MyRequest, asRequest: boolean) {
   return "Cancelled";
 }
 
-const outline = "border border-card-accent px-3 py-2 text-[12px] font-semibold text-card-heading disabled:opacity-60";
-const solid = "bg-card-accent px-3 py-2 text-[12px] font-semibold text-card-accent-text disabled:opacity-60";
+const outline = "border border-card-accent px-3 py-2 text-[11px] font-semibold text-card-heading disabled:opacity-60";
+const solid = "bg-card-accent px-3 py-2 text-[11px] font-semibold text-card-accent-text disabled:opacity-60";
 
 // back from the pay page without a deal: what happened
 const PAY_NOTES: Record<string, string> = {
@@ -63,7 +63,7 @@ export function MyRequests({ requests, payments }: { requests: MyRequest[]; paym
   const payNote = PAY_NOTES[params.get("pay") ?? ""];
 
   const empty = (text: string) => (
-    <p className="mt-2 bg-card p-4 text-[12px] text-card-muted">
+    <p className="mt-2 bg-card p-4 text-[11px] text-card-muted">
       {text}{" "}
       <Link href="/request" className="font-semibold text-card-heading underline underline-offset-2">
         Request a piece
@@ -77,7 +77,7 @@ export function MyRequests({ requests, payments }: { requests: MyRequest[]; paym
   return (
     <>
       {payNote && (
-        <p role="status" className="mt-5 bg-card p-3 text-[12px] font-semibold text-card-heading">
+        <p role="status" className="mt-5 bg-card p-3 text-[11px] font-semibold text-card-heading">
           {payNote}
         </p>
       )}
@@ -93,7 +93,7 @@ export function MyRequests({ requests, payments }: { requests: MyRequest[]; paym
             type="button"
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
-            className={`h-9 text-[12px] font-semibold ${tab === id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`h-9 text-[11px] font-semibold ${tab === id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {label}
           </button>
@@ -124,14 +124,14 @@ function Past({ label, items, render }: { label: string; items: MyRequest[]; ren
   if (!items.length) return null;
   return (
     <details className="group mt-4">
-      <summary className="flex cursor-pointer list-none items-center justify-between border border-line px-3 py-2.5 text-[12px] font-semibold text-heading">
+      <summary className="flex cursor-pointer list-none items-center justify-between border border-line px-3 py-2.5 text-[11px] font-semibold text-heading">
         {label} ({items.length})
         <span className="text-[10px] font-normal text-text group-open:hidden">Show</span>
         <span className="hidden text-[10px] font-normal text-text group-open:inline">Hide</span>
       </summary>
       <ul className="mt-2 space-y-2 opacity-80">{(showAll ? items : items.slice(0, PAST_SHOWN)).map(render)}</ul>
       {!showAll && items.length > PAST_SHOWN && (
-        <button type="button" onClick={() => setShowAll(true)} className="mt-2 h-9 w-full border border-line text-[12px] font-semibold text-heading">
+        <button type="button" onClick={() => setShowAll(true)} className="mt-2 h-9 w-full border border-line text-[11px] font-semibold text-heading">
           Show {items.length - PAST_SHOWN} more
         </button>
       )}
@@ -158,6 +158,17 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
     router.refresh();
   }
 
+  // the shopper it was sent to can't do it
+  async function openToAll() {
+    setBusy(true);
+    setError("");
+    const { error } = await createClient().rpc("open_request_to_all", { p_request: r.id });
+    setBusy(false);
+    if (error) return setError("Couldn't open it. Try again.");
+    refreshBadges();
+    router.refresh();
+  }
+
   async function keep() {
     setBusy(true);
     setError("");
@@ -173,7 +184,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
       {/* no quote accepted for 2 weeks: keep it, or it closes */}
       {open && r.closesAt && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-          <p className="text-[12px] font-semibold">
+          <p className="text-[11px] font-semibold">
             Still want this?{" "}
             <span className="block text-[11px] font-normal text-card-muted">
               Closes <LocalTime iso={r.closesAt} look="date" /> unless you keep it.
@@ -190,7 +201,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
           <ItemPhoto src={r.photo} px={48} className="size-12 flex-none" />
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold leading-tight">{r.title}</p>
+          <p className="text-[12px] font-semibold leading-tight">{r.title}</p>
           <p className="pt-0.5 text-[11px] text-card-muted">
             {r.details ? `${r.details} · ` : ""}Requested <LocalTime iso={r.createdAt} look="date" />
           </p>
@@ -225,7 +236,9 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
         </ul>
       )}
       {open && r.quotes.length === 0 && (
-        <p className="px-4 pt-2.5 text-[11px] text-card-muted">No quotes yet.</p>
+        <p className="px-4 pt-2.5 text-[11px] text-card-muted">
+          {r.turnedDown ? `${r.toShopper ?? "This shopper"} can't take this request. Open it to all shoppers, or cancel it.` : "No quotes yet."}
+        </p>
       )}
 
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">
@@ -244,6 +257,11 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
               View chat
             </Link>
           ))}
+        {open && r.turnedDown && !confirm && (
+          <button type="button" onClick={openToAll} disabled={busy} className={solid}>
+            Open it to all shoppers
+          </button>
+        )}
         {open &&
           (confirm ? (
             <>
@@ -277,7 +295,7 @@ function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: b
   if (q.status === "withdrawn") {
     return (
       <li className="flex items-center justify-between gap-2 border border-line px-3 py-2.5 opacity-60">
-        <span className="min-w-0 truncate text-[12px] font-semibold">{s?.name ?? "Shopper"}</span>
+        <span className="min-w-0 truncate text-[11px] font-semibold">{s?.name ?? "Shopper"}</span>
         <span className="flex-none text-[10px] text-card-muted">Withdrawn by the shopper</span>
       </li>
     );
@@ -295,18 +313,18 @@ function QuoteCard({ quote: q, cheapest, onAccept }: { quote: Quote; cheapest: b
         </span>
         <span className="min-w-0 flex-1">
           {s ? (
-            <Link href={`/shoppers/${s.handle}`} className="flex items-center gap-1.5 truncate text-[12px] font-semibold text-card-heading">
+            <Link href={`/shoppers/${s.handle}`} className="flex items-center gap-1.5 truncate text-[11px] font-semibold text-card-heading">
               <span className="truncate">{s.name}</span> {s.vetted ? <VettedBadge icon /> : <NewBadge />}
             </Link>
           ) : (
-            <b className="block text-[12px]">Shopper</b>
+            <b className="block text-[11px]">Shopper</b>
           )}
           <small className="block truncate text-[10px] text-card-muted">
             {s ? `${s.city} · ${s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · ${s.finds} finds` : ""}
           </small>
         </span>
         <span className="flex-none text-right">
-          <b className="block text-[14px] text-card-heading">{q.totalLabel}</b>
+          <b className="block text-[13px] text-card-heading">{q.totalLabel}</b>
           {(cheapest || q.updated) && (
             <small className="block text-[10px] font-bold uppercase text-card-muted">{[q.updated && "Updated", cheapest && "Lowest"].filter(Boolean).join(" · ")}</small>
           )}
@@ -395,8 +413,8 @@ function AcceptBox({ request, quote, payments, onClose }: { request: MyRequest; 
   return (
     <div role="dialog" aria-modal="true" aria-label="Accept quote" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
       <div className="w-full max-w-[400px] bg-card p-5 text-card-text">
-        <h2 className="text-[14px] font-semibold text-card-heading">Accept {quote.shopper?.name ?? "this"}&apos;s quote</h2>
-        <p className="pt-1 text-[12px] text-card-muted">
+        <h2 className="text-[13px] font-semibold text-card-heading">Accept {quote.shopper?.name ?? "this"}&apos;s quote</h2>
+        <p className="pt-1 text-[11px] text-card-muted">
           {request.title}
           {!payments && (
             <>
@@ -455,7 +473,7 @@ function PriceLines({ price }: { price: Price }) {
     ["International fee", price.international_fee],
   ];
   return (
-    <dl className="mt-3 border border-line px-3 py-2 text-[12px]">
+    <dl className="mt-3 border border-line px-3 py-2 text-[11px]">
       {lines
         .filter(([, amount]) => Number(amount) > 0)
         .map(([name, amount]) => (

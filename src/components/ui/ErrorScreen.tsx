@@ -38,14 +38,14 @@ export function ErrorScreen({ error, home: ownHome }: { error: unknown; home?: s
       <span className="mt-10 grid size-12 place-items-center rounded-full border border-line text-icy">
         <QuestionMark size={20} />
       </span>
-      <h1 className="font-display mt-4 text-[16px] leading-tight text-heading">That didn&apos;t load</h1>
-      <p className="mt-1.5 max-w-[30ch] text-[12px] text-text">Check your connection, then try again.</p>
+      <h1 className="font-display mt-4 text-[14px] leading-tight text-heading">That didn&apos;t load</h1>
+      <p className="mt-1.5 max-w-[30ch] text-[11px] text-text">Check your connection, then try again.</p>
       <div className="mt-5 flex gap-2">
-        <button type="button" onClick={() => location.reload()} className="h-9 bg-accent px-6 text-[13px] font-semibold text-accent-text">
+        <button type="button" onClick={() => location.reload()} className="h-9 bg-accent px-6 text-[12px] font-semibold text-accent-text">
           Try again
         </button>
         {/* a plain link on purpose: it loads the app fresh */}
-        <a href={home} className="inline-flex h-9 items-center border border-line px-6 text-[13px] font-semibold text-heading">
+        <a href={home} className="inline-flex h-9 items-center border border-line px-6 text-[12px] font-semibold text-heading">
           Home
         </a>
       </div>

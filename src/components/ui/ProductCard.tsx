@@ -17,7 +17,7 @@ export function ItemTile({ item, saved, small = false, requested = false }: { it
         <ItemPhoto
           src={item.photos[0]}
           px={128}
-          className={`mx-auto aspect-[5/4] object-bottom transition-transform duration-200 group-hover:-translate-y-1 ${small ? "w-[84%]" : "w-[88%]"}`}
+          className={`mx-auto aspect-[5/4] object-bottom transition-transform duration-200 group-hover:-translate-y-1 ${small ? "w-[80%]" : "w-[76%]"}`}
         />
       </div>
       <h3 className={`mt-2 font-medium leading-tight text-heading ${small ? "truncate text-[10px]" : "line-clamp-2 text-[11px]"}`}>
@@ -30,7 +30,7 @@ export function ItemTile({ item, saved, small = false, requested = false }: { it
           Requested
         </Link>
       ) : (
-        <p className="truncate pt-0.5 text-[10px] text-text">
+        <p className={`${small ? "truncate" : "line-clamp-2"} pt-0.5 text-[10px] text-text`}>
           {statusLabel(item.status)}
           {!small && ` · ${item.brand}`}
         </p>
@@ -51,10 +51,10 @@ export function ProductRail({ items, requested }: { items: Item[]; requested?: S
   );
 }
 
-// Items in a grid, three across on a phone
+// Items in a small grid (Our picks on Heat), four across on a phone
 export function ProductGrid({ items }: { items: Item[] }) {
   return (
-    <div className="grid grid-cols-3 gap-x-4 gap-y-6 px-4 pt-4 md:grid-cols-6 md:gap-x-6 lg:grid-cols-8">
+    <div className="grid grid-cols-4 gap-x-3 gap-y-5 px-4 pt-3 md:grid-cols-8 md:gap-x-5 lg:grid-cols-10 [&_img]:w-[82%]">
       {items.map((i) => (
         <ItemTile key={i.id} item={i} />
       ))}

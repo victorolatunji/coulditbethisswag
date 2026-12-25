@@ -16,8 +16,8 @@ const STATUSES: { id: ItemStatus; label: string }[] = [
   { id: "resale", label: "Resale" },
 ];
 
-const outline = "h-9 border border-line text-[12px] font-semibold text-heading disabled:opacity-60";
-const solid = "h-9 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60";
+const outline = "h-9 border border-line text-[11px] font-semibold text-heading disabled:opacity-60";
+const solid = "h-9 bg-accent text-[11px] font-semibold text-accent-text disabled:opacity-60";
 
 // the file's path in storage, from its public link
 const pathOf = (url: string) => url.split("/object/public/items/")[1];
@@ -143,7 +143,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
       <div>
         <p className={`${label} pb-1`}>Photos</p>
         <ItemPhotos value={photos} onChange={setPhotos} onBusy={setUploading} />
-        <label className="mt-2 flex items-start gap-2 text-[12px] text-heading">
+        <label className="mt-2 flex items-start gap-2 text-[11px] text-heading">
           <input type="checkbox" checked={photosOk} onChange={(e) => setPhotosOk(e.target.checked)} className="mt-0.5 size-4 flex-none accent-cobalt" />
           I took these photos or have permission to use them
         </label>
@@ -208,7 +208,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
               type="button"
               aria-pressed={status === s.id}
               onClick={() => setStatus(s.id)}
-              className={`h-9 text-[12px] font-semibold ${status === s.id ? "bg-accent text-accent-text" : "text-heading"}`}
+              className={`h-9 text-[11px] font-semibold ${status === s.id ? "bg-accent text-accent-text" : "text-heading"}`}
             >
               {s.label}
             </button>
@@ -239,7 +239,7 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={1000}
-          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[13px] normal-case text-heading outline-none focus:border-heading md:text-[13px]"
+          className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[12px] normal-case text-heading outline-none focus:border-heading md:text-[12px]"
         />
       </label>
       <div className="grid grid-cols-2 gap-3">
@@ -260,17 +260,17 @@ function Fields({ item, onAdded }: { item?: Item; onAdded: () => void }) {
           <input value={designer} onChange={(e) => setDesigner(e.target.value)} maxLength={80} className={`${input} mt-1 normal-case`} />
         </label>
       </div>
-      <label className="flex items-center gap-2 text-[12px] text-heading">
+      <label className="flex items-center gap-2 text-[11px] text-heading">
         <input type="checkbox" checked={onHome} onChange={(e) => setOnHome(e.target.checked)} className="size-4 flex-none accent-cobalt" />
         Show on Home
       </label>
-      <label className="flex items-center gap-2 text-[12px] text-heading">
+      <label className="flex items-center gap-2 text-[11px] text-heading">
         <input type="checkbox" checked={onHeat} onChange={(e) => setOnHeat(e.target.checked)} className="size-4 flex-none accent-cobalt" />
         Show on Heat
       </label>
 
       {error && (
-        <p role="alert" className="text-[12px] text-down">
+        <p role="alert" className="text-[11px] text-down">
           {error}
         </p>
       )}

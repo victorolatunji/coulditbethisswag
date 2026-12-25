@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
 
 const input =
-  "h-8 w-full border border-line bg-transparent px-2.5 text-[13px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]";
+  "h-8 w-full border border-line bg-transparent px-2.5 text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[11px]";
 const label = "text-[10px] font-medium uppercase text-text";
 const LINK_EXPIRED = "That link didn't work. Type your email, then";
 const RESET_EXPIRED = "That link didn't work. Get a new one.";
@@ -180,7 +180,11 @@ export function LoginForm({
       if (error) {
         // not confirmed yet: show the check-your-email screen, with a resend
         if (error.code === "email_not_confirmed") return setSentTo({ email: mail, why: "confirm" });
-        return fail("Wrong email or password. Try again.", "password");
+        if (error.code === "invalid_credentials") return fail("Wrong email or password. Try again.", "password");
+        // not the password's fault: keep what they typed
+        if (error.code === "over_request_rate_limit" || error.status === 429) return setError("Too many tries. Wait a minute.");
+        if (error.name === "AuthRetryableFetchError" && !error.status) return setError("No connection. Try again.");
+        return setError("Couldn't sign you in. Try again soon.");
       }
       router.replace(next);
       router.refresh();
@@ -269,8 +273,8 @@ export function LoginForm({
     return (
       <div className={wrap}>
         {brand}
-        <h1 className="font-display text-[17px] text-heading">Check your email</h1>
-        <p className="mt-1 text-[12px] text-text">
+        <h1 className="font-display text-[14px] text-heading">Check your email</h1>
+        <p className="mt-1 text-[11px] text-text">
           {sentTo.why === "reset" ? (
             <>
               If <b className="text-heading">{sentTo.email}</b> has an account, a reset link is on its way.
@@ -287,7 +291,7 @@ export function LoginForm({
             href={inboxFor(sentTo.email)!}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 flex h-9 w-full items-center justify-center bg-accent text-[12px] font-semibold text-accent-text"
+            className="mt-5 flex h-9 w-full items-center justify-center bg-accent text-[11px] font-semibold text-accent-text"
           >
             Open inbox
           </a>
@@ -315,7 +319,7 @@ export function LoginForm({
             setResent("");
             switchTo("in");
           }}
-          className="mt-5 h-9 w-full border border-heading text-[12px] font-semibold text-heading"
+          className="mt-5 h-9 w-full border border-heading text-[11px] font-semibold text-heading"
         >
           Back to sign in
         </button>
@@ -331,8 +335,8 @@ export function LoginForm({
       {/* Sign in / Sign up as square tabs (shoppers only sign in) */}
       {mode === "forgot" ? (
         <>
-          <h1 className="font-display text-[17px] text-heading">Reset password</h1>
-          <p className="mt-0.5 text-[12px] text-text">We&apos;ll email you a link.</p>
+          <h1 className="font-display text-[14px] text-heading">Reset password</h1>
+          <p className="mt-0.5 text-[11px] text-text">We&apos;ll email you a link.</p>
         </>
       ) : shopper ? (
         <nav className="grid grid-cols-2 border border-line">
@@ -346,7 +350,7 @@ export function LoginForm({
               key={l}
               href={href}
               aria-current={on ? "page" : undefined}
-              className={`grid h-9 place-items-center text-[12px] font-semibold ${on ? "bg-accent text-accent-text" : "text-heading"}`}
+              className={`grid h-9 place-items-center text-[11px] font-semibold ${on ? "bg-accent text-accent-text" : "text-heading"}`}
             >
               {l}
             </Link>
@@ -365,7 +369,7 @@ export function LoginForm({
               type="button"
               onClick={() => switchTo(m)}
               aria-pressed={mode === m}
-              className={`h-9 text-[12px] font-semibold ${mode === m ? "bg-accent text-accent-text" : "text-heading"}`}
+              className={`h-9 text-[11px] font-semibold ${mode === m ? "bg-accent text-accent-text" : "text-heading"}`}
             >
               {l}
             </button>
@@ -374,7 +378,7 @@ export function LoginForm({
       )}
 
       {notice && mode === "in" && (
-        <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2 text-[12px] font-semibold text-card-heading">
+        <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2 text-[11px] font-semibold text-card-heading">
           {notice}
         </p>
       )}
@@ -382,7 +386,7 @@ export function LoginForm({
       {mode !== "forgot" && intro}
       {apply && mode !== "forgot" && (
         <div className="mt-5">
-          <h2 className="text-[13px] font-semibold text-heading">{mode === "in" ? "Sign in to apply" : "Create an account to apply"}</h2>
+          <h2 className="text-[12px] font-semibold text-heading">{mode === "in" ? "Sign in to apply" : "Create an account to apply"}</h2>
           <p className="mt-0.5 text-[11px] text-text">
             {mode === "in" ? "New to CouldItBeThis?" : "Already use CouldItBeThis?"}{" "}
             <button type="button" onClick={() => switchTo(mode === "in" ? "up" : "in")} className="py-1 font-semibold text-heading underline underline-offset-2">
@@ -454,11 +458,11 @@ export function LoginForm({
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-9 w-full bg-accent text-[11px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "One moment…" : mode === "in" ? "Sign in" : mode === "up" ? "Create account" : "Send link"}
         </button>
         {mode === "forgot" && (
-          <button type="button" onClick={() => switchTo("in")} className="h-9 w-full border border-heading text-[12px] font-semibold text-heading">
+          <button type="button" onClick={() => switchTo("in")} className="h-9 w-full border border-heading text-[11px] font-semibold text-heading">
             Back to sign in
           </button>
         )}
@@ -493,7 +497,7 @@ export function LoginForm({
 export function BackToApp() {
   if (!useInHomeApp()) return null;
   return (
-    <Link href="/" className="-mt-4 mb-4 inline-flex h-8 items-center text-[12px] font-semibold text-heading">
+    <Link href="/" className="-mt-4 mb-4 inline-flex h-8 items-center text-[11px] font-semibold text-heading">
       ‹&nbsp;Back to CouldItBeThis
     </Link>
   );

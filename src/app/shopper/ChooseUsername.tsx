@@ -45,10 +45,10 @@ export function ChooseUsername() {
 
   return (
     <form onSubmit={save} className="pt-7 md:mx-auto md:max-w-[400px]">
-      <h1 className="font-display text-[17px] text-heading">Choose your username</h1>
-      <p className="pt-1 text-[12px] text-text">Clients see it on your profile link. You pick it once.</p>
+      <h1 className="font-display text-[14px] text-heading">Choose your username</h1>
+      <p className="pt-1 text-[11px] text-text">Clients see it on your profile link. You pick it once.</p>
       <div className="mt-4 flex h-10 items-center border border-line px-3 focus-within:border-heading">
-        <span className="text-[13px] text-text">@</span>
+        <span className="text-[12px] text-text">@</span>
         <input
           value={handle}
           onChange={(e) => {
@@ -62,7 +62,7 @@ export function ChooseUsername() {
           maxLength={30}
           placeholder="yourname"
           aria-label="Username"
-          className="h-full flex-1 bg-transparent pl-1 text-[16px] text-heading outline-none md:text-[13px]"
+          className="h-full flex-1 bg-transparent pl-1 text-[12px] text-heading outline-none md:text-[12px]"
         />
       </div>
       {(error || hint) && (
@@ -70,12 +70,12 @@ export function ChooseUsername() {
           {error || hint}
         </p>
       )}
-      <button type="submit" disabled={busy || free === false} className="mt-4 h-10 w-full bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60">
+      <button type="submit" disabled={busy || free === false} className="mt-4 h-10 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
         {busy ? "One moment…" : "Save username"}
       </button>
       {/* things to know before the first quote */}
       <div className="mt-6 border border-line p-3">
-        <p className="text-[12px] font-semibold text-heading">Good to know</p>
+        <p className="text-[11px] font-semibold text-heading">Good to know</p>
         <p className="mt-1.5 bg-accent px-2.5 py-2 text-[11px] text-accent-text">
           <b className="block">Keep your receipt</b>
           Quote the item price you&apos;ll really pay. After you buy, send the receipt to our team. Your client never sees it. Fake receipts get a

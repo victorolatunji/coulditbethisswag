@@ -24,7 +24,7 @@ export default function Page({ params }: PageProps<"/admin/deals/[id]">) {
 async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params"] }) {
   const { id } = await params;
   const d = await getAdminDeal(id);
-  if (!d) return <p className="pt-6 text-[13px] text-heading">Deal not found.</p>;
+  if (!d) return <p className="pt-6 text-[12px] text-heading">Deal not found.</p>;
   const facts: [string, string | null][] = [
     ["Client", d.client],
     ["Shopper", d.shopper],
@@ -61,7 +61,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
           .map(([k, v]) => (
             <div key={k} className="min-w-0">
               <dt className="text-[10px] font-medium uppercase text-card-muted">{k}</dt>
-              <dd className={`text-[12px] ${k === "Ship to" ? "break-words" : "truncate"}`}>{v}</dd>
+              <dd className={`text-[11px] ${k === "Ship to" ? "break-words" : "truncate"}`}>{v}</dd>
             </div>
           ))}
       </dl>
@@ -82,7 +82,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
               <small className="block text-[10px] font-semibold uppercase opacity-60">
                 {who(m.sender_id)} · <LocalTime iso={m.created_at} />
               </small>
-              <p className="whitespace-pre-wrap text-[12px]">{m.body}</p>
+              <p className="whitespace-pre-wrap text-[11px]">{m.body}</p>
             </li>
           ),
         )}

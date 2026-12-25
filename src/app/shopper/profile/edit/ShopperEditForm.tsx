@@ -87,7 +87,7 @@ export function ShopperEditForm(p: Props) {
         </label>
         <div>
           <p className={label}>Handle</p>
-          <p className="pt-1 text-[12px] text-heading">@{p.handle}</p>
+          <p className="pt-1 text-[11px] text-heading">@{p.handle}</p>
           <p className="text-[10px] text-text/70">Ask us if you need it changed.</p>
         </div>
         <div>
@@ -104,7 +104,7 @@ export function ShopperEditForm(p: Props) {
             onChange={(e) => setBio(e.target.value)}
             maxLength={400}
             placeholder="What you source, where you have contacts, how you check pieces..."
-            className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[13px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[13px]"
+            className="mt-1 w-full border border-line bg-transparent px-3 py-2 text-[12px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading md:text-[12px]"
           />
           <span className="block text-right text-[10px] normal-case text-text/70">{bio.length}/400</span>
         </label>
@@ -121,13 +121,13 @@ export function ShopperEditForm(p: Props) {
           {/* set by itself: the year you became a shopper */}
           <div className={label}>
             Shopping since
-            <p className="mt-1 flex h-9 items-center text-[13px] normal-case text-heading">{p.since || thisYear}</p>
+            <p className="mt-1 flex h-9 items-center text-[12px] normal-case text-heading">{p.since || thisYear}</p>
           </div>
         </div>
       </div>
 
       <div className={section}>
-        <h2 className="text-[13px] font-semibold text-heading">Worlds you shop in</h2>
+        <h2 className="text-[12px] font-semibold text-heading">Worlds you shop in</h2>
         <p className="pb-2 pt-0.5 text-[11px] text-text">{`Pick 2 to ${maxWorlds}.`}</p>
         <WorldPicker
           value={worlds}
@@ -156,7 +156,7 @@ export function ShopperEditForm(p: Props) {
       </div>
 
       <div className={section}>
-        <h2 className="text-[13px] font-semibold text-heading">Pieces sourced</h2>
+        <h2 className="text-[12px] font-semibold text-heading">Pieces sourced</h2>
         <p className="pb-2 pt-0.5 text-[11px] text-text">Photos of pieces you found.</p>
         <PortfolioPicker userId={p.userId} value={portfolio} onChange={setPortfolio} onBusy={setPiecesBusy} />
       </div>
@@ -167,10 +167,10 @@ export function ShopperEditForm(p: Props) {
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy || photoBusy || piecesBusy} className="h-9 flex-1 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy || photoBusy || piecesBusy} className="h-9 flex-1 bg-accent text-[11px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
-        <Link href="/shopper/profile" className="grid h-9 place-items-center border border-heading px-5 text-[12px] font-semibold text-heading">
+        <Link href="/shopper/profile" className="grid h-9 place-items-center border border-heading px-5 text-[11px] font-semibold text-heading">
           Cancel
         </Link>
       </div>

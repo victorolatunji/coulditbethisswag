@@ -38,7 +38,7 @@ export function AllowAlerts({ side, onCard, className = "" }: { side: BadgeSide;
   return (
     <div className={`flex items-center justify-between gap-3 bg-card px-3.5 py-3 text-card-text ${onCard ? "border-b border-card-muted/15" : ""} ${className}`}>
       <span className="min-w-0">
-        <span className="block text-[12px] font-semibold leading-tight">{label}</span>
+        <span className="block text-[11px] font-semibold leading-tight">{label}</span>
         {state === "blocked" && (
           <span className="block pt-1 text-[11px] text-card-muted">
             {inHomeApp() && phoneKind()

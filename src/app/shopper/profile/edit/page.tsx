@@ -15,7 +15,7 @@ export default function Page() {
         <Link href="/shopper/profile" className="text-[11px] font-medium text-text underline underline-offset-2">
           ‹ Back to profile
         </Link>
-        <h1 className="mt-3 font-display text-[17px] text-heading">Edit profile</h1>
+        <h1 className="mt-3 font-display text-[14px] text-heading">Edit profile</h1>
         <Suspense fallback={<div className="mt-4 h-[400px] bg-card/10" />}>
           <Form />
         </Suspense>

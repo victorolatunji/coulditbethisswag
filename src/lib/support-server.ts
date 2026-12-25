@@ -3,7 +3,7 @@ import { END_LABELS, STAGE_KEYS, stageName } from "@/lib/chats";
 import { getUserId } from "@/lib/deals";
 import { FAQ, SHOPPER_FAQ, type FaqGroup } from "@/lib/faq";
 import { createClient } from "@/lib/supabase/server";
-import { MESSAGE_COLUMNS, WRONG, type Help, type SupportMessage, type SupportSide, type SupportStart } from "@/lib/support";
+import { GENERAL as NO_DEAL, MESSAGE_COLUMNS, WRONG, type Help, type SupportMessage, type SupportSide, type SupportStart, type TopicLabel } from "@/lib/support";
 
 // Reading for the chat with our team, and the automatic answers. The answers
 // only come from the FAQ and from the deal itself: nothing is made up.
@@ -111,6 +111,9 @@ const GENERAL: Record<SupportSide, Help[]> = {
 const DEAL_COLUMNS =
   "id, title, stage, reviewing, status, end_reason, courier, tracking, payout_hold, cancel_requested_at, escalated_at, escalation_done_at, created_at";
 
+const stageOf = (d: Row) =>
+  d.status === "active" ? (stageName(STAGE_KEYS.indexOf(d.stage), d.reviewing) ?? "Open") : d.status === "completed" ? "Finished" : "Cancelled";
+
 // Everything the pop-up needs. null: signed out, or not a shopper.
 // `about`: the deal it was opened from, in case it's an older one.
 export async function getSupportStart(side: SupportSide, about: string | null): Promise<SupportStart | null> {
@@ -120,7 +123,7 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
   const mine = side === "client" ? "client_id" : "shopper_id";
 
   const [chat, recent, one, card] = await Promise.all([
-    supabase.from("support_chats").select("id").eq("user_id", me).eq("side", side).maybeSingle(),
+    supabase.from("support_chats").select("id, read_id").eq("user_id", me).eq("side", side).maybeSingle(),
     supabase.from("deals").select(DEAL_COLUMNS).eq(mine, me).order("created_at", { ascending: false }).limit(20),
     about ? supabase.from("deals").select(DEAL_COLUMNS).eq(mine, me).eq("id", about).maybeSingle() : null,
     side === "shopper" ? supabase.from("shoppers").select("id").eq("id", me).maybeSingle() : null,
@@ -149,16 +152,18 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
   const reported = new Set((reports?.data ?? []).map((r) => r.deal_id as string));
   const sent = (receipts?.data ?? []) as Row[]; // newest first
 
-  const titles: Record<string, string> = Object.fromEntries(rows.map((d) => [d.id, d.title]));
-  const older = [...new Set(list.map((m) => m.deal_id).filter((id): id is string => !!id && !titles[id]))];
+  const label = (d: Row): [string, TopicLabel] => [d.id, { title: d.title, stage: stageOf(d) }];
+  const labels: Record<string, TopicLabel> = { [NO_DEAL]: { title: "General", stage: "" }, ...Object.fromEntries(rows.map(label)) };
+  const older = [...new Set(list.map((m) => m.deal_id).filter((id): id is string => !!id && !labels[id]))];
   if (older.length) {
-    const { data } = await supabase.from("deals").select("id, title").in("id", older);
-    for (const d of data ?? []) titles[d.id] = d.title;
+    const { data } = await supabase.from("deals").select("id, title, stage, reviewing, status").in("id", older);
+    Object.assign(labels, Object.fromEntries((data ?? []).map(label)));
   }
 
   return {
     me,
     chatId,
+    readId: (chat.data?.read_id as number | undefined) ?? 0,
     messages: list,
     deals: rows.map((d) => {
       const active = d.status === "active";
@@ -166,7 +171,7 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
       return {
         id: d.id,
         title: d.title,
-        status: active ? (stageName(STAGE_KEYS.indexOf(d.stage), d.reviewing) ?? "Open") : d.status === "completed" ? "Finished" : "Cancelled",
+        status: stageOf(d),
         active,
         paused: !!onHold(d, side),
         canReport: side === "client" && active && shipped && !reported.has(d.id),
@@ -174,6 +179,6 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
       };
     }),
     help: GENERAL[side],
-    titles,
+    labels,
   };
 }

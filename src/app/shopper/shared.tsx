@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChooseUsername } from "./ChooseUsername";
+import { ClearableRequest } from "./ClearableRequest";
 import { MessageTeam } from "@/components/support/MessageTeam";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { initials, timeLeft } from "@/lib/chats";
@@ -58,9 +59,9 @@ export async function shopperGate(next: string): Promise<{ me: NonNullable<Await
 export function Notice({ text, href, link }: { text: string; href?: string; link?: string }) {
   return (
     <div className="pt-7 md:mx-auto md:max-w-[400px]">
-      <p className="text-[13px] text-heading">{text}</p>
+      <p className="text-[12px] text-heading">{text}</p>
       {href && link && (
-        <Link href={href} className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
+        <Link href={href} className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[11px] font-semibold text-accent-text">
           {link}
         </Link>
       )}
@@ -71,32 +72,37 @@ export function Notice({ text, href, link }: { text: string; href?: string; link
 export function PageTitle({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
     <>
-      <h1 className="font-display text-[17px] text-heading md:text-[20px]">{children}</h1>
+      <h1 className="font-display text-[14px] text-heading md:text-[16px]">{children}</h1>
       {sub && <p className="pt-0.5 text-[11px] text-text">{sub}</p>}
     </>
   );
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="mt-3 bg-card p-4 text-[12px] text-card-muted">{text}</p>;
+  return <p className="mt-3 bg-card p-4 text-[11px] text-card-muted">{text}</p>;
 }
 
 export function RequestList({ requests, empty = "No open requests right now." }: { requests: OpenRequest[]; empty?: string }) {
   if (!requests.length) return <Empty text={empty} />;
   return (
     <ul className="mt-3 space-y-2">
-      {requests.map((r) => (
-        <li key={r.id}>
+      {requests.map((r) => {
+        const card = (
           <Link href={`/shopper/requests/${r.id}`} className="block bg-card p-3.5 text-card-text">
-            <div className="flex items-start justify-between gap-3">
-              <b className="text-[13px] leading-tight">{r.title}</b>
+            <div className={`flex items-start justify-between gap-3 ${r.toMe ? "" : "pr-6"}`}>
+              <b className="text-[12px] leading-tight">{r.title}</b>
               {r.toMe && <span className="flex-none bg-card-accent px-2 py-0.5 text-[10px] font-bold uppercase text-card-accent-text">For you</span>}
             </div>
             <p className="pt-1 text-[11px] text-card-muted">{[r.world, r.details, r.shipTo && `to ${r.shipTo}`].filter(Boolean).join(" · ")}</p>
             <span className="mt-2.5 inline-block border border-card-accent px-3 py-1.5 text-[11px] font-semibold text-card-heading">Send a quote</span>
           </Link>
-        </li>
-      ))}
+        );
+        return (
+          <ClearableRequest key={r.id} id={r.id} title={r.title} toMe={r.toMe}>
+            {card}
+          </ClearableRequest>
+        );
+      })}
     </ul>
   );
 }
@@ -108,7 +114,7 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
       {quotes.map((q) => {
         const text = (
           <span className="min-w-0">
-            <b className="block truncate text-[13px]">{q.requestTitle}</b>
+            <b className="block truncate text-[12px]">{q.requestTitle}</b>
             <small className="block text-[11px] text-card-muted">
               {q.totalLabel} · {q.status === "pending" ? `${timeLeft(q.expiresAt, 0)} left` : QUOTE_STATUS[q.status]}
             </small>
@@ -152,7 +158,7 @@ export function DealList({ deals }: { deals: Deal[] }) {
               )}
             </span>
             <span className="min-w-0 flex-1">
-              <b className="block truncate text-[12px]">{c.title}</b>
+              <b className="block truncate text-[11px]">{c.title}</b>
               <small className={`block truncate text-[11px] ${c.hold ? "font-semibold text-white" : "text-white/60"}`}>
                 {c.status !== "active" ? `${DEAL_END[c.status]} · with ${c.other.name}` : (c.hold ?? c.last?.body ?? `with ${c.other.name}`)}
               </small>

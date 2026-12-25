@@ -14,7 +14,7 @@ export default function Page() {
         <Link href="/me" className="text-[11px] font-medium text-text underline underline-offset-2">
           ‹ Back to profile
         </Link>
-        <h1 className="mt-3 font-display text-[17px] text-heading">Edit profile</h1>
+        <h1 className="mt-3 font-display text-[14px] text-heading">Edit profile</h1>
         <Suspense fallback={<div className="mt-4 h-[400px] bg-card/10" />}>
           <Form />
         </Suspense>
@@ -28,8 +28,8 @@ async function Form() {
   if (!me) {
     return (
       <div className="pt-6">
-        <p className="text-[13px] text-heading">Sign in to edit your profile.</p>
-        <Link href="/login?next=/me/edit" className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
+        <p className="text-[12px] text-heading">Sign in to edit your profile.</p>
+        <Link href="/login?next=/me/edit" className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[11px] font-semibold text-accent-text">
           Sign in
         </Link>
       </div>

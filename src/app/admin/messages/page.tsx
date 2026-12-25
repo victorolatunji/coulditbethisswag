@@ -36,7 +36,7 @@ async function Chats({ searchParams }: { searchParams: PageProps<"/admin/message
             key={t.id}
             href={`/admin/messages?tab=${t.id}`}
             aria-current={t.id === tab.id ? "page" : undefined}
-            className={`flex h-8 items-center justify-center text-[12px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`flex h-8 items-center justify-center text-[11px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {t.label} ({waiting(t.id).length})
           </Link>

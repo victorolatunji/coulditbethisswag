@@ -33,7 +33,7 @@ async function Who() {
           </svg>
         </span>
         <div className="min-w-0">
-          <h1 className="text-[14px] font-semibold text-card-heading">Welcome</h1>
+          <h1 className="text-[13px] font-semibold text-card-heading">Welcome</h1>
           <p className="text-[11px] text-card-muted">Sign in to request and track orders.</p>
         </div>
         <Link
@@ -55,7 +55,7 @@ async function Who() {
   const since = me.since;
   return (
     <>
-      <span className="grid size-12 flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[14px] font-bold text-card-accent-text">
+      <span className="grid size-12 flex-none place-items-center overflow-hidden rounded-full bg-card-accent text-[13px] font-bold text-card-accent-text">
         {me.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={me.photo} alt="" className="size-full object-cover" />
@@ -64,7 +64,7 @@ async function Who() {
         )}
       </span>
       <div className="min-w-0">
-        <h1 className="text-[14px] font-semibold text-card-heading [overflow-wrap:anywhere]">
+        <h1 className="text-[13px] font-semibold text-card-heading [overflow-wrap:anywhere]">
           {name}
           {me.role === "admin" && (
             <span className="ml-2 bg-card-accent px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase text-card-accent-text">Admin</span>
@@ -98,7 +98,7 @@ async function SearchCount() {
 // pieces you saved with the heart
 async function Wishlist() {
   const [items, requested] = await Promise.all([getMyWishlist(), getMyRequestedItemIds()]);
-  return items.length ? <ProductRail items={items} requested={requested} /> : <p className="mx-4 text-[12px] text-text">No saved pieces yet.</p>;
+  return items.length ? <ProductRail items={items} requested={requested} /> : <p className="mx-4 text-[11px] text-text">No saved pieces yet.</p>;
 }
 
 // the Share button: only with something to share, or a link still to stop
@@ -151,7 +151,7 @@ async function MyStyle() {
         {sizes.map((s, i) => (
           <div key={s.label} className={`px-4 py-2.5 ${i % 2 ? "border-l border-card-muted/15" : ""} ${i > 1 ? "border-t border-card-muted/15" : ""}`}>
             <p className="text-[10px] uppercase text-card-muted">{s.label}</p>
-            <p className="text-[12px] font-semibold">{s.value}</p>
+            <p className="text-[11px] font-semibold">{s.value}</p>
           </div>
         ))}
       </div>
@@ -168,7 +168,7 @@ async function MyStyle() {
             ))}
           </ul>
         ) : (
-          <Link href="/me/edit" className="text-[12px] font-semibold text-card-heading underline underline-offset-2">
+          <Link href="/me/edit" className="text-[11px] font-semibold text-card-heading underline underline-offset-2">
             Pick the worlds you&apos;re into
           </Link>
         )}
@@ -198,7 +198,7 @@ export const metadata: Metadata = { title: "Profile" };
 function Card({ title, children, className = "" }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`px-4 pt-6 ${className}`}>
-      {title && <h2 className="pb-2 font-display text-[14px] text-heading md:text-[14px]">{title}</h2>}
+      {title && <h2 className="pb-2 font-display text-[13px] text-heading md:text-[13px]">{title}</h2>}
       <div className="overflow-hidden bg-card text-card-text">{children}</div>
     </section>
   );
@@ -208,7 +208,7 @@ function Card({ title, children, className = "" }: { title?: string; children: R
 function Row({ label, value, tag, href }: { label: string; value?: string; tag?: string; href?: string }) {
   const inner = (
     <>
-      <span className="text-[12px] font-medium">{label}</span>
+      <span className="text-[11px] font-medium">{label}</span>
       <span className="flex items-center gap-2 text-right text-[11px] text-card-muted">
         {value}
         {tag && <span className="bg-card-accent px-2 py-0.5 text-[10px] font-bold uppercase text-card-accent-text">{tag}</span>}
@@ -248,7 +248,7 @@ export default function Page() {
                   { label: "Saved", value: <Suspense fallback="–"><SearchCount /></Suspense> },
                 ].map((s) => (
                   <div key={s.label} className="bg-surface py-2 text-surface-text">
-                    <dd className="font-display text-[16px] leading-tight">{s.value}</dd>
+                    <dd className="font-display text-[14px] leading-tight">{s.value}</dd>
                     <dt className="text-[10px] uppercase text-surface-muted">{s.label}</dt>
                   </div>
                 ))}
@@ -259,7 +259,7 @@ export default function Page() {
           {/* wishlist */}
           <section className="pt-6">
             <div className="flex min-h-7 items-center justify-between gap-3 px-4 pb-1">
-              <h2 className="font-display text-[14px] text-heading md:text-[14px]">Wishlist</h2>
+              <h2 className="font-display text-[13px] text-heading md:text-[13px]">Wishlist</h2>
               <Suspense fallback={null}>
                 <Share />
               </Suspense>
@@ -295,7 +295,7 @@ export default function Page() {
               ].map((t) => (
                 <div key={t.label} className="bg-card px-3.5 py-3">
                   <p className="text-[10px] uppercase text-card-muted">{t.label}</p>
-                  {t.value && <p className="pt-0.5 text-[12px] font-semibold">{t.value}</p>}
+                  {t.value && <p className="pt-0.5 text-[11px] font-semibold">{t.value}</p>}
                   {t.tag && (
                     <span className="mt-1 inline-block bg-card-accent px-1.5 py-0.5 text-[10px] font-bold uppercase text-card-accent-text">{t.tag}</span>
                   )}

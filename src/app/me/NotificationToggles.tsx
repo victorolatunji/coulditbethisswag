@@ -40,7 +40,7 @@ export function NotificationToggles({ side, settings }: { side: MainSide; settin
     <ul className="grid grid-cols-2 gap-px bg-card-muted/15">
       {OPTIONS[side].map((o) => (
         <li key={o.id} className="flex flex-col justify-between gap-2 bg-card px-3.5 py-3 last:odd:col-span-2">
-          <span className="block text-[12px] font-semibold leading-tight">{o.label}</span>
+          <span className="block text-[11px] font-semibold leading-tight">{o.label}</span>
           <button
             type="button"
             role="switch"

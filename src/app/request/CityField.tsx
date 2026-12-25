@@ -174,7 +174,7 @@ export function CityField({
                   pick(place);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`flex cursor-pointer items-baseline justify-between gap-2 px-3 py-2 text-[12px] ${i === active ? "bg-white text-cobalt" : "text-white"} ${place.other ? "border-t border-white/15" : ""}`}
+                className={`flex cursor-pointer items-baseline justify-between gap-2 px-3 py-2 text-[11px] ${i === active ? "bg-white text-cobalt" : "text-white"} ${place.other ? "border-t border-white/15" : ""}`}
               >
                 {place.other ? (
                   <span className="truncate">Not listed? Use “{place.label}”</span>
@@ -203,7 +203,7 @@ export function CityField({
               setValue(`${city}, ${e.target.value}`);
               setAskCountry(false);
             }}
-            className="h-8 flex-1 border border-line bg-transparent px-2 text-[13px] text-heading outline-none focus:border-heading md:text-[12px]"
+            className="h-8 flex-1 border border-line bg-transparent px-2 text-[12px] text-heading outline-none focus:border-heading md:text-[11px]"
           >
             <option value="">Pick a country</option>
             {countryList().map((c) => (

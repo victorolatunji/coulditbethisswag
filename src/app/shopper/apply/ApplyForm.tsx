@@ -9,7 +9,7 @@ import { cityCountry, countryList } from "@/lib/cities";
 import { NEW_SHOPPER_WORLDS } from "@/lib/shopper-levels";
 import { createClient } from "@/lib/supabase/client";
 
-const area = "mt-1 w-full border border-line bg-transparent px-2.5 py-2 text-[13px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading";
+const area = "mt-1 w-full border border-line bg-transparent px-2.5 py-2 text-[12px] normal-case text-heading outline-none placeholder:text-text/60 focus:border-heading";
 
 // The application. The database checks all of it too (apply_to_shop).
 // countries: where shoppers are open. Empty if it couldn't load: then only
@@ -103,7 +103,7 @@ export function ApplyForm(p: { name: string; city: string; email: string; countr
         Link to your work (optional)
         <input value={link} onChange={(e) => setLink(e.target.value)} type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" maxLength={190} placeholder="Instagram, shop or website" className={`${input} mt-1 normal-case`} />
       </label>
-      <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[12px] text-heading">
+      <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[11px] text-heading">
         <input type="checkbox" checked={adult} onChange={(e) => {
             setAdult(e.target.checked);
             setError("");
@@ -115,7 +115,7 @@ export function ApplyForm(p: { name: string; city: string; email: string; countr
           {error}
         </p>
       )}
-      <button type="submit" disabled={busy || closed} className="h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+      <button type="submit" disabled={busy || closed} className="h-9 w-full bg-accent text-[11px] font-semibold text-accent-text disabled:opacity-60">
         {busy ? "Sending…" : "Send application"}
       </button>
     </form>

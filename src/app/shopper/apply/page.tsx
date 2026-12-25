@@ -100,8 +100,8 @@ async function Apply({ searchParams }: { searchParams: PageProps<"/shopper/apply
         </div>
       ) : waiting || again ? (
         <div className="mt-6 bg-card p-4 text-card-text">
-          <h1 className="font-display text-[15px] text-card-heading">{waiting ? "We're reviewing your application" : "Not this time"}</h1>
-          <p className="mt-1 text-[12px] text-card-muted">
+          <h1 className="font-display text-[13px] text-card-heading">{waiting ? "We're reviewing your application" : "Not this time"}</h1>
+          <p className="mt-1 text-[11px] text-card-muted">
             {waiting ? (
               <>
                 We&apos;ll email <b className="break-all text-card-text">{profile?.email}</b> with our answer.

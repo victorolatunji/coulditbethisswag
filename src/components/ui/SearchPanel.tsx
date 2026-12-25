@@ -56,7 +56,7 @@ export function SearchPanel({ open, inputRef, onClose }: Props) {
                 type="button"
                 onClick={close}
                 aria-label="Close search"
-                className="ml-auto grid size-8 place-items-center rounded-full bg-dock text-[16px] leading-none text-white"
+                className="ml-auto grid size-8 place-items-center rounded-full bg-dock text-[14px] leading-none text-white"
               >
                 ×
               </button>

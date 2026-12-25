@@ -33,13 +33,13 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
       <div className="flex items-center justify-between gap-3">
         <Title>Items</Title>
         <div className="flex flex-none gap-2">
-          <Link href="/admin/heat" className="inline-flex h-8 items-center border border-line px-3 text-[12px] font-semibold text-heading">
+          <Link href="/admin/heat" className="inline-flex h-8 items-center border border-line px-3 text-[11px] font-semibold text-heading">
             Heat Chart
           </Link>
-          <Link href="/admin/items/import" className="inline-flex h-8 items-center border border-line px-3 text-[12px] font-semibold text-heading">
+          <Link href="/admin/items/import" className="inline-flex h-8 items-center border border-line px-3 text-[11px] font-semibold text-heading">
             Add a pack
           </Link>
-          <Link href="/admin/items/new" className="inline-flex h-8 items-center bg-accent px-3 text-[12px] font-semibold text-accent-text">
+          <Link href="/admin/items/new" className="inline-flex h-8 items-center bg-accent px-3 text-[11px] font-semibold text-accent-text">
             Add item
           </Link>
         </div>
@@ -50,7 +50,7 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
             key={t.id}
             href={`/admin/items?tab=${t.id}`}
             aria-current={t.id === tab.id ? "page" : undefined}
-            className={`flex h-8 items-center justify-center text-[12px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`flex h-8 items-center justify-center text-[11px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {t.label} ({items.filter((i) => i.state === t.id).length})
           </Link>
@@ -76,7 +76,7 @@ async function Items({ searchParams }: { searchParams: PageProps<"/admin/items">
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <b className="block truncate text-[13px]">{i.name}</b>
+                      <b className="block truncate text-[12px]">{i.name}</b>
                       <small className="block truncate pt-0.5 text-[11px] text-card-muted">
                         {i.brand} · {i.worlds.map(worldLabel).join(", ")}
                       </small>

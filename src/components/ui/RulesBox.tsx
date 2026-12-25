@@ -51,13 +51,13 @@ export function RulesBox({
           <li key={r.title} className="flex gap-3 px-3.5 py-2.5">
             <span className="grid size-5 flex-none place-items-center bg-card-accent text-[10px] font-bold text-card-accent-text">{i + 1}</span>
             <span className="min-w-0">
-              <b className="block text-[12px] leading-tight text-card-heading">{r.title}</b>
+              <b className="block text-[11px] leading-tight text-card-heading">{r.title}</b>
               <small className="block pt-0.5 text-[11px] leading-snug text-card-muted">{r.text}</small>
             </span>
           </li>
         ))}
       </ol>
-      <label className="flex cursor-pointer items-center gap-2.5 border-t border-card-muted/15 bg-card-muted/5 px-3.5 py-3 text-[12px] font-semibold text-card-heading">
+      <label className="flex cursor-pointer items-center gap-2.5 border-t border-card-muted/15 bg-card-muted/5 px-3.5 py-3 text-[11px] font-semibold text-card-heading">
         <input type="checkbox" checked={agreed} onChange={(e) => onAgree(e.target.checked)} className="size-4 flex-none accent-[#0A1F5C]" />
         I&apos;ve read the rules and agree
       </label>

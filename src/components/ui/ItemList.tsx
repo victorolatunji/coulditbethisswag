@@ -125,7 +125,7 @@ export function ItemList({ items, saved, title }: { items: Item[]; saved: string
           )}
         </>
       ) : (
-        <p className="px-4 pt-4 text-[12px] text-text">{items.length ? "No pieces match." : "Nothing listed yet. Ask a shopper."}</p>
+        <p className="px-4 pt-4 text-[11px] text-text">{items.length ? "No pieces match." : "Nothing listed yet. Ask a shopper."}</p>
       )}
     </>
   );

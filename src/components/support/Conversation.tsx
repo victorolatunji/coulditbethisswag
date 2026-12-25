@@ -116,7 +116,7 @@ export function Messages({
             )}
             {first && !mine && <span className="pb-0.5 text-[10px] font-semibold text-card-muted">{them?.name ?? "CouldItBeThis"}</span>}
             {tag && <span className="max-w-[85%] truncate pb-0.5 text-[10px] text-card-muted">{tag}</span>}
-            <div className={`max-w-[85%] px-2.5 py-1.5 text-[12px] leading-snug ${mine ? "bg-card-accent text-card-accent-text" : BUBBLE}`}>
+            <div className={`max-w-[85%] px-2.5 py-1.5 text-[11px] leading-snug ${mine ? "bg-card-accent text-card-accent-text" : BUBBLE}`}>
               {m.photos.length > 0 && <Photos paths={m.photos} />}
               <p className="whitespace-pre-wrap break-words">
                 {m.body}
@@ -276,7 +276,7 @@ export function Composer({
         </div>
       )}
       <div className="flex items-end gap-1.5">
-        <label className="grid size-8 flex-none cursor-pointer place-items-center border border-card-muted/30 text-[16px] text-card-muted">
+        <label className="grid size-8 flex-none cursor-pointer place-items-center border border-card-muted/30 text-[14px] text-card-muted">
           +
           <input
             type="file"
@@ -306,7 +306,7 @@ export function Composer({
           }}
           placeholder={placeholder}
           aria-label="Message"
-          className="h-8 min-w-0 flex-1 resize-none border border-card-muted/30 bg-transparent px-2.5 py-1.5 text-[13px] leading-[18px] outline-none placeholder:text-card-muted focus:border-card-accent"
+          className="h-8 min-w-0 flex-1 resize-none border border-card-muted/30 bg-transparent px-2.5 py-1.5 text-[12px] leading-[18px] outline-none placeholder:text-card-muted focus:border-card-accent"
         />
         <button
           type="submit"

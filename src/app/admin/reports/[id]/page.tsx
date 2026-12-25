@@ -21,7 +21,7 @@ export default function Page({ params }: PageProps<"/admin/reports/[id]">) {
 async function Report({ params }: { params: PageProps<"/admin/reports/[id]">["params"] }) {
   const { id } = await params;
   const [r] = await getReports(id);
-  if (!r) return <p className="pt-6 text-[13px] text-heading">Report not found.</p>;
+  if (!r) return <p className="pt-6 text-[12px] text-heading">Report not found.</p>;
   const facts: [string, React.ReactNode][] = [
     ["Deal", r.title],
     ["Client", r.client],
@@ -39,11 +39,11 @@ async function Report({ params }: { params: PageProps<"/admin/reports/[id]">["pa
         {facts.map(([k, v]) => (
           <div key={k} className="min-w-0">
             <dt className="text-[10px] font-medium uppercase text-card-muted">{k}</dt>
-            <dd className="truncate text-[12px]">{v}</dd>
+            <dd className="truncate text-[11px]">{v}</dd>
           </div>
         ))}
       </dl>
-      {r.note && <p className="mt-2 bg-card p-3.5 text-[12px] text-card-text">&ldquo;{r.note}&rdquo;</p>}
+      {r.note && <p className="mt-2 bg-card p-3.5 text-[11px] text-card-text">&ldquo;{r.note}&rdquo;</p>}
       {r.photos.length > 0 && (
         <div className="mt-2 grid grid-cols-4 gap-1.5 md:grid-cols-6">
           {r.photos.map((p) => (
@@ -54,13 +54,13 @@ async function Report({ params }: { params: PageProps<"/admin/reports/[id]">["pa
           ))}
         </div>
       )}
-      <Link href={`/admin/deals/${r.dealId}`} className="mt-2 flex h-9 items-center justify-center border border-heading text-[12px] font-semibold text-heading">
+      <Link href={`/admin/deals/${r.dealId}`} className="mt-2 flex h-9 items-center justify-center border border-heading text-[11px] font-semibold text-heading">
         Read the deal chat
       </Link>
       {r.status === "open" ? (
         <ReportDecision id={r.id} currency={r.currency} />
       ) : (
-        r.adminNote && <p className="mt-3 text-[12px] text-text">Our note: {r.adminNote}</p>
+        r.adminNote && <p className="mt-3 text-[11px] text-text">Our note: {r.adminNote}</p>
       )}
     </>
   );

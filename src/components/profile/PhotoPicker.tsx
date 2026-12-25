@@ -68,7 +68,7 @@ export function PhotoPicker({
 
   return (
     <div className="flex items-center gap-4">
-      <span className="grid size-14 flex-none place-items-center overflow-hidden rounded-full bg-white text-[16px] font-bold text-cobalt">
+      <span className="grid size-14 flex-none place-items-center overflow-hidden rounded-full bg-white text-[14px] font-bold text-cobalt">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="" className="size-full object-cover" />
@@ -77,7 +77,7 @@ export function PhotoPicker({
         )}
       </span>
       <div className="min-w-0">
-        <label className="inline-flex h-8 cursor-pointer items-center border border-heading px-3 text-[12px] font-semibold text-heading">
+        <label className="inline-flex h-8 cursor-pointer items-center border border-heading px-3 text-[11px] font-semibold text-heading">
           <input
             type="file"
             accept="image/*"

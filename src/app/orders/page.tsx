@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <AppShell>
       <div className="px-4 pt-3 md:max-w-[720px] md:pt-8">
-        <h1 className="font-display text-[17px] text-heading md:text-[20px]">Orders</h1>
+        <h1 className="font-display text-[14px] text-heading md:text-[16px]">Orders</h1>
 
         {/* open deal chats (one per accepted quote, up to 5) */}
         <Suspense fallback={<div className="mt-3 h-[84px] bg-dock/60" />}>
@@ -38,7 +38,7 @@ async function Requests() {
   const requests = await getMyRequests();
   if (requests === null) {
     return (
-      <Link href="/login?next=/orders" className="mt-5 flex items-center justify-between bg-card p-3 text-[12px] font-semibold text-card-heading">
+      <Link href="/login?next=/orders" className="mt-5 flex items-center justify-between bg-card p-3 text-[11px] font-semibold text-card-heading">
         Sign in to see your requests and quotes <span aria-hidden="true">›</span>
       </Link>
     );
@@ -66,11 +66,11 @@ async function Chats() {
         )}
       </div>
       {chats === null ? (
-        <Link href="/login?next=/orders" className="mt-1.5 flex items-center justify-between bg-dock p-3 text-[12px] font-semibold text-white">
+        <Link href="/login?next=/orders" className="mt-1.5 flex items-center justify-between bg-dock p-3 text-[11px] font-semibold text-white">
           Sign in to see your deal chats <span aria-hidden="true">›</span>
         </Link>
       ) : chats.length === 0 ? (
-        <p className="mt-1.5 text-[12px] text-text">No live orders yet.</p>
+        <p className="mt-1.5 text-[11px] text-text">No live orders yet.</p>
       ) : (
         <OrderTracker deals={chats} side="client" base="/chats" />
       )}

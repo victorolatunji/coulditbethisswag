@@ -14,13 +14,13 @@ export function ChatLoading({ side }: { side: "client" | "shopper" }) {
           <Link
             href={shopper ? "/shopper/deals" : "/orders?tab=orders"}
             aria-label={shopper ? "Back to deals" : "Back to Orders"}
-            className="-ml-2 grid size-8 flex-none place-items-center text-[17px] text-heading"
+            className="-ml-2 grid size-8 flex-none place-items-center text-[14px] text-heading"
           >
             ‹
           </Link>
           <span className="size-8 flex-none rounded-full bg-white/10" />
           <div className="min-w-0 flex-1">
-            <p role="status" className="text-[13px] font-semibold leading-tight text-heading">
+            <p role="status" className="text-[12px] font-semibold leading-tight text-heading">
               Opening your chat…
             </p>
             <span className="mt-1.5 block h-2.5 w-24 bg-white/10" />

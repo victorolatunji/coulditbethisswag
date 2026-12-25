@@ -7,12 +7,12 @@ import { ReasonSheet, reportSheet } from "@/app/chats/[id]/ReasonSheet";
 import { refreshBadges } from "@/lib/badges";
 import { askForAlerts } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
-import { REPLY_TIME, WRONG, type Help, type SupportMessage, type SupportSide, type SupportStart } from "@/lib/support";
+import { byTopic, GENERAL, REPLY_TIME, topicOf, WRONG, type Help, type SupportMessage, type SupportSide, type SupportStart } from "@/lib/support";
 import { BUBBLE, Composer, Messages, sendProblem, useMessages } from "./Conversation";
+import { labelText, scrollToOpen, Topics, useUnread } from "./Topics";
 
-const OTHER = "other"; // not about a deal
 const RECENT = 7 * 864e5; // still going: the box to write in is there straight away
-const option = "flex w-full items-center justify-between gap-3 border border-card-muted/25 px-3 py-2 text-left text-[12px] font-medium";
+const option = "flex w-full items-center justify-between gap-3 border border-card-muted/25 px-3 py-2 text-left text-[11px] font-medium";
 
 // The pop-up chat with our team, from a deal (`deal`) or from Profile. First
 // what it's about and a few likely questions, answered at once from the FAQ
@@ -77,7 +77,7 @@ export function TeamChat({ side, deal, onClose }: { side: SupportSide; deal?: st
       <div ref={card} tabIndex={-1} className="flex h-[min(560px,92%)] w-full max-w-[440px] flex-col bg-card text-card-text outline-none">
         <header className="flex flex-none items-center justify-between gap-3 border-b border-card-muted/15 px-4 py-3">
           <div className="min-w-0">
-            <h2 className="text-[14px] font-semibold leading-tight text-card-heading">Message our team</h2>
+            <h2 className="text-[13px] font-semibold leading-tight text-card-heading">Message our team</h2>
             <p className="pt-0.5 text-[10px] text-card-muted">{REPLY_TIME}</p>
           </div>
           <button type="button" onClick={close} className="h-8 flex-none border border-card-accent px-3 text-[11px] font-semibold text-card-heading">
@@ -88,7 +88,7 @@ export function TeamChat({ side, deal, onClose }: { side: SupportSide; deal?: st
           <Chat side={side} preset={deal} start={start} reload={load} onSent={() => setSent(true)} />
         ) : failed ? (
           <div className="flex-1 px-4 py-4">
-            <p className="text-[12px]">This didn&apos;t load. Check your connection.</p>
+            <p className="text-[11px]">This didn&apos;t load. Check your connection.</p>
             <button
               type="button"
               onClick={() => {
@@ -118,19 +118,20 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
   const supabase = useMemo(() => createClient(), []);
   const [newChat, setNewChat] = useState<string | null>(null); // made by the first message
   const { messages, add } = useMessages(start.chatId ?? newChat, start.messages);
-  // from Profile, with a chat still going: straight on with it
-  const [last] = useState(() => {
-    const m = preset ? undefined : start.messages.findLast((x) => x.kind === "user");
-    return m && Date.now() - Date.parse(m.created_at) < RECENT ? m : undefined;
-  });
-  // a deal's id, "other", or "" (not picked yet)
+  // a deal's id, GENERAL, or "" (not picked yet). From Profile it starts on the
+  // newest section, the box to write in there already if it's still going.
   const [about, setAbout] = useState(() => {
     if (preset) return preset;
-    const lastDeal = start.messages.findLast((x) => x.kind === "user" && !x.from_team)?.deal_id;
-    if (last) return start.deals.some((d) => d.id === lastDeal) ? lastDeal! : OTHER;
-    return start.deals.length ? "" : OTHER;
+    const last = start.messages.at(-1);
+    return last ? topicOf(last) : start.deals.length ? "" : GENERAL;
   });
-  const [writing, setWriting] = useState(!!last);
+  const [writing, setWriting] = useState(() => {
+    const last = preset ? undefined : start.messages.findLast((x) => x.kind === "user");
+    return !!last && Date.now() - Date.parse(last.created_at) < RECENT;
+  });
+  // from a deal it starts clean: only that deal, the rest behind "Earlier messages"
+  const [showAll, setShowAll] = useState(false);
+  const [peek, setPeek] = useState(""); // the section open in there
   const [focus, setFocus] = useState(false);
   const [asked, setAsked] = useState<Help[]>([]); // answered automatically, just now
   const [topic, setTopic] = useState<string | null>(null);
@@ -138,30 +139,42 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
   const list = useRef<HTMLDivElement>(null);
   const deal = start.deals.find((d) => d.id === about);
   const help = deal ? deal.help : about ? start.help : [];
+  const topics = useMemo(() => byTopic(messages), [messages]);
+  const own = preset ? topics.find((t) => t.key === preset) : undefined;
+  const listed = preset ? topics.filter((t) => t.key !== preset) : topics;
+  const open = preset ? peek : about;
+  const { unread, anyUnread, leave } = useUnread(topics, preset ? [preset, peek] : [about], start.readId, (m) => m.from_team);
 
-  // on screen: everything in it counts as read. Not while the app is minimized.
+  // on screen: everything in it counts as read. Not while the app is minimized,
+  // or while a reply they haven't seen is in a closed section.
   const newest = messages.at(-1)?.id;
   useEffect(() => {
-    if (!newest) return;
+    if (!newest || anyUnread) return;
     const read = () => {
       if (document.visibilityState === "visible") supabase.rpc("team_read", { p_side: side }).then(() => refreshBadges());
     };
     read();
     document.addEventListener("visibilitychange", read);
     return () => document.removeEventListener("visibilitychange", read);
-  }, [supabase, side, newest]);
+  }, [supabase, side, newest, anyUnread]);
 
   // the newest part in view
   useEffect(() => {
-    const el = list.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [newest, asked.length, about, writing]);
+    scrollToOpen(list);
+  }, [newest, asked.length, open, writing, showAll]);
 
-  function pick(next: string) {
+  function pick(next: string, write = false) {
+    leave(about);
     setAbout(next);
     setAsked([]);
     setTopic(null);
-    setWriting(false);
+    setWriting(write);
+  }
+  // tapped a closed section: from Profile, go on with it
+  function openTopic(key: string) {
+    if (!preset) return pick(key, true);
+    leave(peek);
+    setPeek(key);
   }
   function write(from: string | null) {
     setTopic(from);
@@ -170,7 +183,7 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
   }
 
   async function send(body: string, photos: string[]) {
-    const { data, error } = await supabase.rpc("team_send", { p_side: side, p_body: body, p_deal: deal?.id ?? null, p_topic: topic, p_photos: photos });
+    const { data, error } = await supabase.rpc("team_send", { p_side: side, p_body: body, p_deal: about && about !== GENERAL ? about : null, p_topic: topic, p_photos: photos });
     if (error) return sendProblem(error);
     const message = data as SupportMessage;
     setNewChat(message.chat_id);
@@ -184,9 +197,20 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
   return (
     <>
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
-        {messages.length > 0 && (
+        {preset && !showAll && listed.length > 0 && (
+          <button type="button" onClick={() => setShowAll(true)} className="mb-3 block text-[11px] text-card-muted underline underline-offset-2">
+            Earlier messages
+            {anyUnread && <b className="font-semibold text-card-heading"> (new reply)</b>}
+          </button>
+        )}
+        {listed.length > 0 && (!preset || showAll) && (
           <div className="mb-4">
-            <Messages messages={messages} titles={start.titles} side={side} />
+            <Topics topics={listed} labels={start.labels} open={open} unread={unread} onOpen={openTopic} side={side} />
+          </div>
+        )}
+        {own && (
+          <div className="mb-4">
+            <Messages messages={own.messages} titles={{}} side={side} />
           </div>
         )}
 
@@ -196,7 +220,7 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
             <select
               value={about}
               onChange={(e) => pick(e.target.value)}
-              className="h-8 w-full border border-card-muted/30 bg-card px-2 text-[13px] text-card-text outline-none focus:border-card-accent"
+              className="h-8 w-full border border-card-muted/30 bg-card px-2 text-[12px] text-card-text outline-none focus:border-card-accent"
             >
               <option value="" disabled>
                 Pick one
@@ -206,11 +230,12 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
                   {d.title} ({d.status})
                 </option>
               ))}
-              <option value={OTHER}>Something else</option>
+              {about && about !== GENERAL && !deal && <option value={about}>{labelText(start.labels[about])}</option>}
+              <option value={GENERAL}>Something else</option>
             </select>
           </label>
         )}
-        {preset && deal && (
+        {preset && deal && !writing && (
           <p className="truncate text-[11px] text-card-muted">
             About <b className="font-semibold text-card-text">{deal.title}</b> · {deal.status}
           </p>
@@ -243,14 +268,14 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
             {asked.map((h) => (
               <li key={h.q} className={`${BUBBLE} px-3 py-2`}>
                 <p className="text-[10px] font-medium uppercase text-surface-muted">Automatic</p>
-                <p className="pt-0.5 text-[12px] font-semibold">{h.q}</p>
-                <p className="pt-0.5 text-[12px] leading-snug">{h.a}</p>
+                <p className="pt-0.5 text-[11px] font-semibold">{h.q}</p>
+                <p className="pt-0.5 text-[11px] leading-snug">{h.a}</p>
               </li>
             ))}
           </ul>
         )}
         {asked.length > 0 && !writing && (
-          <button type="button" onClick={() => write(asked.at(-1)!.q)} className="mt-2 h-8 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text">
+          <button type="button" onClick={() => write(asked.at(-1)!.q)} className="mt-2 h-8 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text">
             Still need help?
           </button>
         )}
@@ -258,6 +283,9 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
 
       {writing && (
         <div className="flex-none border-t border-card-muted/15 px-3 pt-2" style={{ paddingBottom: "calc(8px + env(safe-area-inset-bottom, 0px))" }}>
+          <p className="truncate pb-1 text-[10px] text-card-muted">
+            About <b className="font-semibold text-card-text">{labelText(start.labels[about])}</b>
+          </p>
           {deal?.active && !deal.paused && (
             <p className="pb-1.5 text-[10px] text-card-muted">
               A message doesn&apos;t pause the deal.{" "}

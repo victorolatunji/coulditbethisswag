@@ -58,7 +58,7 @@ export function SearchView({ items, myWorlds, saved }: { items: Item[]; myWorlds
         <ItemList
           items={results}
           saved={saved}
-          title={<h1 className="truncate font-display text-[14px] text-heading md:text-[16px]">{q ? `“${q}”` : (current?.label ?? "Everything")}</h1>}
+          title={<h1 className="truncate font-display text-[13px] text-heading md:text-[14px]">{q ? `“${q}”` : (current?.label ?? "Everything")}</h1>}
         />
         <AskCard href={q ? `/request?q=${encodeURIComponent(q)}` : "/request"} className="mx-4 mt-5" />
       </section>

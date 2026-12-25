@@ -17,7 +17,7 @@ import { ReasonSheet, type Result, type Sheet } from "./ReasonSheet";
 
 // a clearly-a-button outline button, full width, in its own padded strip
 const outline =
-  "h-8 w-full border border-card-accent text-[12px] font-semibold text-card-heading disabled:opacity-60";
+  "h-8 w-full border border-card-accent text-[11px] font-semibold text-card-heading disabled:opacity-60";
 const line = "border-t border-card-muted/15 px-3 py-2 text-[11px]";
 
 // Everything about ending a deal early, under the pinned deal, and Report a

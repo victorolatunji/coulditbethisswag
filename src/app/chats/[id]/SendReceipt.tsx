@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { LiveCamera } from "./LiveCamera";
 
 const field =
-  "mt-1 h-8 w-full border border-card-muted/30 bg-card px-2 text-[13px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]";
+  "mt-1 h-8 w-full border border-card-muted/30 bg-card px-2 text-[12px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[11px]";
 const label = "block text-[10px] font-medium uppercase text-card-muted";
 const tile =
   "grid size-12 flex-none cursor-pointer place-items-center border border-dashed border-card-accent p-1 text-center text-[9px] font-semibold leading-tight text-card-heading disabled:opacity-60";
@@ -28,7 +28,7 @@ export function SendReceipt({ chat }: { chat: DealChat }) {
           {chat.receipt?.note}
         </p>
       )}
-      <button type="button" onClick={() => setOpen(true)} className="h-8 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text">
+      <button type="button" onClick={() => setOpen(true)} className="h-8 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text">
         {again ? "Send another receipt" : "Mark as Checked"}
       </button>
       {open && <ReceiptSheet chat={chat} again={again} onClose={() => setOpen(false)} />}
@@ -142,7 +142,7 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
             disabled={busy}
             onClick={() => setFiles((now) => now.filter((x) => x.id !== f.id))}
             aria-label="Remove"
-            className="absolute right-0 top-0 grid size-5 place-items-center bg-card-accent text-[12px] leading-none text-card-accent-text"
+            className="absolute right-0 top-0 grid size-5 place-items-center bg-card-accent text-[11px] leading-none text-card-accent-text"
           >
             ×
           </button>
@@ -166,7 +166,7 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
         className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-3.5 text-card-text"
         style={{ paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))" }}
       >
-        <h2 className="text-[13px] font-semibold text-card-heading">{title}</h2>
+        <h2 className="text-[12px] font-semibold text-card-heading">{title}</h2>
         <div className="mt-1.5 bg-card-accent px-2.5 py-2 text-[11px] text-card-accent-text">
           <b className="block">For our team only</b>
           Your client never sees these photos or screenshots.

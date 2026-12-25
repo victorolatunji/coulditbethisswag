@@ -209,7 +209,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
         <div className="flex items-center gap-3">
           <Link
             href={chat.myRole === "shopper" ? "/shopper/deals" : "/orders?tab=orders"}
-            aria-label={chat.myRole === "shopper" ? "Back to deals" : "Back to Orders"} className="-ml-2 grid size-8 flex-none place-items-center text-[17px] text-heading">
+            aria-label={chat.myRole === "shopper" ? "Back to deals" : "Back to Orders"} className="-ml-2 grid size-8 flex-none place-items-center text-[14px] text-heading">
             ‹
           </Link>
           <span className="grid size-8 flex-none place-items-center overflow-hidden rounded-full bg-white text-[10px] font-bold text-cobalt">
@@ -221,7 +221,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             )}
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[13px] font-semibold leading-tight text-heading">{chat.title}</h1>
+            <h1 className="truncate text-[12px] font-semibold leading-tight text-heading">{chat.title}</h1>
             <p className="truncate text-[11px] text-text">
               with {chat.other.name}
               {chat.other.city && `, ${chat.other.city}`}
@@ -318,7 +318,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
                 type="button"
                 disabled={acting}
                 onClick={nextStage}
-                className="h-8 w-full bg-card-accent text-[12px] font-semibold text-card-accent-text disabled:opacity-60"
+                className="h-8 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60"
               >
                 Mark as {DEAL_STAGES[chat.stage + 1]}
               </button>
@@ -373,7 +373,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
                       ))}
                   </span>
                 )}
-                <div className={`max-w-[85%] whitespace-pre-wrap break-words px-2.5 py-1 text-[12px] leading-snug ${mine ? "bg-white text-cobalt" : "bg-dock text-white"}`}>
+                <div className={`max-w-[85%] whitespace-pre-wrap break-words px-2.5 py-1 text-[11px] leading-snug ${mine ? "bg-white text-cobalt" : "bg-dock text-white"}`}>
                   {m.body}
                   {/* the time sits on the last line, so short messages stay one flat line */}
                   <span className={`float-right ml-2.5 pt-0.5 text-[10px] leading-[14px] ${mine ? "text-cobalt/60" : "text-white/50"}`}>{time}</span>
@@ -420,7 +420,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               maxLength={2000}
               onFocus={() => setTyping(true)}
               onBlur={keyboardDown}
-              className="h-8 min-w-0 flex-1 border border-line bg-transparent px-2.5 text-[13px] md:text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
+              className="h-8 min-w-0 flex-1 border border-line bg-transparent px-2.5 text-[12px] md:text-[11px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
             />
             <button
               type="submit"

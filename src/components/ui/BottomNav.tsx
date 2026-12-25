@@ -142,7 +142,7 @@ export function BottomNav({ shopper, own: brought }: { shopper?: boolean; own?: 
                   onClick={openSearch}
                   aria-label="Search"
                   tabIndex={boxHidden ? -1 : 0}
-                  className="flex h-9 w-full items-center gap-2 rounded-[14px] bg-dock-field px-3.5 text-left text-[12px] text-white/60"
+                  className="flex h-9 w-full items-center gap-2 rounded-[14px] bg-dock-field px-3.5 text-left text-[11px] text-white/60"
                 >
                   <span aria-hidden="true">⌕</span> Search
                 </button>

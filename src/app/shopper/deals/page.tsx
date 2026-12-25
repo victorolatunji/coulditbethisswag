@@ -33,7 +33,7 @@ async function Deals() {
       {(open ?? []).some((c) => c.role === "shopper") ? (
         <OrderTracker deals={(open ?? []).filter((c) => c.role === "shopper")} side="shopper" base="/shopper/chats" />
       ) : (
-        <p className="mt-3 text-[12px] text-text">No live deals yet.</p>
+        <p className="mt-3 text-[11px] text-text">No live deals yet.</p>
       )}
       {past.length > 0 && (
         <>
@@ -41,7 +41,7 @@ async function Deals() {
           <DealList deals={past.slice(0, SHOWN)} />
           {past.length > SHOWN && (
             <details className="group">
-              <summary className="mt-2 flex h-9 cursor-pointer list-none items-center justify-center border border-line text-[12px] font-semibold text-heading group-open:hidden">
+              <summary className="mt-2 flex h-9 cursor-pointer list-none items-center justify-center border border-line text-[11px] font-semibold text-heading group-open:hidden">
                 Show {past.length - SHOWN} more
               </summary>
               <DealList deals={past.slice(SHOWN)} />

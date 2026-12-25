@@ -38,10 +38,10 @@ async function Heat() {
             <ul className="mt-3 space-y-2">
               {list.map(({ item, rank, setting, requests, saves, views }) => (
                 <li key={item.id} className="flex items-center gap-2.5 bg-card p-2.5 text-card-text">
-                  <span className="w-5 flex-none text-center font-display text-[15px] text-card-heading">{rank ?? "–"}</span>
+                  <span className="w-5 flex-none text-center font-display text-[13px] text-card-heading">{rank ?? "–"}</span>
                   <ItemPhoto src={item.photos[0]} px={48} className="size-10 flex-none" />
                   <Link href={`/admin/heat/${item.id}`} className="min-w-0 flex-1">
-                    <b className="block truncate text-[12px]">{item.name}</b>
+                    <b className="block truncate text-[11px]">{item.name}</b>
                     <small className="block pt-0.5 text-[10px] leading-tight text-card-muted">
                       {count(views, "view", "views")} · {count(saves, "save", "saves")} · {count(requests, "request", "requests")}
                     </small>

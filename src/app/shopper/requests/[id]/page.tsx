@@ -54,7 +54,7 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
       <div className="mt-3 flex items-center gap-4">
         {r.itemPhoto && <ItemPhoto src={r.itemPhoto} alt={r.title} px={112} className="max-h-28 w-28 flex-none" />}
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[16px] leading-tight text-heading">{r.title}</h1>
+          <h1 className="font-display text-[14px] leading-tight text-heading">{r.title}</h1>
           {r.toMe && <p className="pt-1 text-[11px] font-semibold text-heading">Sent to you personally.</p>}
           <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5">
             {facts
@@ -68,9 +68,9 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
           </dl>
         </div>
       </div>
-      {r.notes && <p className="mt-3 whitespace-pre-line border-l border-line pl-2 text-[12px] text-heading">{r.notes}</p>}
+      {r.notes && <p className="mt-3 whitespace-pre-line border-l border-line pl-2 text-[11px] text-heading">{r.notes}</p>}
       {r.links.map((l) => (
-        <a key={l} href={l} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block truncate text-[12px] text-heading underline underline-offset-2">
+        <a key={l} href={l} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block truncate text-[11px] text-heading underline underline-offset-2">
           {l}
         </a>
       ))}
@@ -93,8 +93,8 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
 function Notice({ text, href, link }: { text: string; href: string; link: string }) {
   return (
     <div className="pt-7">
-      <p className="text-[13px] text-heading">{text}</p>
-      <Link href={href} className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
+      <p className="text-[12px] text-heading">{text}</p>
+      <Link href={href} className="mt-4 inline-flex h-9 items-center bg-accent px-4 text-[11px] font-semibold text-accent-text">
         {link}
       </Link>
     </div>

@@ -282,7 +282,7 @@ const SOCIAL: [string, string, string][] = [
 export function writeEmail(job: EmailJob): { subject: string; text: string; html: string } {
   const w = words(job);
   const text = [...w.lines, ...(w.rows?.map(([k, v]) => `${k}: ${v}`) ?? []), `${w.button.label}: ${w.button.href}`, ...(w.note ? [w.note] : []), "CouldItBeThis"].join("\n\n");
-  const p = (s: string) => `<p style="margin:0 0 12px;font-size:14px;line-height:1.55;color:#33384A;">${esc(s)}</p>`;
+  const p = (s: string) => `<p style="margin:0 0 12px;font-size:13px;line-height:1.55;color:#33384A;">${esc(s)}</p>`;
   // the chat address at the end of a note is a short link
   const note = w.note && esc(w.note).replace(/: (https?:\/\/\S+)$/, (_, u) => `. <a href="${u}" style="color:#0A1F5C;">Open the deal chat</a>`);
 
@@ -298,7 +298,7 @@ export function writeEmail(job: EmailJob): { subject: string; text: string; html
   @media (min-width: 600px) {
     .card { padding: 40px !important; }
     .btn { width: auto !important; }
-    .title { font-size: 24px !important; }
+    .title { font-size: 16px !important; }
   }
   a { color: #0A1F5C; }
 </style>
@@ -308,28 +308,28 @@ export function writeEmail(job: EmailJob): { subject: string; text: string; html
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0A1F5C" style="background:#0A1F5C;"><tr><td align="center" style="padding:24px 12px 40px;">
     <!--[if mso]><table role="presentation" width="560" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;">
-      <tr><td style="padding:8px 0 20px;"><a href="${SITE_URL}"><img src="${SITE_URL}/email-logo.png" width="220" alt="COULD IT BE THIS?" style="display:block;width:100%;max-width:220px;height:auto;border:0;color:#FFFFFF;font-family:Impact,'Arial Narrow Bold',Arial,sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.5px;"></a></td></tr>
+      <tr><td style="padding:8px 0 20px;"><a href="${SITE_URL}"><img src="${SITE_URL}/email-logo.png" width="220" alt="COULD IT BE THIS?" style="display:block;width:100%;max-width:220px;height:auto;border:0;color:#FFFFFF;font-family:Impact,'Arial Narrow Bold',Arial,sans-serif;font-size:14px;font-weight:700;letter-spacing:-0.5px;"></a></td></tr>
       <tr><td class="card" bgcolor="#FFFFFF" style="background:#FFFFFF;padding:28px 22px;${FONT}">
-        <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6B7390;">${esc(w.label)}</p>
-        <h1 class="title" style="margin:0 0 10px;${FONT}font-weight:700;font-size:21px;line-height:1.2;letter-spacing:0.3px;color:#0A1F5C;text-transform:uppercase;">${esc(w.title)}</h1>
+        <p style="margin:0 0 6px;font-size:11px;font-weight:600;color:#6B7390;">${esc(w.label)}</p>
+        <h1 class="title" style="margin:0 0 10px;${FONT}font-weight:700;font-size:15px;line-height:1.2;letter-spacing:0.3px;color:#0A1F5C;text-transform:uppercase;">${esc(w.title)}</h1>
         ${w.lines.map(p).join("\n        ")}
         ${
           w.rows?.length
             ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 0;border-top:1px solid #E4E7EE;">${w.rows
                 .map(
                   ([k, v]) =>
-                    `<tr><td style="padding:9px 12px 9px 0;border-bottom:1px solid #E4E7EE;font-size:12px;color:#6B7390;white-space:nowrap;vertical-align:top;">${esc(k)}</td><td width="100%" style="padding:9px 0;border-bottom:1px solid #E4E7EE;font-size:13px;font-weight:600;color:#0A1F5C;word-break:break-word;">${esc(v)}</td></tr>`,
+                    `<tr><td style="padding:9px 12px 9px 0;border-bottom:1px solid #E4E7EE;font-size:11px;color:#6B7390;white-space:nowrap;vertical-align:top;">${esc(k)}</td><td width="100%" style="padding:9px 0;border-bottom:1px solid #E4E7EE;font-size:12px;font-weight:600;color:#0A1F5C;word-break:break-word;">${esc(v)}</td></tr>`,
                 )
                 .join("")}</table>`
             : ""
         }
         <table role="presentation" class="btn" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0 0;"><tr><td align="center" bgcolor="#0A1F5C" style="background:#0A1F5C;">
-          <a href="${esc(w.button.href)}" style="display:block;padding:13px 24px;${FONT}font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;">${esc(w.button.label)} &rsaquo;</a>
+          <a href="${esc(w.button.href)}" style="display:block;padding:11px 22px;${FONT}font-size:12px;font-weight:600;color:#FFFFFF;text-decoration:none;">${esc(w.button.label)} &rsaquo;</a>
         </td></tr></table>
-        ${note ? `<p style="margin:26px 0 0;padding-top:18px;border-top:1px solid #E4E7EE;font-size:12px;line-height:1.55;color:#7A8094;">${note}</p>` : ""}
+        ${note ? `<p style="margin:26px 0 0;padding-top:18px;border-top:1px solid #E4E7EE;font-size:11px;line-height:1.55;color:#7A8094;">${note}</p>` : ""}
       </td></tr>
       <tr><td style="padding:28px 4px 0;${FONT}">
-        <p style="margin:0;font-size:15px;font-weight:600;color:#FFFFFF;">You name the <span style="color:#A7AEBB;">SWAG</span>, we find it.</p>
+        <p style="margin:0;font-size:12px;font-weight:600;color:#FFFFFF;">You name the <span style="color:#A7AEBB;">SWAG</span>, we find it.</p>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;"><tr>${SOCIAL.map(
           ([name, alt, href]) =>
             `<td style="padding-right:12px;"><a href="${href}"><img src="${SITE_URL}/email/${name}.png" width="24" height="24" alt="${alt}" style="display:block;width:24px;height:24px;border:0;color:#A7AEBB;font-family:Arial,sans-serif;font-size:9px;font-weight:700;line-height:24px;text-align:center;"></a></td>`,

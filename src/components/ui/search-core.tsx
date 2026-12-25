@@ -183,7 +183,7 @@ export function SearchBody({ s, onOpen, columns = "grid-cols-2" }: { s: SearchSt
           </button>
         </>
       ) : (
-        <p className="text-[12px] text-text">No recent searches yet.</p>
+        <p className="text-[11px] text-text">No recent searches yet.</p>
       )}
 
       <div className="flex items-baseline justify-between gap-3 pb-2 pt-5">
@@ -246,7 +246,7 @@ export function SearchField({
             aria-label={`Remove ${t}`}
             onMouseDown={keepFocus}
             onClick={() => s.setTags(s.tags.filter((x) => x !== t))}
-            className="grid size-5 place-items-center text-[13px] leading-none"
+            className="grid size-5 place-items-center text-[12px] leading-none"
           >
             ×
           </button>
@@ -266,7 +266,7 @@ export function SearchField({
           if (e.key === "Backspace" && !s.text && s.tags.length) s.setTags(s.tags.slice(0, -1));
           if (e.key === "Escape") onEscape?.();
         }}
-        className="h-full w-full min-w-0 bg-transparent pl-1 text-[12px] outline-none placeholder:text-white/55"
+        className="h-full w-full min-w-0 bg-transparent pl-1 text-[11px] outline-none placeholder:text-white/55"
       />
       {(s.text || s.tags.length > 0) && (
         <button type="button" onMouseDown={keepFocus} onClick={s.reset} className="flex-none text-[11px] text-white/60 hover:text-white">

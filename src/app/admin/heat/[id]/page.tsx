@@ -45,7 +45,7 @@ async function Views({ params }: { params: PageProps<"/admin/heat/[id]">["params
             <ul className="mt-4 bg-card text-card-text">
               {weeks.map((w) => (
                 <li key={w.week} className="border-b border-card-muted/20 px-3 py-2.5 last:border-b-0">
-                  <div className="flex items-baseline justify-between gap-3 text-[12px]">
+                  <div className="flex items-baseline justify-between gap-3 text-[11px]">
                     <span>Week of {day(w.week)}</span>
                     <b className="text-card-heading">
                       {w.views.toLocaleString("en-GB")} {w.views === 1 ? "view" : "views"}

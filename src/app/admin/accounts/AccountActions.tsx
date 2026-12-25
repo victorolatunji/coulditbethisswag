@@ -31,7 +31,7 @@ export function VetButton({ id, vetted }: { id: string; vetted: boolean }) {
   );
 }
 
-const field = "h-8 w-full border border-card-muted/30 bg-transparent px-2.5 text-[16px] text-card-text outline-none focus:border-card-accent md:text-[12px]";
+const field = "h-8 w-full border border-card-muted/30 bg-transparent px-2.5 text-[12px] text-card-text outline-none focus:border-card-accent md:text-[11px]";
 
 // Turn a client account into a shopper (New; they apply to be vetted): a shopper card plus the role
 export function MakeShopper({ id, name, city }: { id: string; name: string; city: string }) {

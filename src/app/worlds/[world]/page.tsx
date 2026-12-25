@@ -39,8 +39,8 @@ async function World({ params }: { params: PageProps<"/worlds/[world]">["params"
   return (
     <>
       <div className="px-4 pt-4 md:pt-8">
-        <h1 className="font-display text-[20px] leading-none text-heading md:text-[22px]">{world.label}</h1>
-        <p className="pt-1.5 text-[12px] text-text">{world.mood}</p>
+        <h1 className="font-display text-[16px] leading-none text-heading md:text-[17px]">{world.label}</h1>
+        <p className="pt-1.5 text-[11px] text-text">{world.mood}</p>
       </div>
       <Suspense fallback={<div className="h-[300px]" />}>
         <Pieces id={id} />
@@ -65,7 +65,7 @@ async function Pieces({ id }: { id: string }) {
       )}
       {here.length > 0 && (
         <section className="pt-7">
-          <h2 className="font-display px-4 text-[14px] text-heading md:text-[16px]">Shoppers</h2>
+          <h2 className="font-display px-4 text-[13px] text-heading md:text-[14px]">Shoppers</h2>
           <div className="no-scrollbar flex gap-2.5 overflow-x-auto px-4 pt-3 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible lg:grid-cols-4">
             {here.map((s) => (
               <ShopperCard key={s.id} shopper={s} />

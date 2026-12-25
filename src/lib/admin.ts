@@ -288,7 +288,7 @@ export async function getSupportChats(): Promise<AdminChat[]> {
 export async function getSupportChat(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const { data: chat } = await supabase.from("support_chats").select("id, user_id, side, waiting_since").eq("id", id).maybeSingle();
+  const { data: chat } = await supabase.from("support_chats").select("id, user_id, side, waiting_since, team_read_id").eq("id", id).maybeSingle();
   if (!chat) return null;
   const side = chat.side as SupportSide;
   const [n, { data }] = await Promise.all([
@@ -300,7 +300,7 @@ export async function getSupportChat(id: string) {
   const { data: rows } = ids.length ? await supabase.from("deals").select("*").in("id", ids) : { data: [] as Row[] };
   const deals = await toDeals(supabase, rows ?? []);
   deals.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); // the latest one it's about first
-  return { id, side, userId: chat.user_id as string, name: n[side](chat.user_id), photo: n.photo(chat.user_id), waiting: !!chat.waiting_since, messages, deals };
+  return { id, side, userId: chat.user_id as string, name: n[side](chat.user_id), photo: n.photo(chat.user_id), waiting: !!chat.waiting_since, readId: chat.team_read_id as number, messages, deals };
 }
 
 // One deal with its whole chat, read only

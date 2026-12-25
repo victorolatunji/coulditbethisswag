@@ -15,7 +15,7 @@ export function ReceiptCard({ r }: { r: AdminReceipt }) {
   return (
     <div className={`mt-2 bg-card p-3 text-card-text ${r.status === "waiting" ? "" : "opacity-70"}`}>
       <div className="flex items-start justify-between gap-3">
-        <b className="text-[12px]">
+        <b className="text-[11px]">
           Receipt <span className="font-normal text-card-muted">· {day(r.at)}</span>
         </b>
         <Badge strong={r.status === "waiting"}>{STATUS[r.status]}</Badge>
@@ -44,7 +44,7 @@ export function ReceiptCard({ r }: { r: AdminReceipt }) {
           <li key={f.url} className="min-w-0 text-[10px] text-card-muted">
             <a href={f.url} target="_blank" rel="noopener noreferrer" className="block">
               {f.pdf ? (
-                <span className="grid aspect-square w-full place-items-center border border-card-muted/30 text-[12px] font-bold text-card-heading">PDF</span>
+                <span className="grid aspect-square w-full place-items-center border border-card-muted/30 text-[11px] font-bold text-card-heading">PDF</span>
               ) : (
                 // a private link that expires
                 // eslint-disable-next-line @next/next/no-img-element

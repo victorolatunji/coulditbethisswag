@@ -62,7 +62,7 @@ export function ResetPasswordForm() {
       <div className="flex justify-center pb-5">
         <WordmarkHorizontal width={116} />
       </div>
-      <h1 className="font-display text-[17px] text-heading">Choose a new password</h1>
+      <h1 className="font-display text-[14px] text-heading">Choose a new password</h1>
       <form onSubmit={submit} noValidate className="mt-4 space-y-3">
         <div>
           <label htmlFor="new-password" className="text-[10px] font-medium uppercase text-text">
@@ -82,11 +82,11 @@ export function ResetPasswordForm() {
             {error}
           </p>
         )}
-        <button type="submit" disabled={busy} className="h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-9 w-full bg-accent text-[11px] font-semibold text-accent-text disabled:opacity-60">
           {busy ? "One moment…" : "Save new password"}
         </button>
       </form>
-      <p className="mt-5 text-center text-[12px] text-text">
+      <p className="mt-5 text-center text-[11px] text-text">
         <Link href={side === "shopper" ? "/shopper/login" : "/login"} className="font-semibold text-heading underline underline-offset-2">
           Back to sign in
         </Link>

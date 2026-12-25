@@ -34,7 +34,7 @@ export function FailedEmails({ emails }: { emails: FailedEmail[] }) {
       <ul className="mt-3 space-y-2">
         {emails.map((e) => (
           <li key={e.id} className="bg-card p-3 text-card-text">
-            <b className="block truncate text-[12px]">{e.subject}</b>
+            <b className="block truncate text-[11px]">{e.subject}</b>
             <p className="truncate pt-0.5 text-[11px] text-card-muted">
               To {e.name}, {e.side} · <LocalTime iso={e.at} look="day" />
             </p>

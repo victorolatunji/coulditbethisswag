@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const OTHER = "Other";
 const field =
-  "mt-1 h-8 w-full border border-card-muted/30 bg-card px-2 text-[13px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[12px]";
+  "mt-1 h-8 w-full border border-card-muted/30 bg-card px-2 text-[12px] text-card-text outline-none placeholder:text-card-muted focus:border-card-accent md:text-[11px]";
 
 // The shopper's step at Checked: mark it as shipped with the courier and
 // tracking number (the client gets both by email). While it's on its way,
@@ -21,7 +21,7 @@ export function ShipDeal({ chat }: { chat: DealChat }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`h-8 w-full text-[12px] font-semibold ${shipped ? "border border-card-accent text-card-heading" : "bg-card-accent text-card-accent-text"}`}
+        className={`h-8 w-full text-[11px] font-semibold ${shipped ? "border border-card-accent text-card-heading" : "bg-card-accent text-card-accent-text"}`}
       >
         {!shipped ? "Mark as Shipped" : chat.tracking ? "Change tracking" : "Add tracking"}
       </button>
@@ -64,7 +64,7 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
         className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-3.5 text-card-text"
         style={{ paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))" }}
       >
-        <h2 className="text-[13px] font-semibold text-card-heading">{title}</h2>
+        <h2 className="text-[12px] font-semibold text-card-heading">{title}</h2>
         <p className="mt-0.5 text-[11px] text-card-muted">
           {chat.other.name} gets these by email.{!shipped && " Nobody can cancel once it has shipped."}
         </p>

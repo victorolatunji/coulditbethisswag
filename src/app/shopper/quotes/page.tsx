@@ -57,7 +57,7 @@ async function Quotes({ searchParams }: { searchParams: PageProps<"/shopper/quot
     <>
       <PageTitle>Quotes</PageTitle>
       {done && (
-        <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2.5 text-[12px] font-semibold text-card-heading">
+        <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2.5 text-[11px] font-semibold text-card-heading">
           {done}
         </p>
       )}
@@ -71,7 +71,7 @@ async function Quotes({ searchParams }: { searchParams: PageProps<"/shopper/quot
               key={t.id}
               href={t.id === "active" ? "/shopper/quotes" : `/shopper/quotes?tab=${t.id}`}
               aria-current={on ? "page" : undefined}
-              className={`flex h-8 items-center justify-center text-[12px] font-semibold ${on ? "bg-accent text-accent-text" : "text-heading"}`}
+              className={`flex h-8 items-center justify-center text-[11px] font-semibold ${on ? "bg-accent text-accent-text" : "text-heading"}`}
             >
               {t.label} ({all.filter(t.has).length})
             </Link>
@@ -82,7 +82,7 @@ async function Quotes({ searchParams }: { searchParams: PageProps<"/shopper/quot
       <QuoteList quotes={quotes.slice(0, SHOWN)} empty={tab.empty} />
       {quotes.length > SHOWN && (
         <details className="group">
-          <summary className="mt-2 flex h-9 cursor-pointer list-none items-center justify-center border border-line text-[12px] font-semibold text-heading group-open:hidden">
+          <summary className="mt-2 flex h-9 cursor-pointer list-none items-center justify-center border border-line text-[11px] font-semibold text-heading group-open:hidden">
             Show {quotes.length - SHOWN} more
           </summary>
           <QuoteList quotes={quotes.slice(SHOWN)} />

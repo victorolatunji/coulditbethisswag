@@ -53,7 +53,7 @@ export function ItemPhotos({ value, onChange, onBusy }: { value: string[]; onCha
               type="button"
               onClick={() => onChange((v) => v.filter((x) => x !== p))}
               aria-label={`Remove photo ${i + 1}`}
-              className="absolute right-0 top-0 grid size-8 place-items-center bg-black/60 text-[14px] text-white"
+              className="absolute right-0 top-0 grid size-8 place-items-center bg-black/60 text-[13px] text-white"
             >
               ×
             </button>
@@ -72,7 +72,7 @@ export function ItemPhotos({ value, onChange, onBusy }: { value: string[]; onCha
         ))}
         {value.length < PHOTOS_MAX && (
           <li>
-            <label className="grid aspect-square w-full cursor-pointer place-items-center border border-dashed border-line text-[20px] font-light text-heading focus-within:border-heading">
+            <label className="grid aspect-square w-full cursor-pointer place-items-center border border-dashed border-line text-[16px] font-light text-heading focus-within:border-heading">
               {busy ? <span className="text-[11px]">Uploading…</span> : "+"}
               <input
                 type="file"

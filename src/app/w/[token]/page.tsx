@@ -39,7 +39,7 @@ async function Shared({ params }: { params: PageProps<"/w/[token]">["params"] })
   return (
     <>
       <div className="flex items-baseline gap-2 px-4 pt-4 md:pt-8">
-        <h1 className="font-display min-w-0 break-words text-[20px] leading-tight text-heading md:text-[22px]">{titleOf(list.name)}</h1>
+        <h1 className="font-display min-w-0 break-words text-[16px] leading-tight text-heading md:text-[17px]">{titleOf(list.name)}</h1>
         <span className="flex-none text-[11px] text-text">
           {list.items.length} {list.items.length === 1 ? "piece" : "pieces"}
         </span>

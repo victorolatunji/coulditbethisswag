@@ -55,7 +55,7 @@ function Field({ label, hint, optional, error, id, children }: { label: string; 
 }
 
 const input =
-  "h-8 w-full border border-line bg-transparent px-2.5 text-[13px] md:text-[12px] text-heading outline-none placeholder:text-text/60 focus:border-heading";
+  "h-8 w-full border border-line bg-transparent px-2.5 text-[12px] md:text-[11px] text-heading outline-none placeholder:text-text/60 focus:border-heading";
 
 const CONDITION_IDS: Record<string, string> = { "Brand new": "brand_new", "Like new": "like_new", Used: "used", Any: "any" };
 const DRAFT_KEY = "request-draft"; // kept on this device while you fill it in
@@ -331,23 +331,23 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
         <span className="grid size-12 place-items-center rounded-full bg-white text-cobalt">
           <QuestionMark size={20} />
         </span>
-        <h1 className="font-display mt-4 text-[17px] text-heading">Request sent</h1>
-        <p className="mt-0.5 text-[12px] font-medium text-heading">
+        <h1 className="font-display mt-4 text-[14px] text-heading">Request sent</h1>
+        <p className="mt-0.5 text-[11px] font-medium text-heading">
           <Motto>You named the SWAG. Now we find it.</Motto>
         </p>
         <AskToAdd side="client" />
         <AskForAlerts />
-        <p className="mt-1 max-w-[36ch] text-[12px] text-text">
+        <p className="mt-1 max-w-[36ch] text-[11px] text-text">
           {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a
           quote in Orders, usually within a day.
         </p>
         {lostPhotos > 0 && (
-          <p role="alert" className="mt-2 max-w-[36ch] text-[12px] text-down">
+          <p role="alert" className="mt-2 max-w-[36ch] text-[11px] text-down">
             {lostPhotos === 1 ? "1 photo" : `${lostPhotos} photos`} didn&apos;t upload. Your request still went through.
           </p>
         )}
         <div className="mt-5 flex gap-2">
-          <Link href="/orders" className="inline-flex h-9 items-center bg-accent px-4 text-[12px] font-semibold text-accent-text">
+          <Link href="/orders" className="inline-flex h-9 items-center bg-accent px-4 text-[11px] font-semibold text-accent-text">
             Go to Orders
           </Link>
           <button
@@ -365,7 +365,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
               setNotes("");
               setPhotos([]);
             }}
-            className="h-9 border border-line px-4 text-[12px] font-medium text-heading"
+            className="h-9 border border-line px-4 text-[11px] font-medium text-heading"
           >
             New request
           </button>
@@ -385,14 +385,14 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
       className="px-4 pb-6 pt-4 md:grid md:grid-cols-[minmax(0,1fr)_320px] md:gap-10 md:pt-8"
     >
       <div>
-        <h1 className="font-display text-[17px] leading-tight text-heading md:text-[20px]">Name it?</h1>
-        <p className="text-[12px] text-text">Tell us the piece. A shopper finds it and quotes you.</p>
+        <h1 className="font-display text-[14px] leading-tight text-heading md:text-[16px]">Name it?</h1>
+        <p className="text-[11px] text-text">Tell us the piece. A shopper finds it and quotes you.</p>
 
         {(restored || item) && (
           <div className="mt-3 flex items-center gap-3 border border-line px-2.5 py-1.5">
             {item && <ItemPhoto src={item.photos[0]} px={48} className="size-10 flex-none" />}
             <span className="min-w-0 flex-1 text-[11px] text-text">
-              {item ? <b className="block truncate text-[12px] text-heading">{fullName(item)}</b> : null}
+              {item ? <b className="block truncate text-[11px] text-heading">{fullName(item)}</b> : null}
               {restored ? "Draft saved on this device for 24 hours." : "Change anything you need."}
             </span>
             <button type="button" onClick={clearDraft} className="h-7 flex-none border border-line px-2.5 text-[11px] font-semibold text-heading">
@@ -557,7 +557,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
                   setNeedBy(e.target.value);
                   if (need?.at === "when") setNeed(null);
                 }}
-                className="h-7 border border-line bg-transparent px-2 text-[13px] text-heading outline-none [color-scheme:dark] focus:border-heading md:text-[11px]"
+                className="h-7 border border-line bg-transparent px-2 text-[12px] text-heading outline-none [color-scheme:dark] focus:border-heading md:text-[11px]"
               />
             )}
           </div>
@@ -565,7 +565,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
 
         <Field label="Photos or links" optional hint={item ? "Anything that shows the exact piece." : "A photo gets you faster quotes."}>
           <div className="grid grid-cols-2 gap-3">
-            <label className="flex h-8 cursor-pointer items-center justify-center border border-dashed border-line text-[12px] text-text hover:text-heading">
+            <label className="flex h-8 cursor-pointer items-center justify-center border border-dashed border-line text-[11px] text-text hover:text-heading">
               <input
                 type="file"
                 accept="image/*"
@@ -624,7 +624,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
                 className="flex w-full items-center justify-between border-b border-line py-2.5 text-left"
               >
                 <span>
-                  <b className="block text-[12px] text-heading">Any shopper</b>
+                  <b className="block text-[11px] text-heading">Any shopper</b>
                   <small className="text-[10px] text-text">Shoppers can each quote, so you can compare and pick.</small>
                 </span>
                 <span aria-hidden="true" className={`size-4 border ${shopper === null ? "border-heading bg-heading" : "border-line"}`} />
@@ -639,7 +639,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
                   className="flex w-full items-center justify-between border-b border-line py-2.5 text-left"
                 >
                   <span>
-                    <b className="flex items-center gap-1.5 text-[12px] text-heading">
+                    <b className="flex items-center gap-1.5 text-[11px] text-heading">
                       {s.name} {s.vetted && <VettedBadge on="page" icon />}
                     </b>
                     <small className="text-[10px] text-text">
@@ -680,7 +680,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
         <button
           type="submit"
           disabled={busy}
-          className="mt-3 flex h-9 w-full items-center justify-center gap-2 bg-accent text-[13px] font-semibold text-accent-text disabled:opacity-60"
+          className="mt-3 flex h-9 w-full items-center justify-center gap-2 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60"
         >
           <QuestionMark size={13} /> {busy ? "Sending…" : "Send request"}
         </button>

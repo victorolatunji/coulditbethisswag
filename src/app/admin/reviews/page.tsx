@@ -25,7 +25,7 @@ async function Reviews() {
         {reviews.map((r) => (
           <li key={r.id} className="bg-card p-3.5 text-card-text">
             <div className="flex items-start justify-between gap-3">
-              <b className="min-w-0 truncate text-[13px]">{r.title}</b>
+              <b className="min-w-0 truncate text-[12px]">{r.title}</b>
               <Badge>{r.stage}</Badge>
             </div>
             <p className="truncate pt-1 text-[11px] text-card-muted">

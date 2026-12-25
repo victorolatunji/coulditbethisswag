@@ -40,7 +40,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
             key={t.id}
             href={t.id === "shoppers" ? "/admin/accounts" : `/admin/accounts?tab=${t.id}`}
             aria-current={t.id === tab.id ? "page" : undefined}
-            className={`flex h-8 items-center justify-center whitespace-nowrap px-1 text-[11px] font-semibold md:text-[12px] ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+            className={`flex h-8 items-center justify-center whitespace-nowrap px-1 text-[11px] font-semibold md:text-[11px] ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
           >
             {t.label} ({counts[t.id]})
           </Link>
@@ -56,11 +56,11 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
               <ul className="mt-3 space-y-2">
                 {items.map((a) => (
                   <li key={a.id} className="bg-card p-3.5 text-card-text">
-                    <b className="block truncate text-[13px]">{a.name}</b>
+                    <b className="block truncate text-[12px]">{a.name}</b>
                     <small className="block pt-0.5 text-[11px] text-card-muted">
                       {a.city} · {a.worlds.join(", ")} · {day(a.at)}
                     </small>
-                    <dl className="mt-2 space-y-1.5 text-[12px]">
+                    <dl className="mt-2 space-y-1.5 text-[11px]">
                       <div>
                         <dt className="text-[10px] uppercase text-card-muted">Sources</dt>
                         <dd className="whitespace-pre-line break-words">{a.sources}</dd>
@@ -71,7 +71,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                       </div>
                     </dl>
                     {a.link && (
-                      <a href={a.link} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block truncate text-[12px] text-card-heading underline underline-offset-2">
+                      <a href={a.link} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block truncate text-[11px] text-card-heading underline underline-offset-2">
                         {a.link}
                       </a>
                     )}
@@ -96,7 +96,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                     <div className="flex items-center gap-3">
                       <ShopperAvatar shopper={c} size={40} className="bg-card-accent text-card-accent-text" />
                       <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[13px]">{c.name}</b>
+                        <b className="block truncate text-[12px]">{c.name}</b>
                         <small className="block truncate pt-0.5 text-[11px] text-card-muted">{c.city && `${c.city} · `}joined {day(c.since)}</small>
                       </span>
                     </div>
@@ -120,7 +120,7 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                   <ShopperAvatar shopper={s} size={40} className="bg-card-accent text-card-accent-text" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <b className="truncate text-[13px]">{s.name}</b>
+                      <b className="truncate text-[12px]">{s.name}</b>
                       {s.vetted ? <VettedBadge /> : <NewBadge />}
                       {s.flagged && <Badge strong>Fake</Badge>}
                       {s.suspended ? <Badge strong>Suspended</Badge> : s.strikes > 0 && <Badge strong>{s.strikes} strike{s.strikes > 1 ? "s" : ""}</Badge>}

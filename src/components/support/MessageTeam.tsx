@@ -36,7 +36,7 @@ export function MessageTeam({ side, className = "" }: { side: SupportSide; class
       <button
         type="button"
         onClick={show}
-        className={`flex w-full items-center justify-between gap-3 bg-card px-4 py-3 text-left text-[12px] font-semibold text-card-heading ${className}`}
+        className={`flex w-full items-center justify-between gap-3 bg-card px-4 py-3 text-left text-[11px] font-semibold text-card-heading ${className}`}
       >
         Message our team
         <span className="flex items-center gap-2">

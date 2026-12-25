@@ -138,8 +138,8 @@ export function ImportItems() {
 
   return (
     <div className="mt-4 space-y-4 pb-6">
-      <p className="text-[12px] text-text">Pick a pack file to add its items as drafts. Nothing shows in the app until you publish it.</p>
-      <label className="inline-flex h-9 cursor-pointer items-center border border-line px-4 text-[12px] font-semibold text-heading focus-within:border-heading">
+      <p className="text-[11px] text-text">Pick a pack file to add its items as drafts. Nothing shows in the app until you publish it.</p>
+      <label className="inline-flex h-9 cursor-pointer items-center border border-line px-4 text-[11px] font-semibold text-heading focus-within:border-heading">
         {busy && !items.length ? "Opening…" : "Choose pack"}
         <input
           type="file"
@@ -162,7 +162,7 @@ export function ImportItems() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={i.photo} alt="" className="size-14 flex-none object-contain" />
                 <span className="min-w-0 flex-1">
-                  <b className="block truncate text-[13px] text-heading">{i.name}</b>
+                  <b className="block truncate text-[12px] text-heading">{i.name}</b>
                   <small className="block truncate pt-0.5 text-[11px] text-text">
                     {i.brand} · {i.worlds.map(worldLabel).join(", ")}
                   </small>
@@ -175,21 +175,21 @@ export function ImportItems() {
           </ul>
           {left.length > 0 || busy ? (
             <>
-              <label className="flex items-start gap-2 text-[12px] text-heading">
+              <label className="flex items-start gap-2 text-[11px] text-heading">
                 <input type="checkbox" checked={photosOk} onChange={(e) => setPhotosOk(e.target.checked)} disabled={busy} className="mt-0.5 size-4 flex-none accent-cobalt" />
                 I took these photos or have permission to use them
               </label>
-              <button type="button" disabled={busy} onClick={saveAll} className="h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+              <button type="button" disabled={busy} onClick={saveAll} className="h-9 w-full bg-accent text-[11px] font-semibold text-accent-text disabled:opacity-60">
                 {busy ? `Saving ${at} of ${total}…` : `Add ${left.length} ${left.length === 1 ? "draft" : "drafts"}`}
               </button>
             </>
           ) : (
-            <p className="text-[12px] text-heading">Everything in this pack is already added.</p>
+            <p className="text-[11px] text-heading">Everything in this pack is already added.</p>
           )}
         </>
       )}
       {error && (
-        <p role="alert" className="text-[12px] text-down">
+        <p role="alert" className="text-[11px] text-down">
           {error}
         </p>
       )}
