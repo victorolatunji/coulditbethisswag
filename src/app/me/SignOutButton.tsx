@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { closeConnect } from "@/lib/connect";
 import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
 
@@ -18,6 +19,7 @@ export function SignOutButton({ next = "/login" }: { next?: string }) {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
+        closeConnect();
         await createClient().auth.signOut({ scope: "local" });
         router.replace(next);
         router.refresh();

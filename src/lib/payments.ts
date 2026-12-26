@@ -1,5 +1,6 @@
 import "server-only";
 import type Stripe from "stripe";
+import { isAbroad, PAY_IN_CAD } from "@/lib/pay-words";
 import { getStripe } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/service";
 
@@ -13,7 +14,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 export const paymentsOn = () => !!process.env.STRIPE_SECRET_KEY && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // real or pretend cards, by the key in use
-const isTest = () => !process.env.STRIPE_SECRET_KEY!.includes("_live_");
+export const isTest = () => !process.env.STRIPE_SECRET_KEY!.includes("_live_");
 
 // the address they're on: request.url can say localhost when a phone opens
 // the app through this computer
@@ -86,9 +87,10 @@ export async function openPayPage(pay: Started, origin: string, email: string | 
       custom_text: {
         shipping_address: { message: "Only shared with your shopper when it's ready to ship." },
         submit: {
-          message: pay.luxury
-            ? "You're charged now. Your shopper starts once the payment is confirmed."
-            : "Your card is only held now. It's charged when your shopper starts sourcing.",
+          message:
+            (pay.luxury
+              ? "You're charged now. Your shopper starts once the payment is confirmed."
+              : "Your card is only held now. It's charged when your shopper starts sourcing.") + (isAbroad(pay.ship_to) ? ` ${PAY_IN_CAD}` : ""),
         },
       },
       expires_at: Math.floor(Date.now() / 1000) + 31 * 60, // Stripe's shortest is 30 minutes

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { refreshBadges } from "@/lib/badges";
 import { END_LABELS, initials, timeLeft } from "@/lib/chats";
+import { isAbroad, PAY_IN_CAD } from "@/lib/pay-words";
 import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
@@ -412,7 +413,7 @@ function AcceptBox({ request, quote, payments, onClose }: { request: MyRequest; 
 
   return (
     <div role="dialog" aria-modal="true" aria-label="Accept quote" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
-      <div className="w-full max-w-[400px] bg-card p-5 text-card-text">
+      <div className="max-h-[calc(100dvh-32px)] w-full max-w-[400px] overflow-y-auto bg-card p-5 text-card-text">
         <h2 className="text-[13px] font-semibold text-card-heading">Accept {quote.shopper?.name ?? "this"}&apos;s quote</h2>
         <p className="pt-1 text-[11px] text-card-muted">
           {request.title}
@@ -424,6 +425,7 @@ function AcceptBox({ request, quote, payments, onClose }: { request: MyRequest; 
           )}
         </p>
         {price && <PriceLines price={price} />}
+        {price && isAbroad(request.shipTo) && <p className="pt-2 text-[11px] font-semibold text-card-heading">{PAY_IN_CAD}</p>}
         <div className="mt-3">
           <RulesBox
             title="Deal rules"

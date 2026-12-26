@@ -316,12 +316,13 @@ export async function getAdminDeal(id: string) {
   const supabase = await createClient();
   const { data: d } = await supabase.from("deals").select("*").eq("id", id).maybeSingle();
   if (!d) return null;
-  const [[deal], { data: messages }, { data: request }, receipts, { data: address }] = await Promise.all([
+  const [[deal], { data: messages }, { data: request }, receipts, { data: address }, { data: buying }] = await Promise.all([
     toDeals(supabase, [d]),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones
     supabase.from("requests").select("brand, size, condition, ship_to").eq("id", d.request_id).maybeSingle(),
     getReceipts(supabase, d),
     supabase.rpc("deal_address", { p_deal: id, p_team: true }), // the full one, for lost or wrong deliveries
+    supabase.from("deal_buyers").select("buyer").eq("deal_id", id).maybeSingle(),
   ]);
   return {
     ...deal,
@@ -332,6 +333,7 @@ export async function getAdminDeal(id: string) {
     endReason: (d.end_reason as string | null) ?? null,
     tracking: d.tracking ? `${d.courier} ${d.tracking}` : null,
     request: request ?? null,
+    buyer: (buying?.buyer as "shopper" | "company" | undefined) ?? null,
     address: address ? addressLine(address) : null,
     receipts,
     messages: ((messages ?? []) as ChatMessage[]).reverse(), // oldest first

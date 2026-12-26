@@ -47,6 +47,7 @@ export type MyRequest = {
   createdAt: string;
   closesAt: string | null; // we asked "Still want this?": it closes then
   details: string; // "Supreme · M · Brand new"
+  shipTo: string | null; // "Toronto, CA"
   toShopper: string | null; // the chosen shopper's name, or null for any shopper
   turnedDown: boolean; // that shopper can't do it: open it to everyone, or cancel
   photo: string | null; // the picture of the item it was started from, if any
@@ -179,6 +180,7 @@ export const getMyRequests = cache(async (): Promise<MyRequest[] | null> => {
       createdAt: r.created_at,
       closesAt: r.asked_at ? new Date(new Date(r.asked_at).getTime() + 7 * 864e5).toISOString() : null,
       details: requestDetails(r),
+      shipTo: r.ship_to ?? null,
       toShopper: r.shopper_id ? (cards.get(r.shopper_id)?.name ?? "A shopper") : null,
       turnedDown: !!r.turned_down_at,
       photo: items.get(r.product_id)?.photos[0] ?? null,

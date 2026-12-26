@@ -15,6 +15,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "This deal has changed. Refresh the page." }, { status: 409 });
   }
 
+  // never charge the client for a deal that can't start yet
+  if (d.pay_state) {
+    const { data: buying } = await supabase.from("deal_buyers").select("buyer").eq("deal_id", deal).maybeSingle();
+    if (!buying) return Response.json({ error: "First pick who pays for the item. Refresh the page if you don't see it." }, { status: 409 });
+  }
+
   if (d.pay_state === "held") {
     if (!paymentsOn()) return Response.json({ error: "Payments aren't open here yet." }, { status: 503 });
     try {

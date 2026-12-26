@@ -9,6 +9,7 @@ import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { refreshBadges } from "@/lib/badges";
 import { freshen, useComingBack } from "@/lib/fresh";
 import { createClient } from "@/lib/supabase/client";
+import { BuyerChoice } from "./BuyerChoice";
 import { DealActions } from "./DealActions";
 import { FinishDeal } from "./FinishDeal";
 import { SendReceipt } from "./SendReceipt";
@@ -313,7 +314,8 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           {chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 1) || (chat.receipt?.status === "again" && (active || chat.status === "completed"))) && (
             <SendReceipt chat={chat} />
           )}
-          {canMove && ((chat.stage === 0 && !startsIn(chat)) || chat.stage === 3) && !typing && (
+          {canMove && chat.buyer === "ask" && !typing && <BuyerChoice chat={chat} />}
+          {canMove && ((chat.stage === 0 && !startsIn(chat) && chat.buyer !== "ask") || chat.stage === 3) && !typing && (
             <div className="border-t border-card-muted/15 p-2">
               <button
                 type="button"

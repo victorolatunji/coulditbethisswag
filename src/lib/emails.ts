@@ -1,5 +1,6 @@
 import { DEAL_STAGES, STAGE_KEYS } from "@/lib/chats";
 import { trackingUrl } from "@/lib/couriers";
+import { PAY_IN_CAD } from "@/lib/pay-words";
 import { SITE_URL } from "@/lib/site";
 
 // The words and the look of the emails the app sends by itself. Same look as
@@ -92,6 +93,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
           data.luxury
             ? `Your payment for ${item} went through. ${who} starts sourcing once it's confirmed, in about a week.`
             : `${who} has started sourcing ${item}, so your card was charged.`,
+          ...(data.abroad ? [PAY_IN_CAD] : []),
         ],
         rows: [["Total", total]],
         button: chat,

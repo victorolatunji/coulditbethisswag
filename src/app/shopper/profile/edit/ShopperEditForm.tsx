@@ -83,7 +83,8 @@ export function ShopperEditForm(p: Props) {
       <div className="space-y-3">
         <label className={`${label} block`}>
           Name clients see
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className={`${input} mt-1 normal-case`} />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="nickname" className={`${input} mt-1 normal-case`} />
+          <span className="mt-1 block text-[10px] font-normal normal-case text-text/70">A nickname is fine. Your legal name stays private.</span>
         </label>
         <div>
           <p className={label}>Handle</p>

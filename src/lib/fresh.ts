@@ -107,7 +107,9 @@ let running = false;
 // version live, it opens that instead, but never while someone is busy: then
 // it waits for the next time.
 export async function freshen(refresh: () => void, tries = 0) {
-  if (running) return;
+  // Stripe's form is open: what's typed there is out of our sight, and even
+  // its keyboard looks like leaving the app. Nothing here is worth losing it.
+  if (running || document.querySelector("stripe-connect-account-onboarding")) return;
   running = true;
   let version: string | null = null;
   try {

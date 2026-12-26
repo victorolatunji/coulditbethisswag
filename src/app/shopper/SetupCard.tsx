@@ -15,8 +15,9 @@ const button = "h-7 flex-none bg-card-accent px-3 text-[11px] font-semibold text
 // A new shopper's to-do list, on their Home. Each line ticks itself, and the
 // list goes away once all are done. What's saved on the shopper card
 // (setup_step), so every device knows: 1 app not added yet, 2 app added,
-// 3 alerts on too, null all done. The rest is read from their profile.
-export function SetupCard({ id, saved, profileDone }: { id: string; saved: number; profileDone: boolean }) {
+// 3 alerts on too, null all done. The rest is read from their profile, and
+// the bank line (`bank`, null where payments aren't set up) from Stripe.
+export function SetupCard({ id, saved, bank, profileDone }: { id: string; saved: number | null; bank: "none" | "started" | "done" | null; profileDone: boolean }) {
   const router = useRouter();
   const on = useSyncExternalStore<Device | null>(() => () => {}, device, () => null);
   const alerts = useSyncExternalStore(subscribe, getState, () => null);
@@ -47,10 +48,12 @@ export function SetupCard({ id, saved, profileDone }: { id: string; saved: numbe
   }, [on, step, now, save]);
 
   // the usual pop-ups ask for the same things: they wait
+  const settingUp = step !== null;
   useEffect(() => {
+    if (!settingUp) return;
     holdAsks(true);
     return () => holdAsks(false);
-  }, []);
+  }, [settingUp]);
   useEffect(() => {
     checkState("shopper").finally(() => setChecked(true));
   }, []);
@@ -62,9 +65,9 @@ export function SetupCard({ id, saved, profileDone }: { id: string; saved: numbe
     return () => window.removeEventListener("appinstalled", added);
   }, [step, save]);
 
-  if (step === null || on === null || now === null) return null;
+  const bankLeft = bank === "none" || bank === "started";
+  if (on === null || ((step === null || now === null) && !bankLeft)) return null;
 
-  // the ID check gets its own line here once payments are in
   const todo: { label: string; done: boolean; note?: string; action?: React.ReactNode }[] = [
     { label: "Pick a username", done: true }, // asked before anything else
     {
@@ -105,6 +108,19 @@ export function SetupCard({ id, saved, profileDone }: { id: string; saved: numbe
         </button>
       ),
     },
+    ...(bank
+      ? [
+          {
+            label: "Add your bank details and ID",
+            done: !bankLeft,
+            action: (
+              <Link href="/shopper/profile/paid" className={`${button} grid place-items-center`}>
+                {bank === "started" ? "Finish" : "Add"}
+              </Link>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (

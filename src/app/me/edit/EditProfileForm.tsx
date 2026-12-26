@@ -71,7 +71,8 @@ export function EditProfileForm(p: Props) {
       <div className="grid grid-cols-2 items-start gap-x-3 gap-y-3">
         <label className={`${label} block`}>
           Name
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" className={`${input} mt-1 normal-case`} />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="nickname" className={`${input} mt-1 normal-case`} />
+          <span className="mt-1 block text-[10px] font-normal normal-case text-text/70">A nickname is fine. This is the name shoppers see.</span>
         </label>
         <div>
           <p className={label}>Email</p>

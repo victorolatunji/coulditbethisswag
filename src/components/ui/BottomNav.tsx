@@ -91,8 +91,9 @@ export function BottomNav({ shopper, own: brought }: { shopper?: boolean; own?: 
   }
 
   // chats have their own send box at the bottom, and an item its Request
-  // bar, so the menu steps aside
-  if (pathname.startsWith("/chats/") || pathname.startsWith("/shopper/chats/") || pathname.startsWith("/p/")) return null;
+  // bar, so the menu steps aside. Also on the bank form: it's Stripe's, so we
+  // can't tell when someone is typing in it.
+  if (pathname.startsWith("/chats/") || pathname.startsWith("/shopper/chats/") || pathname.startsWith("/p/") || pathname === "/shopper/profile/paid") return null;
 
   const item = ({ href, label, count }: Item) => {
     const active = pathname === href;

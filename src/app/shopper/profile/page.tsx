@@ -10,9 +10,11 @@ import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import { MessageTeam } from "@/components/support/MessageTeam";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 import { getNotifySettings } from "@/lib/profile";
+import { getPayoutState } from "@/lib/payouts";
 import { getMyShopper } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/server";
 import { PageTitle, shopperGate } from "../shared";
+import { PayoutCard } from "./PayoutCard";
 import { AppealForm, ApplyButton } from "./Vetting";
 
 export const metadata: Metadata = { title: "Shopper profile" };
@@ -41,6 +43,9 @@ async function Profile() {
     .order("created_at", { ascending: false });
   const strikes = flags ?? [];
 
+  const payout = await getPayoutState(me.id);
+  const banked = payout === "ready" || payout === "checking";
+
   // what it takes to be vetted
   const checks: [string, boolean][] = [
     ["Profile photo", !!me.photo],
@@ -60,6 +65,9 @@ async function Profile() {
         <AllowAlerts side="shopper" onCard />
         <NotificationToggles side="shopper" settings={await getNotifySettings()} />
       </div>
+      <Suspense>
+        <PayoutCard shopperId={me.id} />
+      </Suspense>
       <MessageTeam side="shopper" className="mt-3" />
       <AddToHomeRow side="shopper" className="mt-3" />
       <Link href="/shopper/faq" className="mt-2 inline-block text-[11px] font-semibold text-heading underline underline-offset-2">
@@ -142,8 +150,10 @@ async function Profile() {
               </li>
             ))}
             <li className="flex items-center gap-2 text-[11px] text-card-muted">
-              <span aria-hidden="true" className="size-4 flex-none border border-dashed border-card-muted/50" />
-              ID check and payouts (soon)
+              <span aria-hidden="true" className={`grid size-4 flex-none place-items-center text-[10px] font-bold ${banked ? "bg-card-accent text-card-accent-text" : "border border-dashed border-card-muted/50"}`}>
+                {banked && "✓"}
+              </span>
+              <span className={banked ? "text-card-text" : ""}>{payout ? "Bank details and ID" : "ID check and payouts (soon)"}</span>
             </li>
           </ul>
           {me.applied ? (

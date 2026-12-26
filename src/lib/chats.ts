@@ -52,6 +52,8 @@ export type DealChat = {
   payState: "held" | "paid" | null; // the client's card; null: a deal from before payments
   luxury: boolean; // charged at Accept, with its own timings
   startFrom: string | null; // Sourcing opens then
+  // who pays for the item and shipping. Only the shopper gets this; "ask": they still have to pick.
+  buyer: "shopper" | "company" | "ask" | null;
   reviewing: boolean; // at Checked, and our team hasn't approved the receipt yet
   charged: string | null; // what the client paid, only for them
   messages: ChatMessage[];
@@ -140,7 +142,7 @@ export const AUTO_FINISH_DAYS = 3;
 export const START_DAYS = 3; // to move an accepted deal to Sourcing
 
 export function ruleLine(
-  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "report" | "deliveredAt" | "movedAt" | "review" | "payState" | "luxury" | "startFrom" | "charged" | "reviewing" | "receipt">,
+  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "report" | "deliveredAt" | "movedAt" | "review" | "payState" | "luxury" | "startFrom" | "charged" | "reviewing" | "receipt" | "buyer">,
 ) {
   if (chat.status !== "active") return "";
   if (chat.review === "waiting") return "Paused: our team is reviewing the cancel request.";
@@ -170,6 +172,7 @@ export function ruleLine(
     const when = `Sourcing opens in ${n === 1 ? "1 day" : `${n} days`}, once the payment is confirmed.`;
     return chat.myRole === "shopper" ? `Don't buy yet. ${when}` : `${when} Luxury pieces take longer.`;
   }
+  if (chat.stage === 0 && chat.buyer === "ask") return "Pick who pays first. Then you can start sourcing.";
   if (chat.stage === 0 && chat.luxury) {
     return chat.myRole === "shopper" ? "Payment confirmed. You can start sourcing." : "You can cancel until Sourcing starts, minus the card fee.";
   }
@@ -177,6 +180,7 @@ export function ruleLine(
     const left = Math.ceil((new Date(chat.movedAt).getTime() + START_DAYS * 864e5 - Date.now()) / 864e5);
     return `Move it to Sourcing ${left > 1 ? `within ${left} days` : "within a day"}, or the deal is cancelled.`;
   }
+  if (chat.stage === 1 && chat.buyer === "company") return "We pay for this one. Message our team where to buy it, and don't pay yourself.";
   if (chat.stage === 1 && chat.myRole === "shopper") return "Keep your receipt: our team needs it before Checked. Your client never sees it.";
   if (chat.myRole === "shopper") return "You can cancel until it ships if you can't get it or it fails authentication.";
   if (chat.stage === 0 && chat.payState === "held") return "Your card is held, not charged. You can cancel until Sourcing starts.";

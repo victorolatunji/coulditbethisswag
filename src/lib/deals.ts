@@ -167,7 +167,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
 
   // the deal with its request and quote, and all that hangs off it, at once
   // (the database only hands over rows from a deal I'm on)
-  const [{ data: deal }, { data: messages }, { data: rating }, { data: report }, { data: receipts }, { data: address }, { data: charged }] = await Promise.all([
+  const [{ data: deal }, { data: messages }, { data: rating }, { data: report }, { data: receipts }, { data: address }, { data: charged }, { data: buying }] = await Promise.all([
     supabase
       .from("deals")
       .select("*, request:requests(*), quote:quotes(item_price, shopper_fee, shipping, currency)") // all columns, so a missing newer column can't break the page
@@ -179,6 +179,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     supabase.from("deal_receipts").select("status, note").eq("deal_id", id).eq("shopper_id", me).order("created_at", { ascending: false }).limit(1), // only the shopper's own
     supabase.rpc("deal_address", { p_deal: id }), // from the pay page; the database decides who sees it and when
     supabase.rpc("my_charge", { p_deal: id }), // only the client gets this
+    supabase.from("deal_buyers").select("buyer").eq("deal_id", id).maybeSingle(), // only the shopper gets this
   ]);
   if (!deal || (deal.client_id !== me && deal.shopper_id !== me)) return null;
   const { request, quote } = deal;
@@ -201,6 +202,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   if (deal.shopper_id === me) other.city = address ? addressLine({ city: address.city, country: address.country }) : (request?.ship_to ?? other.city);
   if (address) details.push(delivery(address, deal.client_id === me && deal.stage !== "shipped"));
   else if (request?.ship_to) details.push({ label: "Delivery", value: request.ship_to });
+  if (buying) details.push({ label: "Paid by", value: buying.buyer === "company" ? "CouldItBeThis" : "You, we pay you back" });
   const by = needByLine(request?.need_by);
   if (by) details.push({ label: "Timing", value: by.replace("Needed by", "By") });
 
@@ -231,6 +233,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     payState: deal.pay_state ?? null,
     luxury: deal.luxury ?? false,
     startFrom: deal.start_from ?? null,
+    buyer: deal.shopper_id !== me || !deal.pay_state ? null : (buying?.buyer ?? (deal.status === "active" && deal.stage === "accepted" ? "ask" : null)),
     reviewing: deal.reviewing ?? false,
     charged: charged ? money(Number(charged), "CAD") : null,
     messages: (messages ?? []) as ChatMessage[],

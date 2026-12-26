@@ -9,6 +9,8 @@ import { ReceiptCard } from "./ReceiptCard";
 
 export const metadata: Metadata = { title: "Deal" };
 
+const BUYER = "Item bought by"; // highlighted: when it's us, our team has to pay the store
+
 // One deal and its whole chat, read only.
 export default function Page({ params }: PageProps<"/admin/deals/[id]">) {
   return (
@@ -29,6 +31,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
     ["Client", d.client],
     ["Shopper", d.shopper],
     [d.paid, d.total],
+    [BUYER, d.buyer && (d.buyer === "company" ? "US" : "SHOPPER")],
     ["Size", d.request?.size ?? null],
     ["Condition", d.request ? (CONDITIONS[d.request.condition] ?? d.request.condition) : null],
     ["Ship to", d.address ?? d.request?.ship_to ?? null],
@@ -60,8 +63,8 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
           .filter(([, v]) => v)
           .map(([k, v]) => (
             <div key={k} className="min-w-0">
-              <dt className="text-[10px] font-medium uppercase text-card-muted">{k}</dt>
-              <dd className={`text-[11px] ${k === "Ship to" ? "break-words" : "truncate"}`}>{v}</dd>
+              <dt className={`text-[10px] uppercase ${k === BUYER ? "font-bold text-card-heading" : "font-medium text-card-muted"}`}>{k}</dt>
+              <dd className={k === BUYER ? "mt-0.5 w-fit bg-[#F5B54A] px-2 py-0.5 text-[14px] font-bold text-[#0E0F1A]" : `text-[11px] ${k === "Ship to" ? "break-words" : "truncate"}`}>{v}</dd>
             </div>
           ))}
       </dl>
