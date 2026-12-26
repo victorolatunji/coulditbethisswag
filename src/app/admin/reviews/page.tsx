@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import { getReviews } from "@/lib/admin";
-import { getRequestsToCheck, getStopped, type RequestToCheck } from "@/lib/admin-checks";
+import { getRequestsToCheck, getReworded, getStopped, type RequestToCheck, type Wording } from "@/lib/admin-checks";
 import { GiveStrike } from "../reports/GiveStrike";
 import { AdminPage, Badge, day, Empty, More, Section, Title } from "../shared";
 import { RequestDecision } from "./RequestDecision";
@@ -51,7 +51,7 @@ async function Reviews({ searchParams }: { searchParams: PageProps<"/admin/revie
 }
 
 async function Requests({ requests }: { requests: RequestToCheck[] }) {
-  const stopped = await getStopped();
+  const [stopped, reworded] = await Promise.all([getStopped(), getReworded()]);
   return (
     <>
       {!requests.length && <Empty text="Nothing to check." />}
@@ -60,7 +60,7 @@ async function Requests({ requests }: { requests: RequestToCheck[] }) {
           <li key={r.id} className="bg-card p-3.5 text-card-text">
             <div className="flex items-start justify-between gap-3">
               <b className="min-w-0 text-[12px] leading-tight [overflow-wrap:anywhere]">{r.title}</b>
-              <Badge strong={r.live}>{r.live ? "Flagged" : r.asked ? "Asked us" : "Not sure"}</Badge>
+              <Badge strong={r.live}>{r.live ? "Flagged" : r.asked ? "Asked us" : r.words.length ? "Not sure" : "Reworded"}</Badge>
             </div>
             <p className="pt-1 text-[11px] text-card-muted">
               {r.client}
@@ -78,6 +78,7 @@ async function Requests({ requests }: { requests: RequestToCheck[] }) {
                 Because of: <b>{r.words.join(", ")}</b>
               </p>
             )}
+            <Before list={r.before} />
             {r.flags.map((f, i) => (
               <p key={i} className="mt-2 border-l-2 border-card-down pl-2.5 text-[11px] [overflow-wrap:anywhere]">
                 {f.who} says it isn&apos;t allowed{f.note ? <>: &ldquo;{f.note}&rdquo;</> : "."}
@@ -100,6 +101,30 @@ async function Requests({ requests }: { requests: RequestToCheck[] }) {
           </li>
         ))}
       </ul>
+      {reworded.length > 0 && (
+        <>
+          <Section>Reworded, shoppers see it now</Section>
+          <More items={reworded} render={(list) => (
+            <ul className="mt-3 space-y-2">
+              {list.map((r) => (
+                <li key={r.id} className="bg-card p-3.5 text-card-text">
+                  <b className="block text-[12px] leading-tight [overflow-wrap:anywhere]">{r.title}</b>
+                  <p className="pt-1 text-[11px] text-card-muted [overflow-wrap:anywhere]">
+                    {r.client}
+                    {r.brand ? ` · ${r.brand}` : ""} · {day(r.at)}
+                  </p>
+                  {r.notes && <p className="mt-2 whitespace-pre-line border-l-2 border-card-accent pl-2.5 text-[11px] [overflow-wrap:anywhere]">{r.notes}</p>}
+                  <Before list={r.before} />
+                  <RequestDecision id={r.id} seen="" live hasDeal={false} />
+                  <div className="mt-2">
+                    <GiveStrike userId={r.clientId} side="client" who={r.client} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )} />
+        </>
+      )}
       {stopped.length > 0 && (
         <>
           <Section>Stopped in 30 days</Section>
@@ -122,6 +147,23 @@ async function Requests({ requests }: { requests: RequestToCheck[] }) {
         Word list <span aria-hidden="true">›</span>
       </Link>
     </>
+  );
+}
+
+// what it said before the client changed it
+function Before({ list }: { list: Wording[] }) {
+  if (!list.length) return null;
+  return (
+    <div className="mt-2 text-[11px]">
+      Before:
+      <ul className="mt-0.5 space-y-0.5 border-l-2 border-card-muted/40 pl-2.5 text-card-muted">
+        {list.map((w, i) => (
+          <li key={i} className="[overflow-wrap:anywhere]">
+            {[w.title, w.brand, w.notes, w.link].filter(Boolean).join(" · ")}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

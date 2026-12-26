@@ -211,8 +211,8 @@ function Card({ title, children, className = "" }: { title?: string; children: R
 function Row({ label, value, tag, href }: { label: string; value?: string; tag?: string; href?: string }) {
   const inner = (
     <>
-      <span className="text-[11px] font-medium">{label}</span>
-      <span className="flex items-center gap-2 text-right text-[11px] text-card-muted">
+      <span className="min-w-0 text-[11px] font-medium [overflow-wrap:anywhere]">{label}</span>
+      <span className="flex flex-none items-center gap-2 text-right text-[11px] text-card-muted">
         {value}
         {tag && <span className="bg-card-accent px-2 py-0.5 text-[10px] font-bold uppercase text-card-accent-text">{tag}</span>}
         {href && <span aria-hidden="true" className="text-card-heading">›</span>}

@@ -10,6 +10,7 @@ import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
 import { LocalTime } from "@/components/ui/LocalTime";
+import { ReviewNote } from "@/components/ui/ReviewNote";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { CLIENT_RULES, payRules, RulesBox } from "@/components/ui/RulesBox";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
@@ -251,12 +252,19 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
         </p>
       )}
 
-      {review && <p className="px-4 pt-2.5 text-[11px] text-card-muted">Our team is taking a quick look. We usually reply within 24 hours.</p>}
+      {review && (
+        <div className="px-4 pt-2.5 text-[11px] text-card-muted">
+          <p className="font-semibold text-card-text">Shoppers can&apos;t see this yet.</p>
+          <p className="pt-0.5">
+            <ReviewNote />
+          </p>
+        </div>
+      )}
       {declined && <p className="px-4 pt-2.5 text-[11px] text-card-muted">We can&apos;t source this item.</p>}
 
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">
         {review && !confirm && (
-          <Link href={`/request?edit=${r.id}`} className={outline}>
+          <Link href={`/request?edit=${r.id}`} className={solid}>
             Edit
           </Link>
         )}

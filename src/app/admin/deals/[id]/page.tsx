@@ -44,9 +44,14 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
       <div className="mt-3 flex items-start justify-between gap-3">
         <Title>{d.title}</Title>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {d.status === "active" ? <Badge strong>{d.stage}</Badge> : <Badge>{(d.endReason && END_LABELS[d.endReason]) || d.status}</Badge>}
-        {d.flag && <Badge strong>{d.flag}</Badge>}
+      {/* while it's open, the bar below says the stage */}
+      <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
+        {d.status !== "active" && <Badge on="page">{(d.endReason && END_LABELS[d.endReason]) || d.status}</Badge>}
+        {d.flag && (
+          <Badge strong on="page">
+            {d.flag}
+          </Badge>
+        )}
       </div>
 
       {/* the stages, as a square bar */}
@@ -64,7 +69,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
           .map(([k, v]) => (
             <div key={k} className="min-w-0">
               <dt className={`text-[10px] uppercase ${k === BUYER ? "font-bold text-card-heading" : "font-medium text-card-muted"}`}>{k}</dt>
-              <dd className={k === BUYER ? "mt-0.5 w-fit bg-[#F5B54A] px-2 py-0.5 text-[14px] font-bold text-[#0E0F1A]" : `text-[11px] ${k === "Ship to" ? "break-words" : "truncate"}`}>{v}</dd>
+              <dd className={k === BUYER ? `mt-1 w-fit border-2 border-card-accent px-3 py-1 text-[14px] font-bold leading-none tracking-wide ${v === "US" ? "bg-card-accent text-card-accent-text" : "text-card-heading"}` : `text-[11px] ${k === "Ship to" ? "break-words" : "truncate"}`}>{v}</dd>
             </div>
           ))}
       </dl>

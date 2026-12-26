@@ -39,11 +39,18 @@ export function Empty({ text }: { text: string }) {
   return <p className="mt-3 bg-card p-4 text-[11px] text-card-muted">{text}</p>;
 }
 
-export function Badge({ children, strong }: { children: React.ReactNode; strong?: boolean }) {
+// `on`: inside a white card, or straight on the page
+export function Badge({ children, strong, on = "card" }: { children: React.ReactNode; strong?: boolean; on?: "card" | "page" }) {
+  const look =
+    on === "page"
+      ? strong
+        ? "bg-accent text-accent-text"
+        : "border border-line text-text"
+      : strong
+        ? "bg-card-accent text-card-accent-text"
+        : "border border-card-muted/40 text-card-muted";
   return (
-    <span
-      className={`flex-none px-2 py-0.5 text-[10px] font-bold uppercase ${strong ? "bg-card-accent text-card-accent-text" : "border border-card-muted/40 text-card-muted"}`}
-    >
+    <span className={`flex-none px-2 py-0.5 text-[10px] font-bold uppercase ${look}`}>
       {children}
     </span>
   );

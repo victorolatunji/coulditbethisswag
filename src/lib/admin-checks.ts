@@ -22,6 +22,7 @@ async function shopperNames(supabase: Db, ids: string[]) {
   return (id: string) => map.get(id) ?? "Shopper";
 }
 
+export type Wording = { title: string; brand: string | null; notes: string | null; link: string | null };
 export type RequestToCheck = {
   id: string;
   title: string;
@@ -33,6 +34,7 @@ export type RequestToCheck = {
   photos: string[]; // short-lived links
   words: string[];
   asked: boolean; // we stopped it, and the client asked our team
+  before: Wording[]; // what it said in earlier versions, oldest first
   live: boolean; // shoppers can see it: one of them told us about it
   dealId: string | null; // a quote on it was already accepted
   flags: { who: string; note: string | null }[];
@@ -45,12 +47,12 @@ export type RequestToCheck = {
 export const getRequestsToCheck = cache(async (): Promise<RequestToCheck[]> => {
   const supabase = await createClient();
   const [{ data: waiting }, { data: flags }] = await Promise.all([
-    supabase.from("requests").select("*, request_reviews(words, asked)").eq("status", "review").order("created_at").limit(200),
+    supabase.from("requests").select("*, request_reviews(words, asked, before)").eq("status", "review").order("created_at").limit(200),
     supabase.from("request_flags").select("request_id, shopper_id, note").eq("status", "open").order("created_at").limit(500),
   ]);
   const flagged = [...new Set((flags ?? []).map((f) => f.request_id as string))];
   const { data: live } = flagged.length
-    ? await supabase.from("requests").select("*, deals(id)").in("id", flagged).in("status", ["open", "quoted", "accepted"])
+    ? await supabase.from("requests").select("*, deals(id), request_reviews(words, asked, before)").in("id", flagged).in("status", ["open", "quoted", "accepted"])
     : { data: [] as Row[] };
   const rows: Row[] = [...(waiting ?? []), ...(live ?? [])];
   if (!rows.length) return [];
@@ -78,6 +80,7 @@ export const getRequestsToCheck = cache(async (): Promise<RequestToCheck[]> => {
         photos: (links ?? []).flatMap((p) => (p.signedUrl ? [p.signedUrl] : [])),
         words: review?.words ?? [],
         asked: !!review?.asked,
+        before: review?.before ?? [],
         live: r.status !== "review",
         dealId: one(r.deals)?.id ?? null,
         flags: (flags ?? []).filter((f) => f.request_id === r.id).map((f) => ({ who: shopper(f.shopper_id), note: f.note ?? null })),
@@ -88,6 +91,34 @@ export const getRequestsToCheck = cache(async (): Promise<RequestToCheck[]> => {
     }),
   );
 });
+
+// Live ones that were flagged first and then reworded, newest first, until our
+// team says they're fine. A flagged one is in the list above already.
+export type Reworded = Wording & { id: string; clientId: string; client: string; before: Wording[]; at: string };
+export async function getReworded(): Promise<Reworded[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("requests")
+    .select("id, client_id, title, brand, notes, links, created_at, opened_at, request_reviews!inner(before, decision), request_flags(status)")
+    .in("status", ["open", "quoted"])
+    .is("request_reviews.decision", null)
+    .neq("request_reviews.before", "[]")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  const rows = ((data ?? []) as Row[]).filter((r) => !r.request_flags?.some((f: Row) => f.status === "open"));
+  const name = await clientNames(supabase, rows.map((r) => r.client_id));
+  return rows.map((r) => ({
+    id: r.id,
+    clientId: r.client_id,
+    client: name(r.client_id),
+    title: r.title,
+    brand: r.brand ?? null,
+    notes: r.notes ?? null,
+    link: r.links?.[0] ?? null,
+    before: (Array.isArray(r.request_reviews) ? r.request_reviews[0] : r.request_reviews)?.before ?? [],
+    at: r.opened_at ?? r.created_at,
+  }));
+}
 
 // Requests we stopped, newest first, one line per client
 export type Stopped = { clientId: string; client: string; n: number; titles: string[]; at: string };

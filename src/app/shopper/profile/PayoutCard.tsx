@@ -9,9 +9,11 @@ const TEXT: Record<PayoutState, { line: string; button: string }> = {
 };
 
 // Getting paid, on the shopper's Profile. Nothing where payments aren't set up.
-export async function PayoutCard({ shopperId }: { shopperId: string }) {
+export async function PayoutCard({ shopperId, suspended }: { shopperId: string; suspended: boolean }) {
   let state = await getPayoutState(shopperId);
   if (!state) return null;
+  // suspended: the page behind the button is closed, so our team helps instead
+  if (suspended && (state === "none" || state === "started")) return null;
   // Stripe may have finished checking since last time
   if (state === "checking") state = (await refreshPayout(shopperId).catch(() => null))?.state ?? state;
   const { line, button } = TEXT[state];
@@ -23,12 +25,14 @@ export async function PayoutCard({ shopperId }: { shopperId: string }) {
         {state === "ready" && "✓ "}
         {line}
       </p>
-      <Link
-        href="/shopper/profile/paid"
-        className={`mt-2.5 flex h-9 items-center justify-center text-[11px] font-semibold ${todo ? "bg-card-accent text-card-accent-text" : "border border-card-accent text-card-heading"}`}
-      >
-        {button}
-      </Link>
+      {!suspended && (
+        <Link
+          href="/shopper/profile/paid"
+          className={`mt-2.5 flex h-9 items-center justify-center text-[11px] font-semibold ${todo ? "bg-card-accent text-card-accent-text" : "border border-card-accent text-card-heading"}`}
+        >
+          {button}
+        </Link>
+      )}
     </section>
   );
 }

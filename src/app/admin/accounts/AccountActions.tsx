@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { refreshBadges } from "@/lib/badges";
+import { cityCountry } from "@/lib/cities";
 import { createClient } from "@/lib/supabase/client";
 
 const small = "h-7 px-3 text-[11px] font-semibold disabled:opacity-60";
@@ -49,7 +50,7 @@ export function MakeShopper({ id, name, city }: { id: string; name: string; city
     const supabase = createClient();
     // a temporary username: they choose their own the first time they open the shopper side
     const temp = `new_${id.replace(/-/g, "").slice(0, 12)}`;
-    const { error: e1 } = await supabase.from("shoppers").insert({ id, handle: temp, handle_chosen: false, name: shopperName.trim(), city: shopperCity.trim(), vetted: false });
+    const { error: e1 } = await supabase.from("shoppers").insert({ id, handle: temp, handle_chosen: false, name: shopperName.trim(), city: cityCountry(shopperCity), vetted: false });
     if (e1) {
       setBusy(false);
       return setError(e1.message);

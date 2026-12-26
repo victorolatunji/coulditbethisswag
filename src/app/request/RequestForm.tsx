@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Motto } from "@/components/brand/Motto";
 import { QuestionMark } from "@/components/brand/Wordmark";
+import { ReviewNote } from "@/components/ui/ReviewNote";
 import { BUDGETS, budgetLabel, CONDITIONS, CURRENCIES, worldsFor, type World } from "@/lib/catalog";
 import { fullName, type Item } from "@/lib/items";
 import type { ShopperCard } from "@/lib/requests";
@@ -134,6 +135,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
   const [notice, setNotice] = useState("");
   const [sent, setSent] = useState(false);
   const [inReview, setInReview] = useState(false); // sent, and our team looks at it first
+  const [sentId, setSentId] = useState("");
   const [stopped, setStopped] = useState(""); // what we can't source, as it was typed
   const [lostPhotos, setLostPhotos] = useState(0); // didn't upload with the request
   // left while sending (to sign in) or after sending: be ready for the next visit
@@ -341,6 +343,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     if (!edit) localStorage.removeItem(DRAFT_KEY);
     setLostPhotos(lost);
     setInReview(request.status === "review");
+    setSentId(request.id);
     setBusy(false);
     setSent(true);
   }
@@ -351,7 +354,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
         <span className="grid size-12 place-items-center rounded-full bg-white text-cobalt">
           <QuestionMark size={20} />
         </span>
-        <h1 className="font-display mt-4 text-[14px] text-heading">{edit ? "Changes saved" : "Request sent"}</h1>
+        <h1 className="font-display mt-4 text-[14px] text-heading">{inReview ? (edit ? "Still in review" : "In review") : edit ? "Changes saved" : "Request sent"}</h1>
         {!inReview && (
           <p className="mt-0.5 text-[11px] font-medium text-heading">
             <Motto>You named the SWAG. Now we find it.</Motto>
@@ -361,7 +364,10 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
         <AskForAlerts />
         <p className="mt-1 max-w-[36ch] text-[11px] text-text">
           {inReview ? (
-            <>Our team is taking a quick look at “{piece}”. We usually reply within 24 hours.</>
+            <>
+              <span className="block pb-0.5 font-semibold text-heading">Shoppers can&apos;t see “{piece}” yet.</span>
+              <ReviewNote />
+            </>
           ) : (
             <>
               {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a quote in Orders, usually within a day.
@@ -377,6 +383,11 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
           <Link href="/orders" className="inline-flex h-9 items-center bg-accent px-4 text-[11px] font-semibold text-accent-text">
             Go to Orders
           </Link>
+          {inReview && !edit && (
+            <Link href={`/request?edit=${sentId}`} className="inline-flex h-9 items-center border border-line px-4 text-[11px] font-medium text-heading">
+              Edit
+            </Link>
+          )}
           {!edit && (
           <button
             type="button"
@@ -415,7 +426,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     >
       <div>
         <h1 className="font-display text-[14px] leading-tight text-heading md:text-[16px]">{edit ? "Edit request" : "Name it?"}</h1>
-        <p className="text-[11px] text-text">{edit ? "Our team is still looking at it." : "Tell us the piece. A shopper finds it and quotes you."}</p>
+        <p className="text-[11px] text-text">{edit ? "Our team is checking it. Shoppers can't see it yet." : "Tell us the piece. A shopper finds it and quotes you."}</p>
 
         {(restored || item) && (
           <div className="mt-3 flex items-center gap-3 border border-line px-2.5 py-1.5">
@@ -729,7 +740,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
         {isStopped ? (
           <div role="alert" className="mt-3 border border-line p-3">
             <p className="text-[12px] font-semibold text-heading">We can&apos;t source this item.</p>
-            <p className="pt-0.5 text-[11px] text-text">Got it wrong? Our team can take a look.</p>
+            <p className="pt-0.5 text-[11px] text-text">Is that a mistake? Change the words, or ask our team to look.</p>
             <button type="button" onClick={() => send(true)} disabled={busy} className="mt-2.5 h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
               {busy ? "Sending…" : "Ask our team"}
             </button>

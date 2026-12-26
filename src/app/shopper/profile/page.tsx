@@ -58,7 +58,7 @@ async function Profile() {
         <NotificationToggles side="shopper" settings={await getNotifySettings()} />
       </div>
       <Suspense>
-        <PayoutCard shopperId={me.id} />
+        <PayoutCard shopperId={me.id} suspended={me.suspended} />
       </Suspense>
       <MessageTeam side="shopper" className="mt-3" />
       <AddToHomeRow side="shopper" className="mt-3" />
@@ -124,7 +124,7 @@ async function Profile() {
               </li>
             ))}
             <li className="flex items-center gap-2 text-[11px] text-card-muted">
-              <span aria-hidden="true" className={`grid size-4 flex-none place-items-center text-[10px] font-bold ${banked ? "bg-card-accent text-card-accent-text" : "border border-dashed border-card-muted/50"}`}>
+              <span aria-hidden="true" className={`grid size-4 flex-none place-items-center text-[10px] font-bold ${banked ? "bg-card-accent text-card-accent-text" : payout ? "border border-card-muted/50" : "border border-dashed border-card-muted/50"}`}>
                 {banked && "✓"}
               </span>
               <span className={banked ? "text-card-text" : ""}>{payout ? "Bank details and ID" : "ID check and payouts (soon)"}</span>
