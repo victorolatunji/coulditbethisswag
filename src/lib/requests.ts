@@ -105,9 +105,12 @@ export function requestDetails(r: Row) {
     .join(" · ");
 }
 
+// what anyone may read of a shopper; the rest is private (my_shopper_card)
+const CARD = "id, handle, name, city, photo_url, rating_avg, rating_count, finds, vetted, worlds, reply_time";
+
 async function shopperCards(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[]) {
   if (!ids.length) return new Map<string, ShopperCard>();
-  const { data } = await supabase.from("shoppers").select("*").in("id", ids);
+  const { data } = await supabase.from("shoppers").select(CARD).in("id", ids);
   return new Map((data ?? []).map((s) => [s.id as string, toCard(s)]));
 }
 
@@ -118,7 +121,7 @@ async function publicCards(): Promise<ShopperCard[]> {
   cacheLife(PUBLIC_LIFE);
   const { data, error } = await createPublicClient()
     .from("shoppers")
-    .select("*")
+    .select(CARD)
     .eq("suspended", false)
     .order("vetted", { ascending: false })
     .order("rating_avg", { ascending: false, nullsFirst: false });
@@ -236,7 +239,7 @@ export const getMyShopper = cache(async () => {
   const me = await getUserId();
   if (!me) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("shoppers").select("*").eq("id", me).maybeSingle();
+  const { data } = await supabase.rpc("my_shopper_card").maybeSingle<Row>();
   return data
     ? {
         ...toCard(data),
@@ -260,7 +263,7 @@ export const getMyShopper = cache(async () => {
 export const getPublicShopper = cache(async (handle: string) => {
   if (!/^[a-z0-9_]{2,30}$/.test(handle)) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("shoppers").select("*").eq("handle", handle).eq("suspended", false).maybeSingle();
+  const { data } = await supabase.from("shoppers").select(`${CARD}, bio, shopping_since, portfolio`).eq("handle", handle).eq("suspended", false).maybeSingle();
   if (!data) return null;
   return {
     ...toCard(data),

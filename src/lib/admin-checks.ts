@@ -133,16 +133,17 @@ export type Limited = { userId: string; side: StrikeSide; who: string; strikes: 
 export async function getStrikes(): Promise<{ strikes: AdminStrike[]; limited: Limited[] }> {
   const supabase = await createClient();
   const now = new Date().toISOString();
-  const [{ data: rows }, { data: appeals }, { data: clients }, { data: shoppers }] = await Promise.all([
+  const [{ data: rows }, { data: appeals }, { data: clients }, { data: shopperRows }] = await Promise.all([
     supabase.from("strikes").select("*").order("created_at", { ascending: false }).limit(200),
     supabase.from("strikes").select("*").eq("appeal_status", "open").order("created_at").limit(200),
     supabase.from("client_limits").select("user_id, strikes, paused_until, suspended").or(`suspended.eq.true,paused_until.gt.${now}`),
-    supabase.from("shoppers").select("id, strikes, paused_until, suspended").or(`suspended.eq.true,paused_until.gt.${now}`),
+    supabase.rpc("admin_shoppers").select("id, strikes, paused_until, suspended").or(`suspended.eq.true,paused_until.gt.${now}`),
   ]);
+  const shoppers = (shopperRows ?? []) as Row[];
   const all = [...new Map([...(appeals ?? []), ...(rows ?? [])].map((s) => [s.id as string, s as Row])).values()];
   const [client, shopper] = await Promise.all([
     clientNames(supabase, [...all.filter((s) => s.side === "client").map((s) => s.user_id), ...(clients ?? []).map((c) => c.user_id)]),
-    shopperNames(supabase, [...all.filter((s) => s.side === "shopper").map((s) => s.user_id), ...(shoppers ?? []).map((s) => s.id)]),
+    shopperNames(supabase, [...all.filter((s) => s.side === "shopper").map((s) => s.user_id), ...shoppers.map((s) => s.id)]),
   ]);
   return {
     strikes: all.map((s) => ({
@@ -160,7 +161,7 @@ export async function getStrikes(): Promise<{ strikes: AdminStrike[]; limited: L
     })),
     limited: [
       ...(clients ?? []).map((c) => ({ userId: c.user_id, side: "client" as const, who: client(c.user_id), strikes: c.strikes, suspended: c.suspended, pausedUntil: c.paused_until })),
-      ...(shoppers ?? []).map((s) => ({ userId: s.id, side: "shopper" as const, who: shopper(s.id), strikes: s.strikes, suspended: s.suspended, pausedUntil: s.paused_until })),
+      ...shoppers.map((s) => ({ userId: s.id, side: "shopper" as const, who: shopper(s.id), strikes: s.strikes, suspended: s.suspended, pausedUntil: s.paused_until })),
     ].sort((a, b) => Number(b.suspended) - Number(a.suspended)),
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { cityCountry, countryList, matchCities, ukCode } from "@/lib/cities";
+import { useEffect, useId, useRef, useState } from "react";
+import { cityCountry, couldBeRegion, countryList, matchCities, ukCode } from "@/lib/cities";
 
 // region: shown in the list only, to tell same-name towns in one country apart
 type Place = { label: string; region?: string; lat?: number; lon?: number; other?: boolean };
@@ -62,7 +62,9 @@ export function CityField({
 }) {
   const listId = useId();
   const [value, setRawValue] = useState(() => cityCountry(defaultValue));
+  const latest = useRef(value);
   const setValue = (v: string) => {
+    latest.current = v;
     setRawValue(v);
     onChange?.(v);
   };
@@ -88,6 +90,24 @@ export function CityField({
     };
   }, [value, picked]);
 
+  // typed "Pasadena, CA" and didn't pick: California or Canada? Look the town up.
+  // Found in that state only: that's it. In both: they pick the country.
+  const byHand = useRef(false);
+  async function settle(tidy: string) {
+    const region = byHand.current && hasCountry(tidy) ? couldBeRegion(tidy) : null;
+    byHand.current = false;
+    if (!region) return;
+    const city = tidy.slice(0, -4);
+    const places = await lookupCities(city, AbortSignal.timeout(4000)).catch(() => []);
+    if (latest.current !== tidy) return; // changed meanwhile
+    const there = places.some((p) => p.label.toLowerCase() === `${city}, ${region.country}`.toLowerCase() && p.region === region.region);
+    if (!there) return;
+    if (places.some((p) => p.label.toLowerCase() === tidy.toLowerCase())) {
+      setValue(city);
+      setAskCountry(true);
+    } else setValue(`${city}, ${region.country}`);
+  }
+
   const typed = value.trim();
   const local: Place[] = matchCities(value, 4).map((label) => ({ label }));
   // the lookup's towns after them; the first one matching a well-known city is that city
@@ -107,10 +127,12 @@ export function CityField({
     if (place.other) {
       const tidy = cityCountry(place.label);
       setValue(tidy);
+      void settle(tidy);
       setPicked(null);
       setAskCountry(!hasCountry(tidy)); // no country yet: pick one below
       return;
     }
+    byHand.current = false;
     setValue(place.label);
     setPicked(place);
     setAskCountry(false);
@@ -130,6 +152,7 @@ export function CityField({
           value={value}
           placeholder="City, Country"
           onChange={(e) => {
+            byHand.current = true;
             setValue(e.target.value);
             setPicked(null);
             setAskCountry(false);
@@ -142,7 +165,9 @@ export function CityField({
               setOpen(false);
               // tidy to "City, CC" when you leave the box
               const tidy = cityCountry(value);
+              if (latest.current !== value) return; // picked one from the list
               if (tidy !== value) setValue(tidy);
+              void settle(tidy);
             }, 120)
           }
           onKeyDown={(e) => {

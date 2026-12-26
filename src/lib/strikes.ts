@@ -21,7 +21,7 @@ export const getMyStrikes = cache(async (side: StrikeSide): Promise<MyStrikes | 
     supabase.from("strikes").select("id, reason, status, appeal_status, ended_at").eq("user_id", me).eq("side", side).order("created_at", { ascending: false }),
     side === "client"
       ? supabase.from("client_limits").select("strikes, paused_until, suspended").eq("user_id", me).maybeSingle()
-      : supabase.from("shoppers").select("strikes, paused_until, suspended").eq("id", me).maybeSingle(),
+      : supabase.rpc("my_shopper_card").select("strikes, paused_until, suspended").maybeSingle(),
   ]);
   const until = limits?.paused_until as string | null | undefined;
   return {

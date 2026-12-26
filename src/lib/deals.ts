@@ -89,41 +89,29 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
   if (!deals?.length) return [];
 
   // everything else at once: each trip to the database takes time
-  const [{ data: msgs }, { data: reads }, pictures, others] = await Promise.all([
-    supabase
-      .from("messages")
-      .select("deal_id, sender_id, body, created_at")
-      .in(
-        "deal_id",
-        deals.map((d) => d.id),
-      )
-      .order("created_at", { ascending: false })
-      .limit(200),
-    // what I've read: a chat is new when someone else wrote since then
-    supabase.from("deal_reads").select("deal_id, read_at").eq("user_id", me),
+  const [{ data: glances }, pictures, others] = await Promise.all([
+    supabase.rpc("deal_glances", { p_deals: deals.map((d) => d.id) }),
     ended ? new Map<string, Picture>() : orderPictures(supabase, deals.map((d) => d.request as PictureRequest | null)),
     Promise.all(deals.map((d) => otherPerson(supabase, me, d))),
   ]);
 
   const chats = deals.map((d, i) => {
-    const last = msgs?.find((m) => m.deal_id === d.id);
-    // messages from the other side (or the app) since I last opened it, newest first
-    const readAt = Date.parse(reads?.find((r) => r.deal_id === d.id)?.read_at ?? "1970-01-01");
-    const fresh = ended ? [] : (msgs ?? []).filter((m) => m.deal_id === d.id && m.sender_id !== me && Date.parse(m.created_at) > readAt);
+    // the last line, and what the other side (or the app) wrote since I last opened it
+    const g = (glances as { deal_id: string; last_body: string | null; last_at: string | null; unread: number; newest: string | null }[] | null)?.find((x) => x.deal_id === d.id);
     return {
       id: d.id as string,
       title: d.title as string,
       other: others[i],
-      last: last ? { body: last.body as string, at: last.created_at as string } : null,
+      last: g?.last_at ? { body: g.last_body ?? "", at: g.last_at } : null,
       hold: ended ? null : holdLabel(d),
       stage: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
       reviewing: !!d.reviewing,
-      unread: fresh.length,
-      newest: (fresh[0]?.body as string | undefined) ?? null,
+      unread: ended ? 0 : (g?.unread ?? 0),
+      newest: ended ? null : (g?.newest ?? null),
       picture: pictures.get(d.request_id as string) ?? null,
       status: d.status as "active" | "completed" | "cancelled" | "refunded",
       role: (d.client_id === me ? "client" : "shopper") as "client" | "shopper",
-      at: (last?.created_at ?? d.created_at) as string,
+      at: (g?.last_at ?? d.created_at) as string,
     };
   });
   // newest message first

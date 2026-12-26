@@ -1,6 +1,6 @@
 "use client";
 
-import { PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
+import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { cityCountry } from "@/lib/cities";
 import Link from "next/link";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
@@ -127,6 +127,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     edit ? edit.shopper : (shoppers.find((s) => s.handle === fromParam || s.id === fromParam)?.id ?? null),
   );
   const [photos, setPhotos] = useState<File[]>([]);
+  const [photoError, setPhotoError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [need, setNeed] = useState<{ at: Need; say: string } | null>(null); // the first box still missing
@@ -254,6 +255,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
   // the first box still missing: say so there and go to it
   function missing(): { at: Need; say: string } | null {
     if (!piece.trim()) return { at: "piece", say: "Say what you're looking for." };
+    if (piece.trim().length < 2) return { at: "piece", say: "That's too short. Add the full name." };
     if (!type) return { at: "kind", say: "Pick what it is." };
     if (needsFit(type.id) && !fit) return { at: "fit", say: "Pick men's, women's, unisex or kids." };
     if (type.needsSize && !size.trim()) return { at: "size", say: "Add your size." };
@@ -601,8 +603,14 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
                 multiple
                 className="sr-only"
                 onChange={(e) => {
-                  const picked = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024);
-                  setPhotos([...photos, ...picked].slice(0, MAX_PHOTOS - sentPhotos));
+                  const files = Array.from(e.target.files ?? []);
+                  const images = files.filter((f) => f.type.startsWith("image/"));
+                  const picked = [...photos, ...images.filter((f) => f.size <= PHOTO_MAX_MB * 1024 * 1024)];
+                  const room = MAX_PHOTOS - sentPhotos;
+                  setPhotos(picked.slice(0, room));
+                  if (images.length < files.length) setPhotoError("Pick a photo.");
+                  else if (picked.length < photos.length + images.length) setPhotoError(`Each photo must be under ${PHOTO_MAX_MB} MB.`);
+                  else setPhotoError(picked.length > room ? `Up to ${MAX_PHOTOS} photos.` : "");
                   e.target.value = "";
                 }}
               />
@@ -610,8 +618,20 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
             </label>
             <input type="url" aria-label="Listing link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Listing link" className={input} />
           </div>
+          {photoError && (
+            <p role="alert" className="mt-1 text-[11px] text-down">
+              {photoError}
+            </p>
+          )}
           {photos.length > 0 && (
-            <button type="button" onClick={() => setPhotos([])} className="mt-1 text-[11px] text-text underline underline-offset-2">
+            <button
+              type="button"
+              onClick={() => {
+                setPhotos([]);
+                setPhotoError("");
+              }}
+              className="mt-1 text-[11px] text-text underline underline-offset-2"
+            >
               {sentPhotos ? "Remove new photos" : "Remove photos"}
             </button>
           )}

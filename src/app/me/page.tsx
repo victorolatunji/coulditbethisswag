@@ -46,8 +46,8 @@ async function Who() {
       </>
     );
   }
-  const name = me.name;
-  const initials = name
+  const name = me.name || "Add your name"; // none given at sign-up
+  const initials = (me.name || me.email)
     .split(" ")
     .map((p: string) => p[0])
     .join("")

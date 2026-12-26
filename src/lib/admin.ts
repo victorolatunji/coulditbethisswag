@@ -366,13 +366,14 @@ export type AdminClient = { id: string; name: string; photo?: string; city: stri
 // Accounts: every shopper card, and every client (no admins, no one with a shopper card)
 export async function getAccounts() {
   const supabase = await createClient();
-  const [{ data: shoppers }, { data: people }] = await Promise.all([
-    supabase.from("shoppers").select("*").order("created_at", { ascending: false }),
+  const [{ data: cardRows }, { data: people }] = await Promise.all([
+    supabase.rpc("admin_shoppers").order("created_at", { ascending: false }),
     supabase.from("profiles").select("id, display_name, avatar_url, city, role, created_at").order("created_at", { ascending: false }).limit(500),
   ]);
-  const cards = new Set((shoppers ?? []).map((s) => s.id));
+  const shoppers = (cardRows ?? []) as Row[];
+  const cards = new Set(shoppers.map((s) => s.id));
   return {
-    shoppers: (shoppers ?? []).map(
+    shoppers: shoppers.map(
       (s): AdminShopper => ({
         id: s.id,
         name: s.name,
@@ -442,7 +443,7 @@ export async function getAdminCounts() {
     supabase.from("deal_reports").select("id", head).eq("status", "open"),
     supabase.from("deals").select("id", head).not("escalated_at", "is", null).is("escalation_done_at", null).eq("status", "active"),
     supabase.from("deals").select("id", head).eq("status", "active"),
-    supabase.from("shoppers").select("id", head).eq("vetted", false).not("vetting_applied_at", "is", null),
+    supabase.rpc("admin_shoppers", {}, head).eq("vetted", false).not("vetting_applied_at", "is", null),
     supabase.from("chat_flags").select("id", head).eq("status", "open"),
     supabase.from("strikes").select("id", head).eq("appeal_status", "open"),
     supabase.from("items").select("id", head).eq("state", "draft"),

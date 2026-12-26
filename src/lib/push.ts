@@ -153,12 +153,15 @@ export async function keepOn(side: Side) {
 
 // takes shown notifications away once they've been seen: the ones about the
 // page on screen, or all of this side's when nothing is waiting any more.
-// Never while the app is minimized.
-export async function clearSeen(side: Side, all: boolean) {
+// Never while the app is minimized. `keep`: a page whose own alerts stay until
+// it's opened, even when all the others go.
+export async function clearSeen(side: Side, all: boolean, keep?: string) {
   if (!supported() || document.visibilityState !== "visible") return;
   const worker = await navigator.serviceWorker.getRegistration("/");
   for (const n of (await worker?.getNotifications()) ?? []) {
     const { side: whose, url } = (n.data ?? {}) as { side?: Side; url?: string };
-    if (whose === side && (all || (url && new URL(url, location.origin).pathname === location.pathname))) n.close();
+    if (whose !== side) continue;
+    const path = url && new URL(url, location.origin).pathname;
+    if ((all && !(keep && path === keep)) || path === location.pathname) n.close();
   }
 }

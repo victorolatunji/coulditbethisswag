@@ -52,10 +52,38 @@ export function countryList() {
 // Locations are always "City, CC": the city and the two-letter country code.
 // Anything in between (a province or state) is dropped, and a country
 // typed in full ("Canada", "united kingdom") becomes its code ("CA", "GB").
+// Two letters can also be a province or state: "Toronto, ON", "Denver, CO".
+// These ones no country uses, so they say which country it is.
+const REGION_ONLY = new Map(
+  [
+    ["CA", "ON QC BC AB MB NB NS"],
+    ["US", "NY NJ NV NH TX WA OH MI OR UT WI CT DC IA KS ND NM OK RI WV WY HI AK FL VT"],
+  ].flatMap(([country, codes]) => codes.split(" ").map((c) => [c, country] as const)),
+);
+// These are a country too: "CA" is California and Canada.
+const EITHER: Record<string, { country: string; region: string }> = {
+  ...Object.fromEntries(
+    Object.entries({
+      AL: "Alabama", AR: "Arkansas", AZ: "Arizona", CA: "California", CO: "Colorado", DE: "Delaware", GA: "Georgia", ID: "Idaho", IL: "Illinois",
+      IN: "Indiana", KY: "Kentucky", LA: "Louisiana", MA: "Massachusetts", MD: "Maryland", ME: "Maine", MN: "Minnesota", MO: "Missouri",
+      MS: "Mississippi", MT: "Montana", NC: "North Carolina", NE: "Nebraska", PA: "Pennsylvania", SC: "South Carolina", SD: "South Dakota",
+      TN: "Tennessee", VA: "Virginia",
+    }).map(([code, region]) => [code, { country: "US", region }]),
+  ),
+  ...Object.fromEntries(
+    Object.entries({ NL: "Newfoundland and Labrador", PE: "Prince Edward Island", SK: "Saskatchewan", YT: "Yukon", NU: "Nunavut" }).map(([code, region]) => [code, { country: "CA", region }]),
+  ),
+};
+// the state or province a "City, CC" could also mean, to look it up (CityField)
+export const couldBeRegion = (value: string) => EITHER[value.slice(-2)] ?? null;
+
 let countryCodes: Map<string, string> | null = null;
 function codeFor(country: string): string | null {
   const c = country.trim();
-  if (/^[a-z]{2}$/i.test(c)) return ukCode(c);
+  if (/^[a-z]{2}$/i.test(c)) {
+    const code = ukCode(c);
+    return REGION_ONLY.get(code) ?? (countryList().some((x) => x.code === code) ? code : null);
+  }
   if (!countryCodes) {
     countryCodes = new Map();
     const names = new Intl.DisplayNames(["en"], { type: "region" });
@@ -79,5 +107,10 @@ export function cityCountry(value: string): string {
   const city = parts[0] && parts[0] === parts[0].toLowerCase() ? parts[0].replace(/(^|[\s-])\p{L}/gu, (m) => m.toUpperCase()) : (parts[0] ?? "");
   if (parts.length < 2) return city;
   const last = parts[parts.length - 1];
-  return `${city}, ${codeFor(last) ?? last}`;
+  const code = codeFor(last);
+  // "Los Angeles, CA": a well-known city of that state's country, not of Canada
+  const region = code && EITHER[code];
+  if (region && CITIES.includes(`${city}, ${region.country}`) && !CITIES.includes(`${city}, ${code}`)) return `${city}, ${region.country}`;
+  // two letters no country has ("Springfield, ZZ"): only the city, so they pick one
+  return code ? `${city}, ${code}` : /^[a-z]{2}$/i.test(last) ? city : `${city}, ${last}`;
 }

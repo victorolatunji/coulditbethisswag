@@ -49,7 +49,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   return {
     id: claims.sub,
     email,
-    name: p?.display_name || email.split("@")[0],
+    name: p?.display_name ?? "", // "": they never gave one
     city: p?.city ?? "",
     photo: p?.avatar_url ?? null,
     currency: p?.currency ?? DEFAULT_CURRENCY,

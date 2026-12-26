@@ -58,7 +58,8 @@ export function MyRequests({ requests, payments }: { requests: MyRequest[]; paym
   const [accepting, setAccepting] = useState<{ request: MyRequest; quote: Quote } | null>(null);
   useOnLeave(() => setAccepting(null));
   const params = useSearchParams();
-  const [tab, setTab] = useState<"requests" | "orders">(params.get("tab") === "orders" ? "orders" : "requests");
+  // the address says which tab, so links to one and going back both land right
+  const tab = params.get("tab") === "orders" ? "orders" : "requests";
 
   const active = requests.filter(isActiveRequest);
   const doneRequests = requests.filter((r) => !r.deal && !isActiveRequest(r)); // accepted ones live in Orders
@@ -97,7 +98,7 @@ export function MyRequests({ requests, payments }: { requests: MyRequest[]; paym
           <button
             key={id}
             type="button"
-            onClick={() => setTab(id)}
+            onClick={() => history.replaceState(null, "", id === "orders" ? "/orders?tab=orders" : "/orders")}
             aria-pressed={tab === id}
             className={`h-9 text-[11px] font-semibold ${tab === id ? "bg-accent text-accent-text" : "text-heading"}`}
           >

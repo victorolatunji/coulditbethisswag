@@ -139,7 +139,9 @@ export function useBadgeRefresher(side: BadgeSide, own?: { count: keyof Counts |
   // seen ones leave the phone's notification list: on a new page, on coming
   // back to the app, and when the numbers change
   useEffect(() => {
-    const clear = () => clearSeen(side, loaded && ICON_KEYS[side].every((k) => !counts[k])).catch(() => {});
+    // open requests aren't on the icon's number, so an alert about a new one
+    // stays until they're looked at, or none are left
+    const clear = () => clearSeen(side, loaded && ICON_KEYS[side].every((k) => !counts[k]), counts.requests ? "/shopper/requests" : undefined).catch(() => {});
     clear();
     document.addEventListener("visibilitychange", clear);
     return () => document.removeEventListener("visibilitychange", clear);
