@@ -7,8 +7,8 @@ import { Words } from "./Words";
 export const metadata: Metadata = { title: "Word list" };
 
 const LEVELS: { id: WordLevel; label: string; says: string }[] = [
-  { id: "check", label: "Check", says: "Waits for our team." },
-  { id: "stop", label: "Stop", says: "Not sent. On clothes, art or merch it waits for our team." },
+  { id: "check", label: "Check", says: "Waits for our team. Clothes, art and merch go straight through." },
+  { id: "stop", label: "Stop", says: "Not sent, unless the name says it's clothes, art or merch." },
   { id: "copy", label: "Fakes", says: "Asks for a copy. Not sent." },
   { id: "fine", label: "Fine", says: "Never a problem, even with a word from the other lists in it." },
 ];
