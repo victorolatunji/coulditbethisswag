@@ -3,11 +3,13 @@ import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
+import { LocalTime } from "@/components/ui/LocalTime";
 import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { getUserId } from "@/lib/deals";
 import { paymentsOn } from "@/lib/payments";
-import { getMyShopper, getRequestForShopper } from "@/lib/requests";
+import { getMyShopper, getRequestForShopper, toldTeam } from "@/lib/requests";
 import { BUDGETS, budgetLabel, budgetMax, worldLabel } from "@/lib/catalog";
+import { NotAllowed } from "./NotAllowed";
 import { QuoteForm } from "./QuoteForm";
 
 export const metadata: Metadata = { title: "Send a quote" };
@@ -32,11 +34,13 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
   const { id } = await params;
   if (!(await getUserId())) return <Notice text="Sign in with your shopper account." href={`/shopper/login?next=/shopper/requests/${id}`} link="Shopper sign in" />;
   const me = await getMyShopper();
-  if (!me || me.suspended) return <Notice text="For shoppers only." href="/shopper" link="Back" />;
+  if (!me) return <Notice text="For shoppers only." href="/shopper" link="Back" />;
+  if (me.suspended) return <Notice text="Your shopper account is suspended." href="/shopper/profile" link="See why" />;
   if (!me.handleChosen) return <Notice text="Choose your username first." href="/shopper" link="Choose username" />;
-  if (me.paused) return <Notice text="Quoting is paused while we review your strikes." href="/shopper/profile" link="See profile" />;
+  if (me.paused) return <Notice text={me.pausedUntil ? <>Quoting is paused until <LocalTime iso={me.pausedUntil} look="day" />.</> : "Quoting is paused."} href="/shopper/profile" link="See why" />;
   const r = await getRequestForShopper(id);
   if (!r) return <Notice text="This request isn't available any more." href="/shopper" link="Back to dashboard" />;
+  const told = await toldTeam(r.id);
 
   const band = BUDGETS.find((b) => b.id === r.budget);
   const cadOnly = paymentsOn(); // paid in Canadian dollars, so quoted in them
@@ -86,11 +90,12 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
         budget={band ? budgetMax(band, currency) : null}
         quote={r.myQuote}
       />
+      {(r.status === "open" || r.status === "quoted") && <NotAllowed id={r.id} told={told} />}
     </>
   );
 }
 
-function Notice({ text, href, link }: { text: string; href: string; link: string }) {
+function Notice({ text, href, link }: { text: React.ReactNode; href: string; link: string }) {
   return (
     <div className="pt-7">
       <p className="text-[12px] text-heading">{text}</p>

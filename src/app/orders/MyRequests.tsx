@@ -15,6 +15,8 @@ import { CLIENT_RULES, payRules, RulesBox } from "@/components/ui/RulesBox";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 
 const STATUS: Record<MyRequest["status"], string> = {
+  review: "In review",
+  declined: "Not approved",
   open: "Waiting for quotes",
   quoted: "Quotes in",
   accepted: "In progress",
@@ -27,6 +29,9 @@ const PAST_SHOWN = 5;
 // Requests: still taking quotes (active), or history (cancelled, closed).
 // Orders: a request whose quote was accepted (a deal): in progress, or past.
 const isOpenRequest = (r: MyRequest) => !r.deal && (r.status === "open" || r.status === "quoted");
+// still on the client's mind: open ones, one our team is looking at, and one we
+// said no to until they put it away
+const isActiveRequest = (r: MyRequest) => isOpenRequest(r) || r.status === "review" || r.status === "declined";
 const isLiveOrder = (r: MyRequest) => r.deal?.status === "active";
 
 function badge(r: MyRequest, asRequest: boolean) {
@@ -55,8 +60,8 @@ export function MyRequests({ requests, payments }: { requests: MyRequest[]; paym
   const params = useSearchParams();
   const [tab, setTab] = useState<"requests" | "orders">(params.get("tab") === "orders" ? "orders" : "requests");
 
-  const active = requests.filter(isOpenRequest);
-  const doneRequests = requests.filter((r) => !r.deal && !isOpenRequest(r)); // accepted ones live in Orders
+  const active = requests.filter(isActiveRequest);
+  const doneRequests = requests.filter((r) => !r.deal && !isActiveRequest(r)); // accepted ones live in Orders
   const orders = requests.filter((r) => r.deal);
   const live = orders.filter(isLiveOrder);
   const pastOrders = orders.filter((r) => !isLiveOrder(r));
@@ -146,7 +151,9 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const open = !r.deal && (r.status === "open" || r.status === "quoted");
-  const live = asRequest ? open : isLiveOrder(r);
+  const review = r.status === "review";
+  const declined = r.status === "declined";
+  const live = asRequest ? open || review : isLiveOrder(r);
   const waiting = r.quotes.filter((q) => q.status === "pending");
 
   async function cancel() {
@@ -154,8 +161,9 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
     setError("");
     const { error } = await createClient().from("requests").update({ status: "cancelled" }).eq("id", r.id);
     setBusy(false);
-    if (error) return setError("Couldn't cancel. Try again.");
+    if (error) return setError("Couldn't do that. Try again.");
     setConfirm(false);
+    refreshBadges();
     router.refresh();
   }
 
@@ -207,7 +215,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
             {r.details ? `${r.details} · ` : ""}Requested <LocalTime iso={r.createdAt} look="date" />
           </p>
           {asRequest
-            ? live && <p className="pt-0.5 text-[11px] text-card-muted">Sent to {r.toShopper ?? "any shopper"}</p>
+            ? open && <p className="pt-0.5 text-[11px] text-card-muted">Sent to {r.toShopper ?? "any shopper"}</p>
             : r.acceptedFrom && <p className="pt-0.5 text-[11px] text-card-muted">Accepted {r.acceptedFrom}&apos;s quote</p>}
         </div>
         <span
@@ -242,7 +250,25 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
         </p>
       )}
 
+      {review && <p className="px-4 pt-2.5 text-[11px] text-card-muted">Our team is taking a quick look. We usually reply within 24 hours.</p>}
+      {declined && <p className="px-4 pt-2.5 text-[11px] text-card-muted">We can&apos;t source this item.</p>}
+
       <div className="flex flex-wrap items-center gap-2 px-4 pb-3.5 pt-3">
+        {review && !confirm && (
+          <Link href={`/request?edit=${r.id}`} className={outline}>
+            Edit
+          </Link>
+        )}
+        {declined && (
+          <>
+            <Link href="/me?team" className={outline}>
+              Message our team
+            </Link>
+            <button type="button" onClick={cancel} disabled={busy} className={outline}>
+              {busy ? "Clearing…" : "Clear"}
+            </button>
+          </>
+        )}
         {r.deal &&
           (r.deal.status === "active" && r.deal.stage === "delivered" && !asRequest ? (
             // delivered: the client's last step, in plain sight
@@ -263,10 +289,10 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
             Open it to all shoppers
           </button>
         )}
-        {open &&
+        {(open || review) &&
           (confirm ? (
             <>
-              <span className="text-[11px] text-card-muted">Cancel this request? Waiting quotes will be declined.</span>
+              <span className="text-[11px] text-card-muted">{review ? "Cancel this request?" : "Cancel this request? Waiting quotes will be declined."}</span>
               <button type="button" onClick={cancel} disabled={busy} className={solid}>
                 {busy ? "Cancelling…" : "Yes, cancel"}
               </button>

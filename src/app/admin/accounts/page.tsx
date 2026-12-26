@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAccounts, getApplications } from "@/lib/admin";
+import { getClientStrikes } from "@/lib/admin-checks";
+import { GiveStrike } from "../reports/GiveStrike";
 import { AdminPage, Badge, day, Empty, More, Title } from "../shared";
 import { ShopperAvatar } from "@/components/ui/ShopperCard";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
@@ -26,7 +28,7 @@ export default function Page({ searchParams }: PageProps<"/admin/accounts">) {
 async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/accounts">["searchParams"] }) {
   const sp = await searchParams;
   const tab = TABS.find((t) => t.id === sp.tab) ?? TABS[0];
-  const [{ shoppers, clients }, applications] = await Promise.all([getAccounts(), getApplications()]);
+  const [{ shoppers, clients }, applications, clientStrikes] = await Promise.all([getAccounts(), getApplications(), getClientStrikes()]);
   const toVet = shoppers.filter((s) => s.applied && !s.vetted);
   const counts = { shoppers: shoppers.length, apply: applications.length, vet: toVet.length, clients: clients.length };
   const list = tab.id === "vet" ? toVet : shoppers;
@@ -96,11 +98,19 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                     <div className="flex items-center gap-3">
                       <ShopperAvatar shopper={c} size={40} className="bg-card-accent text-card-accent-text" />
                       <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[12px]">{c.name}</b>
+                        <span className="flex items-center gap-2">
+                          <b className="truncate text-[12px]">{c.name}</b>
+                          <StrikeBadge {...clientStrikes.get(c.id)} />
+                        </span>
                         <small className="block truncate pt-0.5 text-[11px] text-card-muted">{c.city && `${c.city} · `}joined {day(c.since)}</small>
                       </span>
                     </div>
-                    <MakeShopper id={c.id} name={c.name} city={c.city} />
+                    <div className="flex flex-wrap gap-x-2">
+                      <MakeShopper id={c.id} name={c.name} city={c.city} />
+                      <div className="mt-2.5 has-[input]:w-full">
+                        <GiveStrike userId={c.id} side="client" who={c.name} />
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -116,14 +126,15 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
           render={(items) => (
             <ul className="mt-3 space-y-2">
               {items.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
+                <li key={s.id} className="bg-card p-3.5 text-card-text">
+                  <div className="flex items-center justify-between gap-3">
                   <ShopperAvatar shopper={s} size={40} className="bg-card-accent text-card-accent-text" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <b className="truncate text-[12px]">{s.name}</b>
                       {s.vetted ? <VettedBadge /> : <NewBadge />}
                       {s.flagged && <Badge strong>Fake</Badge>}
-                      {s.suspended ? <Badge strong>Suspended</Badge> : s.strikes > 0 && <Badge strong>{s.strikes} strike{s.strikes > 1 ? "s" : ""}</Badge>}
+                      <StrikeBadge strikes={s.strikes} suspended={s.suspended} />
                     </span>
                     <small className="block truncate pt-0.5 text-[11px] text-card-muted">
                       @{s.handle} · {s.city} · {s.rating !== null ? `★ ${s.rating.toFixed(1)}` : "New"} · {s.finds} finds
@@ -131,6 +142,12 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                     </small>
                   </span>
                   {tab.id === "vet" ? <VetRequest id={s.id} /> : <VetButton id={s.id} vetted={s.vetted} />}
+                  </div>
+                  {tab.id === "shoppers" && (
+                    <div className="mt-2.5">
+                      <GiveStrike userId={s.id} side="shopper" who={s.name} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -141,4 +158,13 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
       )}
     </>
   );
+}
+
+function StrikeBadge({ strikes = 0, suspended = false }: { strikes?: number; suspended?: boolean }) {
+  if (suspended) return <Badge strong>Suspended</Badge>;
+  return strikes > 0 ? (
+    <Badge strong>
+      {strikes} strike{strikes > 1 ? "s" : ""}
+    </Badge>
+  ) : null;
 }

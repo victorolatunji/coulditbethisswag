@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_CURRENCY, worldLabel } from "@/lib/catalog";
 import { addressLine, money } from "@/lib/deals";
 import { toItem, type Item } from "@/lib/items";
+import { getRequestsToCheck } from "@/lib/admin-checks";
 import { getMyProfile } from "@/lib/profile";
 import { STAGE_KEYS, type ChatMessage } from "@/lib/chats";
 import { writeEmail } from "@/lib/emails";
@@ -150,6 +151,8 @@ export type AdminReport = {
   title: string;
   client: string;
   shopper: string;
+  clientId: string | null;
+  shopperId: string | null;
   kind: string;
   note: string | null;
   photos: string[]; // short-lived links
@@ -174,6 +177,7 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
   if (!rows.length) return [];
   const { data: dealRows } = await supabase.from("deals").select("*").in("id", rows.map((r) => r.deal_id));
   const deals = new Map((await toDeals(supabase, dealRows ?? [])).map((d) => [d.id, d]));
+  const people = new Map((dealRows ?? []).map((d) => [d.id as string, d]));
   const { data: quotes } = await supabase.from("quotes").select("id, currency").in("id", (dealRows ?? []).map((d) => d.quote_id));
   const currency = new Map((dealRows ?? []).map((d) => [d.id as string, (quotes ?? []).find((q) => q.id === d.quote_id)?.currency ?? DEFAULT_CURRENCY]));
 
@@ -191,6 +195,8 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
         title: d?.title ?? "Deal",
         client: d?.client ?? "Client",
         shopper: d?.shopper ?? "Shopper",
+        clientId: people.get(r.deal_id)?.client_id ?? null,
+        shopperId: people.get(r.deal_id)?.shopper_id ?? null,
         kind: r.kind,
         note: r.note ?? null,
         photos,
@@ -432,23 +438,26 @@ export async function getAdminItem(id: string): Promise<Item | null> {
 export async function getAdminCounts() {
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [reports, reviews, deals, toVet, flags, appeals, drafts, applications, messages] = await Promise.all([
+  const [reports, reviews, deals, toVet, flags, appeals, drafts, applications, messages, toCheck] = await Promise.all([
     supabase.from("deal_reports").select("id", head).eq("status", "open"),
     supabase.from("deals").select("id", head).not("escalated_at", "is", null).is("escalation_done_at", null).eq("status", "active"),
     supabase.from("deals").select("id", head).eq("status", "active"),
     supabase.from("shoppers").select("id", head).eq("vetted", false).not("vetting_applied_at", "is", null),
     supabase.from("chat_flags").select("id", head).eq("status", "open"),
-    supabase.from("chat_flags").select("id", head).eq("appeal_status", "open"),
+    supabase.from("strikes").select("id", head).eq("appeal_status", "open"),
     supabase.from("items").select("id", head).eq("state", "draft"),
     supabase.from("shopper_applications").select("id", head).eq("status", "waiting"),
     supabase.from("support_chats").select("id", head).not("waiting_since", "is", null),
+    getRequestsToCheck(),
   ]);
   return {
     reports: reports.count ?? 0,
     reviews: reviews.count ?? 0,
     deals: deals.count ?? 0,
     toVet: toVet.count ?? 0,
-    flags: (flags.count ?? 0) + (appeals.count ?? 0),
+    flags: flags.count ?? 0,
+    appeals: appeals.count ?? 0,
+    requests: toCheck.length,
     drafts: drafts.count ?? 0,
     applications: applications.count ?? 0,
     messages: messages.count ?? 0,
@@ -460,12 +469,11 @@ export type AdminFlag = {
   dealId: string;
   title: string;
   who: string;
+  whoId: string | null; // null: the account is gone
   isShopper: boolean;
   original: string;
   reasons: string[];
   status: "open" | "dismissed" | "strike";
-  appeal: string | null;
-  appealStatus: "open" | "kept" | "removed" | null;
   at: string;
 };
 
@@ -490,12 +498,11 @@ export async function getFlags(): Promise<AdminFlag[]> {
       dealId: f.deal_id,
       title: deal?.title ?? "Deal",
       who: isShopper ? n.shopper(f.sender_id) : n.client(f.sender_id),
+      whoId: f.sender_id ?? null,
       isShopper,
       original: f.original,
       reasons: f.reasons ?? [],
       status: f.status,
-      appeal: f.appeal ?? null,
-      appealStatus: f.appeal_status ?? null,
       at: f.created_at,
     };
   });

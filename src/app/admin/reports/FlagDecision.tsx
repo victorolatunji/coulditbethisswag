@@ -2,39 +2,39 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { refreshBadges } from "@/lib/badges";
 import { createClient } from "@/lib/supabase/client";
 
 const small = "h-7 flex-1 text-[11px] font-semibold disabled:opacity-60";
 
-// An open flag: give the shopper a strike, or dismiss it.
-// An open appeal: remove the strike, or keep it.
-export function FlagDecision({ id, appeal, canStrike }: { id: string; appeal: boolean; canStrike: boolean }) {
+// An open flag: give the person who wrote it a strike, or dismiss it.
+export function FlagDecision({ id, canStrike }: { id: string; canStrike: boolean }) {
   const router = useRouter();
+  const [fraud, setFraud] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function run(yes: boolean) {
+  async function run(strike: boolean) {
     setBusy(true);
     setError("");
-    const supabase = createClient();
-    const { error } = appeal
-      ? await supabase.rpc("decide_appeal", { p_flag: id, p_remove: yes })
-      : await supabase.rpc("decide_flag", { p_flag: id, p_strike: yes });
+    const { error } = await createClient().rpc("decide_flag", { p_flag: id, p_strike: strike, p_fraud: strike && fraud });
     setBusy(false);
     if (error) return setError(error.message);
+    refreshBadges();
     router.refresh();
   }
 
   return (
     <div className="mt-2.5">
+      {canStrike && <FraudBox on={fraud} set={setFraud} />}
       <div className="flex gap-2">
-        {(appeal || canStrike) && (
+        {canStrike && (
           <button type="button" disabled={busy} onClick={() => run(true)} className={`${small} bg-card-accent text-card-accent-text`}>
-            {appeal ? "Remove strike" : "Give strike"}
+            {fraud ? "Strike and suspend" : "Give strike"}
           </button>
         )}
         <button type="button" disabled={busy} onClick={() => run(false)} className={`${small} border border-card-accent text-card-heading`}>
-          {appeal ? "Keep strike" : "Dismiss"}
+          Dismiss
         </button>
       </div>
       {error && (
@@ -43,5 +43,14 @@ export function FlagDecision({ id, appeal, canStrike }: { id: string; appeal: bo
         </p>
       )}
     </div>
+  );
+}
+
+export function FraudBox({ on, set }: { on: boolean; set: (v: boolean) => void }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 pb-2 text-[11px]">
+      <input type="checkbox" checked={on} onChange={(e) => set(e.target.checked)} className="size-3.5 flex-none accent-[#0A1F5C]" />
+      Clear fraud: suspend now
+    </label>
   );
 }

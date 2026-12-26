@@ -77,7 +77,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-type Draft = {
+export type Draft = {
   savedAt?: number;
   item?: Piece | null;
   piece: string;
@@ -96,31 +96,35 @@ type Draft = {
   shopper: string | null;
 };
 
+// a request that waits for our team, opened again to change it
+export type EditRequest = Omit<Draft, "savedAt"> & { id: string; photos: string[] };
+
 // The "?" request: the client describes the piece, a vetted shopper quotes.
 // Anyone can fill it in; sending needs an account. If you're signed out,
 // what you typed is kept while you sign in, then you send it.
-export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shoppers: ShopperCard[]; fromItem: Item | null; myWorlds: string[]; myCurrency: string }) {
+// `edit`: change one that was already sent, while our team looks at it.
+export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = null }: { shoppers: ShopperCard[]; fromItem: Item | null; myWorlds: string[]; myCurrency: string; edit?: EditRequest | null }) {
   const params = useSearchParams();
   const router = useRouter();
   const fromParam = params.get("shopper");
   // started from a piece in the app: fill in what we know (all still editable)
-  const [item, setItem] = useState<Piece | null>(fromItem);
-  const [piece, setPiece] = useState(fromItem ? fromItem.name : (params.get("q") ?? ""));
-  const [world, setWorld] = useState<World | null>((fromItem?.world as World | undefined) ?? null);
-  const [kind, setKindRaw] = useState<Kind | null>(fromItem?.kind ?? null); // asked only when starting from scratch
-  const [fit, setFit] = useState<Fit | null>(fromItem ? guessFit(fromItem.name) : null);
-  const [needBy, setNeedBy] = useState<string | null>(null); // null = no rush
-  const [brand, setBrand] = useState(fromItem?.brand ?? "");
-  const [size, setSize] = useState(fromItem ? (params.get("size") ?? "").slice(0, 40) : "");
-  const [condition, setCondition] = useState(CONDITIONS.find((c) => c === params.get("condition")) ?? CONDITIONS[0]);
-  const [budget, setBudget] = useState(BUDGETS[0].id);
-  const [currency, setCurrency] = useState(myCurrency);
-  const [link, setLink] = useState("");
-  const [notes, setNotes] = useState("");
-  const [city, setCity] = useState("");
+  const [item, setItem] = useState<Piece | null>(edit ? (edit.item ?? null) : fromItem);
+  const [piece, setPiece] = useState(edit ? edit.piece : fromItem ? fromItem.name : (params.get("q") ?? ""));
+  const [world, setWorld] = useState<World | null>(edit ? edit.world : ((fromItem?.world as World | undefined) ?? null));
+  const [kind, setKindRaw] = useState<Kind | null>(edit ? (edit.kind ?? null) : (fromItem?.kind ?? null)); // asked only when starting from scratch
+  const [fit, setFit] = useState<Fit | null>(edit ? (edit.fit ?? null) : fromItem ? guessFit(fromItem.name) : null);
+  const [needBy, setNeedBy] = useState<string | null>(edit?.needBy ?? null); // null = no rush
+  const [brand, setBrand] = useState(edit ? edit.brand : (fromItem?.brand ?? ""));
+  const [size, setSize] = useState(edit ? edit.size : fromItem ? (params.get("size") ?? "").slice(0, 40) : "");
+  const [condition, setCondition] = useState(edit?.condition ?? CONDITIONS.find((c) => c === params.get("condition")) ?? CONDITIONS[0]);
+  const [budget, setBudget] = useState(edit?.budget ?? BUDGETS[0].id);
+  const [currency, setCurrency] = useState(edit?.currency ?? myCurrency);
+  const [link, setLink] = useState(edit?.link ?? "");
+  const [notes, setNotes] = useState(edit?.notes ?? "");
+  const [city, setCity] = useState(edit?.city ?? "");
   const [cityKey, setCityKey] = useState(0); // remounts the city box when a draft is restored
   const [shopper, setShopper] = useState<string | null>(
-    shoppers.find((s) => s.handle === fromParam || s.id === fromParam)?.id ?? null,
+    edit ? edit.shopper : (shoppers.find((s) => s.handle === fromParam || s.id === fromParam)?.id ?? null),
   );
   const [photos, setPhotos] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
@@ -128,16 +132,21 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
   const [need, setNeed] = useState<{ at: Need; say: string } | null>(null); // the first box still missing
   const [notice, setNotice] = useState("");
   const [sent, setSent] = useState(false);
+  const [inReview, setInReview] = useState(false); // sent, and our team looks at it first
+  const [stopped, setStopped] = useState(""); // what we can't source, as it was typed
   const [lostPhotos, setLostPhotos] = useState(0); // didn't upload with the request
   // left while sending (to sign in) or after sending: be ready for the next visit
   useOnLeave(() => {
     setBusy(false);
-    if (!sent) return;
+    if (!sent || edit) return;
     setSent(false);
     clearDraft();
   });
 
   const chosen = shoppers.find((s) => s.id === shopper);
+  const asking = JSON.stringify([piece, brand, notes, link, kind, world, item?.id]); // changing any of it clears "We can't source this"
+  const isStopped = stopped === asking;
+  const sentPhotos = edit?.photos.length ?? 0; // already on the request
   // a new type never keeps the old one's size (no shoe size on a bag)
   const setKind = (k: Kind | null) => {
     if (k !== kind) setSize("");
@@ -151,6 +160,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
   // visit started from a piece or a search, which starts fresh
   const [restored, setRestored] = useState(false);
   useEffect(() => {
+    if (edit) return;
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) {
       // from the reminder, on another device than it was started on: at least its name
@@ -194,28 +204,28 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
       setNotice(afterSignIn ? "Your request is back. Add any photos again, then send." : "");
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
-  }, [params]);
+  }, [params, edit]);
 
   // save as you type (photos can't be kept)
   useEffect(() => {
-    if (sent) return;
+    if (sent || edit) return;
     if (!piece.trim() && !brand.trim() && !size.trim() && !notes.trim() && !link.trim()) return;
     const draft: Draft = { savedAt: Date.now(), item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  }, [sent, item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper]);
+  }, [sent, edit, item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper]);
 
   // once you've changed something: remember its name on the account too, for
   // one reminder if you don't send it (never for a form you only opened)
   const touched = useRef(false);
   useEffect(() => {
-    if (!touched.current || sent || busy) return;
+    if (!touched.current || sent || busy || edit) return;
     const t = setTimeout(async () => {
       const supabase = createClient();
       const { data } = await supabase.auth.getSession();
       if (data.session) await supabase.rpc("save_draft", { p_piece: piece });
     }, 3000);
     return () => clearTimeout(t);
-  }, [sent, busy, piece, world, brand, size, condition, budget, link, notes, city, shopper]);
+  }, [sent, busy, edit, piece, world, brand, size, condition, budget, link, notes, city, shopper]);
 
   function clearDraft() {
     localStorage.removeItem(DRAFT_KEY);
@@ -252,7 +262,8 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
     return null;
   }
 
-  async function send() {
+  // `ask`: we said we can't source it, and they ask our team to look
+  async function send(ask = false) {
     const gap = missing();
     setNeed(gap);
     if (gap) {
@@ -276,30 +287,36 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
       return;
     }
 
-    const { data: request, error } = await supabase
-      .from("requests")
-      .insert({
-        title: piece.trim().slice(0, 200),
-        world,
-        kind: type?.id ?? null,
-        fit: type && needsFit(type.id) ? fit : null,
-        need_by: needBy || null,
-        brand: brand.trim() || null,
-        size: type?.id === "other" ? null : size.trim() || null,
-        condition: CONDITION_IDS[condition] ?? "any",
-        budget,
-        currency,
-        links: link.trim() ? [link.trim()] : [],
-        notes: notes.trim() || null,
-        ship_to: cityCountry(city) || null,
-        shopper_id: shopper,
-        product_id: item?.id ?? null,
-      })
-      .select("id")
-      .single();
+    const fields = {
+      title: piece.trim().slice(0, 200),
+      world,
+      kind: type?.id ?? null,
+      fit: type && needsFit(type.id) ? fit : null,
+      need_by: needBy || null,
+      brand: brand.trim() || null,
+      size: type?.id === "other" ? null : size.trim() || null,
+      condition: CONDITION_IDS[condition] ?? "any",
+      budget,
+      currency,
+      links: link.trim() ? [link.trim()] : [],
+      notes: notes.trim() || null,
+      ship_to: cityCountry(city) || null,
+      shopper_id: shopper,
+      product_id: item?.id ?? null,
+    };
+    // the database checks what it asks for before any shopper sees it
+    const { data, error } = edit
+      ? await supabase.from("requests").update(fields).eq("id", edit.id).select("id, status").maybeSingle()
+      : await supabase.rpc("send_request", { p_request: fields, p_ask: ask });
+    const request = data as { id: string; status: string; stopped?: undefined } | { stopped: true } | null;
     if (error || !request) {
       setBusy(false);
-      return setError("Couldn't send. Try again.");
+      // P0452: paused or suspended, said by the database
+      return setError(error?.code === "P0452" ? error.message : edit ? "This request can't be changed any more. See it in Orders." : "Couldn't send. Try again.");
+    }
+    if (request.stopped) {
+      setBusy(false);
+      return setStopped(asking);
     }
 
     // photos go in the request's private folder
@@ -315,12 +332,13 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
         const { error } = await storage.upload(path, small ?? file, { contentType: small ? "image/jpeg" : file.type });
         if (!error) paths.push(path);
       }
-      const linked = paths.length ? await supabase.from("requests").update({ photos: paths }).eq("id", request.id) : null;
+      const linked = paths.length ? await supabase.from("requests").update({ photos: [...(edit?.photos ?? []), ...paths] }).eq("id", request.id) : null;
       lost = linked?.error ? photos.length : photos.length - paths.length;
     }
 
-    localStorage.removeItem(DRAFT_KEY);
+    if (!edit) localStorage.removeItem(DRAFT_KEY);
     setLostPhotos(lost);
+    setInReview(request.status === "review");
     setBusy(false);
     setSent(true);
   }
@@ -331,15 +349,22 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
         <span className="grid size-12 place-items-center rounded-full bg-white text-cobalt">
           <QuestionMark size={20} />
         </span>
-        <h1 className="font-display mt-4 text-[14px] text-heading">Request sent</h1>
-        <p className="mt-0.5 text-[11px] font-medium text-heading">
-          <Motto>You named the SWAG. Now we find it.</Motto>
-        </p>
+        <h1 className="font-display mt-4 text-[14px] text-heading">{edit ? "Changes saved" : "Request sent"}</h1>
+        {!inReview && (
+          <p className="mt-0.5 text-[11px] font-medium text-heading">
+            <Motto>You named the SWAG. Now we find it.</Motto>
+          </p>
+        )}
         <AskToAdd side="client" />
         <AskForAlerts />
         <p className="mt-1 max-w-[36ch] text-[11px] text-text">
-          {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a
-          quote in Orders, usually within a day.
+          {inReview ? (
+            <>Our team is taking a quick look at “{piece}”. We usually reply within 24 hours.</>
+          ) : (
+            <>
+              {chosen ? `${chosen.name} has` : "Our shoppers have"} your request for “{piece}”. You&apos;ll get a quote in Orders, usually within a day.
+            </>
+          )}
         </p>
         {lostPhotos > 0 && (
           <p role="alert" className="mt-2 max-w-[36ch] text-[11px] text-down">
@@ -350,6 +375,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
           <Link href="/orders" className="inline-flex h-9 items-center bg-accent px-4 text-[11px] font-semibold text-accent-text">
             Go to Orders
           </Link>
+          {!edit && (
           <button
             type="button"
             onClick={() => {
@@ -369,6 +395,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
           >
             New request
           </button>
+          )}
         </div>
       </div>
     );
@@ -385,8 +412,8 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
       className="px-4 pb-6 pt-4 md:grid md:grid-cols-[minmax(0,1fr)_320px] md:gap-10 md:pt-8"
     >
       <div>
-        <h1 className="font-display text-[14px] leading-tight text-heading md:text-[16px]">Name it?</h1>
-        <p className="text-[11px] text-text">Tell us the piece. A shopper finds it and quotes you.</p>
+        <h1 className="font-display text-[14px] leading-tight text-heading md:text-[16px]">{edit ? "Edit request" : "Name it?"}</h1>
+        <p className="text-[11px] text-text">{edit ? "Our team is still looking at it." : "Tell us the piece. A shopper finds it and quotes you."}</p>
 
         {(restored || item) && (
           <div className="mt-3 flex items-center gap-3 border border-line px-2.5 py-1.5">
@@ -395,9 +422,11 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
               {item ? <b className="block truncate text-[11px] text-heading">{fullName(item)}</b> : null}
               {restored ? "Draft saved on this device for 24 hours." : "Change anything you need."}
             </span>
-            <button type="button" onClick={clearDraft} className="h-7 flex-none border border-line px-2.5 text-[11px] font-semibold text-heading">
-              Clear
-            </button>
+            {!edit && (
+              <button type="button" onClick={clearDraft} className="h-7 flex-none border border-line px-2.5 text-[11px] font-semibold text-heading">
+                Clear
+              </button>
+            )}
           </div>
         )}
 
@@ -573,17 +602,17 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
                 className="sr-only"
                 onChange={(e) => {
                   const picked = Array.from(e.target.files ?? []).filter((f) => f.type.startsWith("image/") && f.size <= 10 * 1024 * 1024);
-                  setPhotos([...photos, ...picked].slice(0, MAX_PHOTOS));
+                  setPhotos([...photos, ...picked].slice(0, MAX_PHOTOS - sentPhotos));
                   e.target.value = "";
                 }}
               />
-              {photos.length ? `${photos.length} of ${MAX_PHOTOS} added` : "+ Add photos"}
+              {photos.length || sentPhotos ? `${photos.length + sentPhotos} of ${MAX_PHOTOS} added` : "+ Add photos"}
             </label>
             <input type="url" aria-label="Listing link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Listing link" className={input} />
           </div>
           {photos.length > 0 && (
             <button type="button" onClick={() => setPhotos([])} className="mt-1 text-[11px] text-text underline underline-offset-2">
-              Remove photos
+              {sentPhotos ? "Remove new photos" : "Remove photos"}
             </button>
           )}
         </Field>
@@ -677,13 +706,23 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency }: { shop
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-3 flex h-9 w-full items-center justify-center gap-2 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60"
-        >
-          <QuestionMark size={13} /> {busy ? "Sending…" : "Send request"}
-        </button>
+        {isStopped ? (
+          <div role="alert" className="mt-3 border border-line p-3">
+            <p className="text-[12px] font-semibold text-heading">We can&apos;t source this item.</p>
+            <p className="pt-0.5 text-[11px] text-text">Got it wrong? Our team can take a look.</p>
+            <button type="button" onClick={() => send(true)} disabled={busy} className="mt-2.5 h-9 w-full bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60">
+              {busy ? "Sending…" : "Ask our team"}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-3 flex h-9 w-full items-center justify-center gap-2 bg-accent text-[12px] font-semibold text-accent-text disabled:opacity-60"
+          >
+            <QuestionMark size={13} /> {edit ? (busy ? "Saving…" : "Save changes") : busy ? "Sending…" : "Send request"}
+          </button>
+        )}
         <p className="pt-2 text-[10px] text-text">Free to ask. Pay only if you accept a quote.</p>
       </aside>
     </form>

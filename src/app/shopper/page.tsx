@@ -7,7 +7,7 @@ import { getOpenChats } from "@/lib/deals";
 import { getPayoutState } from "@/lib/payouts";
 import { getShopperDashboard } from "@/lib/requests";
 import { SetupCard } from "./SetupCard";
-import { PageTitle, RequestList, shopperGate } from "./shared";
+import { PageTitle, Paused, RequestList, shopperGate } from "./shared";
 
 export const metadata: Metadata = { title: "Shopper" };
 
@@ -57,8 +57,14 @@ async function Home() {
           </li>
         ))}
       </ul>
-      <h2 className="mt-5 text-[10px] font-medium uppercase text-text">Newest requests</h2>
-      <RequestList requests={toQuote.slice(0, 3)} />
+      {me.paused ? (
+        <Paused until={me.pausedUntil} />
+      ) : (
+        <>
+          <h2 className="mt-5 text-[10px] font-medium uppercase text-text">Newest requests</h2>
+          <RequestList requests={toQuote.slice(0, 3)} />
+        </>
+      )}
       {toQuote.length > 3 && (
         <Link href="/shopper/requests" className="mt-2 block text-[11px] font-semibold text-heading underline underline-offset-2">
           See all {toQuote.length} requests

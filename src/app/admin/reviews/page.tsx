@@ -1,25 +1,133 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import { getReviews } from "@/lib/admin";
-import { AdminPage, Badge, day, Empty, Title } from "../shared";
+import { getRequestsToCheck, getStopped, type RequestToCheck } from "@/lib/admin-checks";
+import { GiveStrike } from "../reports/GiveStrike";
+import { AdminPage, Badge, day, Empty, More, Section, Title } from "../shared";
+import { RequestDecision } from "./RequestDecision";
 import { ReviewDecision } from "./ReviewDecision";
 
 export const metadata: Metadata = { title: "Reviews" };
 
-// A shopper declined a client's cancel request, and the client asked us to look.
-export default function Page() {
+const TABS = [
+  { id: "requests", label: "Requests" },
+  { id: "cancels", label: "Cancels" },
+] as const;
+
+// Requests: what to check before shoppers see it, or that a shopper flagged.
+// Cancels: a shopper declined a client's cancel request, and the client asked us to look.
+export default function Page({ searchParams }: PageProps<"/admin/reviews">) {
   return (
     <AdminPage>
-      <Reviews />
+      <Reviews searchParams={searchParams} />
     </AdminPage>
   );
 }
 
-async function Reviews() {
-  const reviews = await getReviews();
+async function Reviews({ searchParams }: { searchParams: PageProps<"/admin/reviews">["searchParams"] }) {
+  const sp = await searchParams;
+  const tab = TABS.find((t) => t.id === sp.tab) ?? TABS[0];
+  const [requests, reviews] = await Promise.all([getRequestsToCheck(), getReviews()]);
+  const counts = { requests: requests.length, cancels: reviews.length };
   return (
     <>
       <Title>Reviews</Title>
+      <nav className="mt-4 grid grid-cols-2 border border-line">
+        {TABS.map((t) => (
+          <Link
+            key={t.id}
+            href={t.id === "requests" ? "/admin/reviews" : `/admin/reviews?tab=${t.id}`}
+            aria-current={t.id === tab.id ? "page" : undefined}
+            className={`flex h-8 items-center justify-center text-[11px] font-semibold ${t.id === tab.id ? "bg-accent text-accent-text" : "text-heading"}`}
+          >
+            {t.label} ({counts[t.id]})
+          </Link>
+        ))}
+      </nav>
+      {tab.id === "requests" ? <Requests requests={requests} /> : <Cancels reviews={reviews} />}
+    </>
+  );
+}
+
+async function Requests({ requests }: { requests: RequestToCheck[] }) {
+  const stopped = await getStopped();
+  return (
+    <>
+      {!requests.length && <Empty text="Nothing to check." />}
+      <ul className="mt-3 space-y-2">
+        {requests.map((r) => (
+          <li key={r.id} className="bg-card p-3.5 text-card-text">
+            <div className="flex items-start justify-between gap-3">
+              <b className="min-w-0 text-[12px] leading-tight [overflow-wrap:anywhere]">{r.title}</b>
+              <Badge strong={r.live}>{r.live ? "Flagged" : r.asked ? "Asked us" : "Not sure"}</Badge>
+            </div>
+            <p className="pt-1 text-[11px] text-card-muted">
+              {r.client}
+              {r.details ? ` · ${r.details}` : ""} · {day(r.at)}
+            </p>
+            {r.notes && <p className="mt-2 whitespace-pre-line border-l-2 border-card-accent pl-2.5 text-[11px] [overflow-wrap:anywhere]">{r.notes}</p>}
+            {r.link && /^https?:\/\//i.test(r.link) && (
+              <a href={r.link} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 block truncate text-[11px] text-card-heading underline underline-offset-2">
+                {r.link}
+              </a>
+            )}
+            {r.photos.length > 0 && <PhotoViewer photos={r.photos} alt="Request photo" className="mt-2 grid grid-cols-5 gap-1.5 md:grid-cols-8" />}
+            {!r.live && r.words.length > 0 && (
+              <p className="mt-2 text-[11px]">
+                Because of: <b>{r.words.join(", ")}</b>
+              </p>
+            )}
+            {r.flags.map((f, i) => (
+              <p key={i} className="mt-2 border-l-2 border-card-down pl-2.5 text-[11px] [overflow-wrap:anywhere]">
+                {f.who} says it isn&apos;t allowed{f.note ? <>: &ldquo;{f.note}&rdquo;</> : "."}
+              </p>
+            ))}
+            {r.stoppedBefore > 0 && (
+              <p className="mt-2 text-[11px] text-card-muted">
+                {r.stoppedBefore} stopped request{r.stoppedBefore > 1 ? "s" : ""} in 30 days
+              </p>
+            )}
+            {r.dealId && (
+              <Link href={`/admin/deals/${r.dealId}`} className="mt-2 inline-block text-[11px] font-semibold text-card-heading underline underline-offset-2">
+                A quote was accepted. See the deal
+              </Link>
+            )}
+            <RequestDecision id={r.id} seen={r.seen} live={r.live} hasDeal={!!r.dealId} />
+            <div className="mt-2">
+              <GiveStrike userId={r.clientId} side="client" who={r.client} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      {stopped.length > 0 && (
+        <>
+          <Section>Stopped in 30 days</Section>
+          <More items={stopped} render={(list) => (
+            <ul className="mt-3 space-y-2">
+              {list.map((s) => (
+                <li key={s.clientId} className="bg-card p-3.5 text-card-text">
+                  <b className="block truncate text-[12px]">
+                    {s.client} <span className="font-normal text-card-muted">· {s.n}</span>
+                  </b>
+                  <p className="pb-2 pt-0.5 text-[11px] text-card-muted [overflow-wrap:anywhere]">{s.titles.join(" · ")}</p>
+                  <GiveStrike userId={s.clientId} side="client" who={s.client} />
+                </li>
+              ))}
+            </ul>
+          )} />
+        </>
+      )}
+      <Link href="/admin/reviews/words" className="mt-5 flex h-9 items-center justify-between border border-line px-3 text-[11px] font-semibold text-heading">
+        Word list <span aria-hidden="true">›</span>
+      </Link>
+    </>
+  );
+}
+
+function Cancels({ reviews }: { reviews: Awaited<ReturnType<typeof getReviews>> }) {
+  return (
+    <>
       {!reviews.length && <Empty text="Nothing to review." />}
       <ul className="mt-3 space-y-2">
         {reviews.map((r) => (

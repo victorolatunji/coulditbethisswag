@@ -31,24 +31,38 @@ const QUOTE_STATUS: Record<Quote["status"], string> = {
   withdrawn: "Withdrawn",
 };
 
-// suspended: they can still write to our team
+// suspended: they can still finish their deals, appeal and write to our team
 function Suspended() {
   return (
     <>
-      <Notice text="Your shopper account is suspended." href="mailto:shoppers@coulditbethis.com" link="Email us" />
+      <Notice text="Your shopper account is suspended. You can still finish open deals." href="/shopper/profile" link="See why" />
       <MessageTeam side="shopper" className="mt-3" />
     </>
   );
 }
 
+// 2 strikes: no quoting for now, so no requests either
+export function Paused({ until }: { until: string | null }) {
+  return (
+    <p className="mt-3 border border-line px-3 py-2 text-[11px] text-heading">
+      Quoting paused{until && <> until <LocalTime iso={until} look="day" /></>}. You can{" "}
+      <Link href="/shopper/profile" className="font-semibold underline underline-offset-2">
+        appeal
+      </Link>
+      .
+    </p>
+  );
+}
+
 // signed in as a shopper? Otherwise the note to show instead.
-export async function shopperGate(next: string): Promise<{ me: NonNullable<Awaited<ReturnType<typeof getMyShopper>>>; notice: null } | { me: null; notice: React.ReactNode }> {
+// `suspendedToo`: pages a suspended shopper still needs (deals, chats, profile).
+export async function shopperGate(next: string, suspendedToo = false): Promise<{ me: NonNullable<Awaited<ReturnType<typeof getMyShopper>>>; notice: null } | { me: null; notice: React.ReactNode }> {
   if (!(await getUserId())) {
     return { me: null, notice: <Notice text="Sign in with your shopper account." href={`/shopper/login?next=${next}`} link="Shopper sign in" /> };
   }
   const me = await getMyShopper();
   if (!me) redirect("/shopper/apply"); // not a shopper yet: the form, or how their application is going
-  if (me.suspended) {
+  if (me.suspended && !suspendedToo) {
     return { me: null, notice: <Suspended /> };
   }
   // first visit: pick a username before anything else

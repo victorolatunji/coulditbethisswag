@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CONDITIONS, getUserId, money } from "@/lib/deals";
 import { getItemsById } from "@/lib/items-server";
 import { kindLine, needByLine } from "@/lib/kinds";
+import type { EditRequest } from "@/app/request/RequestForm";
 
 // Requests and quotes, read on the server. The database's rules decide
 // what each person can see: clients their own requests and the quotes on
@@ -43,7 +44,7 @@ export type Quote = {
 export type MyRequest = {
   id: string;
   title: string;
-  status: "open" | "quoted" | "accepted" | "cancelled" | "closed";
+  status: "open" | "quoted" | "accepted" | "cancelled" | "closed" | "review" | "declined"; // review: our team looks first; declined: we can't source it
   createdAt: string;
   closesAt: string | null; // we asked "Still want this?": it closes then
   details: string; // "Supreme · M · Brand new"
@@ -197,6 +198,35 @@ export const getMyRequests = cache(async (): Promise<MyRequest[] | null> => {
   });
 });
 
+// one of my requests that still waits for our team, to change it (null if not)
+export async function getRequestToEdit(id: string): Promise<EditRequest | null> {
+  const me = await getUserId();
+  if (!me || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const { data: r } = await supabase.from("requests").select("*").eq("id", id).eq("client_id", me).eq("status", "review").maybeSingle();
+  if (!r) return null;
+  const item = (await getItemsById([r.product_id])).get(r.product_id) ?? null;
+  return {
+    id: r.id,
+    item,
+    piece: r.title,
+    world: r.world ?? null,
+    kind: r.kind ?? null,
+    fit: r.fit ?? null,
+    needBy: r.need_by ?? null,
+    brand: r.brand ?? "",
+    size: r.size ?? "",
+    condition: CONDITIONS[r.condition] ?? "Any",
+    budget: r.budget ?? "flexible",
+    currency: r.currency,
+    link: r.links?.[0] ?? "",
+    notes: r.notes ?? "",
+    city: r.ship_to ?? "",
+    shopper: r.shopper_id ?? null,
+    photos: r.photos ?? [],
+  };
+}
+
 // ------------------------------------------------------------------
 // Shoppers
 // ------------------------------------------------------------------
@@ -219,6 +249,7 @@ export const getMyShopper = cache(async () => {
         handleChosen: data.handle_chosen !== false, // false: still on the temporary one
         strikes: (data.strikes as number | null) ?? 0,
         paused: !!data.quoting_paused,
+        pausedUntil: (data.paused_until as string | null) ?? null,
         suspended: !!data.suspended,
         setupStep: (data.setup_step as number | null) ?? null, // the first setup; null: done
       }
@@ -229,7 +260,7 @@ export const getMyShopper = cache(async () => {
 export const getPublicShopper = cache(async (handle: string) => {
   if (!/^[a-z0-9_]{2,30}$/.test(handle)) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("shoppers").select("*").eq("handle", handle).maybeSingle();
+  const { data } = await supabase.from("shoppers").select("*").eq("handle", handle).eq("suspended", false).maybeSingle();
   if (!data) return null;
   return {
     ...toCard(data),
@@ -355,4 +386,11 @@ export async function getRequestForShopper(id: string) {
     photos,
     itemPhoto: (await getItemsById([r.product_id])).get(r.product_id)?.photos[0] ?? null,
   };
+}
+
+// did this shopper already tell our team that a request isn't allowed?
+export async function toldTeam(requestId: string) {
+  const [supabase, me] = await Promise.all([createClient(), getUserId()]);
+  const { data } = await supabase.from("request_flags").select("id").eq("request_id", requestId).eq("shopper_id", me ?? "").maybeSingle();
+  return !!data;
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getShopperDashboard } from "@/lib/requests";
-import { PageTitle, RequestList, shopperGate } from "../shared";
+import { PageTitle, Paused, RequestList, shopperGate } from "../shared";
 
 export const metadata: Metadata = { title: "Requests" };
 
@@ -22,6 +22,14 @@ export default function Page() {
 async function Requests() {
   const { me, notice } = await shopperGate("/shopper/requests");
   if (!me) return notice;
+  if (me.paused) {
+    return (
+      <>
+        <PageTitle>Requests</PageTitle>
+        <Paused until={me.pausedUntil} />
+      </>
+    );
+  }
   const board = await getShopperDashboard();
   const open = (board?.requests ?? []).filter((r) => !r.myQuote);
   // your worlds first; the rest one tap away (already open if that's all there is)

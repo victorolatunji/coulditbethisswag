@@ -13,6 +13,8 @@ export const FAQ: FaqGroup[] = [
       { q: "Why don't I see prices?", a: "Rare and sourced pieces change price all the time, so a shopper quotes you the real price at that moment." },
       { q: "How fast will I get a quote?", a: "Usually within a day. Very rare pieces can take longer." },
       { q: "Can I ask for something that isn't on the app?", a: "Yes, that's what we're for. Send a photo, a link or a description and a shopper will look for it." },
+      { q: "What can't I ask for?", a: "Fakes and replicas, weapons, drugs, vapes and tobacco, medicine, gift cards, IDs and anything stolen. If we stop your request by mistake, tap Ask our team." },
+      { q: "Why is my request in review?", a: "Something in it needs a quick look from our team before shoppers see it. We usually reply within 24 hours. You can edit or cancel it while you wait." },
       { q: "Can I request a piece I see on the app?", a: "Yes. Tap Request this on the piece. The form fills in for you, and you can change anything before you send." },
       { q: "I left the request form. Is my request lost?", a: "No. What you typed is saved on your phone for 24 hours. Tap Clear to start again." },
       { q: "Should I pick a shopper or send it to all?", a: "Pick one and only they see it, so you get one quote. Send it to all shoppers and you may get several quotes to compare." },
@@ -78,6 +80,7 @@ export const FAQ: FaqGroup[] = [
   {
     title: "Account",
     items: [
+      { q: "What are strikes?", a: "Our team gives one for things like false reports, abuse, paying outside the app or asking for banned items again and again. 2 strikes pause new requests for 30 days, 3 suspend your account. Clear fraud suspends it at once. You can appeal each strike once in Profile, and one drops off after 6 months with no new ones. You can always finish your open deals." },
       { q: "Is my information safe?", a: "We only collect what we need to source and deliver your pieces. Your full address is only asked for at checkout." },
       { q: "How do I become a shopper?", a: "See Become a shopper in the menu." },
       { q: "How do I reach your team?", a: "Tap Message our team in your Profile, or Report a problem in a deal chat. Likely questions are answered at once, and Still need help? sends yours to a person. We usually reply within 24 hours." },
@@ -103,6 +106,7 @@ export const SHOPPER_FAQ: FaqGroup[] = [
       { q: "Why can't I pick more than 3 worlds?", a: "New shoppers pick up to 3, so you build your record where you're strongest. Once you're vetted you can pick up to 9." },
       { q: "Can I change my worlds?", a: "Yes, any time. At your limit, drop one first, then pick another." },
       { q: "Which requests do I see?", a: "Requests sent to you, and requests sent to all shoppers. All of them count in your red number. Ones in your worlds come first. The rest are under Other worlds, and you can quote on those too." },
+      { q: "What if a request isn't allowed?", a: "Open it and tap Not allowed? at the bottom. Our team takes a look. We don't source fakes, weapons, drugs, vapes, medicine, gift cards, IDs or anything stolen." },
       { q: "Why can't I quote on my own request?", a: "Your own requests never show on the shopper side. You can't quote yourself." },
     ],
   },
@@ -128,7 +132,7 @@ export const SHOPPER_FAQ: FaqGroup[] = [
     title: "Chat rules and strikes",
     items: [
       { q: "Why are some words in my chat hidden?", a: "Phone numbers, emails, links and social handles are hidden as •••. Talk of paying or meeting outside the app is flagged for our team." },
-      { q: "What are strikes?", a: "Our team can give a strike for breaking the chat rules or sending a false receipt. 2 strikes pause your quoting, 3 suspend your account. You can appeal each strike once." },
+      { q: "What are strikes?", a: "Our team can give a strike for breaking the rules or sending a false receipt. 2 strikes pause your quoting for 30 days, 3 suspend your account. Clear fraud, like a fake receipt, suspends it at once. You can appeal each strike once, and one drops off after 6 months with no new ones. You can always finish your open deals." },
     ],
   },
   {

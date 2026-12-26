@@ -7,15 +7,15 @@ import { NotificationToggles } from "@/app/me/NotificationToggles";
 import { SignOutButton } from "@/app/me/SignOutButton";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
+import { StrikesCard } from "@/components/profile/StrikesCard";
 import { MessageTeam } from "@/components/support/MessageTeam";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
 import { getNotifySettings } from "@/lib/profile";
 import { getPayoutState } from "@/lib/payouts";
 import { getMyShopper } from "@/lib/requests";
-import { createClient } from "@/lib/supabase/server";
 import { PageTitle, shopperGate } from "../shared";
 import { PayoutCard } from "./PayoutCard";
-import { AppealForm, ApplyButton } from "./Vetting";
+import { ApplyButton } from "./Vetting";
 
 export const metadata: Metadata = { title: "Shopper profile" };
 
@@ -32,17 +32,9 @@ export default function Page() {
 }
 
 async function Profile() {
-  const { me: gate, notice } = await shopperGate("/shopper/profile");
+  const { me: gate, notice } = await shopperGate("/shopper/profile", true);
   if (!gate) return notice;
   const me = (await getMyShopper())!;
-  const { data: flags } = await (await createClient())
-    .from("chat_flags")
-    .select("id, original, appeal_status, created_at")
-    .eq("sender_id", me.id)
-    .eq("status", "strike")
-    .order("created_at", { ascending: false });
-  const strikes = flags ?? [];
-
   const payout = await getPayoutState(me.id);
   const banked = payout === "ready" || payout === "checking";
 
@@ -111,25 +103,7 @@ async function Profile() {
           Edit profile
         </Link>
       </div>
-      {/* strikes, with an appeal each */}
-      {strikes.length > 0 && (
-        <div className="mt-3 bg-card p-4 text-card-text">
-          <h2 className="text-[12px] font-semibold text-card-heading">
-            Strikes: {me.strikes}/3{me.paused && !me.suspended ? " · quoting paused" : ""}
-          </h2>
-          <ul className="mt-2 space-y-3">
-            {strikes.map((f) => (
-              <li key={f.id} className="border-l-2 border-card-down pl-2.5">
-                <p className="text-[11px]">&ldquo;{f.original}&rdquo;</p>
-                {f.appeal_status === "open" && <p className="pt-1 text-[11px] text-card-muted">Appeal sent.</p>}
-                {f.appeal_status === "kept" && <p className="pt-1 text-[11px] text-card-muted">Appeal declined.</p>}
-                {f.appeal_status === "removed" && <p className="pt-1 text-[11px] text-card-muted">Strike removed.</p>}
-                {!f.appeal_status && <AppealForm flagId={f.id} />}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <StrikesCard side="shopper" className="mt-3" />
 
       {/* getting vetted */}
       {!me.vetted && (

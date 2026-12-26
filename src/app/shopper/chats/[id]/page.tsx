@@ -20,7 +20,7 @@ export default function Page({ params }: PageProps<"/shopper/chats/[id]">) {
 
 async function Chat({ params }: { params: PageProps<"/shopper/chats/[id]">["params"] }) {
   const { id } = await params;
-  const { me, notice } = await shopperGate(`/shopper/chats/${id}`);
+  const { me, notice } = await shopperGate(`/shopper/chats/${id}`, true);
   if (!me) {
     return (
       <AppShell shopper>

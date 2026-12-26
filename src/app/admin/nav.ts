@@ -7,8 +7,8 @@ export const APP_NAME = "CIBT"; // under the home screen icon
 // that hasn't been used for admin yet.
 export const WAY_IN = "/login?next=/admin";
 
-// The same bars as the other sides. The "?" opens Reviews (cancel requests
-// the client asked our team to look at). Only for server files: the menu
+// The same bars as the other sides. The "?" opens Reviews (requests to
+// check before shoppers see them, and cancels the client asked us to look at). Only for server files: the menu
 // goes out with the admin pages, never in the files every visitor gets.
 export const ITEMS: OwnItem[] = [
   { href: "/admin", label: "Home", count: ["emails", "support"] }, // emails that couldn't be sent, and messages to our team

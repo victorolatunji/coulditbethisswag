@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getReports } from "@/lib/admin";
 import { AdminPage, day, Title } from "../../shared";
 import { KIND, OUTCOME } from "../ReportRows";
+import { GiveStrike } from "../GiveStrike";
 import { ReportDecision } from "./ReportDecision";
 
 export const metadata: Metadata = { title: "Report" };
@@ -62,6 +63,11 @@ async function Report({ params }: { params: PageProps<"/admin/reports/[id]">["pa
       ) : (
         r.adminNote && <p className="mt-3 text-[11px] text-text">Our note: {r.adminNote}</p>
       )}
+      {/* a false report, or a shopper who broke the rules */}
+      <div className="mt-3 space-y-2">
+        {r.clientId && <GiveStrike on="page" userId={r.clientId} side="client" who={r.client} dealId={r.dealId} />}
+        {r.shopperId && <GiveStrike on="page" userId={r.shopperId} side="shopper" who={r.shopper} dealId={r.dealId} />}
+      </div>
     </>
   );
 }

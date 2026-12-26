@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getStrikes, type AdminStrike, type Limited } from "@/lib/admin-checks";
 import { getFlags, getReports, type AdminFlag } from "@/lib/admin";
 import { AdminPage, Badge, day, Empty, More, Section, Title } from "../shared";
+import { AppealDecision, LiftSuspension } from "./StrikeDecision";
 import { FlagDecision } from "./FlagDecision";
 import { ReportRows } from "./ReportRows";
 
@@ -10,6 +12,7 @@ export const metadata: Metadata = { title: "Reports" };
 const TABS = [
   { id: "problems", label: "Problems" },
   { id: "flags", label: "Chat flags" },
+  { id: "strikes", label: "Strikes" },
 ] as const;
 
 const REASON: Record<string, string> = { phone: "Phone", email: "Email", link: "Link", handle: "@handle", words: "Off-app words", receipt: "Receipt" };
@@ -25,14 +28,14 @@ export default function Page({ searchParams }: PageProps<"/admin/reports">) {
 async function Reports({ searchParams }: { searchParams: PageProps<"/admin/reports">["searchParams"] }) {
   const sp = await searchParams;
   const tab = TABS.find((t) => t.id === sp.tab) ?? TABS[0];
-  const [reports, flags] = await Promise.all([getReports(), getFlags()]);
-  const waiting = flags.filter((f) => f.status === "open" || f.appealStatus === "open");
-  const counts = { problems: reports.filter((r) => r.status === "open").length, flags: waiting.length };
+  const [reports, flags, strikes] = await Promise.all([getReports(), getFlags(), getStrikes()]);
+  const waiting = flags.filter((f) => f.status === "open");
+  const counts = { problems: reports.filter((r) => r.status === "open").length, flags: waiting.length, strikes: strikes.strikes.filter((s) => s.appealStatus === "open").length };
 
   return (
     <>
       <Title>Reports</Title>
-      <nav className="mt-4 grid grid-cols-2 border border-line">
+      <nav className="mt-4 grid grid-cols-3 border border-line">
         {TABS.map((t) => (
           <Link
             key={t.id}
@@ -44,7 +47,7 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/admin/repor
           </Link>
         ))}
       </nav>
-      {tab.id === "problems" ? <Problems reports={reports} /> : <Flags flags={flags} waiting={waiting} />}
+      {tab.id === "problems" ? <Problems reports={reports} /> : tab.id === "flags" ? <Flags flags={flags} waiting={waiting} /> : <Strikes {...strikes} />}
     </>
   );
 }
@@ -85,15 +88,14 @@ function FlagList({ flags, empty = "No flags." }: { flags: AdminFlag[]; empty?: 
   return (
     <ul className="mt-3 space-y-2">
       {flags.map((f) => {
-        const appeal = f.appealStatus === "open";
-        const open = f.status === "open" || appeal;
+        const open = f.status === "open";
         return (
           <li key={f.id} className={`bg-card p-3.5 text-card-text ${open ? "" : "opacity-70"}`}>
             <div className="flex items-start justify-between gap-3">
               <b className="min-w-0 truncate text-[12px]">
                 {f.who} <span className="font-normal text-card-muted">· {f.isShopper ? "shopper" : "client"}</span>
               </b>
-              <Badge strong={open}>{appeal ? "Appeal" : f.status === "open" ? "Open" : f.status === "strike" ? "Strike" : "Dismissed"}</Badge>
+              <Badge strong={open}>{f.status === "open" ? "Open" : f.status === "strike" ? "Strike" : "Dismissed"}</Badge>
             </div>
             <p className="truncate pt-1 text-[11px] text-card-muted">
               {f.reasons.map((r) => REASON[r] ?? r).join(" · ")} · {day(f.at)} ·{" "}
@@ -102,9 +104,82 @@ function FlagList({ flags, empty = "No flags." }: { flags: AdminFlag[]; empty?: 
               </Link>
             </p>
             <p className="mt-2 border-l-2 border-card-down pl-2.5 text-[11px]">&ldquo;{f.original}&rdquo;</p>
-            {f.appeal && <p className="mt-2 border-l-2 border-card-accent pl-2.5 text-[11px]">Appeal: &ldquo;{f.appeal}&rdquo;</p>}
-            {f.appealStatus === "removed" && <p className="pt-1 text-[11px] text-card-muted">Strike removed.</p>}
-            {open && <FlagDecision id={f.id} appeal={appeal} canStrike={f.isShopper} />}
+            {open && <FlagDecision id={f.id} canStrike={!!f.whoId} />}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// appeals to answer, who is paused or suspended, then every strike
+function Strikes({ strikes, limited }: { strikes: AdminStrike[]; limited: Limited[] }) {
+  const appeals = strikes.filter((s) => s.appealStatus === "open");
+  const rest = strikes.filter((s) => s.appealStatus !== "open");
+  return (
+    <>
+      <StrikeList strikes={appeals} empty="No appeals." />
+      {limited.length > 0 && (
+        <>
+          <Section>Paused or suspended ({limited.length})</Section>
+          <ul className="mt-3 space-y-2">
+            {limited.map((l) => (
+              <li key={`${l.side}-${l.userId}`} className="flex items-center justify-between gap-3 bg-card p-3.5 text-card-text">
+                <span className="min-w-0">
+                  <b className="block truncate text-[12px]">
+                    {l.who} <span className="font-normal text-card-muted">· {l.side}</span>
+                  </b>
+                  <small className="block pt-0.5 text-[11px] text-card-muted">
+                    {l.strikes} strike{l.strikes === 1 ? "" : "s"} · {l.suspended ? "suspended" : <>paused until {day(l.pausedUntil!)}</>}
+                  </small>
+                </span>
+                {l.suspended && <LiftSuspension userId={l.userId} side={l.side} who={l.who} />}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {rest.length > 0 && (
+        <>
+          <Section>All strikes ({rest.length})</Section>
+          <More items={rest} render={(list) => <StrikeList strikes={list} />} />
+        </>
+      )}
+    </>
+  );
+}
+
+const STRIKE: Record<AdminStrike["status"], string> = { active: "Strike", removed: "Removed", expired: "Dropped off" };
+
+function StrikeList({ strikes, empty = "No strikes." }: { strikes: AdminStrike[]; empty?: string }) {
+  if (!strikes.length) return <Empty text={empty} />;
+  return (
+    <ul className="mt-3 space-y-2">
+      {strikes.map((s) => {
+        const open = s.appealStatus === "open";
+        return (
+          <li key={s.id} className={`bg-card p-3.5 text-card-text ${open || s.status === "active" ? "" : "opacity-70"}`}>
+            <div className="flex items-start justify-between gap-3">
+              <b className="min-w-0 truncate text-[12px]">
+                {s.who} <span className="font-normal text-card-muted">· {s.side}</span>
+              </b>
+              <Badge strong={open}>{open ? "Appeal" : s.fraud && s.status === "active" ? "Fraud" : STRIKE[s.status]}</Badge>
+            </div>
+            <p className="pt-1 text-[11px] text-card-muted">
+              {day(s.at)}
+              {s.appealStatus === "kept" && " · appeal declined"}
+              {s.dealId && (
+                <>
+                  {" · "}
+                  <Link href={`/admin/deals/${s.dealId}`} className="underline underline-offset-2">
+                    Deal
+                  </Link>
+                </>
+              )}
+            </p>
+            <p className="mt-2 border-l-2 border-card-down pl-2.5 text-[11px] [overflow-wrap:anywhere]">&ldquo;{s.reason}&rdquo;</p>
+            {s.appeal && <p className="mt-2 border-l-2 border-card-accent pl-2.5 text-[11px] [overflow-wrap:anywhere]">Appeal: &ldquo;{s.appeal}&rdquo;</p>}
+            {open && <AppealDecision id={s.id} />}
           </li>
         );
       })}

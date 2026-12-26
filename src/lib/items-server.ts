@@ -78,7 +78,7 @@ export const getMyRequestedItemIds = cache(async (): Promise<Set<string>> => {
     .select("product_id")
     .eq("client_id", me)
     .not("product_id", "is", null)
-    .not("status", "in", "(cancelled,closed)")
+    .not("status", "in", "(cancelled,closed,declined)")
     .limit(200);
   return new Set((data ?? []).map((r) => r.product_id as string));
 });

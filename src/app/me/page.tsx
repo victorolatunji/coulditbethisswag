@@ -10,6 +10,7 @@ import { getMyRequests } from "@/lib/requests";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import { MessageTeam } from "@/components/support/MessageTeam";
+import { StrikesCard } from "@/components/profile/StrikesCard";
 import { SavedSearches } from "./SavedSearches";
 import { ShareWishlist } from "./ShareWishlist";
 import { NotificationToggles } from "./NotificationToggles";
@@ -108,6 +109,8 @@ async function Share() {
 }
 
 const STATE: Record<string, string> = {
+  review: "In review",
+  declined: "Not approved",
   open: "Waiting for quotes",
   quoted: "Quotes in",
   accepted: "In progress",
@@ -255,6 +258,11 @@ export default function Page() {
               </dl>
             </div>
           </section>
+
+          {/* strikes, only if there are any */}
+          <Suspense fallback={null}>
+            <StrikesCard side="client" className="mx-4 mt-3" />
+          </Suspense>
 
           {/* wishlist */}
           <section className="pt-6">

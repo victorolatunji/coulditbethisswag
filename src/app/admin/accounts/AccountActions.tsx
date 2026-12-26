@@ -68,7 +68,7 @@ export function MakeShopper({ id, name, city }: { id: string; name: string; city
     );
   }
   return (
-    <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+    <div className="mt-2.5 grid w-full grid-cols-2 gap-1.5">
       <input value={shopperName} onChange={(e) => setShopperName(e.target.value)} placeholder="Name" className={field} />
       <input value={shopperCity} onChange={(e) => setShopperCity(e.target.value)} placeholder="City" className={field} />
       {error && (
