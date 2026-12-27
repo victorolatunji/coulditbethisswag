@@ -15,6 +15,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "This deal has changed. Refresh the page." }, { status: 409 });
   }
 
+  if (d.frozen_at) return Response.json({ error: "Our team is checking this deal. Don't buy anything yet." }, { status: 409 });
+
   // never charge the client for a deal that can't start yet
   if (d.pay_state) {
     const { data: buying } = await supabase.from("deal_buyers").select("buyer").eq("deal_id", deal).maybeSingle();
@@ -24,7 +26,7 @@ export async function POST(request: Request) {
   if (d.pay_state === "held") {
     if (!paymentsOn()) return Response.json({ error: "Payments aren't open here yet." }, { status: 503 });
     try {
-      await chargeHeld(deal);
+      await chargeHeld({ deal });
     } catch (e) {
       console.error("charge", (e as Error).message);
       return Response.json(

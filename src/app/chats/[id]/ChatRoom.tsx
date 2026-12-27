@@ -9,11 +9,14 @@ import { ItemPhoto } from "@/components/ui/ItemPhoto";
 import { refreshBadges } from "@/lib/badges";
 import { freshen, useComingBack } from "@/lib/fresh";
 import { createClient } from "@/lib/supabase/client";
+import { AskToPay } from "./AskToPay";
 import { BuyerChoice } from "./BuyerChoice";
 import { DealActions } from "./DealActions";
 import { FinishDeal } from "./FinishDeal";
+import { AskPrice, NewPrice } from "./NewPrice";
 import { SendReceipt } from "./SendReceipt";
 import { ShipDeal } from "./ShipDeal";
+import { SendShipReceipt } from "./ShipReceipt";
 
 // The chat itself, laid out in three stacked parts so nothing overlaps:
 // the deal (who, what, progress) at the top, the messages scrolling in
@@ -190,13 +193,15 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
     else router.refresh();
   }
 
-  const step = stageName(chat.stage, chat.reviewing);
   const active = chat.status === "active";
+  const held = chat.held && active; // our team stopped it
+  const step = stageName(chat.stage, chat.reviewing, held && chat.myRole === "client");
   const delivered = chat.stage === DEAL_STAGES.length - 1;
-  // paused while a cancel request waits for the shopper's answer
-  const canMove = active && chat.myRole === "shopper" && !delivered && !chat.cancelRequest && chat.review !== "waiting";
   const reportOpen = chat.report?.status === "open";
+  // paused while a cancel request waits for the shopper's answer, a report for ours, or a new price for the client's
+  const canMove = active && chat.myRole === "shopper" && !delivered && !chat.cancelRequest && chat.review !== "waiting" && !reportOpen && !chat.newPrice && (!held || chat.stage >= 3);
   const canFinish = active && chat.myRole === "client" && delivered && !reportOpen;
+  const toBuy = chat.stage === 1 && !!chat.buying && chat.buying.paid === null;
   const rule = ruleLine(chat);
   const ended = `Ended · ${(chat.endReason && END_LABELS[chat.endReason]) || chat.status}`;
 
@@ -241,7 +246,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           >
             <span className="flex-none text-[10px] font-bold uppercase text-card-muted">Deal</span>
             <span className="min-w-0 flex-1 truncate text-[11px] font-semibold">
-              {!active ? ended : reportOpen ? `${step} · On hold` : `${step} · step ${chat.stage + 1} of ${DEAL_STAGES.length}`}
+              {!active ? ended : reportOpen || (held && chat.myRole === "shopper") ? `${step} · On hold` : `${step} · step ${chat.stage + 1} of ${DEAL_STAGES.length}`}
             </span>
             <span className="flex-none border border-card-accent px-2 py-0.5 text-[10px] font-semibold text-card-heading">
               {open && !typing ? "Hide" : "Details"}
@@ -311,8 +316,17 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               the tracking number, and it can be corrected on the way. */}
           {active && chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 2 && !chat.reviewing) || chat.stage === 3) && <ShipDeal chat={chat} />}
           {/* Checked needs the receipt first, or our team asked for another one */}
-          {chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 1) || (chat.receipt?.status === "again" && (active || chat.status === "completed"))) && (
+          {chat.myRole === "shopper" && !typing && ((canMove && chat.stage === 1 && !toBuy) || ((chat.receipt?.status === "again" || chat.receipt?.status === "strike") && ((active && (!held || chat.stage >= 3)) || chat.status === "completed"))) && (
             <SendReceipt chat={chat} />
+          )}
+          {/* we pay for the item: the shopper tells us where */}
+          {toBuy && canMove && !typing && <AskToPay key={`${chat.buying!.asked}${chat.buying!.refused}`} chat={chat} />}
+          {/* the price went up before anyone bought it */}
+          {chat.newPrice && !typing && <NewPrice chat={chat} />}
+          {canMove && chat.canAskPrice && !typing && <AskPrice chat={chat} />}
+          {/* the shipping receipt, when it didn't come with Shipped or our team asked again */}
+          {chat.shipReceipt && !typing && (chat.shipReceipt.status === "none" || chat.shipReceipt.status === "again") && chat.stage >= 3 && (active || chat.status === "completed") && (
+            <SendShipReceipt chat={chat} />
           )}
           {canMove && chat.buyer === "ask" && !typing && <BuyerChoice chat={chat} />}
           {canMove && ((chat.stage === 0 && !startsIn(chat) && chat.buyer !== "ask") || chat.stage === 3) && !typing && (
@@ -327,7 +341,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               </button>
             </div>
           )}
-          {/* client: the piece arrived, rate (required) and finish */}
+          {/* client: confirm it arrived and rate (required) */}
           {/* (kept on screen after finishing, so the thank-you popup stays
               open while the chat reloads as ended) */}
           {(canFinish || finishedHere) && !typing && <FinishDeal chat={chat} onFinished={() => setFinishedHere(true)} />}
@@ -355,7 +369,8 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
             if (m.kind === "system") {
               return (
                 <li key={m.id} className="py-1 text-center text-[10px] text-text/80">
-                  {m.body} <span className="text-text/50">· {time}</span>
+                  {/* written once for both sides: to the client it says "your" */}
+                  {chat.myRole === "client" ? m.body.replace("The deal waits for the client.", "The deal waits for your answer.") : m.body} <span className="text-text/50">· {time}</span>
                 </li>
               );
             }

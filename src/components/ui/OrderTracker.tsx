@@ -14,6 +14,8 @@ export type TrackedDeal = {
   title: string;
   stage: number; // index in DEAL_STAGES
   reviewing: boolean; // Checked waits for our team
+  held?: boolean; // our team stopped it: Checking
+  off?: boolean; // the shopper is suspended: nothing to open
   hold: string | null;
   picture: { src: string; cutOut: boolean } | null;
   other: { name: string };
@@ -23,8 +25,8 @@ export type TrackedDeal = {
 
 // what happens next, for each stage, as each side sees it
 const NEXT: Record<"client" | "shopper", string[]> = {
-  client: ["Next: your shopper starts sourcing", "Next: checked before it ships", "Next: it ships to you, tracked", "Next: delivered to you", "Arrived? Rate and finish"],
-  shopper: ["Next: mark as Sourcing", "Next: mark as Checked", "Next: mark as Shipped", "Next: mark as Delivered", "Waiting for the client to finish"],
+  client: ["Next: your shopper starts sourcing", "Next: checked before it ships", "Next: it ships to you, tracked", "Next: delivered to you", "Confirm delivery and rate shopper"],
+  shopper: ["Next: mark as Sourcing", "Next: mark as Checked", "Next: mark as Shipped", "Next: mark as Delivered", "Waiting for the client to confirm delivery"],
 };
 
 const next = (d: TrackedDeal, side: "client" | "shopper") =>
@@ -67,7 +69,7 @@ export function OrderTracker({ deals, side, base }: { deals: TrackedDeal[]; side
         const done = d.stage === DEAL_STAGES.length - 1;
         return (
           <li key={d.id}>
-            <Link href={`${base}/${d.id}`} className="block bg-dock p-2.5 text-white">
+            <Card href={d.off ? null : `${base}/${d.id}`}>
               <div className="flex items-center gap-2.5">
                 <span className="grid size-10 flex-none place-items-center overflow-hidden bg-white">
                   {d.picture?.cutOut ? (
@@ -95,12 +97,12 @@ export function OrderTracker({ deals, side, base }: { deals: TrackedDeal[]; side
                 </span>
                 <span className="flex flex-none items-center gap-1.5 text-[10px] font-bold uppercase">
                   <LiveLight deal={d} />
-                  {stageName(d.stage, d.reviewing)}
+                  {stageName(d.stage, d.reviewing, d.held)}
                 </span>
               </div>
 
               {/* the steps */}
-              <div className="mt-2 grid grid-cols-5 gap-0.5" aria-label={`Step ${d.stage + 1} of ${DEAL_STAGES.length}: ${stageName(d.stage, d.reviewing)}`}>
+              <div className="mt-2 grid grid-cols-5 gap-0.5" aria-label={`Step ${d.stage + 1} of ${DEAL_STAGES.length}: ${stageName(d.stage, d.reviewing, d.held)}`}>
                 {DEAL_STAGES.map((s, i) => (
                   <span key={s} className={`h-[3px] ${i <= d.stage ? "bg-white" : "bg-white/20"}`} />
                 ))}
@@ -110,11 +112,20 @@ export function OrderTracker({ deals, side, base }: { deals: TrackedDeal[]; side
               <p className={`mt-1 truncate text-[10px] ${d.hold || (done && side === "client") ? "font-semibold text-white" : "text-white/60"}`}>
                 {d.hold ?? next(d, side)}
               </p>
-            </Link>
+            </Card>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+function Card({ href, children }: { href: string | null; children: React.ReactNode }) {
+  if (!href) return <div className="bg-dock p-2.5 text-white opacity-50">{children}</div>;
+  return (
+    <Link href={href} className="block bg-dock p-2.5 text-white">
+      {children}
+    </Link>
   );
 }
 
@@ -144,7 +155,7 @@ export function HomeOrderStrip({ deals }: { deals: TrackedDeal[] }) {
             <small className={`flex items-center gap-1.5 truncate text-[10px] ${d.hold ? "font-semibold text-white" : "text-white/60"}`}>
               <LiveLight deal={d} />
               <span className="truncate">
-                <b className="font-bold uppercase text-white">{stageName(d.stage, d.reviewing)}</b> · {d.hold ?? next(d, "client")}
+                <b className="font-bold uppercase text-white">{stageName(d.stage, d.reviewing, d.held)}</b> · {d.hold ?? next(d, "client")}
               </span>
             </small>
           </span>

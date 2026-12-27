@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { newId } from "@/lib/new-id";
 import { PHOTO_MAX_MB, SOURCED_SIZE, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 
@@ -38,7 +39,7 @@ export function PortfolioPicker({
         setError("Couldn't open a photo. Try a JPG or PNG.");
         break;
       }
-      const path = `${userId}/${crypto.randomUUID()}.jpg`;
+      const path = `${userId}/${newId()}.jpg`;
       const { error } = await storage.upload(path, small, { contentType: "image/jpeg" });
       if (error) {
         setError("A photo didn't upload. Try again.");

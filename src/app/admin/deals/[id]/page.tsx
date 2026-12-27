@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAdminDeal } from "@/lib/admin";
+import { getAdminDeal, getHeldDeals } from "@/lib/admin";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { DEAL_STAGES, END_LABELS, stageName } from "@/lib/chats";
 import { CONDITIONS } from "@/lib/deals";
 import { AdminPage, Badge, Title } from "../../shared";
+import { HeldDecision } from "../../reports/HeldDecision";
+import { BuyingCard } from "./BuyingCard";
+import { MoneyCard } from "./MoneyCard";
+import { PriceCard } from "./PriceCard";
 import { ReceiptCard } from "./ReceiptCard";
+import { ShipCard } from "./ShipCard";
 
 export const metadata: Metadata = { title: "Deal" };
 
@@ -27,6 +32,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
   const { id } = await params;
   const d = await getAdminDeal(id);
   if (!d) return <p className="pt-6 text-[12px] text-heading">Deal not found.</p>;
+  const [held] = await getHeldDeals(id); // the shopper is suspended: for us to decide
   const facts: [string, string | null][] = [
     ["Client", d.client],
     ["Shopper", d.shopper],
@@ -35,8 +41,18 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
     ["Size", d.request?.size ?? null],
     ["Condition", d.request ? (CONDITIONS[d.request.condition] ?? d.request.condition) : null],
     ["Ship to", d.address ?? d.request?.ship_to ?? null],
+    ["Speed", d.express ? "Express" : null],
     ["Tracking", d.tracking],
   ];
+  // what still has to happen before the rest of the money moves
+  const needs =
+    d.status !== "completed" || !d.money
+      ? null
+      : d.receipts[0]?.status !== "approved"
+        ? "the item receipt to be approved"
+        : d.money.shipping > 0 && (d.buyer === "company" ? d.buying?.label === null : d.ship?.status !== "approved")
+          ? d.buyer === "company" ? "what the label cost" : "the shipping receipt to be approved"
+          : null;
   const who = (sender: string | null) => (sender === d.clientId ? d.client : sender === d.shopperId ? d.shopper : "Team");
 
   return (
@@ -53,6 +69,13 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
           </Badge>
         )}
       </div>
+
+      {held && (
+        <div className="mt-3 bg-card p-3 text-card-text">
+          <b className="text-[11px]">The shopper is suspended. Nobody gets paid until you decide.</b>
+          <HeldDecision deal={held} />
+        </div>
+      )}
 
       {/* the stages, as a square bar */}
       <ol className="mt-3 grid grid-cols-5 gap-px bg-line">
@@ -74,6 +97,10 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
           ))}
       </dl>
 
+      {d.newPrice && <PriceCard ask={d.newPrice} />}
+      {d.buying && d.money && (!held || held.shipped) && ["active", "completed"].includes(d.status) && <BuyingCard deal={d.id} buying={d.buying} item={d.money.item} shipping={d.money.shipping} estimate={d.shipEstimate} express={d.express} step={d.status !== "active" || d.stageIndex > 2 ? "after" : d.stageIndex === 2 && !d.reviewing ? "ship" : "before"} priceWaits={d.status === "active" && d.newPrice?.status === "asked"} />}
+      {d.money && <MoneyCard deal={d.id} money={d.money} needs={needs} />}
+      {d.ship && <ShipCard deal={d.id} ship={d.ship} quoted={d.money?.shipping ?? null} />}
       {d.receipts.map((r) => (
         <ReceiptCard key={r.id} r={r} />
       ))}

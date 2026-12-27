@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DealChat } from "@/lib/chats";
 import { createClient } from "@/lib/supabase/client";
+import { tidyMoney } from "@/lib/tidy";
 
 // Placeholder until the Google Business Profile exists: then swap in its
 // "Ask for reviews" link (g.page/r/...). Shopper ratings stay in the app.
@@ -11,7 +12,7 @@ const GOOGLE_REVIEW_URL = "https://www.google.com/search?q=CouldItBeThis+reviews
 
 const WORDS = ["Tap a star", "Poor", "Okay", "Good", "Great", "Perfect"];
 
-// The client's last step: a solid "Item arrived" button. It opens a rating
+// The client's last step: a solid "Confirm delivery and rate shopper" button. It opens a rating
 // box: stars are required, a note is optional. Sending it rates the shopper
 // and finishes the deal (pays the shopper, closes the chat) in one go.
 export function FinishDeal({ chat, onFinished }: { chat: DealChat; onFinished: () => void }) {
@@ -24,7 +25,7 @@ export function FinishDeal({ chat, onFinished }: { chat: DealChat; onFinished: (
         onClick={() => setOpen(true)}
         className="h-8 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text"
       >
-        Item arrived: rate and finish
+        Confirm delivery and rate shopper
       </button>
       )}
       {open && <FinishSheet chat={chat} onFinished={onFinished} onClose={() => setOpen(false)} />}
@@ -47,7 +48,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
 
   async function submit() {
     if (sent) return;
-    if (needsRating && !stars) return setError("Choose a star rating to finish.");
+    if (needsRating && !stars) return setError("Choose a star rating first.");
     setError("");
     setSent("sending");
     onFinished(); // keep this pop-up while the chat behind it reloads
@@ -69,7 +70,9 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
       rated.current = true;
     }
     const { error } = await supabase.rpc("close_deal", { p_deal: chat.id, p_outcome: "completed" });
-    return error && error.message !== "This deal is already closed" ? error.message : null;
+    if (error && error.message !== "This deal is already closed") return error.message;
+    if (chat.payState) tidyMoney();
+    return null;
   }
 
   // closing after it's finished: reload the chat, now ended
@@ -79,7 +82,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" role="dialog" aria-modal="true" aria-label="Rate and finish">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" role="dialog" aria-modal="true" aria-label="Confirm delivery and rate shopper">
       <div className="w-full max-w-[440px] bg-card p-3.5 text-card-text" style={{ paddingBottom: "calc(14px + env(safe-area-inset-bottom, 0px))" }}>
         {sent ? (
           <>
@@ -103,15 +106,16 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
         ) : (
         <>
         <h2 className="text-[12px] font-semibold text-card-heading">
-          {needsRating ? `How was ${chat.other.name}?` : "Finish this deal?"}
+          Confirm delivery and rate shopper
         </h2>
         <p className="mt-0.5 text-[11px] text-card-muted">
-          This confirms the piece arrived as described and closes the chat. You can&apos;t report a problem after this.
+          Your piece arrived as described. You can&apos;t report a problem after this.
         </p>
 
         {needsRating && (
           <>
-            <div className="mt-3 flex items-center gap-1.5" onMouseLeave={() => setHover(0)}>
+            <p className="mt-3 text-[11px] font-semibold text-card-heading">How was {chat.other.name}?</p>
+            <div className="mt-1.5 flex items-center gap-1.5" onMouseLeave={() => setHover(0)}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
@@ -146,19 +150,17 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
 
         {error && <p className="mt-2 text-[11px] text-card-down">{error}</p>}
 
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={close} className="h-8 border border-card-accent text-[11px] font-semibold text-card-heading">
-            Not yet
-          </button>
-          <button
-            type="button"
-            disabled={needsRating && !stars}
-            onClick={submit}
-            className="h-8 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-50"
-          >
-            {needsRating ? "Rate and finish" : "Finish deal"}
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={needsRating && !stars}
+          onClick={submit}
+          className="mt-3 h-8 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-50"
+        >
+          Confirm delivery and rate shopper
+        </button>
+        <button type="button" onClick={close} className="mt-2 h-8 w-full border border-card-accent text-[11px] font-semibold text-card-heading">
+          Not yet
+        </button>
         </>
         )}
       </div>

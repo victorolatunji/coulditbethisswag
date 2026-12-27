@@ -1,3 +1,4 @@
+import type { Parcel, Speed } from "@/lib/ship-prices";
 import "server-only";
 import { cacheLife } from "next/cache";
 import { cache } from "react";
@@ -32,6 +33,8 @@ export type Quote = {
   itemPrice: number;
   fee: number;
   shipping: number;
+  parcel: Parcel | null; // the size it was priced for
+  shipEstimate: number | null; // ours, when it was sent
   total: number;
   currency: string;
   totalLabel: string;
@@ -49,6 +52,7 @@ export type MyRequest = {
   closesAt: string | null; // we asked "Still want this?": it closes then
   details: string; // "Supreme · M · Brand new"
   shipTo: string | null; // "Toronto, CA"
+  speed: Speed;
   toShopper: string | null; // the chosen shopper's name, or null for any shopper
   turnedDown: boolean; // that shopper can't do it: open it to everyone, or cancel
   photo: string | null; // the picture of the item it was started from, if any
@@ -88,6 +92,8 @@ function toQuote(q: Row, shopper: ShopperCard | null): Quote {
     itemPrice,
     fee,
     shipping,
+    parcel: q.parcel ?? null,
+    shipEstimate: q.ship_estimate == null ? null : Number(q.ship_estimate),
     total,
     currency: q.currency,
     totalLabel: money(total, q.currency),
@@ -100,7 +106,7 @@ function toQuote(q: Row, shopper: ShopperCard | null): Quote {
 }
 
 export function requestDetails(r: Row) {
-  return [kindLine(r.kind, r.fit), r.brand, r.size, r.condition && r.condition !== "any" ? CONDITIONS[r.condition] : null, needByLine(r.need_by)]
+  return [kindLine(r.kind, r.fit), r.brand, r.size, r.condition && r.condition !== "any" ? CONDITIONS[r.condition] : null, needByLine(r.need_by), r.speed === "express" ? "Express shipping" : null]
     .filter(Boolean)
     .join(" · ");
 }
@@ -185,6 +191,7 @@ export const getMyRequests = cache(async (): Promise<MyRequest[] | null> => {
       closesAt: r.asked_at ? new Date(new Date(r.asked_at).getTime() + 7 * 864e5).toISOString() : null,
       details: requestDetails(r),
       shipTo: r.ship_to ?? null,
+      speed: r.speed ?? "standard",
       toShopper: r.shopper_id ? (cards.get(r.shopper_id)?.name ?? "A shopper") : null,
       turnedDown: !!r.turned_down_at,
       photo: items.get(r.product_id)?.photos[0] ?? null,
@@ -217,6 +224,7 @@ export async function getRequestToEdit(id: string): Promise<EditRequest | null> 
     kind: r.kind ?? null,
     fit: r.fit ?? null,
     needBy: r.need_by ?? null,
+    speed: r.speed ?? "standard",
     brand: r.brand ?? "",
     size: r.size ?? "",
     condition: CONDITIONS[r.condition] ?? "Any",
@@ -307,6 +315,9 @@ export type OpenRequest = {
   myQuote: Quote | null;
 };
 
+// still theirs to quote on: no quote yet, or one they withdrew
+export const canQuote = (r: OpenRequest) => !r.myQuote || r.myQuote.status === "withdrawn";
+
 function toOpenRequest(r: Row, me: string, myQuote: Row | undefined, myWorlds: string[] = []): OpenRequest {
   return {
     id: r.id,
@@ -384,6 +395,7 @@ export async function getRequestForShopper(id: string) {
   return {
     ...toOpenRequest(r, me, q ?? undefined),
     status: r.status as string,
+    speed: (r.speed ?? "standard") as Speed,
     notes: (r.notes as string | null) ?? null,
     links: (r.links as string[] | null) ?? [],
     photos,

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getOpenChats } from "@/lib/deals";
 import { OrderTracker } from "@/components/ui/OrderTracker";
-import { DealList, PageTitle, shopperGate } from "../shared";
+import { DealList, PageTitle, shopperGate, SuspendedLine } from "../shared";
 
 export const metadata: Metadata = { title: "Deals" };
 
@@ -29,6 +29,7 @@ async function Deals() {
   return (
     <>
       <PageTitle>Deals</PageTitle>
+      {me.suspended && <SuspendedLine />}
       {/* live order cards: where each deal is and what to mark next */}
       {(open ?? []).some((c) => c.role === "shopper") ? (
         <OrderTracker deals={(open ?? []).filter((c) => c.role === "shopper")} side="shopper" base="/shopper/chats" />

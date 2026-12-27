@@ -40,12 +40,32 @@ export function AppealDecision({ id }: { id: string }) {
   );
 }
 
+// Take a strike off without an appeal.
+export function RemoveStrike({ id, who }: { id: string; who: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  async function remove() {
+    if (!confirm(`Remove this strike? We tell ${who}.`)) return;
+    setBusy(true);
+    const { error } = await createClient().rpc("take_off_strike", { p_strike: id });
+    setBusy(false);
+    if (error) alert(error.message); // gone already: show how it is now
+    refreshBadges();
+    router.refresh();
+  }
+  return (
+    <button type="button" disabled={busy} onClick={remove} className={`${small} flex-none border border-card-accent px-3 text-card-heading`}>
+      Remove strike
+    </button>
+  );
+}
+
 // Let a suspended person back in. Their strikes stay.
 export function LiftSuspension({ userId, side, who }: { userId: string; side: "client" | "shopper"; who: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   async function lift() {
-    if (!confirm(`Let ${who} back in? The strikes stay, so the next one suspends them again.`)) return;
+    if (!confirm(`Let ${who} back in?${side === "shopper" ? " Their deals on hold carry on." : ""} Their strikes stay, but never more than 2, so one more suspends them again.`)) return;
     setBusy(true);
     const { error } = await createClient().rpc("lift_suspension", { p_user: userId, p_side: side });
     setBusy(false);

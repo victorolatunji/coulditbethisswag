@@ -83,12 +83,20 @@ export const CLIENT_RULES: Rule[] = [
   { title: "Problems are reviewed by our team", text: "Report anything wrong from the deal chat, with photos." },
 ];
 
+const CANT_GET: Rule = { title: "Shopper can't get it?", text: "You'll get all of it back." };
+
 // the same rules when the client pays at Accept: what happens to the money first
 export const payRules = (luxury: boolean): Rule[] =>
   luxury
     ? [
         { title: "Luxury pieces take longer", text: "You're charged now. Sourcing starts once the payment is confirmed, about a week." },
-        { title: "Cancelling before Sourcing", text: "You get your money back, minus the card fee. After that, your shopper has to agree." },
+        { title: "Changed your mind before it ships?", text: "You'll get your money back, minus the card fee. Once Sourcing starts, your shopper has to agree." },
+        CANT_GET,
         ...CLIENT_RULES.slice(1),
       ]
-    : [{ title: "Your card is only held now", text: "It's charged when your shopper starts sourcing." }, ...CLIENT_RULES];
+    : [
+        { title: "Your card is only held now", text: "It's charged when your shopper starts sourcing. Until then, cancelling is free." },
+        { title: "Changed your mind after Sourcing starts?", text: "You'll get your money back, minus the card fee. Your shopper has to agree." },
+        CANT_GET,
+        ...CLIENT_RULES.slice(1),
+      ];

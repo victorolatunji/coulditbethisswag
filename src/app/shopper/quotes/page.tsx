@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getShopperDashboard } from "@/lib/requests";
-import { type MyQuote, PageTitle, QuoteList, shopperGate } from "../shared";
+import { type MyQuote, PageTitle, QuoteList, shopperGate, SuspendedLine } from "../shared";
 
 export const metadata: Metadata = { title: "My quotes" };
 
@@ -42,7 +42,7 @@ export default function Page({ searchParams }: PageProps<"/shopper/quotes">) {
 }
 
 async function Quotes({ searchParams }: { searchParams: PageProps<"/shopper/quotes">["searchParams"] }) {
-  const { me, notice } = await shopperGate("/shopper/quotes");
+  const { me, notice } = await shopperGate("/shopper/quotes", true);
   if (!me) return notice;
   const sp = await searchParams;
   const pick = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
@@ -56,6 +56,7 @@ async function Quotes({ searchParams }: { searchParams: PageProps<"/shopper/quot
   return (
     <>
       <PageTitle>Quotes</PageTitle>
+      {me.suspended && <SuspendedLine />}
       {done && (
         <p role="status" className="mt-3 border-l-2 border-heading bg-card px-3 py-2.5 text-[11px] font-semibold text-card-heading">
           {done}
@@ -79,13 +80,13 @@ async function Quotes({ searchParams }: { searchParams: PageProps<"/shopper/quot
         })}
       </nav>
 
-      <QuoteList quotes={quotes.slice(0, SHOWN)} empty={tab.empty} />
+      <QuoteList quotes={quotes.slice(0, SHOWN)} empty={tab.empty} off={me.suspended} />
       {quotes.length > SHOWN && (
         <details className="group">
           <summary className="mt-2 flex h-9 cursor-pointer list-none items-center justify-center border border-line text-[11px] font-semibold text-heading group-open:hidden">
             Show {quotes.length - SHOWN} more
           </summary>
-          <QuoteList quotes={quotes.slice(SHOWN)} />
+          <QuoteList quotes={quotes.slice(SHOWN)} off={me.suspended} />
         </details>
       )}
     </>

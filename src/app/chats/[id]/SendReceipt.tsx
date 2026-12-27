@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { refreshBadges } from "@/lib/badges";
 import type { DealChat } from "@/lib/chats";
+import { newId } from "@/lib/new-id";
 import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { BOUGHT, FILE_MAX_MB, hashOf, markIn, MAX_FILES, offQuote, PAID_CURRENCIES, type Bought, type ReceiptFile } from "@/lib/receipts";
 import { createClient } from "@/lib/supabase/client";
@@ -19,12 +20,13 @@ const tile =
 // Checked. Later on, only if our team asked for another one.
 export function SendReceipt({ chat }: { chat: DealChat }) {
   const [open, setOpen] = useState(false);
-  const again = chat.receipt?.status === "again";
+  const status = chat.receipt?.status;
+  const again = status === "again" || status === "strike"; // not accepted, but the deal carries on
   return (
     <div className="border-t border-card-muted/15 p-2">
       {again && (
         <p className="px-1 pb-2 text-[11px]">
-          <b className="block font-semibold text-card-down">Our team needs another receipt</b>
+          <b className="block font-semibold text-card-down">{status === "strike" ? "Our team didn't accept your receipt" : "Our team needs another receipt"}</b>
           {chat.receipt?.note}
         </p>
       )}
@@ -39,8 +41,9 @@ export function SendReceipt({ chat }: { chat: DealChat }) {
 function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean; onClose: () => void }) {
   const router = useRouter();
   const [bought, setBought] = useState<Bought | null>(null);
-  const [paid, setPaid] = useState("");
-  const [currency, setCurrency] = useState(chat.quoteCurrency);
+  const ours = chat.buying?.paid ?? null; // we paid the store, so we know the price
+  const [paid, setPaid] = useState(ours ? String(ours) : "");
+  const [currency, setCurrency] = useState(ours ? "CAD" : chat.quoteCurrency);
   const [files, setFiles] = useState<ReceiptFile[]>([]);
   const [camera, setCamera] = useState<ReceiptFile["kind"] | null>(null);
   const [asked, setAsked] = useState(false); // the price is off the quote: check it, or say why
@@ -72,7 +75,7 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
       if (small.size > FILE_MAX_MB * 1048576) return setError(`That file is too big (${FILE_MAX_MB} MB at most).`);
       const url = pdf ? null : URL.createObjectURL(small);
       if (url) links.current.push(url);
-      setFiles((now) => [...now, { id: crypto.randomUUID(), kind, live, blob: small, type: small.type || original.type, hash, mark, url }]);
+      setFiles((now) => [...now, { id: newId(), kind, live, blob: small, type: small.type || original.type, hash, mark, url }]);
     } catch {
       setError("Couldn't open that file. Try another one.");
     } finally {
@@ -81,14 +84,15 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
   }
 
   const quoted = chat.quotedItem;
-  const off = quoted !== null && Number(paid) > 0 && offQuote(Number(paid), currency, quoted, chat.quoteCurrency);
+  const off = ours === null && quoted !== null && Number(paid) > 0 && offQuote(Number(paid), currency, quoted, chat.quoteCurrency);
 
   async function send() {
     const price = Number(paid);
     if (!bought) return setError("Pick where you bought it.");
-    if (!shown.some((f) => f.kind === "receipt")) return setError(store ? "Take a photo of the receipt." : bought === "online" ? "Add the order confirmation." : "Add your payment to the seller.");
+    if (!shown.some((f) => f.kind === "receipt"))
+      return setError(store ? "Take a photo of the receipt." : bought === "online" ? "Add the order confirmation." : "Add your payment to the seller.");
     if (!store && !shown.some((f) => f.kind === "piece")) return setError("Take a photo of the piece.");
-    if (!paid.trim() || !(price > 0)) return setError("Add the item price you paid.");
+    if (!paid.trim() || !(price > 0)) return setError("Add the item price.");
     if (shown.length > MAX_FILES) return setError(`${MAX_FILES} files at most.`);
     if (off && !asked) {
       setAsked(true);
@@ -223,34 +227,37 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
                 </div>
               </>
             )}
-            <div className="mt-2.5 grid grid-cols-[1fr_88px] gap-2">
-              <label className={label}>
-                Item price you paid
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  min={0}
-                  step="0.01"
-                  placeholder="0.00"
-                  value={paid}
-                  onChange={(e) => setPaid(e.target.value)}
-                  className={field}
-                />
-              </label>
-              <label className={label}>
-                Currency
-                <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={field}>
-                  {PAID_CURRENCIES.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
+            {ours === null && (
+              <div className="mt-2.5 grid grid-cols-[1fr_88px] gap-2">
+                <label className={label}>
+                  Item price you paid
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    step="0.01"
+                    placeholder="0.00"
+                    value={paid}
+                    onChange={(e) => setPaid(e.target.value)}
+                    className={field}
+                  />
+                </label>
+                <label className={label}>
+                  Currency
+                  <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={field}>
+                    {PAID_CURRENCIES.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
             {asked && off && (
               <div className="mt-2.5 border-l-2 border-card-down pl-2.5">
                 <p className="text-[11px] font-semibold">
                   You quoted {chat.quoteCurrency} {quoted!.toFixed(2)}. Check the price you typed.
                 </p>
+                <p className="text-[11px] text-card-muted">Our team checks the difference before you can ship.</p>
                 <label className={`${label} mt-1.5`}>
                   If it&apos;s right, say why
                   <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} className={field} />

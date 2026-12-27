@@ -16,6 +16,7 @@ import { getRadar } from "@/lib/radar";
 import { getMyRequests, getShoppers } from "@/lib/requests";
 
 const HOME_MAX = 8;
+const HEAT_MAX = 11;
 
 export default function Home() {
   return (
@@ -138,7 +139,7 @@ async function Radar() {
 // the top of the weekly chart, or our picks (no ranks) while it's empty
 async function Heat() {
   const { chart, picks } = await getHeat();
-  const rows = chart.length ? chart.slice(0, 5) : picks.slice(0, 5).map((item) => ({ item, rank: null }));
+  const rows = chart.length ? chart.slice(0, HEAT_MAX) : picks.slice(0, HEAT_MAX).map((item) => ({ item, rank: null }));
   if (!rows.length) return <p className="px-4 pt-1 text-[11px] text-text">The first chart is coming.</p>;
   return (
     <>

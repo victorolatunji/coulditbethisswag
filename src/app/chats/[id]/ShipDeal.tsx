@@ -5,6 +5,8 @@ import { useState } from "react";
 import type { DealChat } from "@/lib/chats";
 import { COURIERS } from "@/lib/couriers";
 import { createClient } from "@/lib/supabase/client";
+import { SendParcel } from "./SendParcel";
+import { ShipProof, useShipProof } from "./ShipReceipt";
 
 const OTHER = "Other";
 const field =
@@ -16,8 +18,33 @@ const field =
 export function ShipDeal({ chat }: { chat: DealChat }) {
   const [open, setOpen] = useState(false);
   const shipped = chat.stage >= 3;
+  if (chat.buying?.needsParcel || chat.buying?.needsLabel) return <SendParcel chat={chat} />;
+  const label = shipped ? null : chat.buying?.label;
   return (
-    <div className="border-t border-card-muted/15 p-2">
+    <div className="space-y-2 border-t border-card-muted/15 p-2">
+      {label && (
+        <dl className="space-y-0.5 text-[11px]">
+          <div className="flex justify-between gap-3">
+            <dt className="text-card-muted">Courier</dt>
+            <dd className="font-semibold">{label.courier}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="flex-none text-card-muted">Tracking number</dt>
+            {/* one tap selects all of it, ready to copy */}
+            <dd className="min-w-0 select-all font-semibold [overflow-wrap:anywhere]">{label.number}</dd>
+          </div>
+        </dl>
+      )}
+      {label?.url && (
+        <a
+          href={label.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-8 w-full items-center justify-center border border-card-accent text-[11px] font-semibold text-card-heading"
+        >
+          Open the shipping label
+        </a>
+      )}
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -32,20 +59,31 @@ export function ShipDeal({ chat }: { chat: DealChat }) {
 
 function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolean; onClose: () => void }) {
   const router = useRouter();
-  const now = chat.tracking;
+  const label = shipped ? null : (chat.buying?.label ?? null); // ours, already filled in
+  const now = chat.tracking ?? label;
   const listed = !now || COURIERS.includes(now.courier);
   const [courier, setCourier] = useState(now ? (listed ? now.courier : OTHER) : "");
   const [other, setOther] = useState(listed ? "" : now!.courier);
   const [number, setNumber] = useState(now?.number ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // the shopper pays for shipping: what it cost comes along, for our team
+  const asks = !shipped && chat.shipReceipt?.status === "none";
+  const proof = useShipProof(chat);
 
   async function save() {
     const name = courier === OTHER ? other.trim() : courier;
     if (!name) return setError("Pick the courier.");
     if (!number.trim()) return setError("Add the tracking number.");
+    const missing = asks && proof.missing();
+    if (missing) return setError(missing);
     setBusy(true);
     setError("");
+    const problem = asks && (await proof.send());
+    if (problem) {
+      setBusy(false);
+      return setError(problem);
+    }
     const { error } = await createClient().rpc("ship_deal", { p_deal: chat.id, p_courier: name, p_tracking: number });
     setBusy(false);
     if (error) return setError(error.message);
@@ -66,39 +104,50 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
       >
         <h2 className="text-[12px] font-semibold text-card-heading">{title}</h2>
         <p className="mt-0.5 text-[11px] text-card-muted">
-          {chat.other.name} gets these by email.{!shipped && " Nobody can cancel once it has shipped."}
+          {chat.other.name} gets the courier and number by email.{!shipped && " Nobody can cancel once it has shipped."}
         </p>
 
-        <label className="mt-3 block text-[10px] font-medium uppercase text-card-muted">
-          Courier
-          <select value={courier} onChange={(e) => setCourier(e.target.value)} className={field}>
-            <option value="" disabled>
-              Pick one
-            </option>
-            {[...COURIERS, OTHER].map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-        {courier === OTHER && (
-          <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
-            Courier&apos;s name
-            <input value={other} onChange={(e) => setOther(e.target.value)} maxLength={30} className={field} />
-          </label>
+        {label ? (
+          <p className="mt-3 text-[11px]">
+            <span className="block text-[10px] font-medium uppercase text-card-muted">{label.courier}</span>
+            <b className="block break-all font-semibold">{label.number}</b>
+          </p>
+        ) : (
+          <>
+            <label className="mt-3 block text-[10px] font-medium uppercase text-card-muted">
+              Courier
+              <select value={courier} onChange={(e) => setCourier(e.target.value)} className={field}>
+                <option value="" disabled>
+                  Pick one
+                </option>
+                {[...COURIERS, OTHER].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            {courier === OTHER && (
+              <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
+                Courier&apos;s name
+                <input value={other} onChange={(e) => setOther(e.target.value)} maxLength={30} className={field} />
+              </label>
+            )}
+            <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
+              Tracking number
+              <input
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
+                maxLength={50}
+                autoCapitalize="characters"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                className={field}
+              />
+            </label>
+          </>
         )}
-        <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
-          Tracking number
-          <input
-            value={number}
-            onChange={(e) => setNumber(e.target.value)}
-            maxLength={50}
-            autoCapitalize="characters"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            className={field}
-          />
-        </label>
+
+        {asks && <ShipProof proof={proof} disabled={busy} />}
 
         {error && (
           <p role="alert" className="mt-2 text-[11px] text-card-down">

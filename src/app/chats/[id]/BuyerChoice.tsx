@@ -5,9 +5,10 @@ import { useState } from "react";
 import type { DealChat } from "@/lib/chats";
 import { createClient } from "@/lib/supabase/client";
 
+const QUESTION = "How should we pay for this piece?";
 const CHOICES = [
-  { id: "shopper", label: "I'll buy it", text: "You pay for the item and shipping. We pay you back, up to your quote." },
-  { id: "company", label: "CouldItBeThis pays", text: "We pay for the item and shipping, up to your quote. Your share of the fee is 70% instead of 80%." },
+  { id: "shopper", label: "I'll buy it, pay me back", text: "You pay the store and shipping. We pay you back, up to your quote." },
+  { id: "company", label: "CouldItBeThis pays the store", text: "You tell us where to buy it. We pay the store and send you a shipping label. Your share of the fee is 70% instead of 80%." },
 ] as const;
 
 // The shopper's first step after Accept: who pays, once for the whole deal.
@@ -30,9 +31,9 @@ export function BuyerChoice({ chat }: { chat: DealChat }) {
 
   return (
     <fieldset className="border-t border-card-muted/15 px-3 py-2">
-      <legend className="sr-only">Who pays for the item?</legend>
+      <legend className="sr-only">{QUESTION}</legend>
       <p aria-hidden="true" className="text-[11px] font-semibold text-card-heading">
-        Who pays for the item?
+        {QUESTION}
       </p>
       <div className="mt-1.5 space-y-1.5">
         {CHOICES.map((c) => (

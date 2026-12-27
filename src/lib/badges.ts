@@ -8,22 +8,22 @@ import { createClient } from "@/lib/supabase/client";
 // Red number badges: what needs your attention. One small database call
 // (badge_counts), refreshed when the page changes, when you come back to
 // the app, when a chat message or quote arrives, and every minute.
-export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails" | "live" | "team" | "team_shop" | "support", number>>;
+export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails" | "live" | "team" | "team_shop" | "me" | "me_shop" | "support", number>>;
 
 // which menu link shows which count
 export const BADGE_FOR: Record<string, keyof Counts> = {
   "/orders": "orders",
   "/shopper/requests": "requests",
   "/shopper/deals": "live", // deals still running, until they end
-  "/me": "team", // replies from our team
-  "/shopper/profile": "team_shop",
+  "/me": "me", // replies from our team, and a strike to look at
+  "/shopper/profile": "me_shop",
 };
 // what adds up to the number on the phone's app icon: only what needs you
 // (quotes received, new messages and deal updates, requests sent to you
-// personally, replies from our team), not every open request
+// personally, replies from our team, strikes), not every open request
 const ICON_KEYS: Record<"client" | "shopper" | "own", (keyof Counts)[]> = {
-  client: ["orders", "team"],
-  shopper: ["deals", "for_me", "team_shop"],
+  client: ["orders", "me"],
+  shopper: ["deals", "for_me", "me_shop"],
   own: [], // the counts on the menu the page brings (useBadgeRefresher fills it)
 };
 

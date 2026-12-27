@@ -92,6 +92,12 @@ async function Home() {
           <FailedEmails emails={emails} />
         </>
       )}
+      {deals.money.length > 0 && (
+        <>
+          <Section>Money to look at ({deals.money.length})</Section>
+          <More items={deals.money} render={(list) => <DealRows deals={list} />} />
+        </>
+      )}
       {deals.receipts.length > 0 && (
         <>
           <Section>Receipts to check ({deals.receipts.length})</Section>

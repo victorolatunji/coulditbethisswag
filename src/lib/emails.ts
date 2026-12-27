@@ -25,6 +25,9 @@ type Words = {
 };
 
 const REFUND = "If you paid for it, you get a full refund.";
+const MINUS_FEE = "You get your money back, minus the card fee."; // the client changed their mind
+const BANKS = "Banks usually take 5 to 10 business days to show it.";
+const TEST = "This was a test payment. No real money moved.";
 
 function words({ side, kind, deal, data }: EmailJob): Words {
   // one line only, and not too long for a subject
@@ -80,7 +83,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         ],
         rows,
         button: url ? { label: "Track it", href: url } : chat,
-        note: `When it arrives, check it, then tap Item arrived in your deal chat: ${chat.href}`,
+        note: `When it arrives, check it, then tap "Confirm delivery and rate shopper" in your deal chat: ${chat.href}`,
       };
     }
     case "charged": {
@@ -92,7 +95,9 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         lines: [
           data.luxury
             ? `Your payment for ${item} went through. ${who} starts sourcing once it's confirmed, in about a week.`
-            : `${who} has started sourcing ${item}, so your card was charged.`,
+            : data.extra
+              ? `Your payment for the new price of ${item} went through. The deal carries on.`
+              : `${who} has started sourcing ${item}, so your card was charged.`,
           ...(data.abroad ? [PAY_IN_CAD] : []),
         ],
         rows: [["Total", total]],
@@ -100,14 +105,35 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         ...(data.test ? { note: "This was a test payment. No real money was taken." } : {}),
       };
     }
+    case "store_paid":
+      return {
+        label,
+        title: "We paid the store",
+        subject: `We paid for ${item}`,
+        lines: [`${text("store") || "The store"} is paid. Get the piece and check it, then send us the receipt in the deal chat.`],
+        rows: [["Paid", text("amount")]],
+        button: chat,
+      };
+    case "label":
+      return {
+        label,
+        title: "Your shipping label is ready",
+        subject: `Shipping label: ${item}`,
+        lines: ["Open it in the deal chat, print it and put it on the parcel. Shipping is paid. Once it's sent, tap Mark as Shipped."],
+        rows: [
+          ["Courier", text("courier")],
+          ["Tracking number", text("tracking")],
+        ],
+        button: { ...chat, label: "Get the label" },
+      };
     case "delivered":
       return {
         label,
         title: "It's delivered",
         subject: `Delivered: ${item}`,
-        lines: [`${who} marked ${item} as delivered. Check it, then tap Item arrived in your deal chat, or report a problem.`],
+        lines: [`${who} marked ${item} as delivered. Check it, then tap "Confirm delivery and rate shopper" in your deal chat, or report a problem.`],
         button: chat,
-        note: "If you do neither, the deal finishes by itself in 3 days. You can't report a problem after that.",
+        note: `If you do neither, the deal finishes by itself in ${data.days === 7 ? 7 : 3} days. You can't report a problem after that.`,
       };
     case "arrived_last":
       return {
@@ -115,7 +141,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         title: "Last day to check it",
         subject: `Last day to check: ${item}`,
         lines: [
-          `${item} was marked as delivered. Tap Item arrived if it's right, or report a problem.`,
+          `${item} was marked as delivered. Tap "Confirm delivery and rate shopper" if it's right, or report a problem.`,
           "If you do neither, the deal finishes by itself within a day. You can't report a problem after that.",
         ],
         button: chat,
@@ -136,6 +162,34 @@ function words({ side, kind, deal, data }: EmailJob): Words {
             lines: [`${item} for ${who} didn't move to Sourcing within 3 days, so the deal was cancelled.`],
             button: { label: "See your deals", href: `${SITE_URL}/shopper/deals` },
           };
+    case "price_ask":
+      return {
+        label,
+        title: "New price to answer",
+        subject: `New price: ${item}`,
+        lines: [
+          `The price of ${item} went up before ${who} bought it. Accept it and pay the difference, or say no and get a full refund.`,
+          data.luxury ? "The deal waits for your answer." : "Answer within 3 days, or the deal is cancelled with a full refund.",
+        ],
+        rows: [
+          ["Quoted", text("old")],
+          ["New item price", text("new")],
+          ["Why", text("why", 300)],
+        ],
+        button: { ...chat, label: "Answer in the deal chat" },
+      };
+    case "price_expired":
+      return {
+        label,
+        title: "Deal cancelled",
+        subject: `Cancelled: ${item}`,
+        lines: [
+          side === "client"
+            ? `The new price for ${item} wasn't answered within 3 days, so the deal was cancelled. ${REFUND}`
+            : `${who} didn't answer the new price for ${item} within 3 days, so the deal was cancelled. It doesn't count against you.`,
+        ],
+        button: chat,
+      };
     case "cancel_unanswered":
       return {
         label,
@@ -143,7 +197,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         subject: `Cancelled: ${item}`,
         lines:
           side === "client"
-            ? [`${who} didn't answer your cancel request within 24 hours, so the deal for ${item} was cancelled. ${REFUND}`]
+            ? [`${who} didn't answer your cancel request within 24 hours, so the deal for ${item} was cancelled. ${data.fee ? MINUS_FEE : REFUND}`]
             : [`${who} asked to cancel ${item} and there was no answer within 24 hours, so the deal was cancelled.`],
         button: chat,
       };
@@ -152,7 +206,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         label,
         title: "Deal finished",
         subject: `Finished: ${item}`,
-        lines: [`${item} was delivered 3 days ago and no problem was reported, so the deal finished by itself.`],
+        lines: [`${item} was delivered and no problem was reported, so the deal finished by itself.`],
         button: { ...chat, label: "Read the chat" },
       };
     case "done":
@@ -171,7 +225,65 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         ],
         button: { ...chat, label: "Read the chat" },
       };
+    case "refund":
+      return {
+        label,
+        title: "Your refund",
+        subject: `Refund: ${item}`,
+        lines: [
+          data.why === "less"
+            ? `The item or shipping for ${item} cost less than the quote, so you get the difference back.`
+            : data.why === "part"
+              ? `Our team reviewed the problem you reported on ${item}. You get part of your money back.`
+              : `You get money back for ${item}.`,
+          BANKS,
+        ],
+        rows: [["Refund", text("amount")]],
+        button: chat,
+        ...(data.test ? { note: TEST } : {}),
+      };
+    case "paid":
+      return {
+        label,
+        title: "Your pay is on its way",
+        subject: `${text("amount")} for ${item}`,
+        lines: [
+          data.why === "item" ? `We're sending back what you spent on ${item}. Your fee comes when the deal is finished.` : `Your pay for ${item} is on its way.`,
+          "It goes to the bank account you added in Getting paid.",
+        ],
+        rows: [["Amount", text("amount")]],
+        button: chat,
+        ...(data.test ? { note: TEST } : {}),
+      };
+    case "ship_receipt":
+      return {
+        label,
+        title: "One receipt missing",
+        subject: `Send your shipping receipt: ${item}`,
+        lines: [`The deal for ${item} is finished, but we don't have an approved shipping receipt from you.`, "Send it in the deal chat, and we can pay you the rest."],
+        button: chat,
+      };
+    case "slow_check":
+      return {
+        label,
+        title: "A little longer",
+        subject: `Taking a little longer: ${item}`,
+        lines: [`Our team is still reviewing ${item} before it ships.`, "This is taking a little longer. Your money is safe, and we'll update you."],
+        button: chat,
+      };
     case "ended": {
+      if (data.reason === "receipt") {
+        return {
+          label,
+          title: "Deal cancelled",
+          subject: `Cancelled: ${item}`,
+          lines:
+            side === "client"
+              ? ["We cancelled your order before it shipped because we couldn't confirm the purchase. You'll get a full refund."]
+              : [`We couldn't confirm the purchase of ${item}, so our team cancelled the deal. Don't ship it.`],
+          button: { ...chat, label: "Read the chat" },
+        };
+      }
       const mine = data.by === side;
       const line = data.reviewed
         ? `Our team reviewed the problem reported on ${item} and closed the deal.`
@@ -185,14 +297,16 @@ function words({ side, kind, deal, data }: EmailJob): Words {
               ? `You cancelled your deal with ${who} for ${item}.`
               : data.reason === "cant_get"
                 ? `${who} couldn't get ${item}, so the deal was cancelled.`
-                : data.reason === "failed_auth"
-                  ? `${item} failed ${who}'s authenticity check, so the deal was cancelled.`
-                  : `${who} cancelled the deal for ${item}. There's nothing you need to do.`;
+                : data.reason === "price_changed"
+                  ? `${who} didn't accept the new price for ${item}, so the deal was cancelled. It doesn't count against you.`
+                  : data.reason === "failed_auth"
+                    ? `${item} didn't pass ${who}'s check, so the deal was cancelled.`
+                    : `${who} cancelled the deal for ${item}. There's nothing you need to do.`;
       return {
         label,
         title: data.reviewed ? "Deal closed" : "Deal cancelled",
         subject: `${data.reviewed ? "Closed" : "Cancelled"}: ${item}`,
-        lines: [side === "client" ? `${line} ${REFUND}` : line],
+        lines: [side === "client" ? `${line} ${data.fee ? MINUS_FEE : REFUND}` : line],
         button: { ...chat, label: "Read the chat" },
       };
     }
@@ -212,6 +326,48 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         button: asking ? { label: "Open your requests", href: `${SITE_URL}/orders` } : { label: "Request a piece", href: `${SITE_URL}/request` },
       };
     }
+    case "strike": {
+      const n = text("n");
+      const page = { label: "See it and appeal", href: `${SITE_URL}${side === "shopper" ? "/shopper/profile" : "/me"}` };
+      const until = text("until");
+      const what = side === "shopper" ? "You can't send new quotes" : "You can't send new requests";
+      return {
+        label: side === "shopper" ? "Your shopper account" : "Your account",
+        title: data.suspended ? "Account suspended" : `Strike ${n} of 3`,
+        subject: data.suspended ? (side === "shopper" ? "Your shopper account is suspended" : "Your account is suspended") : `You got a strike (${n} of 3)`,
+        lines: [
+          `Our team gave you a strike: "${text("reason", 300)}"`,
+          data.suspended
+            ? side === "shopper" ? "Your account is suspended and your open deals are on hold. Don't buy or ship anything." : "Your account is suspended. You can still finish your open deals."
+            : until ? `${what} until ${until}. At 3 strikes, your account is suspended.` : "At 3 strikes, your account is suspended.",
+          "Is it wrong? You can appeal it once.",
+        ],
+        button: page,
+      };
+    }
+    case "strike_answer": {
+      const answer = text("answer");
+      const off = answer !== "rejected";
+      const n = text("n");
+      return {
+        label: side === "shopper" ? "Your shopper account" : "Your account",
+        title: answer === "approved" ? "Appeal approved" : off ? "Strike removed" : "Appeal rejected",
+        subject: answer === "approved" ? "Your appeal was approved" : off ? "Your strike was removed" : "Your appeal was rejected",
+        lines: [
+          off ? `We removed this strike: "${text("reason", 300)}"` : `We looked at your appeal, and this strike stays: "${text("reason", 300)}"`,
+          data.suspended ? `You have ${n} of 3 strikes, and your account is still suspended.` : `You now have ${n} of 3 strikes.`,
+        ],
+        button: { label: "Open your Profile", href: `${SITE_URL}${side === "shopper" ? "/shopper/profile" : "/me"}` },
+      };
+    }
+    case "account_open":
+      return {
+        label: side === "shopper" ? "Your shopper account" : "Your account",
+        title: "You're back",
+        subject: "Your account is open again",
+        lines: [side === "shopper" ? "Our team opened your shopper account again. You can send quotes, and your open deals carry on." : "Our team opened your account again. You can send requests."],
+        button: side === "shopper" ? { label: "Open the shopper app", href: `${SITE_URL}/shopper` } : { label: "Open the app", href: SITE_URL },
+      };
     case "shopper_approved":
       return {
         label: "Your application",
@@ -260,7 +416,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         label: "Admin",
         title: "Deal not moving",
         subject: `Not moving: ${item}`,
-        lines: [`${item} has been at ${stage} for 7 days.`],
+        lines: [`Nothing has moved on ${item} at ${stage} for over a week.`],
         rows: [
           ["Shopper", text("shopper")],
           ["Client", text("client")],

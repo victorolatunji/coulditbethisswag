@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { newId } from "@/lib/new-id";
 import { AVATAR_SIZE, PHOTO_MAX_MB, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 
@@ -52,7 +53,7 @@ export function PhotoPicker({
       setPreview(photo);
       return setError("Couldn't open that photo. Try a JPG or PNG.");
     }
-    const path = `${userId}/${crypto.randomUUID()}.jpg`;
+    const path = `${userId}/${newId()}.jpg`;
     const storage = createClient().storage.from("avatars");
     const { error } = await storage.upload(path, small, { contentType: "image/jpeg" });
     setBusy(false);

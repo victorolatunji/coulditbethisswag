@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAccounts, getApplications } from "@/lib/admin";
-import { getClientStrikes } from "@/lib/admin-checks";
+import { getActiveStrikes, getClientStrikes, type ActiveStrike } from "@/lib/admin-checks";
 import { GiveStrike } from "../reports/GiveStrike";
+import { RemoveStrike } from "../reports/StrikeDecision";
 import { AdminPage, Badge, day, Empty, More, Title } from "../shared";
 import { ShopperAvatar } from "@/components/ui/ShopperCard";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
@@ -28,7 +29,7 @@ export default function Page({ searchParams }: PageProps<"/admin/accounts">) {
 async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/accounts">["searchParams"] }) {
   const sp = await searchParams;
   const tab = TABS.find((t) => t.id === sp.tab) ?? TABS[0];
-  const [{ shoppers, clients }, applications, clientStrikes] = await Promise.all([getAccounts(), getApplications(), getClientStrikes()]);
+  const [{ shoppers, clients }, applications, clientStrikes, strikesOf] = await Promise.all([getAccounts(), getApplications(), getClientStrikes(), getActiveStrikes()]);
   const toVet = shoppers.filter((s) => s.applied && !s.vetted);
   const counts = { shoppers: shoppers.length, apply: applications.length, vet: toVet.length, clients: clients.length };
   const list = tab.id === "vet" ? toVet : shoppers;
@@ -105,11 +106,14 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                         <small className="block truncate pt-0.5 text-[11px] text-card-muted">{c.city && `${c.city} · `}joined {day(c.since)}</small>
                       </span>
                     </div>
+                    <StrikeRows strikes={strikesOf("client", c.id)} who={c.name} />
                     <div className="flex flex-wrap gap-x-2">
                       <MakeShopper id={c.id} name={c.name} city={c.city} />
-                      <div className="mt-2.5 has-[input]:w-full">
-                        <GiveStrike userId={c.id} side="client" who={c.name} />
-                      </div>
+                      {!clientStrikes.get(c.id)?.suspended && (
+                        <div className="mt-2.5 has-[input]:w-full">
+                          <GiveStrike userId={c.id} side="client" who={c.name} />
+                        </div>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -141,9 +145,10 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
                       {s.cantGet ? ` · ${s.cantGet} can't get` : ""}
                     </small>
                   </span>
-                  {tab.id === "vet" ? <VetRequest id={s.id} /> : <VetButton id={s.id} vetted={s.vetted} />}
+                  {tab.id === "vet" ? <VetRequest id={s.id} /> : !s.suspended && <VetButton id={s.id} vetted={s.vetted} />}
                   </div>
-                  {tab.id === "shoppers" && (
+                  <StrikeRows strikes={strikesOf("shopper", s.id)} who={s.name} />
+                  {tab.id === "shoppers" && !s.suspended && (
                     <div className="mt-2.5">
                       <GiveStrike userId={s.id} side="shopper" who={s.name} />
                     </div>
@@ -157,6 +162,33 @@ async function Accounts({ searchParams }: { searchParams: PageProps<"/admin/acco
         <Empty text={tab.id === "vet" ? "No requests." : "No shoppers yet."} />
       )}
     </>
+  );
+}
+
+// each strike that counts now, with a way to take it off
+function StrikeRows({ strikes, who }: { strikes: ActiveStrike[]; who: string }) {
+  if (!strikes.length) return null;
+  return (
+    <ul className="mt-2.5 space-y-2">
+      {strikes.map((s) => (
+        <li key={s.id} className="flex items-center justify-between gap-3 border-l-2 border-card-down pl-2.5">
+          <span className="min-w-0 text-[11px]">
+            <span className="line-clamp-2 [overflow-wrap:anywhere]">&ldquo;{s.reason}&rdquo;</span>
+            <small className="block text-[11px] text-card-muted">
+              {day(s.at)}
+              {s.appealed && " · appealed"}
+            </small>
+          </span>
+          {s.appealed ? (
+            <Link href="/admin/reports?tab=strikes" className="flex-none text-[11px] font-semibold text-card-heading underline underline-offset-2">
+              Answer appeal
+            </Link>
+          ) : (
+            <RemoveStrike id={s.id} who={who} />
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }
 

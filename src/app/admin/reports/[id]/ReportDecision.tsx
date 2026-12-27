@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { tidyMoney } from "@/lib/tidy";
 
 const CHOICES = [
   { id: "refunded", label: "Full refund" },
@@ -13,9 +14,10 @@ const CHOICES = [
 const box = "h-9 w-full border border-line bg-transparent px-3 text-[12px] text-heading outline-none focus:border-heading md:text-[12px]";
 
 // Decide a report. The database posts the outcome in the deal chat.
-export function ReportDecision({ id, currency }: { id: string; currency: string }) {
+export function ReportDecision({ id, currency, kind }: { id: string; currency: string; kind: string }) {
   const router = useRouter();
   const [pick, setPick] = useState<(typeof CHOICES)[number]["id"] | null>(null);
+  const [shopper, setShopper] = useState(kind !== "lost"); // who covers the refund
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,9 +34,11 @@ export function ReportDecision({ id, currency }: { id: string; currency: string 
       p_outcome: pick,
       p_amount: pick === "part_refunded" ? n : null,
       p_note: note,
+      p_shopper_covers: shopper,
     });
     setBusy(false);
     if (error) return setError(error.message);
+    await tidyMoney();
     router.refresh();
   }
 
@@ -54,6 +58,19 @@ export function ReportDecision({ id, currency }: { id: string; currency: string 
           </button>
         ))}
       </div>
+      {pick && pick !== "rejected" && (
+        <>
+          <p className="mt-2 text-[10px] font-medium uppercase text-text">Who covers it?</p>
+          <div className="mt-1 grid grid-cols-2 border border-line">
+            {[true, false].map((s) => (
+              <button key={String(s)} type="button" aria-pressed={shopper === s} onClick={() => setShopper(s)} className={`h-8 text-[11px] font-semibold ${shopper === s ? "bg-accent text-accent-text" : "text-heading"}`}>
+                {s ? "Shopper" : "Us"}
+              </button>
+            ))}
+          </div>
+          <p className="pt-1 text-[10px] text-text">{shopper ? "It comes off what the shopper gets." : "The shopper still gets back what they spent."}</p>
+        </>
+      )}
       {pick === "part_refunded" && (
         <label className="mt-2 block text-[10px] font-medium uppercase text-text">
           Amount ({currency})

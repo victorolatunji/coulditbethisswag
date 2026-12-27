@@ -5,6 +5,7 @@ import { QuestionMark } from "@/components/brand/Wordmark";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { initials } from "@/lib/chats";
 import { useComingBack } from "@/lib/fresh";
+import { newId } from "@/lib/new-id";
 import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 import { MESSAGE_COLUMNS, type SupportMessage, type SupportSide } from "@/lib/support";
@@ -220,7 +221,7 @@ export function Composer({
       // always made smaller first, so storage doesn't fill up
       const small = await shrinkPhoto(file, PIECE_SIZE).catch(() => null);
       if (!small) return "That photo can't be opened here. Try a JPG or a screenshot.";
-      const path = `${folder}/${crypto.randomUUID()}.jpg`;
+      const path = `${folder}/${newId()}.jpg`;
       const { error } = await storage.upload(path, small, { contentType: "image/jpeg" });
       if (error) return "A photo didn't upload. Check your connection and try again.";
       paths.push(path);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PhotoViewer } from "@/components/ui/PhotoViewer";
 import { getReviews } from "@/lib/admin";
-import { getRequestsToCheck, getReworded, getStopped, type RequestToCheck, type Wording } from "@/lib/admin-checks";
+import { getRequestsToCheck, getReworded, getStopped, getSuspended, type RequestToCheck, type Wording } from "@/lib/admin-checks";
 import { GiveStrike } from "../reports/GiveStrike";
 import { AdminPage, Badge, day, Empty, More, Section, Title } from "../shared";
 import { RequestDecision } from "./RequestDecision";
@@ -51,7 +51,7 @@ async function Reviews({ searchParams }: { searchParams: PageProps<"/admin/revie
 }
 
 async function Requests({ requests }: { requests: RequestToCheck[] }) {
-  const [stopped, reworded] = await Promise.all([getStopped(), getReworded()]);
+  const [stopped, reworded, suspended] = await Promise.all([getStopped(), getReworded(), getSuspended()]);
   return (
     <>
       {!requests.length && <Empty text="Nothing to check." />}
@@ -96,7 +96,7 @@ async function Requests({ requests }: { requests: RequestToCheck[] }) {
             )}
             <RequestDecision id={r.id} seen={r.seen} live={r.live} hasDeal={!!r.dealId} />
             <div className="mt-2">
-              <GiveStrike userId={r.clientId} side="client" who={r.client} />
+              {!suspended("client", r.clientId) && <GiveStrike userId={r.clientId} side="client" who={r.client} />}
             </div>
           </li>
         ))}
@@ -117,7 +117,7 @@ async function Requests({ requests }: { requests: RequestToCheck[] }) {
                   <Before list={r.before} />
                   <RequestDecision id={r.id} seen="" live hasDeal={false} />
                   <div className="mt-2">
-                    <GiveStrike userId={r.clientId} side="client" who={r.client} />
+                    {!suspended("client", r.clientId) && <GiveStrike userId={r.clientId} side="client" who={r.client} />}
                   </div>
                 </li>
               ))}
@@ -136,7 +136,7 @@ async function Requests({ requests }: { requests: RequestToCheck[] }) {
                     {s.client} <span className="font-normal text-card-muted">· {s.n}</span>
                   </b>
                   <p className="pb-2 pt-0.5 text-[11px] text-card-muted [overflow-wrap:anywhere]">{s.titles.join(" · ")}</p>
-                  <GiveStrike userId={s.clientId} side="client" who={s.client} />
+                  {!suspended("client", s.clientId) && <GiveStrike userId={s.clientId} side="client" who={s.client} />}
                 </li>
               ))}
             </ul>

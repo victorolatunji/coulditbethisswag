@@ -19,6 +19,9 @@ function faq(groups: FaqGroup[], q: string): Help[] {
 function onHold(d: Row, side: SupportSide) {
   const client = side === "client";
   if (d.payout_hold) return `The deal is on hold while our team reviews the problem ${client ? "you" : "the client"} reported.`;
+  const shipped = d.stage === "shipped" || d.stage === "delivered";
+  if (d.frozen_at && !shipped) return client ? "Our team is checking it before it goes on. Your money is safe." : "Our team is checking this deal. Don't buy or ship anything until they're done.";
+  if (d.frozen_at && !client) return "Our team is checking this deal. Your pay waits until they're done.";
   if (d.escalated_at && !d.escalation_done_at) return "Our team is reviewing the cancel request. The deal is paused until we decide.";
   if (d.cancel_requested_at) {
     return client
@@ -34,13 +37,19 @@ function clientHelp(d: Row): Help[] {
     const why = END_LABELS[d.end_reason as string];
     return [
       ...(why ? [{ q: "Why did this deal end?", a: `The reason given: ${why}.` }] : []),
-      { q: "Do I get my money back?", a: "Yes. If you paid for it, you get a full refund." },
+      { q: "Do I get my money back?", a: d.pay_state === "held"
+          ? "Your card wasn't charged."
+          : "Yes. You get everything back. Only if you changed your mind after your card was charged, the card fee comes off. Banks take 5 to 10 business days." },
     ];
   }
   const parcel = d.tracking ? `${d.courier ? `${d.courier}, tracking` : "Tracking"} number ${d.tracking}.` : "The tracking number will be in your deal chat.";
   const where: Record<string, string> = {
-    accepted: "Your shopper hasn't started yet. They have 3 days to start after you accept, or the deal is cancelled by itself and you get a full refund.",
-    sourcing: "Your shopper is getting it now. Next, they check it, then they ship it.",
+    accepted: d.luxury
+      ? "Your shopper starts once your payment is confirmed. Luxury pieces take longer."
+      : "Your shopper hasn't started yet. They have 3 days to start after you accept, or the deal is cancelled by itself and you get a full refund.",
+    sourcing: d.luxury
+      ? "Your shopper is getting it now. Luxury pieces take longer, and you get an update every week."
+      : "Your shopper is getting it now. Next, they check it, then they ship it.",
     checked: d.reviewing
       ? "Your shopper has it, and our team is reviewing it before it ships."
       : "Your shopper has checked it. Next, they ship it and you get the tracking number.",
@@ -55,17 +64,19 @@ function clientHelp(d: Row): Help[] {
       a: shipped
         ? "No. Once a piece has shipped, nobody can cancel. If something's wrong with it, report it here."
         : d.stage === "accepted"
-          ? "Yes. Tap Cancel deal in your deal chat. You get a full refund."
-          : "Sourcing has started, so your shopper decides. Tap Request cancel in your deal chat, once per stage. With no answer within 24 hours, it cancels by itself.",
+          ? `Yes. Tap Cancel deal in your deal chat. ${d.pay_state === "held" ? "Your card isn't charged." : d.pay_state === "paid" ? "You get your money back, minus the card fee." : "You get a full refund."}`
+          : d.luxury
+            ? "Sourcing has started, so our team decides. Tap Request cancel in your deal chat, once per stage. If you changed your mind, you get your money back, minus the card fee."
+            : "Sourcing has started, so your shopper decides. Tap Request cancel in your deal chat, once per stage. With no answer within 24 hours, it cancels by itself. You get your money back, minus the card fee.",
     },
     ...(shipped ? faq(FAQ, "What happens after my piece is delivered?") : faq(FAQ, "When do I pay?")),
   ];
 }
 
 const RECEIPT: Record<string, string> = {
-  waiting: "Our team is looking at it. Your deal carries on in the meantime.",
+  waiting: "Our team is looking at it. You're paid once it's approved.",
   approved: "Yes, our team has checked it. There's nothing more to do.",
-  strike: "No. Our team gave a strike for it. You can appeal it once, in your Profile.",
+  strike: "No. Our team gave a strike for it. You can appeal it once, in your Profile. If the deal is still open, send a new receipt in the deal chat.",
 };
 
 function shopperHelp(d: Row, receipt: Row | undefined): Help[] {
@@ -84,14 +95,30 @@ function shopperHelp(d: Row, receipt: Row | undefined): Help[] {
         },
       ];
   if (d.status !== "active") return [...mine, ...paid];
+  const buying = [d.deal_buyers].flat()[0] as Row | undefined; // who pays for the item
+  const company = buying?.buyer === "company";
   const next: Record<string, string> = {
-    accepted: "Move it to Sourcing when you start. You have 3 days after the client accepts, or the deal is cancelled by itself.",
-    sourcing: "Buy the piece and check it. Then send your receipt in the deal chat to move it to Checked.",
+    accepted: d.luxury
+      ? "Wait until the client's payment is confirmed: the deal chat shows when. Then move it to Sourcing."
+      : "Move it to Sourcing when you start. You have 3 days after the client accepts, or the deal is cancelled by itself.",
+    sourcing: !company
+      ? "Buy the piece and check it. Then send your receipt in the deal chat to move it to Checked."
+      : buying.paid_at
+        ? "We paid for it. Get the piece and check it, then send the receipt in the deal chat."
+        : buying.refused_at
+          ? "We can't pay that shop. Find another one, buy it yourself and we pay you back, or end the deal with no mark on your record. It's all in the deal chat."
+          : "We pay for this one. Tell us where to buy it in the deal chat, and wait until we've paid.",
     checked: d.reviewing
       ? "Our team needs to approve your receipt first. Then you can ship it."
-      : "Ship it, then add the courier and the tracking number in the deal chat.",
+      : company && !buying.label_at && !buying.pack_at
+        ? "Pack it, then send us the parcel's size, weight and where it ships from in the deal chat. We buy the shipping label, so don't pay for shipping yourself."
+      : company && !buying.label_at
+        ? "We're making your shipping label. We tell you when it's ready, so don't pay for shipping yourself."
+        : company
+          ? "Print the shipping label from your deal chat, put it on the parcel and send it. Then mark it as shipped."
+          : "Ship it, then add the courier and the tracking number in the deal chat.",
     shipped: "Mark it as Delivered once it arrives.",
-    delivered: "Nothing. The client taps Item arrived, or the deal finishes by itself 3 days after delivery.",
+    delivered: `Nothing. The client confirms delivery, or the deal finishes by itself ${d.luxury ? 7 : 3} days after delivery.`,
   };
   const early = d.stage === "accepted" || d.stage === "sourcing";
   const shipped = d.stage === "shipped" || d.stage === "delivered";
@@ -109,7 +136,7 @@ const GENERAL: Record<SupportSide, Help[]> = {
 };
 
 const DEAL_COLUMNS =
-  "id, title, stage, reviewing, status, end_reason, courier, tracking, payout_hold, cancel_requested_at, escalated_at, escalation_done_at, created_at";
+  "id, title, stage, reviewing, status, end_reason, courier, tracking, payout_hold, frozen_at, cancel_requested_at, escalated_at, escalation_done_at, created_at, pay_state, luxury, deal_buyers(buyer, paid_at, refused_at, label_at, pack_at)";
 
 const stageOf = (d: Row) =>
   d.status === "active" ? (stageName(STAGE_KEYS.indexOf(d.stage), d.reviewing) ?? "Open") : d.status === "completed" ? "Finished" : "Cancelled";

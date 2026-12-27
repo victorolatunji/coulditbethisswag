@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { refreshBadges } from "@/lib/badges";
 import { END_LABELS, initials, timeLeft } from "@/lib/chats";
-import { isAbroad, PAY_IN_CAD } from "@/lib/pay-words";
+import { cad, isAbroad, PAY_IN_CAD } from "@/lib/pay-words";
 import type { MyRequest, Quote } from "@/lib/requests";
 import { createClient } from "@/lib/supabase/client";
 import { useOnLeave } from "@/lib/use-on-leave";
@@ -282,7 +282,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
           (r.deal.status === "active" && r.deal.stage === "delivered" && !asRequest ? (
             // delivered: the client's last step, in plain sight
             <Link href={`/chats/${r.deal.id}`} className={solid}>
-              Arrived? Rate and finish
+              Confirm delivery and rate shopper
             </Link>
           ) : r.deal.status === "active" ? (
             <Link href={`/chats/${r.deal.id}`} className={asRequest ? outline : solid}>
@@ -459,7 +459,7 @@ function AcceptBox({ request, quote, payments, onClose }: { request: MyRequest; 
             </>
           )}
         </p>
-        {price && <PriceLines price={price} />}
+        {price && <PriceLines price={price} express={request.speed === "express"} />}
         {price && isAbroad(request.shipTo) && <p className="pt-2 text-[11px] font-semibold text-card-heading">{PAY_IN_CAD}</p>}
         <div className="mt-3">
           <RulesBox
@@ -498,14 +498,12 @@ function AcceptBox({ request, quote, payments, onClose }: { request: MyRequest; 
   );
 }
 
-const cad = (n: number) => `CA$${Number(n).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
 // every part of the price, before they pay
-function PriceLines({ price }: { price: Price }) {
+function PriceLines({ price, express }: { price: Price; express: boolean }) {
   const lines: [string, number][] = [
     ["Item", price.item_price],
     ["Shopper's fee", price.shopper_fee],
-    ["Shipping", price.shipping],
+    [express ? "Express shipping" : "Shipping", price.shipping],
     ["Service fee", price.service_fee],
     ["International fee", price.international_fee],
   ];

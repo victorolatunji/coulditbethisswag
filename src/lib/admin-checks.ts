@@ -197,6 +197,30 @@ export async function getStrikes(): Promise<{ strikes: AdminStrike[]; limited: L
   };
 }
 
+// the strikes that count now, for the Accounts list: by side and person
+export type ActiveStrike = { id: string; reason: string; at: string; appealed: boolean };
+export async function getActiveStrikes() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("strikes").select("id, user_id, side, reason, created_at, appeal_status").eq("status", "active").order("created_at").limit(1000);
+  const map = new Map<string, ActiveStrike[]>();
+  for (const s of data ?? []) {
+    const key = `${s.side}-${s.user_id}`;
+    map.set(key, [...(map.get(key) ?? []), { id: s.id, reason: s.reason, at: s.created_at, appealed: s.appeal_status === "open" }]);
+  }
+  return (side: StrikeSide, userId: string) => map.get(`${side}-${userId}`) ?? [];
+}
+
+// who is suspended: they can't get another strike
+export async function getSuspended() {
+  const supabase = await createClient();
+  const [{ data: clients }, { data: shoppers }] = await Promise.all([
+    supabase.from("client_limits").select("user_id").eq("suspended", true).limit(1000),
+    supabase.rpc("admin_shoppers").select("id").eq("suspended", true),
+  ]);
+  const ids = new Set([...(clients ?? []).map((c) => `client-${c.user_id}`), ...((shoppers ?? []) as Row[]).map((s) => `shopper-${s.id}`)]);
+  return (side: StrikeSide, userId: string | null) => ids.has(`${side}-${userId}`);
+}
+
 // strikes per client, for the Accounts list
 export async function getClientStrikes() {
   const supabase = await createClient();

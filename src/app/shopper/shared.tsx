@@ -31,13 +31,25 @@ const QUOTE_STATUS: Record<Quote["status"], string> = {
   withdrawn: "Withdrawn",
 };
 
-// suspended: they can still finish their deals, appeal and write to our team
+// suspended: they can still appeal and write to our team
 function Suspended() {
   return (
     <>
-      <Notice text="Your shopper account is suspended. You can still finish open deals." href="/shopper/profile" link="See why" />
+      <Notice text="Your shopper account is suspended." href="/shopper/profile" link="See why" />
       <MessageTeam side="shopper" className="mt-3" />
     </>
+  );
+}
+
+// the same, as one line above what they can still look at
+export function SuspendedLine() {
+  return (
+    <p className="mt-3 border border-line px-3 py-2 text-[11px] text-heading">
+      Your shopper account is suspended.{" "}
+      <Link href="/shopper/profile" className="font-semibold underline underline-offset-2">
+        See why
+      </Link>
+    </p>
   );
 }
 
@@ -121,7 +133,8 @@ export function RequestList({ requests, empty = "No open requests right now." }:
   );
 }
 
-export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }: { quotes: MyQuote[]; empty?: string }) {
+// `off`: suspended, so they're greyed out with nothing to tap
+export function QuoteList({ quotes, empty = "You haven't sent any quotes yet.", off = false }: { quotes: MyQuote[]; empty?: string; off?: boolean }) {
   if (!quotes.length) return <Empty text={empty} />;
   return (
     <ul className="mt-3 space-y-2">
@@ -136,7 +149,7 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
         );
         // accepted: the quote's details (the chat is under Deals);
         // declined or withdrawn: nothing left to open, so just the line
-        const href = q.status === "pending" || q.status === "expired" || q.status === "accepted" ? `/shopper/requests/${q.requestId}` : null;
+        const href = !off && (q.status === "pending" || q.status === "expired" || q.status === "accepted") ? `/shopper/requests/${q.requestId}` : null;
         return (
           <li key={q.id}>
             {href ? (
@@ -147,7 +160,7 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet." }
                 </span>
               </Link>
             ) : (
-              <div className="bg-card p-3.5 text-card-text opacity-70">{text}</div>
+              <div className={`bg-card p-3.5 text-card-text ${off ? "opacity-50" : "opacity-70"}`}>{text}</div>
             )}
           </li>
         );

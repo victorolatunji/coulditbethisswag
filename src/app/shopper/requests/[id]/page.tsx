@@ -9,6 +9,8 @@ import { getUserId } from "@/lib/deals";
 import { paymentsOn } from "@/lib/payments";
 import { getMyShopper, getRequestForShopper, toldTeam } from "@/lib/requests";
 import { BUDGETS, budgetLabel, budgetMax, worldLabel } from "@/lib/catalog";
+import { createClient } from "@/lib/supabase/server";
+import type { SizePrice } from "@/lib/ship-prices";
 import { NotAllowed } from "./NotAllowed";
 import { QuoteForm } from "./QuoteForm";
 
@@ -45,6 +47,8 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
   const band = BUDGETS.find((b) => b.id === r.budget);
   const cadOnly = paymentsOn(); // paid in Canadian dollars, so quoted in them
   const currency = cadOnly ? "CAD" : r.currency;
+  // our shipping estimate for each parcel size, from here to there
+  const { data: sizes } = cadOnly ? await (await createClient()).rpc("quote_shipping", { p_request: r.id }) : { data: null };
   const facts: [string, string | null][] = [
     ["World", r.world && worldLabel(r.world)],
     ["Details", r.details || null],
@@ -87,6 +91,8 @@ async function Request({ params }: { params: PageProps<"/shopper/requests/[id]">
         requestOpen={r.status === "open" || r.status === "quoted"}
         defaultCurrency={currency}
         cadOnly={cadOnly}
+        speed={r.speed}
+        sizes={((sizes ?? []) as SizePrice[]).map((s) => ({ ...s, price: Number(s.price) }))}
         budget={band ? budgetMax(band, currency) : null}
         quote={r.myQuote}
       />

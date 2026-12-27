@@ -21,7 +21,7 @@ export function AppealForm({ id }: { id: string }) {
   }
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-1.5 h-7 border border-card-accent px-3 text-[11px] font-semibold text-card-heading">
+      <button type="button" onClick={() => setOpen(true)} className="mt-1.5 h-7 bg-card-accent px-4 text-[11px] font-semibold text-card-accent-text">
         Appeal
       </button>
     );

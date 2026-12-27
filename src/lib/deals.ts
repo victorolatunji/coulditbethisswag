@@ -6,6 +6,7 @@ import { fullName } from "@/lib/items";
 import { STAGE_KEYS, type ChatMessage, type DealChat } from "@/lib/chats";
 import { trackingUrl } from "@/lib/couriers";
 import { kindLine, needByLine } from "@/lib/kinds";
+import { getPayoutState } from "@/lib/payouts";
 
 // Reading deal chats from Supabase, on the server. The database's own
 // rules make sure you only ever get deals you're on.
@@ -38,9 +39,15 @@ async function otherPerson(supabase: Awaited<ReturnType<typeof createClient>>, m
   return { id: deal.client_id, name: data?.display_name ?? "Your client", city: data?.city ?? null, photo: data?.avatar_url ?? null };
 }
 
+// our team stopped it and hasn't decided yet. The client only hears it before
+// it ships: after that it can still arrive, and just the shopper's pay waits.
+const isHeld = (d: Record<string, unknown>, side: "client" | "shopper") =>
+  !!d.frozen_at && (side === "shopper" ? d.status === "active" || d.status === "completed" : d.status === "active" && d.stage !== "shipped" && d.stage !== "delivered");
+
 // a short status that matters more than the latest message, if any
-function holdLabel(d: Record<string, unknown>) {
+function holdLabel(d: Record<string, unknown>, side: "client" | "shopper") {
   if (d.payout_hold) return "On hold · Problem reported";
+  if (isHeld(d, side)) return side === "client" ? "Our team is checking it. Your money is safe." : "On hold · Our team is checking";
   if (d.escalated_at && !d.escalation_done_at) return "Paused · Our team is reviewing";
   if (d.cancel_requested_at) return "Paused · Cancel requested";
   return null;
@@ -103,9 +110,11 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
       title: d.title as string,
       other: others[i],
       last: g?.last_at ? { body: g.last_body ?? "", at: g.last_at } : null,
-      hold: ended ? null : holdLabel(d),
+      hold: ended ? null : holdLabel(d, side),
       stage: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
+      off: side === "shopper" && !!d.frozen_at && isHeld(d, "client"), // on hold before it ships: greyed out
       reviewing: !!d.reviewing,
+      held: side === "client" && isHeld(d, side), // shown as Checking
       unread: ended ? 0 : (g?.unread ?? 0),
       newest: ended ? null : (g?.newest ?? null),
       picture: pictures.get(d.request_id as string) ?? null,
@@ -147,6 +156,36 @@ function delivery(a: Address, notShared: boolean): DealChat["details"][number] {
   return { label: "Deliver to", value: addressLine(a), note: notShared ? "Only shared when it's ready to ship." : undefined };
 }
 
+type Move = { kind: "refund" | "payout" | "take_back"; why: string; amount: number; status: "waiting" | "sent" | "failed" };
+
+// what was paid back to the client, or paid to the shopper
+function moneyLines(moves: Move[], noBank: boolean, paid: number | null): DealChat["details"] {
+  const lines: DealChat["details"] = [];
+  const back = moves.filter((m) => m.kind === "refund");
+  if (back.length) {
+    const total = back.reduce((sum, m) => sum + Number(m.amount), 0);
+    const fee = paid !== null && back.every((m) => m.why === "cancelled") && total < paid - 0.005 ? "Minus the card fee. " : "";
+    lines.push({
+      label: "Refund",
+      value: money(total, "CAD"),
+      note: fee + (back.some((m) => m.status === "failed")
+        ? "Your bank sent it back. Our team will contact you."
+        : back.some((m) => m.status === "waiting")
+          ? "We're sending it now."
+          : "Sent. Banks take 5 to 10 business days."),
+    });
+  }
+  for (const m of moves) {
+    if (m.kind === "refund") continue;
+    lines.push({
+      label: m.kind === "take_back" ? "Taken back" : m.why === "item" ? "Item price paid back" : "Your pay",
+      value: money(Number(m.amount), "CAD"),
+      note: m.kind === "take_back" ? "The client got a refund." : m.status === "sent" ? "On its way to your bank." : noBank ? "Add your bank details in Profile to get it." : "We're sending it now.",
+    });
+  }
+  return lines;
+}
+
 // one deal chat, with its pinned summary and messages; null if not yours
 export async function getDealChat(id: string): Promise<DealChat | null> {
   const me = await getUserId();
@@ -155,10 +194,10 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
 
   // the deal with its request and quote, and all that hangs off it, at once
   // (the database only hands over rows from a deal I'm on)
-  const [{ data: deal }, { data: messages }, { data: rating }, { data: report }, { data: receipts }, { data: address }, { data: charged }, { data: buying }] = await Promise.all([
+  const [{ data: deal }, { data: messages }, { data: rating }, { data: report }, { data: receipts }, { data: address }, { data: charged }, { data: buying }, { data: moves }, { data: shipping }, { data: ask }, { data: proof }] = await Promise.all([
     supabase
       .from("deals")
-      .select("*, request:requests(*), quote:quotes(item_price, shopper_fee, shipping, currency)") // all columns, so a missing newer column can't break the page
+      .select("*, request:requests(*), quote:quotes(*)") // all columns, so a missing newer column can't break the page
       .eq("id", id)
       .maybeSingle(),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones; the chat sorts them
@@ -166,15 +205,35 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     supabase.from("deal_reports").select("*").eq("deal_id", id).maybeSingle(),
     supabase.from("deal_receipts").select("status, note").eq("deal_id", id).eq("shopper_id", me).order("created_at", { ascending: false }).limit(1), // only the shopper's own
     supabase.rpc("deal_address", { p_deal: id }), // from the pay page; the database decides who sees it and when
-    supabase.rpc("my_charge", { p_deal: id }), // only the client gets this
-    supabase.from("deal_buyers").select("buyer").eq("deal_id", id).maybeSingle(), // only the shopper gets this
+    supabase.rpc("my_payment", { p_deal: id }), // what they paid in all, only for the client
+    supabase.from("deal_buyers").select("*").eq("deal_id", id).maybeSingle(), // only the shopper gets this
+    supabase.from("money_moves").select("id, kind, why, amount, status").eq("deal_id", id).neq("status", "dropped").order("created_at"), // each side only sees their own (our team could see both, so it's filtered again below)
+    supabase.from("ship_receipts").select("status, note").eq("deal_id", id).maybeSingle(), // only the shopper gets this
+    supabase.from("price_asks").select("old_price, price, why, status, created_at").eq("deal_id", id).maybeSingle(), // a new item price, for both
+    supabase.from("price_proofs").select("path").eq("deal_id", id).maybeSingle(), // while it waits for an answer
   ]);
   if (!deal || (deal.client_id !== me && deal.shopper_id !== me)) return null;
   const { request, quote } = deal;
+  const mine = deal.shopper_id === me;
 
-  const [other, picture] = await Promise.all([otherPerson(supabase, me, deal), dealPicture(supabase, request)]);
+  const asked = deal.status === "active" && ask?.status === "asked";
+  const [other, picture, { data: canBuy }, { data: extra }, { data: change }, { data: label }, { data: before }, { data: proofLink }] = await Promise.all([
+    otherPerson(supabase, me, deal),
+    dealPicture(supabase, request),
+    // we haven't paid the store for 3 days, or can't pay it
+    mine && (buying?.asked_at || buying?.refused_at) && !buying.paid_at ? supabase.rpc("can_buy", { p_deal: id }) : { data: false },
+    asked && !mine ? supabase.rpc("my_price_extra", { p_deal: id }) : { data: null }, // what they'd pay on top
+    mine && ask?.status === "accepted" ? supabase.rpc("my_price_change", { p_deal: id }) : { data: null }, // what raising the price takes off my pay
+    // our own shipping label, a short-lived private link
+    mine && buying?.label_path && deal.status === "active" ? supabase.storage.from("receipts").createSignedUrl(buying.label_path, 3600) : { data: null },
+    // where their last parcel shipped from, so they don't type it again
+    mine && buying?.buyer === "company" && !buying.pack_at && deal.stage === "checked"
+      ? supabase.from("deal_buyers").select("pack_from, deal:deals!inner(shopper_id)").eq("deal.shopper_id", me).not("pack_from", "is", null).order("pack_at", { ascending: false }).limit(1).maybeSingle()
+      : { data: null },
+    asked && proof ? supabase.storage.from("receipts").createSignedUrl(proof.path, 3600) : { data: null },
+  ]);
 
-  const details: { label: string; value: string }[] = [];
+  const details: DealChat["details"] = [];
   if (request) {
     details.push({ label: "Piece", value: fullName({ brand: request.brand ?? "", name: request.title }) });
     const what = kindLine(request.kind, request.fit);
@@ -186,13 +245,26 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     const total = Number(quote.item_price) + Number(quote.shopper_fee) + Number(quote.shipping);
     details.push({ label: "Agreed quote", value: `${money(total, quote.currency)} incl. shipping` });
   }
+  if (charged) {
+    const fees = `Incl. ${money(Number(charged.service), "CAD")} service fee${Number(charged.abroad) > 0 ? ` and ${money(Number(charged.abroad), "CAD")} international fee` : ""}.`;
+    details.push({ label: charged.status === "held" ? "Total held on your card" : "Total charged to your card", value: money(Number(charged.total), "CAD"), note: fees });
+  }
   // the shopper sees where it's going, not the city in the client's profile
   if (deal.shopper_id === me) other.city = address ? addressLine({ city: address.city, country: address.country }) : (request?.ship_to ?? other.city);
   if (address) details.push(delivery(address, deal.client_id === me && deal.stage !== "shipped"));
   else if (request?.ship_to) details.push({ label: "Delivery", value: request.ship_to });
-  if (buying) details.push({ label: "Paid by", value: buying.buyer === "company" ? "CouldItBeThis" : "You, we pay you back" });
+  // our own shipping label comes next, and the shopper doesn't have it yet
+  const noLabel = deal.status === "active" && deal.stage === "checked" && !deal.reviewing && Number(quote?.shipping) > 0 && !buying?.label_at;
+  if (mine && buying) details.push({ label: "Item bought by", value: buying.buyer === "company" ? "CouldItBeThis" : "You, we pay you back" });
   const by = needByLine(request?.need_by);
+  if (request?.speed === "express") details.push({ label: "Shipping", value: "Express" });
   if (by) details.push({ label: "Timing", value: by.replace("Needed by", "By") });
+  // a waiting payout can be waiting for the shopper's own bank details
+  const bank = mine && moves?.some((m) => m.kind === "payout" && m.status === "waiting") ? await getPayoutState(me) : null;
+  // we bought the label, and they quoted less than our estimate
+  if (mine && Number(buying?.ship_extra) > 0) details.push({ label: "Shipping above your quote", value: `-${money(Number(buying.ship_extra), "CAD")}` });
+  if (Number(change) > 0) details.push({ label: "Price change", value: `-${money(Number(change), "CAD")}` });
+  details.push(...moneyLines(((moves ?? []) as Move[]).filter((m) => (m.kind === "refund") !== mine), bank !== null && bank !== "ready", charged ? Number(charged.total) : null));
 
   return {
     id: deal.id,
@@ -223,7 +295,35 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     startFrom: deal.start_from ?? null,
     buyer: deal.shopper_id !== me || !deal.pay_state ? null : (buying?.buyer ?? (deal.status === "active" && deal.stage === "accepted" ? "ask" : null)),
     reviewing: deal.reviewing ?? false,
-    charged: charged ? money(Number(charged), "CAD") : null,
+    held: isHeld(deal, mine ? "shopper" : "client"),
+    slow: !!deal.reviewing && !!deal.moved_at && Date.now() - Date.parse(deal.moved_at) > 2 * 864e5,
+    buying:
+      mine && buying?.buyer === "company"
+        ? {
+            asked: !!buying.asked_at,
+            where: buying.buy_where ?? "",
+            call: buying.buy_call ?? "",
+            link: buying.buy_link ?? "",
+            price: buying.buy_price ?? null,
+            paid: buying.paid === null ? null : Number(buying.paid),
+            canBuy: !!canBuy,
+            refused: buying.refused_at ? (buying.refused ?? "") : null,
+            needsParcel: noLabel && !buying.pack_at,
+            parcel: buying.pack_at ? { l: Number(buying.pack_l), w: Number(buying.pack_w), h: Number(buying.pack_h), kg: Number(buying.pack_kg), from: buying.pack_from } : null,
+            quotedParcel: quote?.parcel ?? null,
+            lastFrom: before?.pack_from ?? null,
+            needsLabel: noLabel && !!buying.pack_at,
+            label: buying.label_at ? { courier: buying.label_courier, number: buying.label_tracking, url: label?.signedUrl ?? null } : null,
+          }
+        : null,
+    shipReceipt:
+      mine && deal.pay_state === "paid" && buying?.buyer === "shopper" && Number(quote?.shipping) > 0
+        ? { status: shipping?.status ?? "none", note: shipping?.note ?? null }
+        : null,
+    newPrice: asked ? { old: Number(ask.old_price), price: Number(ask.price), why: ask.why, at: ask.created_at, proof: proof && proofLink ? { url: proofLink.signedUrl, pdf: proof.path.endsWith(".pdf") } : null, extra: extra ?? null } : null,
+    canAskPrice:
+      mine && deal.status === "active" && deal.stage === "sourcing" && deal.pay_state === "paid" && !receipts?.length && !buying?.paid_at && (!ask || ask.status === "withdrawn"),
+    charged: charged?.status === "paid" ? money(Number(charged.total), "CAD") : null,
     messages: (messages ?? []) as ChatMessage[],
   };
 }

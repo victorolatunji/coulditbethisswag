@@ -53,6 +53,7 @@ async function Profile() {
   return (
     <>
       <PageTitle>Profile</PageTitle>
+      <StrikesCard side="shopper" top className="mt-3" />
       <div className="mt-3 overflow-hidden bg-card text-card-text">
         <AllowAlerts side="shopper" onCard />
         <NotificationToggles side="shopper" settings={await getNotifySettings()} />

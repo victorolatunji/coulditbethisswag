@@ -1,12 +1,13 @@
-import { dropHolds, paymentsOn } from "@/lib/payments";
+import { moveMoney } from "@/lib/money";
+import { paymentsOn } from "@/lib/payments";
 
-// Drops the card holds of deals that ended early. Called by the database and
-// after a cancel. Which ones comes from the database, so a call from anyone
-// else can't do anything that wasn't due.
+// Sends what's due at Stripe: card holds to drop, refunds, and shoppers'
+// pay. Called by the database and after a step in the app. What is due comes
+// from the database, so a call from anyone else can't do anything extra.
 export async function POST() {
   if (!paymentsOn()) return Response.json({ ok: false }, { status: 503 });
   try {
-    await dropHolds();
+    await moveMoney();
     return Response.json({ ok: true });
   } catch (e) {
     console.error("tidy payments", (e as Error).message);

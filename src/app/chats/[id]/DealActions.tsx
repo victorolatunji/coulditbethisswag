@@ -12,6 +12,7 @@ import {
   type DealChat,
 } from "@/lib/chats";
 import { createClient } from "@/lib/supabase/client";
+import { tidyMoney } from "@/lib/tidy";
 import { TeamChat } from "@/components/support/TeamChat";
 import { ReasonSheet, type Result, type Sheet } from "./ReasonSheet";
 
@@ -25,6 +26,11 @@ const line = "border-t border-card-muted/15 px-3 py-2 text-[11px]";
 // who you are and the stage; nobody can cancel once a deal has shipped. Each
 // cancel opens a box that says exactly what happens and asks for a reason
 // before anything is done.
+// "Taking too long" isn't the client's own choice when nothing happened
+const SLOW = "Nothing moved for 3 days, or no answer? Then you get all of it back.";
+
+const NO_MARK = "Client gets a full refund. Doesn't count against you.";
+
 export function DealActions({ chat }: { chat: DealChat }) {
   const router = useRouter();
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -51,10 +57,12 @@ export function DealActions({ chat }: { chat: DealChat }) {
       {help && <TeamChat side={chat.myRole} deal={chat.id} onClose={() => setHelp(false)} />}
     </>
   );
-  if (chat.status !== "active") return team;
+  // nothing to end while our team has it: they decide
+  if (chat.status !== "active" || (chat.held && !shipped)) return team;
 
   const supabase = createClient();
   const waiting = !!chat.cancelRequest;
+  const paid = chat.payState === "paid";
   const reviewing = chat.review === "waiting";
   const left = chat.cancelRequestedAt ? timeLeft(chat.cancelRequestedAt, ANSWER_HOURS) : "";
 
@@ -65,12 +73,15 @@ export function DealActions({ chat }: { chat: DealChat }) {
     setError("");
     const { error } = await run();
     setBusy(false);
-    if (error) setError(error.message);
-    else router.refresh();
+    if (error) return setError(error.message);
+    if (chat.payState) tidyMoney();
+    router.refresh();
   }
 
   // the main option for this person right now
   let open: Sheet | null = null;
+  const luxury = "Our team looks at the deal and decides.";
+  const choices = paid ? CLIENT_CANCEL_REASONS.map((c) => (c.id === "too_slow" ? { ...c, outcome: chat.luxury && chat.stage > 0 ? luxury : SLOW } : c)) : CLIENT_CANCEL_REASONS;
   let openLabel = "";
   if (!shipped && isClient && chat.stage === 0) {
     openLabel = "Cancel deal";
@@ -80,18 +91,22 @@ export function DealActions({ chat }: { chat: DealChat }) {
         chat.payState === "held"
           ? "Ends the deal now. Your card isn't charged."
           : chat.luxury
-            ? "Ends the deal now. You get your money back, minus the card fee."
+            ? "Ends the deal now. You get your money back, minus the card fee. It takes 5 to 10 business days."
             : "Ends the deal now. Full refund.",
-      choices: CLIENT_CANCEL_REASONS,
+      choices,
       confirm: "Cancel deal",
       run: (reason) => supabase.rpc("cancel_deal", { p_deal: chat.id, p_reason: reason }),
     };
-  } else if (!shipped && isClient && !waiting && !reviewing && !chat.requestedThisStage) {
+  } else if (!shipped && isClient && !waiting && !reviewing && !chat.requestedThisStage && !chat.newPrice) {
     openLabel = "Request cancel";
     open = {
       title: "Ask to cancel?",
-      intro: `Your shopper has ${ANSWER_HOURS} hours to answer. No answer means a full refund. Once per stage.`,
-      choices: CLIENT_CANCEL_REASONS,
+      intro: chat.luxury
+        ? "Our team decides. If you changed your mind, you get your money back, minus the card fee. You can ask once per stage."
+        : paid
+          ? `Your shopper has ${ANSWER_HOURS} hours to answer. If it's cancelled, you get your money back, minus the card fee. You can ask once per stage.`
+          : `Your shopper has ${ANSWER_HOURS} hours to answer. No answer means a full refund. Once per stage.`,
+      choices,
       confirm: "Send request",
       run: (reason) => supabase.rpc("request_cancel", { p_deal: chat.id, p_reason: reason }),
     };
@@ -100,7 +115,8 @@ export function DealActions({ chat }: { chat: DealChat }) {
     open = {
       title: "End this deal?",
       intro: "The deal ends. The client gets a full refund.",
-      choices: SHOPPER_CANCEL_REASONS,
+      // no mark when we couldn't pay for it
+      choices: chat.buying?.canBuy ? SHOPPER_CANCEL_REASONS.map((c) => (c.id === "cant_get" ? { ...c, outcome: NO_MARK } : c)) : SHOPPER_CANCEL_REASONS,
       confirm: "End deal",
       run: (reason) => supabase.rpc("cancel_deal", { p_deal: chat.id, p_reason: reason }),
     };
@@ -125,7 +141,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
         <div className={line}>
           <p className="font-semibold">The client asked to cancel.</p>
           <p className="text-[10px] text-card-muted">
-            The deal is paused until you answer. Answer within {left}, or it cancels automatically with a full refund.
+            The deal is paused until you answer. Answer within {left}, or it cancels automatically.
           </p>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             <button
@@ -155,7 +171,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
         <div className={line}>
           <p className="text-card-muted">
             Cancel request sent. The deal is paused until the shopper answers. If they don&apos;t answer within {left}, it cancels
-            automatically with a full refund.
+            automatically.
           </p>
           <button
             type="button"
@@ -205,7 +221,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
           </button>
         </div>
       )}
-      {!open && !waiting && !reviewing && isClient && !shipped && chat.requestedThisStage && (
+      {!open && !waiting && !reviewing && !chat.newPrice && isClient && !shipped && chat.requestedThisStage && (
         <p className={`${line} text-card-muted`}>Cancel already asked at this stage.</p>
       )}
 
@@ -223,9 +239,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
           onClose={() => setSheet(null)}
           onDone={() => {
             setSheet(null);
-            // the deal ended with a card still on hold: drop the hold now
-            // (if this doesn't arrive, the database asks again)
-            if (chat.payState === "held") fetch("/api/pay/tidy", { method: "POST", keepalive: true }).catch(() => {});
+            if (chat.payState) tidyMoney();
             router.refresh();
           }}
         />

@@ -24,12 +24,14 @@ export type ReceiptFile = {
   live: boolean;
   blob: Blob;
   type: string;
-  hash: string;
+  hash: string | null;
   mark: string | null;
   url: string | null; // to show it (not for PDFs)
 };
 
+// null where the browser has none (a phone on the test app over Wi-Fi)
 export async function hashOf(blob: Blob) {
+  if (!crypto.subtle) return null;
   const d = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }

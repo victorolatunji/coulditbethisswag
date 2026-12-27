@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { newId } from "@/lib/new-id";
 import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 import { PHOTOS_MAX } from "@/lib/items";
@@ -29,7 +30,7 @@ export function ItemPhotos({ value, onChange, onBusy }: { value: string[]; onCha
         setError("Couldn't open a photo. Try another one.");
         break;
       }
-      const path = `${crypto.randomUUID()}.${small.type === "image/jpeg" ? "jpg" : small.type.split("/")[1]}`;
+      const path = `${newId()}.${small.type === "image/jpeg" ? "jpg" : small.type.split("/")[1]}`;
       const { error } = await storage.upload(path, small, { contentType: small.type });
       if (error) {
         setError("A photo didn't upload. Try again.");

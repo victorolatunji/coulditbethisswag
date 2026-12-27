@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { getShopperDashboard } from "@/lib/requests";
+import { canQuote, getShopperDashboard } from "@/lib/requests";
 import { PageTitle, Paused, RequestList, shopperGate } from "../shared";
 
 export const metadata: Metadata = { title: "Requests" };
 
-// Open requests sent to me or to any vetted shopper that I haven't quoted on.
+// Open requests sent to me or to any vetted shopper that I haven't
+// quoted on, or where I withdrew my quote.
 export default function Page() {
   return (
     <AppShell shopper>
@@ -31,7 +32,7 @@ async function Requests() {
     );
   }
   const board = await getShopperDashboard();
-  const open = (board?.requests ?? []).filter((r) => !r.myQuote);
+  const open = (board?.requests ?? []).filter(canQuote);
   // your worlds first; the rest one tap away (already open if that's all there is)
   const mine = open.filter((r) => r.inMyWorlds);
   const other = open.filter((r) => !r.inMyWorlds);

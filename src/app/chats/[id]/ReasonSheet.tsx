@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PROBLEM_KINDS, type Choice } from "@/lib/chats";
+import { newId } from "@/lib/new-id";
 import { PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 
@@ -91,7 +92,7 @@ export function ReasonSheet({
         // made smaller first; the original if that fails
         const small = await shrinkPhoto(file, PIECE_SIZE).catch(() => null);
         const ext = small ? "jpg" : (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        const path = `${dealId}/${crypto.randomUUID()}.${ext}`;
+        const path = `${dealId}/${newId()}.${ext}`;
         const { error } = await storage.upload(path, small ?? file, { contentType: small ? "image/jpeg" : file.type });
         if (error) {
           setBusy(false);

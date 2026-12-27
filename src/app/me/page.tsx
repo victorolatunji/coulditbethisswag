@@ -237,6 +237,10 @@ export default function Page() {
       <div className="md:grid md:grid-cols-[minmax(0,1fr)_340px] md:gap-2 md:pt-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div>
           {/* who you are */}
+          {/* a strike to look at comes first */}
+          <Suspense fallback={null}>
+            <StrikesCard side="client" top className="mx-4 mt-3" />
+          </Suspense>
           <section className="px-4 pt-3">
             <div className="bg-card p-4 text-card-text">
               <div className="flex min-h-12 items-center gap-3">

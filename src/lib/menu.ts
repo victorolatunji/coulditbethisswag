@@ -22,8 +22,8 @@ export const INFO_PAGES: InfoPage[] = [
     points: [
       "Send a request with a photo, link or description. Asking is free.",
       "A vetted shopper replies with a quote, usually within a day.",
-      "Accept the quote and pay. Your money is held safely until the piece is checked.",
-      "Your shopper sources it, authenticates it and ships it to you, tracked.",
+      "Accept the quote. Payments aren't open yet. Once they are, your card is held when you accept and charged when your shopper starts sourcing. Pieces of CA$1,000 or more are charged when you accept.",
+      "Your shopper sources it, checks it and ships it to you, tracked.",
     ],
   },
   {
@@ -39,10 +39,10 @@ export const INFO_PAGES: InfoPage[] = [
   {
     slug: "shipping",
     title: "Shipping and delivery",
-    intro: "Worldwide, tracked and insured.",
+    intro: "Worldwide and tracked.",
     points: [
       "Your shopper adds the courier and tracking number when it ships. You get them by email and in your deal chat.",
-      "Customs and import duties depend on your country and are shown before you pay.",
+      "Customs and import duties depend on your country.",
       "Your full address is only asked for at checkout.",
     ],
   },
@@ -51,11 +51,12 @@ export const INFO_PAGES: InfoPage[] = [
     title: "Returns and refunds",
     intro: "Sourced pieces are bought for you, so returns work a little differently. (Placeholder: full policy before launch.)",
     points: [
-      "Cancel for a full refund until your shopper starts sourcing.",
+      "Cancel for free until your shopper starts sourcing.",
       "If your shopper doesn't start within 3 days, the deal is cancelled by itself and you get a full refund.",
       "Once sourcing starts, you can ask to cancel (once per stage). Your shopper has 24 hours to answer, or it cancels automatically.",
       "If your shopper declines, they give a reason, and you can ask our team to review it once.",
-      "If your shopper can't get the piece, or it fails authentication, you get a full refund.",
+      "If your shopper can't get the piece, or it doesn't pass their check, you get a full refund.",
+      "If you change your mind after your card is charged, you get your money back, minus the card fee.",
       "Once a piece has shipped, nobody can cancel. Use Report a problem in your deal chat.",
       "Lost in shipping: full refund once tracking confirms it. Fake: full refund once it's sent back.",
       "Not as described: full refund if you send it back, or a part refund if you keep it.",
@@ -70,7 +71,7 @@ export const INFO_PAGES: InfoPage[] = [
     intro: "No hidden costs. Everything is in the quote.",
     points: [
       "Requests are free.",
-      "Pay by card now. Crypto payments are coming soon.",
+      "Payments aren't open yet. You'll pay by card, and see the full total with our service fee first. Crypto payments come later.",
       "Each quote shows the piece price, the shopper's fee and shipping.",
       "You only pay when you accept a quote.",
     ],

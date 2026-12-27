@@ -56,7 +56,7 @@ export function ReceiptCard({ r }: { r: AdminReceipt }) {
         ))}
       </ul>
       {r.note && <p className="mt-2 text-[11px] text-card-muted">Our note: {r.note}</p>}
-      {r.status === "waiting" && <ReceiptDecision id={r.id} />}
+      {r.status === "waiting" && <ReceiptDecision id={r.id} cad={r.cad} deal={r.deal} />}
     </div>
   );
 }

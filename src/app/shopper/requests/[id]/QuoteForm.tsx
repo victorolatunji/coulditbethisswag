@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { timeLeft } from "@/lib/chats";
+import { PARCELS, type Parcel, type SizePrice, type Speed } from "@/lib/ship-prices";
 import type { Quote } from "@/lib/requests";
 import { CURRENCIES } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
@@ -20,7 +21,6 @@ const solid = "h-8 bg-accent px-3 text-[11px] font-semibold text-accent-text dis
 const DONE: Record<string, string> = {
   accepted: "This quote has been accepted.",
   declined: "The client chose another quote.",
-  withdrawn: "Withdrawn.",
   closed: "This request is closed for quotes.",
 };
 
@@ -70,6 +70,8 @@ export function QuoteForm({
   requestOpen,
   defaultCurrency,
   cadOnly,
+  sizes,
+  speed,
   budget,
   quote,
 }: {
@@ -77,6 +79,8 @@ export function QuoteForm({
   requestOpen: boolean;
   defaultCurrency: string;
   cadOnly: boolean; // clients pay in Canadian dollars, so quotes are too
+  sizes: SizePrice[]; // our shipping estimate for each parcel size, and whether the piece fits
+  speed: Speed; // what the client picked
   budget: number | null; // the most the client wants to pay, in defaultCurrency
   quote: Quote | null;
 }) {
@@ -86,6 +90,7 @@ export function QuoteForm({
   const [item, setItem] = useState(old ? old.itemPrice.toFixed(2) : "");
   const [fee, setFee] = useState(old ? old.fee.toFixed(2) : "");
   const [shipping, setShipping] = useState(old ? old.shipping.toFixed(2) : "");
+  const [picked, setParcel] = useState<Parcel | null>(old?.parcel ?? null);
   const [currency, setCurrency] = useState(old?.currency ?? defaultCurrency);
   const [note, setNote] = useState(quote?.note ?? "");
   const [agreed, setAgreed] = useState(false);
@@ -138,6 +143,20 @@ export function QuoteForm({
     return false;
   }
 
+  // We estimate shipping from the parcel's size. An open quote keeps the
+  // estimate it was sent with, until its size changes.
+  const kept = old?.status === "pending" && old.parcel && old.shipEstimate !== null ? { parcel: old.parcel, price: old.shipEstimate, fits: true } : null;
+  const sizeOf = (p: Parcel | null) => (!cadOnly ? null : kept && p === kept.parcel ? kept : (sizes.find((s) => s.parcel === p && s.fits) ?? null));
+  const size = sizeOf(picked);
+  const parcel = size?.parcel ?? null;
+  // a new size brings its own estimate, unless they typed their own price
+  function pick(p: Parcel) {
+    const next = sizeOf(p);
+    if (next && (shipping.trim() === "" || !size || Number(shipping) === size.price)) setShipping(next.price.toFixed(2));
+    setParcel(p);
+    setError("");
+  }
+
   const n = (v: string) => (v.trim() === "" ? NaN : Number(v));
   const total = [item, fee, shipping].map(n).reduce((a, b) => a + (isNaN(b) ? 0 : b), 0);
   // the most you can charge: a share of the item price, or the small minimum
@@ -145,16 +164,19 @@ export function QuoteForm({
   const maxFee = rule ? Math.round(Math.max((isNaN(n(item)) ? 0 : n(item)) * rule.share, rule.min) * 100) / 100 : null;
   // only a heads up, and only in the client's own currency
   const overBudget = budget !== null && currency === defaultCurrency && n(item) > budget;
+  const lowShipping = !!size && n(shipping) < size.price;
   const overFee = maxFee !== null && !isNaN(n(fee)) && n(fee) > maxFee;
 
   async function save() {
     const prices = [n(item), n(fee), n(shipping)];
-    if (prices.some((p) => isNaN(p) || p < 0)) return setError("Fill in the item price, your fee and shipping (0 is fine).");
+    if (cadOnly && !sizes.length) return setError("Add your city and country in your profile first.");
+    if (cadOnly && !parcel) return setError("Pick the size of the packed box.");
+    if (prices.some((p) => isNaN(p) || p < 0)) return setError(cadOnly ? "Fill in the item price, your fee and shipping." : "Fill in the item price, your fee and shipping (0 is fine).");
     if (overFee) return setError(`Your fee can be up to ${maxFee!.toFixed(2)} ${currency} on this item.`);
     if (!agreed) return setError("Tick the box to agree to the shopper rules.");
     setBusy(true);
     setError("");
-    const fields = { item_price: prices[0], shopper_fee: prices[1], shipping: prices[2], currency, note: note.trim() || null };
+    const fields = { item_price: prices[0], shopper_fee: prices[1], shipping: prices[2], currency, note: note.trim() || null, ...(cadOnly ? { parcel } : {}) };
     const supabase = createClient();
     const { error } = quote
       ? await supabase.from("quotes").update({ ...fields, status: "pending" }).eq("id", quote.id)
@@ -165,7 +187,7 @@ export function QuoteForm({
       return setError(error.message || "Couldn't send. Try again.");
     }
     // done: close the form and go to the list of active quotes
-    const done = !quote ? "sent" : status === "expired" ? "renewed" : "updated";
+    const done = !quote || status === "withdrawn" ? "sent" : status === "expired" ? "renewed" : "updated";
     router.push(`/shopper/quotes?done=${done}`);
     router.refresh();
   }
@@ -184,7 +206,31 @@ export function QuoteForm({
     router.refresh();
   }
 
-  const title = !quote ? "Send a quote" : status === "expired" ? "Renew your quote" : "Your quote";
+  // one price to type in
+  const box = (name: string, value: string, set: (v: string) => void, bad = false) => (
+    <label className={`${label} min-w-0`}>
+      {name}
+      <input
+        type="number"
+        inputMode="decimal"
+        min={0}
+        step="0.01"
+        placeholder="0.00"
+        value={value}
+        onChange={(e) => set(e.target.value)}
+        // tidy to two decimals once you're done typing: 450 → 450.00
+        onBlur={() => {
+          const x = Number(value);
+          if (value.trim() !== "" && !isNaN(x) && x >= 0) set(x.toFixed(2));
+        }}
+        aria-invalid={bad}
+        className={`${input} mt-1 ${bad ? "border-down" : ""}`}
+      />
+    </label>
+  );
+
+  const fresh = !quote || status === "withdrawn"; // a withdrawn quote can be sent again
+  const title = fresh ? "Send a quote" : status === "expired" ? "Renew your quote" : "Your quote";
 
   return (
     <form
@@ -203,43 +249,56 @@ export function QuoteForm({
       )}
       {status === "expired" && <p className="pt-0.5 text-[11px] text-text">Expired. Check your prices and send again.</p>}
 
-      <div className="mt-2.5 grid grid-cols-3 gap-2">
-        {(
-          [
-            ["Item price", item, setItem],
-            ["Your fee", fee, setFee],
-            ["Shipping", shipping, setShipping],
-          ] as const
-        ).map(([l, v, set]) => (
-          <div key={l}>
-            <label className={label}>
-              {l}
-              <input
-                type="number"
-                inputMode="decimal"
-                min={0}
-                step="0.01"
-                placeholder="0.00"
-                value={v}
-                onChange={(e) => set(e.target.value)}
-                // tidy to two decimals once you're done typing: 450 → 450.00
-                onBlur={() => {
-                  const x = Number(v);
-                  if (v.trim() !== "" && !isNaN(x) && x >= 0) set(x.toFixed(2));
-                }}
-                aria-invalid={l === "Your fee" && overFee}
-                className={`${input} mt-1 ${l === "Your fee" && overFee ? "border-down" : ""}`}
-              />
-            </label>
-          </div>
-        ))}
+      <div className={`mt-2.5 grid gap-2 ${cadOnly ? "grid-cols-2" : "grid-cols-3"}`}>
+        {box("Item price", item, setItem)}
+        {box("Your fee", fee, setFee, overFee)}
+        {!cadOnly && box("Shipping", shipping, setShipping)}
       </div>
-      <p className="pt-1.5 text-[11px] font-semibold text-heading">Quote what you&apos;ll really pay for the item. If it costs more, you cover it.</p>
+      <p className="pt-1.5 text-[11px] text-text">Check the item price before you quote. Paying more lowers your fee. Paying less refunds the client the difference.</p>
       {overBudget && <p className="pt-1 text-[10px] font-semibold text-heading">Above the client&apos;s budget.</p>}
       {maxFee !== null && (
         <p className={`pt-1 text-[10px] ${overFee ? "text-down" : "text-text"}`}>
           Your fee: up to {maxFee.toFixed(2)} {currency} ({Math.round(rule!.share * 100)}% of the item price, or {rule!.min} {currency} on cheaper pieces).
         </p>
+      )}
+      {cadOnly && (
+        <fieldset className="mt-3 border border-line px-2.5 pb-2.5">
+          <legend className={`${label} px-1`}>Shipping</legend>
+          <p className="text-[11px] text-text">
+            Pick the size of the packed box.{speed === "express" && <b className="font-semibold text-heading"> Your client wants Express shipping.</b>}
+          </p>
+          <div className="mt-1.5 grid grid-cols-3 gap-2">
+            {PARCELS.map((p) => {
+              // too small for this piece: can't be picked
+              const small = sizes.some((x) => x.parcel === p.id && !x.fits) && kept?.parcel !== p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={small}
+                  aria-pressed={parcel === p.id}
+                  onClick={() => pick(p.id)}
+                  className={`min-w-0 border px-1.5 py-1 text-[11px] font-semibold disabled:opacity-50 ${parcel === p.id ? "border-accent bg-accent text-accent-text" : "border-line text-heading"}`}
+                >
+                  {p.label}
+                  <span className="block text-[10px] font-normal">{small ? "Too small" : p.text}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-2.5 grid grid-cols-3 items-end gap-2">
+            {box("Shipping price", shipping, setShipping)}
+            <p role="status" className={`col-span-2 border-l-2 pl-2.5 text-[11px] text-heading ${lowShipping ? "border-down" : "border-heading"}`}>
+              {!size
+                ? "Pick a size and we'll estimate the shipping price."
+                : lowShipping
+                  ? `Below our CA$${size.price.toFixed(2)} shipping estimate. If shipping costs more, the difference comes off your pay.`
+                  : n(shipping) === size.price
+                    ? "Shipping estimate. Change it to your real cost, or leave it if it matches."
+                    : `Your shipping price. Our estimate was CA$${size.price.toFixed(2)}.`}
+            </p>
+          </div>
+        </fieldset>
       )}
       <div className="mt-2 flex items-end gap-2">
         <label className={`${label} w-20`}>
@@ -291,7 +350,7 @@ export function QuoteForm({
       ) : (
         <div className="mt-3 flex gap-2">
           <button type="submit" disabled={busy} className={`${solid} flex-1`}>
-            {busy ? "One moment…" : !quote ? "Send quote" : status === "expired" ? "Renew quote" : "Update quote"}
+            {busy ? "One moment…" : fresh ? "Send quote" : status === "expired" ? "Renew quote" : "Update quote"}
           </button>
           {status === "pending" && (
             <button type="button" onClick={() => setConfirm(true)} disabled={busy} className={outline}>

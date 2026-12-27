@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getReports } from "@/lib/admin";
+import { getSuspended } from "@/lib/admin-checks";
 import { AdminPage, day, Title } from "../../shared";
 import { KIND, OUTCOME } from "../ReportRows";
 import { GiveStrike } from "../GiveStrike";
@@ -21,7 +22,7 @@ export default function Page({ params }: PageProps<"/admin/reports/[id]">) {
 
 async function Report({ params }: { params: PageProps<"/admin/reports/[id]">["params"] }) {
   const { id } = await params;
-  const [r] = await getReports(id);
+  const [[r], suspended] = await Promise.all([getReports(id), getSuspended()]);
   if (!r) return <p className="pt-6 text-[12px] text-heading">Report not found.</p>;
   const facts: [string, React.ReactNode][] = [
     ["Deal", r.title],
@@ -59,14 +60,14 @@ async function Report({ params }: { params: PageProps<"/admin/reports/[id]">["pa
         Read the deal chat
       </Link>
       {r.status === "open" ? (
-        <ReportDecision id={r.id} currency={r.currency} />
+        <ReportDecision id={r.id} currency={r.currency} kind={r.kind} />
       ) : (
         r.adminNote && <p className="mt-3 text-[11px] text-text">Our note: {r.adminNote}</p>
       )}
       {/* a false report, or a shopper who broke the rules */}
       <div className="mt-3 space-y-2">
-        {r.clientId && <GiveStrike on="page" userId={r.clientId} side="client" who={r.client} dealId={r.dealId} />}
-        {r.shopperId && <GiveStrike on="page" userId={r.shopperId} side="shopper" who={r.shopper} dealId={r.dealId} />}
+        {r.clientId && !suspended("client", r.clientId) && <GiveStrike on="page" userId={r.clientId} side="client" who={r.client} dealId={r.dealId} />}
+        {r.shopperId && !suspended("shopper", r.shopperId) && <GiveStrike on="page" userId={r.shopperId} side="shopper" who={r.shopper} dealId={r.dealId} />}
       </div>
     </>
   );

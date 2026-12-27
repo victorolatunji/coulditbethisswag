@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
 import { getDealChat } from "@/lib/deals";
@@ -38,6 +39,8 @@ async function Chat({ params }: { params: PageProps<"/shopper/chats/[id]">["para
       </AppShell>
     );
   }
+  // suspended: deals on hold are greyed out, until our team decides
+  if (chat.held && chat.stage < 3) redirect("/shopper/deals");
   return (
     <AppShell fill shopper>
       <ChatRoom chat={chat} />

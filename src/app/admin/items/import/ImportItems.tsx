@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ItemStatus } from "@/components/ui/StatusPill";
 import { SIZES_MAX } from "@/lib/items";
+import { newId } from "@/lib/new-id";
 import { itemWorlds, worldLabel, WORLDS } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/client";
 
@@ -107,7 +108,7 @@ export function ImportItems() {
     const supabase = createClient();
     const storage = supabase.storage.from("items");
     const blob = await (await fetch(photo)).blob();
-    const path = `${crypto.randomUUID()}.${blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1]}`;
+    const path = `${newId()}.${blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1]}`;
     const up = await storage.upload(path, blob, { contentType: blob.type });
     if (up.error) return false;
     const row = { ...item, description: item.description || null, photos: [storage.getPublicUrl(path).data.publicUrl], photos_ok: true, state: "draft" };

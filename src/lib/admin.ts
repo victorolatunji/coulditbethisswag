@@ -47,11 +47,13 @@ export type AdminDeal = {
 const PAID_LABEL: Record<string, string> = { held: "Held on card", paid: "Paid", released: "Hold dropped", refunded: "Refunded" };
 const STAGE_LABEL: Record<string, string> = { accepted: "Accepted", sourcing: "Sourcing", checked: "Checked", shipped: "Shipped", delivered: "Delivered" };
 
-// nobody moved it for 7 days at Sourcing or Checked (is_stuck in the database)
-const isStuck = (d: Row) => (d.stage === "sourcing" || d.stage === "checked") && !!d.moved_at && Date.now() - Date.parse(d.moved_at) > 7 * 864e5;
+// nobody moved it for 7 days at Sourcing or Checked (is_stuck in the database;
+// luxury has its own timing there, and our team gets an alert)
+const isStuck = (d: Row) => (d.stage === "sourcing" || d.stage === "checked") && !d.luxury && !!d.moved_at && Date.now() - Date.parse(d.moved_at) > 7 * 864e5;
 
 function flagOf(d: Row) {
   if (d.payout_hold) return "Problem reported";
+  if (d.frozen_at) return "On hold: decide";
   if (d.escalated_at && !d.escalation_done_at) return "Review waiting";
   if (d.cancel_requested_at) return "Cancel requested";
   if (isStuck(d)) return `No movement: ${Math.floor((Date.now() - Date.parse(d.moved_at)) / 864e5)} days`;
@@ -81,7 +83,7 @@ async function toDeals(supabase: Db, rows: Row[]): Promise<AdminDeal[]> {
       shopper: n.shopper(d.shopper_id),
       stage: d.reviewing ? "Checking" : (STAGE_LABEL[d.stage] ?? d.stage),
       status: d.status,
-      flag: d.status === "active" ? flagOf(d) : null,
+      flag: d.status === "active" || (d.status === "completed" && d.frozen_at) ? flagOf(d) : null,
       paid: PAID_LABEL[charge?.status as string] ?? (charge ? "Not charged" : "Paid"),
       total: charge ? money(Number(charge.total), "CAD") : quote ? money(Number(quote.item_price) + Number(quote.shopper_fee) + Number(quote.shipping), quote.currency) : null,
       at: d.created_at,
@@ -94,20 +96,61 @@ export async function getAdminDeals() {
   const supabase = await createClient();
   const { data } = await supabase.from("deals").select("*").order("created_at", { ascending: false }).limit(300);
   const deals = await toDeals(supabase, data ?? []);
-  // receipts to check, on ended deals too; the ones to look closer at first
+  // receipts to check, on finished deals too (not on cancelled ones: nothing is paid out there); the ones to look closer at first
   const { data: waiting } = await supabase.from("deal_receipts").select("deal_id, signs").eq("status", "waiting").order("created_at").limit(300);
-  const missing = (waiting ?? []).map((r) => r.deal_id as string).filter((id) => !deals.some((d) => d.id === id));
+  // shipping receipts to check, stores we still have to pay, and refunds that bounced
+  const [{ data: shipping }, { data: buy }, { data: labels }, { data: bounced }] = await Promise.all([
+    supabase.from("ship_receipts").select("deal_id").eq("status", "waiting").order("created_at").limit(300),
+    supabase.from("deal_buyers").select("deal_id").eq("buyer", "company").not("asked_at", "is", null).is("paid_at", null).limit(300),
+    supabase.from("deal_buyers").select("deal_id, deal:deals(quote:quotes(shipping))").eq("buyer", "company").not("pack_at", "is", null).is("label_at", null).limit(300),
+    supabase.from("money_moves").select("deal_id").eq("status", "failed").not("deal_id", "is", null).limit(300),
+  ]);
+  const missing = [...(waiting ?? []), ...(shipping ?? []), ...(bounced ?? [])].map((r) => r.deal_id as string).filter((id) => !deals.some((d) => d.id === id));
   const { data: older } = missing.length ? await supabase.from("deals").select("*").in("id", missing) : { data: [] as Row[] };
   const all = [...deals, ...(await toDeals(supabase, older ?? []))];
   const receipts = (waiting ?? []).flatMap((r) => {
     const d = all.find((x) => x.id === r.deal_id);
-    return d ? [{ ...d, flag: r.signs?.length ? "Look closer" : "Receipt" }] : [];
+    return d && ["active", "completed"].includes(d.status) ? [{ ...d, flag: r.signs?.length ? "Look closer" : "Receipt" }] : [];
   });
   // on the Deals page they stand out too
   for (const d of deals) if (d.status === "active" && !d.flag && receipts.some((r) => r.id === d.id)) d.flag = "Receipt to check";
+  for (const { deal_id } of shipping ?? []) {
+    const d = all.find((x) => x.id === deal_id);
+    if (!d || !["active", "completed"].includes(d.status)) continue;
+    if (!receipts.some((r) => r.id === d.id)) receipts.push({ ...d, flag: "Shipping receipt" });
+    if (d.status === "active" && !d.flag) d.flag = "Receipt to check";
+  }
+  const money = [
+    ...(buy ?? []).flatMap((b) => all.filter((d) => d.id === b.deal_id && d.status === "active" && d.stage === "Sourcing").map((d) => ({ ...d, flag: "Pay the store" }))),
+    ...((labels ?? []) as Row[]).flatMap((b) => all.filter((d) => d.id === b.deal_id && d.status === "active" && d.stage === "Checked" && Number(b.deal?.quote?.shipping) > 0).map((d) => ({ ...d, flag: "Send the label" }))),
+    ...[...new Set((bounced ?? []).map((b) => b.deal_id as string))].flatMap((id) => all.filter((d) => d.id === id).map((d) => ({ ...d, flag: "Refund bounced" }))),
+  ];
+  for (const d of deals) d.flag ??= money.find((m) => m.id === d.id)?.flag ?? null;
   receipts.sort((a, b) => Number(b.flag === "Look closer") - Number(a.flag === "Look closer"));
-  const open = deals.filter((d) => d.status === "active").sort((a, b) => Number(!!b.flag) - Number(!!a.flag));
-  return { open, receipts, ended: deals.filter((d) => d.status !== "active") };
+  // with something for our team to do: on top of the open deals, finished ones too
+  const todo = [...new Map([...receipts, ...money, ...deals.filter((d) => d.flag)].map((d) => [d.id, d.flag === "Receipt" ? { ...d, flag: "Receipt to check" } : d])).values()];
+  const rest = deals.filter((d) => !todo.some((t) => t.id === d.id));
+  return { receipts, money, open: [...todo, ...rest.filter((d) => d.status === "active")], ended: rest.filter((d) => d.status !== "active") };
+}
+
+// Deals on hold because their shopper is suspended: our team decides each one
+export type HeldDeal = AdminDeal & { shipped: boolean; reported: boolean; weSpent: string | null };
+export async function getHeldDeals(id?: string): Promise<HeldDeal[]> {
+  const supabase = await createClient();
+  let query = supabase.from("deals").select("*").not("frozen_at", "is", null).in("status", ["active", "completed"]).order("frozen_at").limit(300);
+  if (id) query = query.eq("id", id);
+  const { data } = await query;
+  const rows: Row[] = data ?? [];
+  if (!rows.length) return [];
+  const [deals, { data: bought }] = await Promise.all([
+    toDeals(supabase, rows),
+    supabase.from("deal_buyers").select("deal_id, paid, label").eq("buyer", "company").in("deal_id", rows.map((d) => d.id)),
+  ]);
+  return deals.map((d, i) => {
+    const b = bought?.find((x) => x.deal_id === d.id);
+    const spent = Number(b?.paid ?? 0) + Number(b?.label ?? 0);
+    return { ...d, shipped: rows[i].stage === "shipped" || rows[i].stage === "delivered", reported: !!rows[i].payout_hold, weSpent: spent > 0 ? money(spent, "CAD") : null };
+  });
 }
 
 // Emails the app couldn't send, with the words ready to send by hand
@@ -211,8 +254,39 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
   );
 }
 
+// The money on a deal: what went out or still has to (deal_money in the database)
+export type DealMoney = {
+  item: number;
+  shipping: number;
+  disputed: "open" | "lost" | null;
+  test: boolean;
+  bank: boolean; // the shopper's bank details are in
+  moves: { id: string; kind: "refund" | "payout" | "take_back"; why: string; amount: number; status: "waiting" | "sent" | "failed"; problem: string | null; at: string }[];
+};
+// when we pay for the item
+export type Buying = {
+  where: string | null;
+  call: string | null;
+  link: string | null;
+  parcel: { l: number; w: number; h: number; kg: number; from: string } | null; // packed: what the label is for
+  // a label dearer than the quote
+  extra: number; // what came off the shopper's pay for it
+  margin: number | null; // about what we keep if the label costs no more than quoted
+  sent: { courier: string; tracking: string; url: string | null } | null; // the label the shopper got
+  price: number | null;
+  paid: number | null;
+  label: number | null;
+  asked: boolean;
+  refused: string | null;
+};
+// the shopper asked the client for a new item price
+export type NewPrice = { old: number; price: number; why: string; status: "asked" | "accepted" | "declined" | "withdrawn" | "expired"; at: string; proof: string | null; times: number };
+export type ShipReceipt = { paid: number; currency: string; url: string | null; pdf: boolean; status: "waiting" | "approved" | "again"; note: string | null; at: string };
+
 export type AdminReceipt = {
   id: string;
+  cad: boolean; // needs the amount in CA$ to be approved
+  deal: "open" | "shipped" | "ended"; // can a strike still cancel it?
   bought: Bought;
   quoted: string;
   paid: string;
@@ -232,7 +306,7 @@ const SIGNS: Record<string, string> = {
 };
 
 // A deal's receipts, newest first
-async function getReceipts(supabase: Db, deal: Row): Promise<AdminReceipt[]> {
+async function getReceipts(supabase: Db, deal: Row, buyer: string | undefined): Promise<AdminReceipt[]> {
   const [{ data }, { data: quote }] = await Promise.all([
     supabase.from("deal_receipts").select("*").eq("deal_id", deal.id).order("created_at", { ascending: false }),
     supabase.from("quotes").select("item_price, currency").eq("id", deal.quote_id).maybeSingle(),
@@ -244,9 +318,11 @@ async function getReceipts(supabase: Db, deal: Row): Promise<AdminReceipt[]> {
       const marks = [...new Set(files.map((f) => f.mark as string | null).filter(Boolean))].join(", ");
       return {
         id: r.id,
+        cad: r.currency !== "CAD" && !!deal.pay_state && buyer !== "company",
+        deal: deal.status !== "active" ? "ended" : ["shipped", "delivered"].includes(deal.stage) ? "shipped" : "open",
         bought: r.bought,
         quoted: quote ? money(Number(quote.item_price), quote.currency) : "–",
-        paid: money(Number(r.paid), r.currency),
+        paid: money(Number(r.paid), r.currency) + (r.currency === "USD" ? " USD" : ""), // "$" alone could be read as CA$
         reason: r.reason ?? null,
         gap: quote ? gap(Number(r.paid), r.currency, Number(quote.item_price), quote.currency) : null,
         signs: ((r.signs ?? []) as string[]).map((s) => (s === "edited" ? `An editing or AI tool's name is inside a file: ${marks}` : (SIGNS[s] ?? s))),
@@ -322,14 +398,24 @@ export async function getAdminDeal(id: string) {
   const supabase = await createClient();
   const { data: d } = await supabase.from("deals").select("*").eq("id", id).maybeSingle();
   if (!d) return null;
-  const [[deal], { data: messages }, { data: request }, receipts, { data: address }, { data: buying }] = await Promise.all([
+  const { data: buying } = await supabase.from("deal_buyers").select("*").eq("deal_id", id).maybeSingle();
+  const [[deal], { data: messages }, { data: request }, receipts, { data: address }, { data: dealMoney }, { data: ship }, { data: ask }, { data: proof }, { data: margin }, { count: raised }, { data: quoted }] = await Promise.all([
     toDeals(supabase, [d]),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones
-    supabase.from("requests").select("brand, size, condition, ship_to").eq("id", d.request_id).maybeSingle(),
-    getReceipts(supabase, d),
+    supabase.from("requests").select("brand, size, condition, ship_to, speed").eq("id", d.request_id).maybeSingle(),
+    getReceipts(supabase, d, buying?.buyer),
     supabase.rpc("deal_address", { p_deal: id, p_team: true }), // the full one, for lost or wrong deliveries
-    supabase.from("deal_buyers").select("buyer").eq("deal_id", id).maybeSingle(),
+    supabase.rpc("deal_money", { p_deal: id }),
+    supabase.from("ship_receipts").select("*").eq("deal_id", id).maybeSingle(),
+    supabase.from("price_asks").select("*").eq("deal_id", id).maybeSingle(),
+    supabase.from("price_proofs").select("path").eq("deal_id", id).maybeSingle(),
+    buying?.pack_at ? supabase.rpc("label_margin", { p_deal: id }) : { data: null },
+    // how often this shopper asked for more, on any deal
+    supabase.from("price_asks").select("deal_id, deal:deals!inner(shopper_id)", { count: "exact", head: true }).eq("deal.shopper_id", d.shopper_id).neq("status", "withdrawn"),
+    supabase.from("quotes").select("ship_estimate").eq("id", d.quote_id).maybeSingle(),
   ]);
+  const signed = async (path?: string) => (path ? ((await supabase.storage.from("receipts").createSignedUrl(path, 3600)).data?.signedUrl ?? null) : null);
+  const [link, proofLink, labelLink] = await Promise.all([signed(ship?.path), signed(proof?.path), signed(buying?.label_path)]);
   return {
     ...deal,
     clientId: d.client_id as string,
@@ -339,6 +425,14 @@ export async function getAdminDeal(id: string) {
     endReason: (d.end_reason as string | null) ?? null,
     tracking: d.tracking ? `${d.courier} ${d.tracking}` : null,
     request: request ?? null,
+    express: request?.speed === "express",
+    shipEstimate: quoted?.ship_estimate == null ? null : Number(quoted.ship_estimate),
+    money: (dealMoney as DealMoney | null) ?? null,
+    buying: buying?.buyer === "company" ? ({ where: buying.buy_where ?? null, call: buying.buy_call ?? null, link: buying.buy_link ?? null, parcel: buying.pack_at ? { l: Number(buying.pack_l), w: Number(buying.pack_w), h: Number(buying.pack_h), kg: Number(buying.pack_kg), from: buying.pack_from } : null, extra: Number(buying.ship_extra ?? 0), margin: margin === null || margin === undefined ? null : Number(margin), sent: buying.label_at ? { courier: buying.label_courier, tracking: buying.label_tracking, url: labelLink } : null, price: buying.buy_price ?? null, paid: buying.paid ?? null, label: buying.label ?? null, asked: !!buying.asked_at, refused: buying.refused_at ? (buying.refused ?? "") : null } as Buying) : null,
+    newPrice: ask ? ({ old: Number(ask.old_price), price: Number(ask.price), why: ask.why, status: ask.status, at: ask.created_at, proof: proofLink, times: raised ?? 0 } as NewPrice) : null,
+    ship: ship
+      ? ({ paid: Number(ship.paid), currency: ship.currency, url: link, pdf: ship.path.endsWith(".pdf"), status: ship.status, note: ship.note ?? null, at: ship.created_at } as ShipReceipt)
+      : null,
     buyer: (buying?.buyer as "shopper" | "company" | undefined) ?? null,
     address: address ? addressLine(address) : null,
     receipts,

@@ -70,6 +70,13 @@ export async function refreshPayout(shopperId: string): Promise<Payout> {
   return { state: stateOf(account), needs: needsOf(account) };
 }
 
+// Stripe says this account changed. True: it can be paid.
+export async function refreshAccount(id: string) {
+  const { data, error } = await createServiceClient().from("payout_accounts").select("shopper_id").eq("account_id", id).eq("test", isTest()).maybeSingle();
+  if (error) throw new Error(error.message);
+  return !!data && (await refreshPayout(data.shopper_id)).state === "ready";
+}
+
 type Shopper = { id: string; name: string; city: string };
 
 // their account at Stripe, made the first time they open the page

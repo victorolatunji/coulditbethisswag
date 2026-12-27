@@ -5,7 +5,7 @@ import { WeeklyMotto } from "@/components/brand/WeeklyMotto";
 import { AppShell } from "@/components/ui/AppShell";
 import { getOpenChats } from "@/lib/deals";
 import { getPayoutState } from "@/lib/payouts";
-import { getShopperDashboard } from "@/lib/requests";
+import { canQuote, getShopperDashboard } from "@/lib/requests";
 import { SetupCard } from "./SetupCard";
 import { PageTitle, Paused, RequestList, shopperGate } from "./shared";
 
@@ -29,8 +29,8 @@ async function Home() {
   if (!me) return notice;
   const [board, chats, payout] = await Promise.all([getShopperDashboard(), getOpenChats("shopper"), getPayoutState(me.id)]);
   const needsBank = payout === "none" || payout === "started";
-  // to quote: every open request I haven't quoted on yet, my worlds first
-  const toQuote = (board?.requests ?? []).filter((r) => !r.myQuote);
+  // to quote: every open request without a quote of mine (a withdrawn one doesn't count), my worlds first
+  const toQuote = (board?.requests ?? []).filter(canQuote);
   const waiting = (board?.quotes ?? []).filter((q) => q.status === "pending").length;
   const deals = (chats ?? []).filter((c) => c.role === "shopper").length;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { newId } from "@/lib/new-id";
 import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { cityCountry } from "@/lib/cities";
 import Link from "next/link";
@@ -17,6 +18,7 @@ import { createClient } from "@/lib/supabase/client";
 import { AskToAdd } from "@/components/ui/AddToHome";
 import { AskForAlerts } from "@/components/ui/AlertsAsk";
 import { useOnLeave } from "@/lib/use-on-leave";
+import { SPEEDS, type Speed } from "@/lib/ship-prices";
 import { CityField, hasCountry } from "./CityField";
 import { FITS, guessFit, guessKind, kindFromWorld, kindOf, KINDS, needsFit, type Fit, type Kind } from "@/lib/kinds";
 
@@ -70,7 +72,7 @@ type Piece = Pick<Item, "id" | "name" | "brand" | "photos"> & Partial<Pick<Item,
 const pieceKind = (p: Piece): Kind => p.kind ?? guessKind(p.name, p.world);
 
 // the boxes Send checks, in the order they're on the page
-type Need = "piece" | "kind" | "fit" | "size" | "when" | "city";
+type Need = "piece" | "kind" | "fit" | "size" | "when" | "speed" | "city";
 
 // today, as the date box wants it (on this device)
 const today = () => {
@@ -86,6 +88,7 @@ export type Draft = {
   kind?: Kind | null;
   fit?: Fit | null;
   needBy?: string | null; // a date, or null for no rush
+  speed?: Speed | null;
   brand: string;
   size: string;
   condition: string;
@@ -115,6 +118,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
   const [kind, setKindRaw] = useState<Kind | null>(edit ? (edit.kind ?? null) : (fromItem?.kind ?? null)); // asked only when starting from scratch
   const [fit, setFit] = useState<Fit | null>(edit ? (edit.fit ?? null) : fromItem ? guessFit(fromItem.name) : null);
   const [needBy, setNeedBy] = useState<string | null>(edit?.needBy ?? null); // null = no rush
+  const [speed, setSpeed] = useState<Speed | null>(edit?.speed ?? null);
   const [brand, setBrand] = useState(edit ? edit.brand : (fromItem?.brand ?? ""));
   const [size, setSize] = useState(edit ? edit.size : fromItem ? (params.get("size") ?? "").slice(0, 40) : "");
   const [condition, setCondition] = useState(edit?.condition ?? CONDITIONS.find((c) => c === params.get("condition")) ?? CONDITIONS[0]);
@@ -193,6 +197,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
       setKindRaw(d.kind ?? (d.item ? pieceKind(d.item) : null));
       setFit(d.fit ?? null);
       setNeedBy(d.needBy && d.needBy >= today() ? d.needBy : null);
+      setSpeed(d.speed ?? null);
       setBrand(d.brand);
       setSize(d.size);
       setCondition(d.condition);
@@ -213,9 +218,9 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
   useEffect(() => {
     if (sent || edit) return;
     if (!piece.trim() && !brand.trim() && !size.trim() && !notes.trim() && !link.trim()) return;
-    const draft: Draft = { savedAt: Date.now(), item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper };
+    const draft: Draft = { savedAt: Date.now(), item, piece, world, kind, fit, needBy, speed, brand, size, condition, budget, currency, link, notes, city, shopper };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  }, [sent, edit, item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper]);
+  }, [sent, edit, item, piece, world, kind, fit, needBy, speed, brand, size, condition, budget, currency, link, notes, city, shopper]);
 
   // once you've changed something: remember its name on the account too, for
   // one reminder if you don't send it (never for a form you only opened)
@@ -228,7 +233,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
       if (data.session) await supabase.rpc("save_draft", { p_piece: piece });
     }, 3000);
     return () => clearTimeout(t);
-  }, [sent, busy, edit, piece, world, brand, size, condition, budget, link, notes, city, shopper]);
+  }, [sent, busy, edit, piece, world, speed, brand, size, condition, budget, link, notes, city, shopper]);
 
   function clearDraft() {
     localStorage.removeItem(DRAFT_KEY);
@@ -239,6 +244,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     setKindRaw(null);
     setFit(null);
     setNeedBy(null);
+    setSpeed(null);
     setBrand("");
     setSize("");
     setNeed(null);
@@ -262,6 +268,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     if (needsFit(type.id) && !fit) return { at: "fit", say: "Pick men's, women's, unisex or kids." };
     if (type.needsSize && !size.trim()) return { at: "size", say: "Add your size." };
     if (needBy !== null && (!needBy || needBy < today())) return { at: "when", say: "Pick a date from today on, or No rush." };
+    if (!speed) return { at: "speed", say: "Pick Standard or Express." };
     if (!hasCountry(city)) return { at: "city", say: city.trim() ? "Pick the town from the list, with its country." : "Add where it's going." };
     return null;
   }
@@ -284,7 +291,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     // signed out: keep the request, sign in, come back
     const { data: auth } = await supabase.auth.getSession();
     if (!auth.session) {
-      const draft: Draft = { savedAt: Date.now(), item, piece, world, kind, fit, needBy, brand, size, condition, budget, currency, link, notes, city, shopper };
+      const draft: Draft = { savedAt: Date.now(), item, piece, world, kind, fit, needBy, speed, brand, size, condition, budget, currency, link, notes, city, shopper };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
       sessionStorage.setItem(DRAFT_KEY, "1"); // back from signing in: bring it back
       router.push("/login?next=/request");
@@ -297,6 +304,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
       kind: type?.id ?? null,
       fit: type && needsFit(type.id) ? fit : null,
       need_by: needBy || null,
+      speed,
       brand: brand.trim() || null,
       size: type?.id === "other" ? null : size.trim() || null,
       condition: CONDITION_IDS[condition] ?? "any",
@@ -332,7 +340,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
         // made smaller first (a phone photo is often 3 to 5 MB); the original if that fails
         const small = await shrinkPhoto(file, PIECE_SIZE).catch(() => null);
         const ext = small ? "jpg" : (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        const path = `${request.id}/${crypto.randomUUID()}.${ext}`;
+        const path = `${request.id}/${newId()}.${ext}`;
         const { error } = await storage.upload(path, small ?? file, { contentType: small ? "image/jpeg" : file.type });
         if (!error) paths.push(path);
       }
@@ -398,6 +406,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
               setKindRaw(null);
               setFit(null);
               setNeedBy(null);
+              setSpeed(null);
               setBrand("");
               setSize("");
               setLink("");
@@ -602,6 +611,24 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
                 className="h-7 border border-line bg-transparent px-2 text-[12px] text-heading outline-none [color-scheme:dark] focus:border-heading md:text-[11px]"
               />
             )}
+          </div>
+        </Field>
+
+        <Field
+          label="Shipping speed"
+          hint="Shipping speed only. Finding your item takes separate time."
+          id="need-speed"
+          error={need?.at === "speed" ? need.say : undefined}
+        >
+          <div className="flex flex-wrap gap-1.5">
+            {SPEEDS.map((s) => (
+              <Chip key={s.id} on={speed === s.id} onClick={() => {
+                  setSpeed(s.id);
+                  if (need?.at === "speed") setNeed(null);
+                }}>
+                {s.label}
+              </Chip>
+            ))}
           </div>
         </Field>
 
