@@ -200,7 +200,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   const reportOpen = chat.report?.status === "open";
   // paused while a cancel request waits for the shopper's answer, a report for ours, or a new price for the client's
   const canMove = active && chat.myRole === "shopper" && !delivered && !chat.cancelRequest && chat.review !== "waiting" && !reportOpen && !chat.newPrice && (!held || chat.stage >= 3);
-  const canFinish = active && chat.myRole === "client" && delivered && !reportOpen;
+  const canFinish = active && chat.myRole === "client" && chat.stage >= 3 && !reportOpen; // at Shipped it asks "Has it arrived?"
   const toBuy = chat.stage === 1 && !!chat.buying && chat.buying.paid === null;
   const rule = ruleLine(chat);
   const ended = `Ended · ${(chat.endReason && END_LABELS[chat.endReason]) || chat.status}`;

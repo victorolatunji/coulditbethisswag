@@ -16,7 +16,7 @@ const field = "w-full border border-card-muted/30 bg-transparent px-2 text-[12px
 const STATUS = { waiting: "To check", approved: "Approved", again: "Asked for another" };
 
 // What shipping cost the shopper, next to what they quoted
-export function ShipCard({ deal, ship, quoted }: { deal: string; ship: ShipReceipt; quoted: number | null }) {
+export function ShipCard({ deal, ship, quoted, holds }: { deal: string; ship: ShipReceipt; quoted: number | null; holds: boolean }) {
   const router = useRouter();
   const [ask, setAsk] = useState(false);
   const [note, setNote] = useState("");
@@ -66,6 +66,7 @@ export function ShipCard({ deal, ship, quoted }: { deal: string; ship: ShipRecei
           )}
         </a>
       )}
+      {holds && <p className="mt-2 text-[11px] text-card-muted">The shopper&apos;s item price waits for this.</p>}
       {ship.note && <p className="mt-2 text-[11px] text-card-muted">Our note: {ship.note}</p>}
       {ship.status === "waiting" &&
         (ask ? (

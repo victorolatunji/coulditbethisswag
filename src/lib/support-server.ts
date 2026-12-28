@@ -25,8 +25,8 @@ function onHold(d: Row, side: SupportSide) {
   if (d.escalated_at && !d.escalation_done_at) return "Our team is reviewing the cancel request. The deal is paused until we decide.";
   if (d.cancel_requested_at) {
     return client
-      ? "You asked to cancel. The deal is paused until your shopper answers. With no answer within 24 hours, it cancels by itself."
-      : "The client asked to cancel. Agree or decline in the deal chat within 24 hours, or it cancels by itself.";
+      ? "You asked to cancel. The deal is paused until your shopper answers. With no answer within 24 hours, it cancels by itself, or our team decides if the piece is already bought."
+      : "The client asked to cancel. Agree or decline in the deal chat within 24 hours. With no answer, it cancels by itself, or our team decides if the piece is already bought.";
   }
   return null;
 }
@@ -53,7 +53,7 @@ function clientHelp(d: Row): Help[] {
     checked: d.reviewing
       ? "Your shopper has it, and our team is reviewing it before it ships."
       : "Your shopper has checked it. Next, they ship it and you get the tracking number.",
-    shipped: `It's on its way. ${parcel}`,
+    shipped: `It's on its way. ${parcel} Once you have it, tap Confirm delivery in your deal chat.`,
     delivered: `Your shopper marked it as delivered.${d.tracking ? ` ${parcel}` : ""} If it isn't there, tap ${WRONG}.`,
   };
   const shipped = d.stage === "shipped" || d.stage === "delivered";
@@ -67,15 +67,15 @@ function clientHelp(d: Row): Help[] {
           ? `Yes. Tap Cancel deal in your deal chat. ${d.pay_state === "held" ? "Your card isn't charged." : d.pay_state === "paid" ? "You get your money back, minus the card fee." : "You get a full refund."}`
           : d.luxury
             ? "Sourcing has started, so our team decides. Tap Request cancel in your deal chat, once per stage. If you changed your mind, you get your money back, minus the card fee."
-            : "Sourcing has started, so your shopper decides. Tap Request cancel in your deal chat, once per stage. With no answer within 24 hours, it cancels by itself. You get your money back, minus the card fee.",
+            : "Sourcing has started, so your shopper decides. Tap Request cancel in your deal chat, once per stage. With no answer within 24 hours, it cancels by itself, or our team decides if the piece is already bought. You get your money back, minus the card fee.",
     },
     ...(shipped ? faq(FAQ, "What happens after my piece is delivered?") : faq(FAQ, "When do I pay?")),
   ];
 }
 
 const RECEIPT: Record<string, string> = {
-  waiting: "Our team is looking at it. You're paid once it's approved.",
-  approved: "Yes, our team has checked it. There's nothing more to do.",
+  waiting: "Our team is looking at it. We can't pay you before it's approved.",
+  approved: "Yes, our team has checked it. If you bought the piece, we check your shipping receipt too.",
   strike: "No. Our team gave a strike for it. You can appeal it once, in your Profile. If the deal is still open, send a new receipt in the deal chat.",
 };
 

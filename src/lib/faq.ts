@@ -35,7 +35,7 @@ export const FAQ: FaqGroup[] = [
     title: "Paying",
     items: [
       { q: "When do I pay?", a: "Payments aren't open yet. Once they are, your card is held when you accept a quote and charged when your shopper starts sourcing. Pieces of CA$1,000 or more are charged when you accept. You see the full total first, with our service fee, in Canadian dollars." },
-      { q: "What if the price goes up before my piece is bought?", a: "Your shopper can ask you once for a new price, with the reason and proof. Pay only the difference, with no extra fees, or say no and get a full refund. No answer in 3 days cancels the deal with a full refund. Pieces of CA$1,000 or more wait for your answer." },
+      { q: "What if the price goes up before my piece is bought?", a: "Your shopper can ask you once for a new price, with the reason and proof. Pay only the difference, with no extra fees, or say no and get a full refund. It can't be more than double the quote. No answer in 3 days cancels the deal with a full refund. Pieces of CA$1,000 or more wait for your answer." },
       { q: "What's the difference between Standard and Express?", a: "It's only the shipping speed. Express arrives faster once your piece is found, and costs more. Finding it takes separate time." },
       { q: "Why do luxury pieces take longer?", a: "Pieces of CA$1,000 or more often have waitlists and extra checks. Sourcing starts once your payment is confirmed, and your shopper sends an update every week." },
     ],
@@ -43,7 +43,7 @@ export const FAQ: FaqGroup[] = [
   {
     title: "Cancelling and refunds",
     items: [
-      { q: "Can I cancel?", a: "Before sourcing starts, any time. After that, you can ask once per stage, and the deal pauses. Your shopper has 24 hours to answer, or it cancels by itself. If they say no, you can ask our team to review it once. For pieces of CA$1,000 or more, our team decides. If you change your mind after your card is charged, you get your money back, minus the card fee. If nothing moved for 3 days, or your shopper never answered, you get all of it back. Once a piece has shipped, nobody can cancel." },
+      { q: "Can I cancel?", a: "Before sourcing starts, any time. After that, you can ask once per stage, and the deal pauses. Your shopper has 24 hours to answer. With no answer, it cancels by itself, or our team decides if the piece is already bought. If they say no, you can ask our team to review it once. For pieces of CA$1,000 or more, our team decides. If you change your mind after your card is charged, you get your money back, minus the card fee. If nothing moved for 3 days, or your shopper never answered, you get all of it back. Once a piece has shipped, nobody can cancel." },
       { q: "What if my shopper can't get the piece?", a: "You get a full refund. The same goes if it doesn't pass their check, or if they don't start within 3 days. For pieces of CA$1,000 or more, our team steps in if they don't start." },
       { q: "Something's wrong with my delivery. What now?", a: "Open your deal chat, tap Report a problem, then Something's wrong with this deal. Our team reviews every report. Lost in shipping: full refund once tracking confirms it. Fake: full refund once it's sent back. Not as described: full refund if you send it back, or a part refund if you keep it. Changed your mind after it shipped: no refund." },
     ],
@@ -55,7 +55,7 @@ export const FAQ: FaqGroup[] = [
       { q: "How do I follow my order?", a: "Each step shows in Orders and in your deal chat. When it ships, you get the courier and tracking number there and by email." },
       { q: "Will I pay customs or import duties?", a: "That depends on your country." },
       { q: "Who sees my address?", a: "Only our team, until your piece is ready to ship. Then your shopper sees it so they can send it. Once it's delivered, they only see your city." },
-      { q: "What happens after my piece is delivered?", a: "Check it, then tap 'Confirm delivery and rate shopper' in your deal chat. You need to pick a rating to finish. If you forget, the deal finishes by itself after 3 days (7 for pieces of CA$1,000 or more), unless you've reported a problem." },
+      { q: "What happens after my piece is delivered?", a: "Check it, then tap 'Confirm delivery and rate shopper' in your deal chat, or 'Has it arrived? Confirm delivery' if it still says Shipped. You need to pick a rating to finish. We remind you by alert and email. Once payments are open, that's also when your shopper gets paid. If you forget, the deal finishes by itself after 3 days (7 for pieces of CA$1,000 or more), unless you've reported a problem." },
       { q: "What happens to the chat when a deal ends?", a: "You can still read it in Orders, under History, but nobody can send new messages." },
     ],
   },
@@ -88,7 +88,7 @@ export const SHOPPER_FAQ: FaqGroup[] = [
       { q: "What if a request isn't allowed?", a: "Open it and tap Not allowed? at the bottom, and our team takes a look. We don't source fakes and replicas, weapons, drugs, vapes and tobacco, medicine, gift cards, IDs or anything stolen. A risky word on clothes, art or merch, like a Top Gun jacket, is fine." },
       { q: "How much can I charge?", a: "Up to 15% of the item price (shipping doesn't count), or a small fixed amount on cheaper pieces. The quote form shows your limit as you type." },
       { q: "What if I pay more or less than I quoted?", a: "If it costs more, you cover the difference. If it costs less, the difference goes back to your client. A gap of more than 5% needs a reason on the receipt form." },
-      { q: "What if the price goes up before I buy?", a: "Tap Ask for a new price in the deal chat before you buy, with proof your client can see. You can ask once per deal. If the client says yes, a small amount comes off your fee, more for a bigger increase (about CA$3 on CA$100). You see it as Price change before you send, and our team sees how often you raise prices. So check the price before you quote. If the client says no, the deal is cancelled and it doesn't count against you. If you buy without asking, you cover the extra." },
+      { q: "What if the price goes up before I buy?", a: "Tap Ask for a new price in the deal chat before you buy, with proof your client can see. You can ask once per deal, up to double your quote. If the client says yes, a small amount comes off your fee, more for a bigger increase (about CA$3 on CA$100). You see it as Price change before you send, and our team sees how often you raise prices. So check the price before you quote. If the client says no, the deal is cancelled and it doesn't count against you. If you buy without asking, you cover the extra." },
     ],
   },
   {
@@ -96,15 +96,15 @@ export const SHOPPER_FAQ: FaqGroup[] = [
     items: [
       { q: "What counts as a receipt?", a: "From a store: a photo of the receipt, taken live in the app. Online: a screenshot or PDF of the order confirmation, plus a live photo of the piece. From a private seller: a screenshot of your payment, plus a live photo of the piece. Cover any card numbers." },
       { q: "What happens after I send my receipt?", a: "Our team checks it. Once it's approved, you see your client's address and can ship. If something isn't clear, we ask for another one. Your client never sees your receipt." },
-      { q: "What do I need when I ship?", a: "The courier and the tracking number. If you paid for shipping, add what it cost and the receipt too." },
+      { q: "What do I need when I ship?", a: "The courier and the tracking number. If you bought the piece yourself, add what shipping cost and the shipping receipt too. It must show the shipping cost, tracking number and shipping company. If CouldItBeThis paid, you don't need one." },
       { q: "What happens when CouldItBeThis pays the store?", a: "Tell us the store, who to call or a link, and the price. Once we've paid, get the piece, check it and send the receipt. After it's approved, tell us the parcel's size, weight and where it ships from, and we send you a paid shipping label to print. If the label costs more than you quoted, we cover it, unless you quoted less than our estimate. Then the part up to the estimate comes off your pay." },
-      { q: "What if the shop can't take a payment from CouldItBeThis?", a: "Find the piece at another shop for up to the same price, or buy it yourself and we pay you back once your receipt is approved. Can't do either? End the deal: the client gets a full refund, and it doesn't count against you." },
+      { q: "What if the shop can't take a payment from CouldItBeThis?", a: "Find the piece at another shop for up to the same price, or buy it yourself and we pay you back once it's marked Shipped and we've approved your item and shipping receipts. Can't do either? End the deal: the client gets a full refund, and it doesn't count against you." },
     ],
   },
   {
     title: "Deals and pay",
     items: [
-      { q: "When do I get paid?", a: "Payments aren't open yet. Once they are, your fee comes when the client confirms the piece arrived, or by itself 3 days after delivery (7 for pieces of CA$1,000 or more). If you bought the piece, you get its price back sooner: once your receipt is approved and, for new shoppers, once it has shipped." },
+      { q: "When do I get paid?", a: "Payments aren't open yet. Once they are, your fee comes when the client confirms the piece arrived, or by itself 3 days after delivery (7 for pieces of CA$1,000 or more). We remind them to confirm. If you bought the piece, you get its price back sooner: once it's marked Shipped and we've approved your item and shipping receipts." },
       { q: "How long do I have?", a: "3 days to start sourcing, or the deal is cancelled by itself. After that, keep your client posted: if a deal doesn't move for 7 days, our team takes a look. For pieces of CA$1,000 or more, wait for the payment to be confirmed, then send your client an update every week." },
       { q: "Can I cancel a deal?", a: "Only before it ships, and only if you can't get the piece or it doesn't pass your check. The client gets a full refund. Can't get it counts on your record; a piece that doesn't pass your check doesn't." },
     ],

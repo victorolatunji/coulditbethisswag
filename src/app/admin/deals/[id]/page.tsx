@@ -100,7 +100,7 @@ async function Deal({ params }: { params: PageProps<"/admin/deals/[id]">["params
       {d.newPrice && <PriceCard ask={d.newPrice} />}
       {d.buying && d.money && (!held || held.shipped) && ["active", "completed"].includes(d.status) && <BuyingCard deal={d.id} buying={d.buying} item={d.money.item} shipping={d.money.shipping} estimate={d.shipEstimate} express={d.express} step={d.status !== "active" || d.stageIndex > 2 ? "after" : d.stageIndex === 2 && !d.reviewing ? "ship" : "before"} priceWaits={d.status === "active" && d.newPrice?.status === "asked"} />}
       {d.money && <MoneyCard deal={d.id} money={d.money} needs={needs} />}
-      {d.ship && <ShipCard deal={d.id} ship={d.ship} quoted={d.money?.shipping ?? null} />}
+      {d.ship && <ShipCard deal={d.id} ship={d.ship} quoted={d.money?.shipping ?? null} holds={d.ship.status !== "approved" && ["active", "completed"].includes(d.status) && !!d.money && !d.money.moves.some((m) => m.kind === "payout")} />}
       {d.receipts.map((r) => (
         <ReceiptCard key={r.id} r={r} />
       ))}

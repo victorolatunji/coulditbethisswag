@@ -172,6 +172,7 @@ export function QuoteForm({
     if (cadOnly && !sizes.length) return setError("Add your city and country in your profile first.");
     if (cadOnly && !parcel) return setError("Pick the size of the packed box.");
     if (prices.some((p) => isNaN(p) || p < 0)) return setError(cadOnly ? "Fill in the item price, your fee and shipping." : "Fill in the item price, your fee and shipping (0 is fine).");
+    if (!(prices[0] > 0) || prices[0] >= 1_000_000) return setError("Add the item price.");
     if (overFee) return setError(`Your fee can be up to ${maxFee!.toFixed(2)} ${currency} on this item.`);
     if (!agreed) return setError("Tick the box to agree to the shopper rules.");
     setBusy(true);

@@ -224,6 +224,9 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
   const { data: quotes } = await supabase.from("quotes").select("id, currency").in("id", (dealRows ?? []).map((d) => d.quote_id));
   const currency = new Map((dealRows ?? []).map((d) => [d.id as string, (quotes ?? []).find((q) => q.id === d.quote_id)?.currency ?? DEFAULT_CURRENCY]));
 
+  // only our team can open these
+  const { data: notes } = await supabase.from("report_notes").select("report_id, note").in("report_id", rows.map((r) => r.id));
+
   return Promise.all(
     rows.map(async (r) => {
       const d = deals.get(r.deal_id);
@@ -245,7 +248,7 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
         photos,
         status: r.status,
         refund: r.refund_amount === null ? null : Number(r.refund_amount),
-        adminNote: r.admin_note ?? null,
+        adminNote: (notes ?? []).find((n) => n.report_id === r.id)?.note ?? null,
         total: d?.total ?? null,
         currency: currency.get(r.deal_id) ?? DEFAULT_CURRENCY,
         at: r.created_at,

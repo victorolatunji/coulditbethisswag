@@ -30,6 +30,7 @@ export function AskPrice({ chat }: { chat: DealChat }) {
 
   async function ask() {
     if (!(Number(price) > (chat.quotedItem ?? 0))) return setError(`You quoted ${cad(chat.quotedItem ?? 0)}. The new price has to be higher.`);
+    if (chat.quotedItem && Number(price) > chat.quotedItem * 2) return setError(`A new price can be up to double your quote: ${cad(chat.quotedItem * 2)}. If it costs more, end the deal.`);
     if (why.trim().length < 5) return setError("Say what changed.");
     if (!file) return setError("Add proof of the new price.");
     const bad = badProof(file, "The proof");
@@ -186,6 +187,9 @@ export function NewPrice({ chat }: { chat: DealChat }) {
                 <dd>{cad(extra.total)}</dd>
               </div>
             </dl>
+          )}
+          {!chat.luxury && price >= 1000 && (
+            <p className="text-[10px] text-card-muted">From CA$1,000 you have 7 days to check it once it arrives, and our team decides cancels.</p>
           )}
           <button type="button" disabled={busy || !extra} onClick={pay} className={solid}>
             {busy ? "One moment…" : `Accept and pay${extra ? ` ${cad(extra.total)}` : ""}`}

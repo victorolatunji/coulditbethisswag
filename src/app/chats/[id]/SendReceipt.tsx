@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { refreshBadges } from "@/lib/badges";
 import type { DealChat } from "@/lib/chats";
@@ -38,7 +38,22 @@ export function SendReceipt({ chat }: { chat: DealChat }) {
   );
 }
 
-function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean; onClose: () => void }) {
+// The client asked to cancel, but the shopper has just bought it: one tap to
+// the receipt, and none from the alert (it opens the chat with ?receipt=1).
+export function AlreadyBought({ chat }: { chat: DealChat }) {
+  const fromAlert = useSearchParams().has("receipt");
+  const [open, setOpen] = useState(fromAlert);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="mt-1 h-7 text-[11px] font-semibold text-card-heading underline underline-offset-2">
+        Already bought it? Send your receipt now.
+      </button>
+      {open && <ReceiptSheet chat={chat} again={false} proof onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function ReceiptSheet({ chat, again, proof = false, onClose }: { chat: DealChat; again: boolean; proof?: boolean; onClose: () => void }) {
   const router = useRouter();
   const [bought, setBought] = useState<Bought | null>(null);
   const ours = chat.buying?.paid ?? null; // we paid the store, so we know the price
@@ -128,7 +143,7 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
     router.refresh();
   }
 
-  const title = again ? "Send another receipt" : "Mark as Checked?";
+  const title = again ? "Send another receipt" : proof ? "Send your receipt" : "Mark as Checked?";
   const full = shown.length >= MAX_FILES;
   const thumbs = (kind: ReceiptFile["kind"]) =>
     shown
@@ -282,7 +297,7 @@ function ReceiptSheet({ chat, again, onClose }: { chat: DealChat; again: boolean
             Go back
           </button>
           <button type="submit" disabled={busy} className="h-8 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60">
-            {busy ? "One moment…" : again ? "Send" : "Mark as Checked"}
+            {busy ? "One moment…" : again || proof ? "Send" : "Mark as Checked"}
           </button>
         </div>
       </form>

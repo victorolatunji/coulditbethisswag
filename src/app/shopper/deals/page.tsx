@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { getOpenChats } from "@/lib/deals";
+import { getOpenChats, getReceiptsNeeded } from "@/lib/deals";
 import { OrderTracker } from "@/components/ui/OrderTracker";
 import { DealList, PageTitle, shopperGate, SuspendedLine } from "../shared";
 
@@ -24,12 +24,20 @@ export default function Page() {
 async function Deals() {
   const { me, notice } = await shopperGate("/shopper/deals", true);
   if (!me) return notice;
-  const [open, ended] = await Promise.all([getOpenChats("shopper"), getOpenChats("shopper", true)]);
-  const past = (ended ?? []).filter((c) => c.role === "shopper");
+  const [open, ended, needed] = await Promise.all([getOpenChats("shopper"), getOpenChats("shopper", true), getReceiptsNeeded()]);
+  const finished = (ended ?? []).filter((c) => c.role === "shopper");
+  const waiting = finished.filter((c) => needed.has(c.id)); // we can't pay them yet
+  const past = finished.filter((c) => !needed.has(c.id));
   return (
     <>
       <PageTitle>Deals</PageTitle>
       {me.suspended && <SuspendedLine />}
+      {waiting.length > 0 && (
+        <div className="mb-5 mt-3">
+          <h2 className="text-[10px] font-medium uppercase text-text">Send a receipt to get paid ({waiting.length})</h2>
+          <DealList deals={waiting} receipts={needed} />
+        </div>
+      )}
       {/* live order cards: where each deal is and what to mark next */}
       {(open ?? []).some((c) => c.role === "shopper") ? (
         <OrderTracker deals={(open ?? []).filter((c) => c.role === "shopper")} side="shopper" base="/shopper/chats" />

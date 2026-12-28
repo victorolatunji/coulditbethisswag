@@ -38,6 +38,7 @@ export type DealChat = {
   rated: boolean; // has the client rated this deal yet
   cancelRequest: string | null; // a client's pending cancel request (its reason)
   cancelRequestedAt: string | null; // when it was sent (the shopper has 24 hours)
+  bought: boolean; // the piece is bought: a cancel request with no answer goes to our team
   requestedThisStage: boolean; // one cancel request per stage
   declined: boolean; // the shopper declined the last request
   review: "none" | "waiting" | "done"; // the client asked our team to review a decline

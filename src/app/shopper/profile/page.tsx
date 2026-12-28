@@ -45,7 +45,7 @@ async function Profile() {
     ["2+ worlds", me.worlds.length >= 2],
     ["3+ photos of pieces sourced", me.portfolio.length >= 3],
     ["3+ finished deals", me.finds >= 3],
-    ["Rating 4.5★ or more", me.rating === null || me.rating >= 4.5],
+    ["Rating 4.5★ or more", me.rating !== null && me.rating >= 4.5],
     ["No strikes", me.strikes === 0],
   ];
   const ready = checks.every(([, ok]) => ok);

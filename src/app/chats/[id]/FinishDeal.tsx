@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import type { DealChat } from "@/lib/chats";
 import { createClient } from "@/lib/supabase/client";
@@ -14,9 +14,13 @@ const WORDS = ["Tap a star", "Poor", "Okay", "Good", "Great", "Perfect"];
 
 // The client's last step: a solid "Confirm delivery and rate shopper" button. It opens a rating
 // box: stars are required, a note is optional. Sending it rates the shopper
-// and finishes the deal (pays the shopper, closes the chat) in one go.
+// and finishes the deal (pays the shopper, closes the chat) in one go. While
+// it's still Shipped the same button asks "Has it arrived?", in case the shopper
+// forgot to mark it Delivered. An alert or email opens the box by itself
+// (?confirm=1).
 export function FinishDeal({ chat, onFinished }: { chat: DealChat; onFinished: () => void }) {
-  const [open, setOpen] = useState(false);
+  const reminded = useSearchParams().has("confirm");
+  const [open, setOpen] = useState(reminded && chat.status === "active");
   return (
     <div className="border-t border-card-muted/15 p-2 empty:hidden">
       {chat.status === "active" && (
@@ -25,7 +29,7 @@ export function FinishDeal({ chat, onFinished }: { chat: DealChat; onFinished: (
         onClick={() => setOpen(true)}
         className="h-8 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text"
       >
-        Confirm delivery and rate shopper
+        {chat.stage === 3 ? "Has it arrived? Confirm delivery" : "Confirm delivery and rate shopper"}
       </button>
       )}
       {open && <FinishSheet chat={chat} onFinished={onFinished} onClose={() => setOpen(false)} />}
@@ -42,6 +46,7 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
   // the thank-you shows as soon as you send; "sending" until it's saved
   const [sent, setSent] = useState<"" | "sending" | "done">("");
   const rated = useRef(false); // the rating is in, if finishing has to be repeated
+  const arrived = useRef(chat.stage > 3); // marked Delivered, by them or just now
   const shown = hover || stars;
   // as it was on opening: the chat behind can reload while this is sending
   const [needsRating] = useState(!chat.rated);
@@ -61,6 +66,11 @@ function FinishSheet({ chat, onFinished, onClose }: { chat: DealChat; onFinished
   // what went wrong, or null
   async function save() {
     const supabase = createClient();
+    if (!arrived.current) {
+      const { error } = await supabase.rpc("it_arrived", { p_deal: chat.id });
+      if (error) return error.message;
+      arrived.current = true;
+    }
     if (needsRating && !rated.current) {
       const { error } = await supabase
         .from("ratings")

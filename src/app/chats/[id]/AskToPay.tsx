@@ -117,7 +117,7 @@ export function AskToPay({ chat }: { chat: DealChat }) {
               type="button"
               disabled={busy}
               onClick={() => {
-                if (window.confirm("Buy it with your own money? We pay you back once our team approves the receipt."))
+                if (window.confirm("Buy it with your own money? We pay you back once it's marked Shipped and our team approves your item and shipping receipts."))
                   run(() => createClient().rpc("buy_it_myself", { p_deal: chat.id }));
               }}
               className={`${button} bg-card-accent text-card-accent-text`}

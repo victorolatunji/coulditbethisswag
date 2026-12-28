@@ -50,7 +50,7 @@ export function ShipProof({ proof, disabled }: { proof: ReturnType<typeof useShi
     <fieldset disabled={disabled} className="mt-3 border-t border-card-muted/15 pt-2.5">
       <p className="text-[11px] text-card-muted">
         <b className="block font-semibold text-card-heading">For our team only</b>
-        We pay your shipping back, up to your quote.
+        You get the item price back once we approve this, and shipping with your fee, up to your quote. The photo must show the shipping cost, tracking number and shipping company.
       </p>
       <div className="mt-2 grid grid-cols-[1fr_88px] gap-2">
         <label className={label}>

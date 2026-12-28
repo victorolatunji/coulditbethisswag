@@ -46,7 +46,8 @@ export function ReasonSheet({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const [reason, setReason] = useState("");
+  const only = sheet.choices.length === 1; // nothing to pick: the note says it
+  const [reason, setReason] = useState(only ? sheet.choices[0].id : "");
   const [note, setNote] = useState("");
   const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -81,6 +82,7 @@ export function ReasonSheet({
 
   async function confirm() {
     if (!reason) return setError("Choose a reason.");
+    if (only && note.trim().length < 3) return setError("Say why.");
     setBusy(true);
     setError("");
 
@@ -117,25 +119,27 @@ export function ReasonSheet({
         <h2 className="text-[13px] font-semibold text-card-heading">{sheet.title}</h2>
         <p className="mt-1 text-[11px] text-card-muted">{sheet.intro}</p>
 
-        <fieldset className="mt-3 space-y-1.5">
-          <legend className="pb-1 text-[10px] font-medium uppercase text-card-muted">Reason</legend>
-          {sheet.choices.map((c) => (
-            <label
-              key={c.id}
-              className={`flex cursor-pointer items-center gap-2.5 border px-3 py-2 text-[11px] ${reason === c.id ? "border-card-accent" : "border-card-muted/25"}`}
-            >
-              <input
-                type="radio"
-                name="reason"
-                value={c.id}
-                checked={reason === c.id}
-                onChange={() => setReason(c.id)}
-                className="accent-[var(--card-accent)]"
-              />
-              {c.label}
-            </label>
-          ))}
-        </fieldset>
+        {!only && (
+          <fieldset className="mt-3 space-y-1.5">
+            <legend className="pb-1 text-[10px] font-medium uppercase text-card-muted">Reason</legend>
+            {sheet.choices.map((c) => (
+              <label
+                key={c.id}
+                className={`flex cursor-pointer items-center gap-2.5 border px-3 py-2 text-[11px] ${reason === c.id ? "border-card-accent" : "border-card-muted/25"}`}
+              >
+                <input
+                  type="radio"
+                  name="reason"
+                  value={c.id}
+                  checked={reason === c.id}
+                  onChange={() => setReason(c.id)}
+                  className="accent-[var(--card-accent)]"
+                />
+                {c.label}
+              </label>
+            ))}
+          </fieldset>
+        )}
 
         {/* exactly what this choice means */}
         {picked?.outcome && <p className="mt-2 bg-surface px-3 py-2 text-[11px] font-medium text-surface-text">{picked.outcome}</p>}

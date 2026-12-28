@@ -14,6 +14,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { tidyMoney } from "@/lib/tidy";
 import { TeamChat } from "@/components/support/TeamChat";
+import { AlreadyBought } from "./SendReceipt";
 import { ReasonSheet, type Result, type Sheet } from "./ReasonSheet";
 
 // a clearly-a-button outline button, full width, in its own padded strip
@@ -57,12 +58,13 @@ export function DealActions({ chat }: { chat: DealChat }) {
       {help && <TeamChat side={chat.myRole} deal={chat.id} onClose={() => setHelp(false)} />}
     </>
   );
-  // nothing to end while our team has it: they decide
-  if (chat.status !== "active" || (chat.held && !shipped)) return team;
+  // nothing to end while our team has it: they decide. Before Sourcing the client can still leave.
+  if (chat.status !== "active" || (chat.held && !shipped && !(isClient && chat.stage === 0))) return team;
 
   const supabase = createClient();
   const waiting = !!chat.cancelRequest;
-  const paid = chat.payState === "paid";
+  const paid = chat.payState === "paid" && !chat.held; // we stopped it: they get everything back
+  const noAnswer = chat.bought ? "or our team decides" : "or it cancels automatically";
   const reviewing = chat.review === "waiting";
   const left = chat.cancelRequestedAt ? timeLeft(chat.cancelRequestedAt, ANSWER_HOURS) : "";
 
@@ -90,7 +92,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
       intro:
         chat.payState === "held"
           ? "Ends the deal now. Your card isn't charged."
-          : chat.luxury
+          : chat.luxury && !chat.held
             ? "Ends the deal now. You get your money back, minus the card fee. It takes 5 to 10 business days."
             : "Ends the deal now. Full refund.",
       choices,
@@ -104,8 +106,8 @@ export function DealActions({ chat }: { chat: DealChat }) {
       intro: chat.luxury
         ? "Our team decides. If you changed your mind, you get your money back, minus the card fee. You can ask once per stage."
         : paid
-          ? `Your shopper has ${ANSWER_HOURS} hours to answer. If it's cancelled, you get your money back, minus the card fee. You can ask once per stage.`
-          : `Your shopper has ${ANSWER_HOURS} hours to answer. No answer means a full refund. Once per stage.`,
+          ? `Your shopper has ${ANSWER_HOURS} hours to answer${chat.bought ? ", then our team decides" : ""}. If it's cancelled, you get your money back, minus the card fee. You can ask once per stage.`
+          : `Your shopper has ${ANSWER_HOURS} hours to answer. ${chat.bought ? "With no answer, our team decides." : "No answer means a full refund."} Once per stage.`,
       choices,
       confirm: "Send request",
       run: (reason) => supabase.rpc("request_cancel", { p_deal: chat.id, p_reason: reason }),
@@ -122,12 +124,14 @@ export function DealActions({ chat }: { chat: DealChat }) {
     };
   }
 
+  // not bought as far as we know: "already bought" is the receipt link below, not a reason here
+  const canProve = chat.stage === 1 && chat.buyer === "shopper" && !chat.bought;
   const decline: Sheet = {
     title: "Decline the cancel request?",
     intro: "Tell the client why. The deal carries on.",
-    choices: DECLINE_REASONS,
+    choices: canProve ? DECLINE_REASONS.filter((c) => c.id === "other") : DECLINE_REASONS,
     confirm: "Decline",
-    note: { placeholder: "A short note for the client (optional)", max: 300 },
+    note: { placeholder: canProve ? "Your client sees this" : "A short note for the client (optional)", max: 300 },
     run: (reason, note) =>
       supabase.rpc("answer_cancel", { p_deal: chat.id, p_accept: false, p_reason: reason, p_note: note }),
   };
@@ -141,7 +145,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
         <div className={line}>
           <p className="font-semibold">The client asked to cancel.</p>
           <p className="text-[10px] text-card-muted">
-            The deal is paused until you answer. Answer within {left}, or it cancels automatically.
+            The deal is paused until you answer. Answer within {left}, {noAnswer}.
           </p>
           <div className="mt-1.5 grid grid-cols-2 gap-1.5">
             <button
@@ -165,13 +169,14 @@ export function DealActions({ chat }: { chat: DealChat }) {
               Decline
             </button>
           </div>
+          {canProve && <AlreadyBought chat={chat} />}
         </div>
       )}
       {waiting && isClient && (
         <div className={line}>
           <p className="text-card-muted">
-            Cancel request sent. The deal is paused until the shopper answers. If they don&apos;t answer within {left}, it cancels
-            automatically.
+            Cancel request sent. The deal is paused until the shopper answers. If they don&apos;t answer within {left},{" "}
+            {chat.bought ? "our team decides" : "it cancels automatically"}.
           </p>
           <button
             type="button"
@@ -221,7 +226,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
           </button>
         </div>
       )}
-      {!open && !waiting && !reviewing && !chat.newPrice && isClient && !shipped && chat.requestedThisStage && (
+      {!open && !waiting && !reviewing && !canEscalate && !chat.newPrice && isClient && !shipped && chat.requestedThisStage && (
         <p className={`${line} text-card-muted`}>Cancel already asked at this stage.</p>
       )}
 

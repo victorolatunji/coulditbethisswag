@@ -37,6 +37,8 @@ function words({ side, kind, deal, data }: EmailJob): Words {
   const who = text("with") || (side === "client" ? "Your shopper" : "Your client");
   const stage = DEAL_STAGES[STAGE_KEYS.indexOf(text("stage") as (typeof STAGE_KEYS)[number])] ?? "the same step";
   const chat = { label: "Open the deal chat", href: `${SITE_URL}${side === "shopper" ? "/shopper" : ""}/chats/${deal}` };
+  const confirm = { label: "Confirm delivery", href: `${chat.href}?confirm=1` };
+  const soPaid = data.paid ? " so your shopper gets paid" : ""; // only when the payment ran through us
   const label = side === "client" ? "Your order" : "Your deal";
 
   switch (kind) {
@@ -57,12 +59,28 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         lines: [`${item} has been at ${stage} for a few days, and ${who} is waiting.`, "Move it to the next step, or send a message to say how it's going."],
         button: chat,
       };
+    case "mark_delivered":
+      return {
+        label,
+        title: "Has it arrived?",
+        subject: `Has ${item} arrived?`,
+        lines: [`You shipped ${item} to ${who} over a week ago. Check the tracking. If it's there, tap Mark as Delivered in the deal chat.`],
+        button: chat,
+      };
+    case "has_arrived":
+      return {
+        label,
+        title: "Has it arrived?",
+        subject: `Has ${item} arrived?`,
+        lines: [`${who} shipped ${item} over a week ago. If you have it and it's right, confirm delivery${soPaid}.`, "Not there yet? Check the tracking in your deal chat. If something's wrong, report a problem there."],
+        button: confirm,
+      };
     case "cancel_ask":
       return {
         label,
         title: "Cancel request",
         subject: `Answer needed: cancel request for ${item}`,
-        lines: [`${who} asked to cancel ${item}. Agree or decline in the deal chat.`, "With no answer within 24 hours of the request, the deal is cancelled."],
+        lines: [`${who} asked to cancel ${item}. Agree or decline in the deal chat.`, data.bought ? "With no answer within 24 hours of the request, our team decides." : "With no answer within 24 hours of the request, the deal is cancelled."],
         button: chat,
       };
     case "shipped": {
@@ -83,7 +101,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         ],
         rows,
         button: url ? { label: "Track it", href: url } : chat,
-        note: `When it arrives, check it, then tap "Confirm delivery and rate shopper" in your deal chat: ${chat.href}`,
+        note: `When it arrives, check it, then tap "Confirm delivery" in your deal chat: ${chat.href}`,
       };
     }
     case "charged": {
@@ -131,8 +149,8 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         label,
         title: "It's delivered",
         subject: `Delivered: ${item}`,
-        lines: [`${who} marked ${item} as delivered. Check it, then tap "Confirm delivery and rate shopper" in your deal chat, or report a problem.`],
-        button: chat,
+        lines: [`${who} marked ${item} as delivered. Check it, then confirm delivery${soPaid}. If something's wrong, report a problem in your deal chat.`],
+        button: confirm,
         note: `If you do neither, the deal finishes by itself in ${data.days === 7 ? 7 : 3} days. You can't report a problem after that.`,
       };
     case "arrived_last":
@@ -141,10 +159,10 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         title: "Last day to check it",
         subject: `Last day to check: ${item}`,
         lines: [
-          `${item} was marked as delivered. Tap "Confirm delivery and rate shopper" if it's right, or report a problem.`,
+          `${item} was marked as delivered. If it's right, confirm delivery${soPaid}. If not, report a problem in your deal chat.`,
           "If you do neither, the deal finishes by itself within a day. You can't report a problem after that.",
         ],
-        button: chat,
+        button: confirm,
       };
     case "not_started":
       return side === "client"
@@ -260,7 +278,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         label,
         title: "One receipt missing",
         subject: `Send your shipping receipt: ${item}`,
-        lines: [`The deal for ${item} is finished, but we don't have an approved shipping receipt from you.`, "Send it in the deal chat, and we can pay you the rest."],
+        lines: [`The deal for ${item} is finished, but we don't have an approved shipping receipt from you.`, "Send it in the deal chat, so we can pay you."],
         button: chat,
       };
     case "slow_check":

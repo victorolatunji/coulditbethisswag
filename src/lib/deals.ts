@@ -127,6 +127,14 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
   return chats.sort((a, b) => b.at.localeCompare(a.at));
 }
 
+// my deals that need a receipt from me before we can pay, and which one
+export async function getReceiptsNeeded() {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_receipts_needed");
+  const rows = (data ?? []) as { deal_id: string; kind: "item" | "ship"; again: boolean }[];
+  return new Map(rows.map((r) => [r.deal_id, `${r.again ? "New " : ""}${r.kind === "ship" ? "shipping" : "item"} receipt`.replace(/^./, (c) => c.toUpperCase())]));
+}
+
 // the piece's picture: from our items, or else the client's first photo
 async function dealPicture(supabase: Awaited<ReturnType<typeof createClient>>, request: PictureRequest | null): Promise<DealChat["picture"]> {
   if (request?.product_id) {
@@ -217,7 +225,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   const mine = deal.shopper_id === me;
 
   const asked = deal.status === "active" && ask?.status === "asked";
-  const [other, picture, { data: canBuy }, { data: extra }, { data: change }, { data: label }, { data: before }, { data: proofLink }] = await Promise.all([
+  const [other, picture, { data: canBuy }, { data: extra }, { data: change }, { data: label }, { data: before }, { data: proofLink }, { data: bought }] = await Promise.all([
     otherPerson(supabase, me, deal),
     dealPicture(supabase, request),
     // we haven't paid the store for 3 days, or can't pay it
@@ -231,6 +239,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
       ? supabase.from("deal_buyers").select("pack_from, deal:deals!inner(shopper_id)").eq("deal.shopper_id", me).not("pack_from", "is", null).order("pack_at", { ascending: false }).limit(1).maybeSingle()
       : { data: null },
     asked && proof ? supabase.storage.from("receipts").createSignedUrl(proof.path, 3600) : { data: null },
+    deal.status === "active" && deal.stage === "sourcing" ? supabase.rpc("deal_bought", { p_deal: id }) : { data: deal.stage === "checked" },
   ]);
 
   const details: DealChat["details"] = [];
@@ -255,7 +264,12 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   else if (request?.ship_to) details.push({ label: "Delivery", value: request.ship_to });
   // our own shipping label comes next, and the shopper doesn't have it yet
   const noLabel = deal.status === "active" && deal.stage === "checked" && !deal.reviewing && Number(quote?.shipping) > 0 && !buying?.label_at;
-  if (mine && buying) details.push({ label: "Item bought by", value: buying.buyer === "company" ? "CouldItBeThis" : "You, we pay you back" });
+  // they buy, and the item price hasn't gone back yet: what it waits for
+  const backLater =
+    buying?.buyer === "shopper" && ["active", "completed"].includes(deal.status) && !moves?.some((m) => m.kind === "payout")
+      ? `Item price back once it's shipped and we approve ${Number(quote?.shipping) > 0 ? "both receipts, item and shipping" : "your receipt"}.`
+      : undefined;
+  if (mine && buying) details.push({ label: "Item bought by", value: buying.buyer === "company" ? "CouldItBeThis" : "You, we pay you back", note: backLater });
   const by = needByLine(request?.need_by);
   if (request?.speed === "express") details.push({ label: "Shipping", value: "Express" });
   if (by) details.push({ label: "Timing", value: by.replace("Needed by", "By") });
@@ -279,6 +293,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     rated: !!rating,
     cancelRequest: deal.cancel_request_reason ?? null,
     cancelRequestedAt: deal.cancel_requested_at ?? null,
+    bought: !!bought,
     requestedThisStage: !!deal.last_request_stage && deal.last_request_stage === deal.stage,
     declined: !!deal.cancel_declined_at,
     review: !deal.escalated_at ? "none" : deal.escalation_done_at ? "done" : "waiting",

@@ -169,13 +169,14 @@ export function QuoteList({ quotes, empty = "You haven't sent any quotes yet.", 
   );
 }
 
-export function DealList({ deals }: { deals: Deal[] }) {
+// `receipts`: finished deals that still need one, said on each
+export function DealList({ deals, receipts }: { deals: Deal[]; receipts?: Map<string, string> }) {
   if (!deals.length) return <Empty text="No open deals." />;
   return (
     <ul className="mt-3 space-y-2">
       {deals.map((c) => (
         <li key={c.id}>
-          <Link href={`/shopper/chats/${c.id}`} className={`flex items-center gap-3 bg-dock p-3 text-white ${c.status !== "active" ? "opacity-70" : ""}`}>
+          <Link href={`/shopper/chats/${c.id}`} className={`flex items-center gap-3 bg-dock p-3 text-white ${c.status !== "active" && !receipts ? "opacity-70" : ""}`}>
             <span className="grid size-[38px] flex-none place-items-center overflow-hidden rounded-full bg-white text-[10px] font-bold text-cobalt">
               {c.other.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -186,11 +187,13 @@ export function DealList({ deals }: { deals: Deal[] }) {
             </span>
             <span className="min-w-0 flex-1">
               <b className="block truncate text-[11px]">{c.title}</b>
-              <small className={`block truncate text-[11px] ${c.hold ? "font-semibold text-white" : "text-white/60"}`}>
-                {c.status !== "active" ? `${DEAL_END[c.status]} · with ${c.other.name}` : (c.hold ?? c.last?.body ?? `with ${c.other.name}`)}
+              <small className={`block truncate text-[11px] ${c.hold || receipts ? "font-semibold text-white" : "text-white/60"}`}>
+                {receipts ? receipts.get(c.id) : c.status !== "active" ? `${DEAL_END[c.status]} · with ${c.other.name}` : (c.hold ?? c.last?.body ?? `with ${c.other.name}`)}
               </small>
             </span>
-            {c.status !== "active" ? (
+            {receipts ? (
+              <span className="flex-none bg-white px-2.5 py-1 text-[10px] font-semibold text-cobalt">Send receipt</span>
+            ) : c.status !== "active" ? (
               // ended: read-only chat, said plainly
               <span className="flex-none border border-white/40 px-2.5 py-1 text-[10px] font-semibold text-white">View chat</span>
             ) : (

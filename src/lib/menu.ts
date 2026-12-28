@@ -53,7 +53,7 @@ export const INFO_PAGES: InfoPage[] = [
     points: [
       "Cancel for free until your shopper starts sourcing.",
       "If your shopper doesn't start within 3 days, the deal is cancelled by itself and you get a full refund.",
-      "Once sourcing starts, you can ask to cancel (once per stage). Your shopper has 24 hours to answer, or it cancels automatically.",
+      "Once sourcing starts, you can ask to cancel (once per stage). Your shopper has 24 hours to answer, or it cancels automatically. If the piece is already bought, our team decides.",
       "If your shopper declines, they give a reason, and you can ask our team to review it once.",
       "If your shopper can't get the piece, or it doesn't pass their check, you get a full refund.",
       "If you change your mind after your card is charged, you get your money back, minus the card fee.",
