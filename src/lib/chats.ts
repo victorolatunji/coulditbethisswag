@@ -83,7 +83,8 @@ export type DealChat = {
   newPrice: { old: number; price: number; why: string; at: string; proof: { url: string; pdf: boolean } | null; extra: { item: number; service: number; abroad: number; total: number } | null } | null;
   canAskPrice: boolean; // the shopper, once, before anyone bought it
   // proof of the shipping cost, to be paid back. null: not needed on this deal.
-  shipReceipt: { status: "none" | "waiting" | "approved" | "again"; note: string | null } | null;
+  shipReceipt: { status: "none" | "waiting" | "approved" | "again"; note: string | null; sent: { courier: string; number: string } | null } | null; // sent: shipped, and our team looks at the receipt before the client hears it
+  tooLate: boolean; // can't be cancelled any more, though it doesn't show as Shipped yet
   messages: ChatMessage[];
 };
 
@@ -174,7 +175,7 @@ export const PRICE_DAYS = 3; // to answer a new price (luxury: no limit)
 export const START_DAYS = 3; // to move an accepted deal to Sourcing
 
 export function ruleLine(
-  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "cases" | "deliveredAt" | "movedAt" | "review" | "payState" | "luxury" | "startFrom" | "charged" | "reviewing" | "slow" | "held" | "receipt" | "buyer" | "buying" | "newPrice">,
+  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "cases" | "deliveredAt" | "movedAt" | "review" | "payState" | "luxury" | "startFrom" | "charged" | "reviewing" | "slow" | "held" | "receipt" | "buyer" | "buying" | "newPrice" | "shipReceipt" | "tooLate">,
 ) {
   if (chat.status !== "active") return chat.held ? "Your pay is on hold until our team is done checking." : "";
   if (chat.review === "waiting") return "Paused: our team is reviewing the cancel request.";
@@ -229,9 +230,13 @@ export function ruleLine(
   if (chat.stage === 2 && chat.buying?.needsParcel) return "Pack it and send us the size and weight. Don't pay for shipping yourself.";
   if (chat.stage === 2 && chat.buying?.needsLabel) return "We're making your shipping label. Don't pay for shipping yourself.";
   if (chat.stage === 2 && chat.buying?.label) return "Put our label on the parcel and send it. Then mark it as shipped.";
+  if (chat.tooLate && chat.myRole === "shopper") {
+    return chat.shipReceipt?.status === "again" ? "Your client gets the tracking once the receipt is approved." : "Our team is checking your shipping receipt. Then it shows as Shipped, and your client gets the tracking.";
+  }
   if (chat.myRole === "shopper") return "You can cancel until it ships if you can't get it or it doesn't pass your check.";
   if (chat.stage === 0 && chat.payState === "held") return "Your card is held, not charged. You can cancel until Sourcing starts.";
   if (chat.stage === 0) return "You can cancel until Sourcing starts. Full refund.";
+  if (chat.tooLate) return "Next step: shipping.";
   if (chat.luxury) {
     return `${chat.stage === 1 && chat.charged ? `Your card was charged ${chat.charged}. ` : ""}Luxury pieces take longer. Your shopper sends an update every week.`;
   }

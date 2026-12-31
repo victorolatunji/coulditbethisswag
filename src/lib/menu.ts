@@ -57,7 +57,7 @@ export const INFO_PAGES: InfoPage[] = [
       "If your shopper declines, they give a reason, and you can ask our team to review it once.",
       "If your shopper can't get the piece, or it doesn't pass their check, you get a full refund.",
       "If you change your mind after your card is charged, you get your money back, minus the card fee.",
-      "Once a piece has shipped, nobody can cancel. Use Report a problem in your deal chat: it opens a case with our team.",
+      "Once the shopper has sent a piece, nobody can cancel. Use Report a problem in your deal chat: it opens a case with our team.",
       "Lost in shipping: full refund once tracking confirms it. Fake: full refund once it's sent back.",
       "Not as described: full refund if you send it back, or a part refund if you keep it.",
       "Changed your mind after it shipped: no refund.",

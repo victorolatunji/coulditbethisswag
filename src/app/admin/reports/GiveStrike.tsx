@@ -7,9 +7,9 @@ import { FraudBox } from "./FlagDecision";
 
 const small = "h-7 px-3 text-[11px] font-semibold disabled:opacity-60";
 
-// Give someone a strike, with the reason they'll see. `on`: inside a white
-// card, or straight on the page.
-export function GiveStrike({ userId, side, who, dealId, on = "card" }: { userId: string; side: "client" | "shopper"; who: string; dealId?: string; on?: "card" | "page" }) {
+// Give someone a strike, with the reason they'll see. `on`: in a list of
+// people, or side by side on a case.
+export function GiveStrike({ userId, side, who, dealId, on = "card" }: { userId: string; side: "client" | "shopper"; who: string; dealId?: string; on?: "card" | "case" }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -34,12 +34,12 @@ export function GiveStrike({ userId, side, who, dealId, on = "card" }: { userId:
 
   if (!open) {
     return (
-      <div className="flex items-center gap-2">
-        <button type="button" onClick={() => setOpen(true)} className={`${small} border ${on === "card" ? "border-card-accent text-card-heading" : "border-line text-heading"}`}>
-          {on === "card" ? "Give strike" : `Give ${who} (${side}) a strike`}
+      <div className={on === "case" ? "" : "flex items-center gap-2"}>
+        <button type="button" onClick={() => setOpen(true)} className={`${on === "case" ? "h-8 w-full px-2 text-[11px] font-semibold" : small} border border-card-accent text-card-heading`}>
+          {on === "case" ? `Strike the ${side}` : "Give strike"}
         </button>
         {done && (
-          <span role="status" className={`text-[11px] ${on === "card" ? "text-card-muted" : "text-text"}`}>
+          <span role="status" className={`text-[11px] text-card-muted ${on === "case" ? "block pt-1" : ""}`}>
             Strike given.
           </span>
         )}
@@ -47,7 +47,7 @@ export function GiveStrike({ userId, side, who, dealId, on = "card" }: { userId:
     );
   }
   return (
-    <div className={`w-full ${on === "page" ? "bg-card p-3.5 text-card-text" : ""}`}>
+    <div className={`w-full ${on === "case" ? "col-span-2" : ""}`}>
       <p className="pb-1.5 text-[11px] font-semibold text-card-heading">
         Strike for {who} ({side})
       </p>

@@ -16,7 +16,7 @@ const field = "w-full border border-card-muted/30 bg-transparent px-2 text-[12px
 const STATUS = { waiting: "To check", approved: "Approved", again: "Asked for another" };
 
 // What shipping cost the shopper, next to what they quoted
-export function ShipCard({ deal, ship, quoted, holds }: { deal: string; ship: ShipReceipt; quoted: number | null; holds: boolean }) {
+export function ShipCard({ deal, ship, quoted, holds, waits }: { deal: string; ship: ShipReceipt; quoted: number | null; holds: boolean; waits: boolean }) {
   const router = useRouter();
   const [ask, setAsk] = useState(false);
   const [note, setNote] = useState("");
@@ -49,6 +49,12 @@ export function ShipCard({ deal, ship, quoted, holds }: { deal: string; ship: Sh
         Paid {ship.paid.toFixed(2)} {ship.currency}
         {quoted !== null && <span className="text-card-muted"> · quoted {cad(quoted)}</span>}
       </p>
+      {ship.sent && (
+        <p className="text-[11px]">
+          <span className="text-card-muted">{ship.sent.courier} · </span>
+          <span className="select-all break-all font-semibold">{ship.sent.tracking}</span>
+        </p>
+      )}
       {off && (
         <p className="mt-2 border-l-2 border-card-down pl-2.5 text-[11px]">
           <b className="block text-card-down">Look closer: more than 5% off the quote</b>
@@ -66,6 +72,7 @@ export function ShipCard({ deal, ship, quoted, holds }: { deal: string; ship: Sh
           )}
         </a>
       )}
+      {waits && <p className="mt-2 text-[11px] font-semibold">The client sees Shipped once you approve this.</p>}
       {holds && <p className="mt-2 text-[11px] text-card-muted">The shopper&apos;s item price waits for this.</p>}
       {ship.note && <p className="mt-2 text-[11px] text-card-muted">Our note: {ship.note}</p>}
       {ship.status === "waiting" &&
@@ -91,7 +98,7 @@ export function ShipCard({ deal, ship, quoted, holds }: { deal: string; ship: Sh
             )}
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button type="button" disabled={busy} onClick={() => decide(true)} className={solid}>
-                Approve
+                {waits ? "Approve and mark Shipped" : "Approve"}
               </button>
               <button type="button" disabled={busy} onClick={() => setAsk(true)} className={outline}>
                 Ask again

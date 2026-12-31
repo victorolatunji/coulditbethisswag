@@ -19,10 +19,18 @@ const box = "mt-1 h-8 w-full border border-card-muted/30 bg-card px-2 text-[12px
 const label = "mt-2 block text-[10px] font-medium uppercase text-card-muted";
 const link = "text-[10px] font-semibold text-card-muted underline underline-offset-2";
 
+// the shopper already has the item price: their fee goes first, we cover the rest
+const feeFirst = (part: number, fee: number) =>
+  !(part > 0)
+    ? `Up to ${cad(fee)} comes off the shopper's fee. We cover the rest.`
+    : part > fee
+      ? `${cad(fee)} comes off the shopper's fee. We cover ${cad(part - fee)}.`
+      : `${cad(part)} comes off the shopper's fee.`;
+
 // Decide a case. Who covers a refund follows our rule (case_cover in the
 // database); a piece can have to come back first. Both sides read the
-// decision in their own chat.
-export function ReportDecision({ id, currency, kind, c, before }: { id: string; currency: string; kind: string; c: AdminCase; before: string | null }) {
+// decision in their own chat. `first`: reopened, what we decided before.
+export function ReportDecision({ id, currency, kind, c, before, first }: { id: string; currency: string; kind: string; c: AdminCase; before: string | null; first: string | null }) {
   const router = useRouter();
   const [pick, setPick] = useState<Pick | null>(null);
   const [back, setBack] = useState(false); // "It's back" was tapped
@@ -67,8 +75,10 @@ export function ReportDecision({ id, currency, kind, c, before }: { id: string; 
         : "Nothing was paid to the shopper yet. They're suspended."
       : c.cover.shopper
         ? pick === "part_refunded"
-          ? "It comes off the shopper's pay."
+          ? `${Number(amount) > 0 ? cad(Number(amount)) : "It"} comes off the shopper's pay.`
           : "It comes from the money on hold. The shopper isn't paid."
+        : pick === "part_refunded" && c.cover.fee > 0
+          ? feeFirst(Number(amount), c.cover.fee)
         : c.cover.has > 0
           ? `We cover it. The shopper already has ${cad(c.cover.has)}.`
           : c.cover.company
@@ -118,13 +128,16 @@ export function ReportDecision({ id, currency, kind, c, before }: { id: string; 
       )}
       {choosing && (
         <>
-          <h2 className="text-[12px] font-semibold text-card-heading">Decide</h2>
-          <div className="mt-2 grid grid-cols-3 border border-card-muted/30">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-[12px] font-semibold text-card-heading">Decide</h2>
+            {first && <p className="text-[11px] text-card-muted">First decision: {first}</p>}
+          </div>
+          <div className="mt-2 grid grid-cols-3 divide-x divide-card-accent border border-card-accent">
             {(
               [
                 ["refunded", "Full refund"],
                 ["part_refunded", "Part refund"],
-                ["rejected", before === "part_refunded" ? "No change" : "No refund"],
+                ["rejected", before ? "No change" : "No refund"],
               ] as [Pick, string][]
             ).map(([key, text]) => (
               <button key={key} type="button" aria-pressed={pick === key} onClick={() => setPick(key)} className={`h-8 text-[11px] font-semibold ${pick === key ? "bg-card-accent text-card-accent-text" : "text-card-heading"}`}>

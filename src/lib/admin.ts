@@ -290,7 +290,7 @@ export type CaseChat = { id: string; userId: string; name: string; photo: string
 export type AdminCase = {
   name: string; // ours, in every case
   chats: Partial<Record<SupportSide, CaseChat>>;
-  cover: { shopper: boolean; has: number; company: boolean; owes: number };
+  cover: { shopper: boolean; has: number; company: boolean; owes: number; fee: number }; // fee: a part refund we cover takes up to this from the shopper's fee first
   back: { state: "waiting" | "back" | "skipped"; to: "us" | "shopper"; courier: string | null; tracking: string | null; label: string | null } | null;
   canReopen: boolean;
   fraud: boolean;
@@ -327,7 +327,7 @@ export async function getAdminCase(id: string): Promise<AdminCase | null> {
   return {
     name: settings?.case_name ?? "",
     chats: { client: chat("client", client?.display_name ?? "Client", client?.avatar_url ?? null), shopper: chat("shopper", shopper?.name ?? "Shopper", shopper?.photo_url ?? null) },
-    cover: { shopper: !!cover?.shopper, has: Number(cover?.has ?? 0), company: !!cover?.company, owes: Number(cover?.owes ?? 0) },
+    cover: { shopper: !!cover?.shopper, has: Number(cover?.has ?? 0), company: !!cover?.company, owes: Number(cover?.owes ?? 0), fee: Number(cover?.fee ?? 0) },
     back: r.return_state ? { state: r.return_state, to: r.return_to, courier: r.return_courier, tracking: r.return_tracking, label: label?.signedUrl ?? null } : null,
     canReopen: ["rejected", "part_refunded"].includes(r.status) && ["active", "completed"].includes(deal?.status ?? "") && !open?.length,
     fraud: !!r.fraud,
@@ -379,7 +379,7 @@ export type Buying = {
 };
 // the shopper asked the client for a new item price
 export type NewPrice = { old: number; price: number; why: string; status: "asked" | "accepted" | "declined" | "withdrawn" | "expired"; at: string; proof: string | null; times: number };
-export type ShipReceipt = { paid: number; currency: string; url: string | null; pdf: boolean; status: "waiting" | "approved" | "again"; note: string | null; at: string };
+export type ShipReceipt = { paid: number; currency: string; url: string | null; pdf: boolean; status: "waiting" | "approved" | "again"; note: string | null; at: string; sent: { courier: string; tracking: string } | null };
 
 export type AdminReceipt = {
   id: string;
@@ -529,7 +529,7 @@ export async function getAdminDeal(id: string) {
     buying: buying?.buyer === "company" ? ({ where: buying.buy_where ?? null, call: buying.buy_call ?? null, link: buying.buy_link ?? null, parcel: buying.pack_at ? { l: Number(buying.pack_l), w: Number(buying.pack_w), h: Number(buying.pack_h), kg: Number(buying.pack_kg), from: buying.pack_from } : null, extra: Number(buying.ship_extra ?? 0), margin: margin === null || margin === undefined ? null : Number(margin), sent: buying.label_at ? { courier: buying.label_courier, tracking: buying.label_tracking, url: labelLink } : null, price: buying.buy_price ?? null, paid: buying.paid ?? null, label: buying.label ?? null, asked: !!buying.asked_at, refused: buying.refused_at ? (buying.refused ?? "") : null } as Buying) : null,
     newPrice: ask ? ({ old: Number(ask.old_price), price: Number(ask.price), why: ask.why, status: ask.status, at: ask.created_at, proof: proofLink, times: raised ?? 0 } as NewPrice) : null,
     ship: ship
-      ? ({ paid: Number(ship.paid), currency: ship.currency, url: link, pdf: ship.path.endsWith(".pdf"), status: ship.status, note: ship.note ?? null, at: ship.created_at } as ShipReceipt)
+      ? ({ paid: Number(ship.paid), currency: ship.currency, url: link, pdf: ship.path.endsWith(".pdf"), status: ship.status, note: ship.note ?? null, at: ship.created_at, sent: ship.tracking ? { courier: ship.courier, tracking: ship.tracking } : null } as ShipReceipt)
       : null,
     buyer: (buying?.buyer as "shopper" | "company" | undefined) ?? null,
     address: address ? addressLine(address) : null,

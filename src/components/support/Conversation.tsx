@@ -193,7 +193,8 @@ export function Composer({
     const el = box.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight + 2, 104)}px`;
+    // in a tab that isn't showing there's nothing to measure: one line, as styled
+    el.style.height = el.scrollHeight ? `${Math.min(el.scrollHeight + 2, 104)}px` : "";
   }, [text]);
 
   useEffect(() => {

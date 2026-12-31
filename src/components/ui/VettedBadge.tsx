@@ -27,3 +27,16 @@ export function NewBadge({ on = "card" }: { on?: "card" | "page" }) {
     </span>
   );
 }
+
+// On each rating: it comes from a finished deal. The same outline tag as New,
+// with the Vetted tick.
+export function VerifiedDeal() {
+  return (
+    <span className="inline-flex flex-none items-center gap-1 border border-line px-1.5 py-[2px] text-[10px] font-bold uppercase leading-none tracking-wide text-text">
+      <svg width={9} height={9} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square" aria-hidden="true">
+        <path d="M2 6.5 4.8 9 10 3" />
+      </svg>
+      Verified deal
+    </span>
+  );
+}

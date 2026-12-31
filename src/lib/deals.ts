@@ -218,7 +218,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     supabase.rpc("my_payment", { p_deal: id }), // what they paid in all, only for the client
     supabase.from("deal_buyers").select("*").eq("deal_id", id).maybeSingle(), // only the shopper gets this
     supabase.from("money_moves").select("id, kind, why, amount, status").eq("deal_id", id).neq("status", "dropped").order("created_at"), // each side only sees their own (our team could see both, so it's filtered again below)
-    supabase.from("ship_receipts").select("status, note").eq("deal_id", id).maybeSingle(), // only the shopper gets this
+    supabase.from("ship_receipts").select("status, note, courier, tracking").eq("deal_id", id).maybeSingle(), // only the shopper gets this
     supabase.from("price_asks").select("old_price, price, why, status, created_at").eq("deal_id", id).maybeSingle(), // a new item price, for both
     supabase.from("price_proofs").select("path").eq("deal_id", id).maybeSingle(), // while it waits for an answer
   ]);
@@ -227,7 +227,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
   const mine = deal.shopper_id === me;
 
   const asked = deal.status === "active" && ask?.status === "asked";
-  const [other, picture, { data: canBuy }, { data: extra }, { data: change }, { data: label }, { data: before }, { data: proofLink }, { data: bought }] = await Promise.all([
+  const [other, picture, { data: canBuy }, { data: extra }, { data: change }, { data: label }, { data: before }, { data: proofLink }, { data: bought }, { data: tooLate }] = await Promise.all([
     otherPerson(supabase, me, deal),
     dealPicture(supabase, request),
     // we haven't paid the store for 3 days, or can't pay it
@@ -242,6 +242,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
       : { data: null },
     asked && proof ? supabase.storage.from("receipts").createSignedUrl(proof.path, 3600) : { data: null },
     deal.status === "active" && deal.stage === "sourcing" ? supabase.rpc("deal_bought", { p_deal: id }) : { data: deal.stage === "checked" },
+    deal.status === "active" && deal.stage === "checked" ? supabase.rpc("too_late_to_cancel", { p_deal: id }) : { data: false },
   ]);
 
   const details: DealChat["details"] = [];
@@ -296,6 +297,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     cancelRequest: deal.cancel_request_reason ?? null,
     cancelRequestedAt: deal.cancel_requested_at ?? null,
     bought: !!bought,
+    tooLate: !!tooLate,
     requestedThisStage: !!deal.last_request_stage && deal.last_request_stage === deal.stage,
     declined: !!deal.cancel_declined_at,
     review: !deal.escalated_at ? "none" : deal.escalation_done_at ? "done" : "waiting",
@@ -335,7 +337,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
         : null,
     shipReceipt:
       mine && deal.pay_state === "paid" && buying?.buyer === "shopper" && Number(quote?.shipping) > 0
-        ? { status: shipping?.status ?? "none", note: shipping?.note ?? null }
+        ? { status: shipping?.status ?? "none", note: shipping?.note ?? null, sent: shipping?.tracking ? { courier: shipping.courier ?? "", number: shipping.tracking } : null }
         : null,
     newPrice: asked ? { old: Number(ask.old_price), price: Number(ask.price), why: ask.why, at: ask.created_at, proof: proof && proofLink ? { url: proofLink.signedUrl, pdf: proof.path.endsWith(".pdf") } : null, extra: extra ?? null } : null,
     canAskPrice:

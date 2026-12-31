@@ -18,8 +18,9 @@ export function CaseChats({ id, open, chats, name, start }: { id: string; open: 
   const [side, setSide] = useState(start);
   const [waits, setWaits] = useState<Record<SupportSide, boolean>>({ client: !!chats.client?.waiting, shopper: !!chats.shopper?.waiting });
   return (
-    <section className="mt-3 bg-card text-card-text">
-      <div role="tablist" className="grid grid-cols-2 border-b border-card-muted/15">
+    <section className="mt-3">
+      {/* the open one is white and runs into its chat, the other is only an outline */}
+      <div role="tablist" className="grid grid-cols-2">
         {SIDES.map((s) => (
           <button
             key={s}
@@ -27,25 +28,26 @@ export function CaseChats({ id, open, chats, name, start }: { id: string; open: 
             role="tab"
             aria-selected={side === s}
             onClick={() => setSide(s)}
-            className={`flex h-9 items-center justify-center gap-1.5 px-2 text-[11px] font-semibold ${side === s ? "bg-card-accent text-card-accent-text" : "text-card-heading"}`}
+            className={`flex h-9 min-w-0 items-center gap-2 px-3.5 text-left text-[11px] ${side === s ? "bg-card text-card-heading" : "border border-b-0 border-line text-text hover:text-heading"}`}
           >
-            <span className="truncate">
-              {s === "client" ? "Client" : "Shopper"} · {chats[s]?.name ?? "gone"}
-            </span>
+            <span className="flex-none text-[10px] font-bold uppercase tracking-wide">{s === "client" ? "Client" : "Shopper"}</span>
+            <span className="min-w-0 flex-1 truncate">{chats[s]?.name ?? "gone"}</span>
             {waits[s] && <span aria-label="Waiting for an answer" className="size-2 flex-none rounded-full bg-[#E5262B]" />}
           </button>
         ))}
       </div>
-      {SIDES.map((s) => (
-        <div key={s} hidden={side !== s}>
-          {chats[s] ? (
-            <OneChat report={id} side={s} chat={chats[s]} open={open} shown={side === s} onWait={(w) => setWaits((now) => (now[s] === w ? now : { ...now, [s]: w }))} />
-          ) : (
-            <p className="px-3.5 py-3 text-[11px] text-card-muted">This account is gone.</p>
-          )}
-        </div>
-      ))}
-      {open && <OurName name={name} />}
+      <div className="bg-card text-card-text">
+        {SIDES.map((s) => (
+          <div key={s} hidden={side !== s}>
+            {chats[s] ? (
+              <OneChat report={id} side={s} chat={chats[s]} open={open} shown={side === s} onWait={(w) => setWaits((now) => (now[s] === w ? now : { ...now, [s]: w }))} />
+            ) : (
+              <p className="px-3.5 py-3 text-[11px] text-card-muted">This account is gone.</p>
+            )}
+          </div>
+        ))}
+        {open && <OurName name={name} />}
+      </div>
     </section>
   );
 }

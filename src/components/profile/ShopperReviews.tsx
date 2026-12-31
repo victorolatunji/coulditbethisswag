@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Review } from "@/lib/requests";
+import { VerifiedDeal } from "@/components/ui/VettedBadge";
 import { createClient } from "@/lib/supabase/client";
 
 const SHOWN = 3;
@@ -37,14 +38,11 @@ export function ShopperReviews({ reviews, total, own = false }: { reviews: Revie
               <span aria-hidden="true" className="grid size-6 flex-none place-items-center rounded-full bg-white text-[10px] font-bold uppercase text-cobalt">
                 {Array.from(r.reviewer)[0]}
               </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1.5">
-                  <b className="truncate text-[11px] font-semibold leading-tight text-heading">
-                    {r.reviewer}
-                    {r.mine && " (you)"}
-                  </b>
-                  <span className="flex-none border border-line px-1 text-[9px] leading-[14px] text-text">Verified deal</span>
-                </span>
+              <span className="min-w-0 flex-1">
+                <b className="block truncate text-[11px] font-semibold leading-tight text-heading">
+                  {r.reviewer}
+                  {r.mine && " (you)"}
+                </b>
                 <span className="block text-[10px] leading-tight text-text">
                   <span className="text-heading" role="img" aria-label={`${r.stars} out of 5 stars`}>
                     {"★".repeat(r.stars)}
@@ -53,6 +51,7 @@ export function ShopperReviews({ reviews, total, own = false }: { reviews: Revie
                   · {month(r.at)}
                 </span>
               </span>
+              <VerifiedDeal />
             </div>
             {r.note && <p className="whitespace-pre-line break-words pt-1 text-[11px] leading-snug text-text">{r.note}</p>}
             {r.dealId && (

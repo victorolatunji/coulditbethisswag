@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { refreshBadges } from "@/lib/badges";
 import type { DealChat } from "@/lib/chats";
 import { COURIERS } from "@/lib/couriers";
 import { createClient } from "@/lib/supabase/client";
@@ -20,8 +21,25 @@ export function ShipDeal({ chat }: { chat: DealChat }) {
   const shipped = chat.stage >= 3;
   if (chat.buying?.needsParcel || chat.buying?.needsLabel) return <SendParcel chat={chat} />;
   const label = shipped ? null : chat.buying?.label;
+  const again = !shipped && chat.shipReceipt?.status === "again";
+  // sent: our team looks at the receipt first, then it's Shipped by itself
+  if (!shipped && chat.tooLate && !again) {
+    const sent = chat.shipReceipt?.sent;
+    return (
+      <p className="border-t border-card-muted/15 px-3 py-2 text-[11px]">
+        <span className="block text-[10px] uppercase text-card-muted">{sent?.courier || "Tracking"} · to be checked</span>
+        <span className="block select-all break-all font-semibold leading-tight">{sent?.number}</span>
+      </p>
+    );
+  }
   return (
     <div className="space-y-2 border-t border-card-muted/15 p-2">
+      {again && (
+        <p className="px-1 text-[11px]">
+          <b className="block font-semibold text-card-down">Our team needs another shipping receipt</b>
+          {chat.shipReceipt!.note}
+        </p>
+      )}
       {label && (
         <dl className="space-y-0.5 text-[11px]">
           <div className="flex justify-between gap-3">
@@ -50,7 +68,7 @@ export function ShipDeal({ chat }: { chat: DealChat }) {
         onClick={() => setOpen(true)}
         className={`h-8 w-full text-[11px] font-semibold ${shipped ? "border border-card-accent text-card-heading" : "bg-card-accent text-card-accent-text"}`}
       >
-        {!shipped ? "Mark as Shipped" : chat.tracking ? "Change tracking" : "Add tracking"}
+        {again ? "Send shipping receipt" : !shipped ? "Mark as Shipped" : chat.tracking ? "Change tracking" : "Add tracking"}
       </button>
       {open && <ShipSheet chat={chat} shipped={shipped} onClose={() => setOpen(false)} />}
     </div>
@@ -60,7 +78,7 @@ export function ShipDeal({ chat }: { chat: DealChat }) {
 function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolean; onClose: () => void }) {
   const router = useRouter();
   const label = shipped ? null : (chat.buying?.label ?? null); // ours, already filled in
-  const now = chat.tracking ?? label;
+  const now = chat.tracking ?? label ?? chat.shipReceipt?.sent ?? null;
   const listed = !now || COURIERS.includes(now.courier);
   const [courier, setCourier] = useState(now ? (listed ? now.courier : OTHER) : "");
   const [other, setOther] = useState(listed ? "" : now!.courier);
@@ -68,7 +86,8 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   // the shopper pays for shipping: what it cost comes along, for our team
-  const asks = !shipped && chat.shipReceipt?.status === "none";
+  const asks = !shipped && (chat.shipReceipt?.status === "none" || chat.shipReceipt?.status === "again");
+  const waits = !shipped && !!chat.shipReceipt && chat.shipReceipt.status !== "approved"; // our team looks first
   const proof = useShipProof(chat);
 
   async function save() {
@@ -88,10 +107,11 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
     setBusy(false);
     if (error) return setError(error.message);
     onClose();
+    refreshBadges();
     router.refresh();
   }
 
-  const title = shipped ? "Tracking details" : "Mark as Shipped?";
+  const title = shipped ? "Tracking details" : waits && chat.shipReceipt?.status === "again" ? "Send shipping receipt" : "Mark as Shipped?";
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" role="dialog" aria-modal="true" aria-label={title}>
       <form
@@ -104,7 +124,7 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
       >
         <h2 className="text-[12px] font-semibold text-card-heading">{title}</h2>
         <p className="mt-0.5 text-[11px] text-card-muted">
-          {chat.other.name} gets the courier and number by email.{!shipped && " Nobody can cancel once it has shipped."}
+          {waits ? `Our team checks the receipt first. Then ${chat.other.name} gets the tracking by email. Nobody can cancel once you send this.` : `${chat.other.name} gets the courier and number by email.${shipped ? "" : " Nobody can cancel once it has shipped."}`}
         </p>
 
         {label ? (
@@ -159,7 +179,7 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
             Go back
           </button>
           <button type="submit" disabled={busy} className="h-8 bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60">
-            {busy ? "One moment…" : shipped ? "Save" : "Mark as Shipped"}
+            {busy ? "One moment…" : shipped ? "Save" : waits ? "Send" : "Mark as Shipped"}
           </button>
         </div>
       </form>

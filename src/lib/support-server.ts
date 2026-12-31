@@ -63,6 +63,8 @@ function clientHelp(d: Row): Help[] {
       q: "Can I cancel?",
       a: shipped
         ? "No. Once a piece has shipped, nobody can cancel. If something's wrong with it, report it here."
+        : d.tooLate
+          ? "This one can't be cancelled any more. Need help? Message our team here."
         : d.stage === "accepted"
           ? `Yes. Tap Cancel deal in your deal chat. ${d.pay_state === "held" ? "Your card isn't charged." : d.pay_state === "paid" ? "You get your money back, minus the card fee." : "You get a full refund."}`
           : d.luxury
@@ -108,7 +110,9 @@ function shopperHelp(d: Row, receipt: Row | undefined): Help[] {
         : buying.refused_at
           ? "We can't pay that shop. Find another one, buy it yourself and we pay you back, or end the deal with no mark on your record. It's all in the deal chat."
           : "We pay for this one. Tell us where to buy it in the deal chat, and wait until we've paid.",
-    checked: d.reviewing
+    checked: d.tooLate
+      ? "Our team is checking your shipping receipt. If they asked for another one, send it in the deal chat. Then it shows as Shipped."
+      : d.reviewing
       ? "Our team needs to approve your receipt first. Then you can ship it."
       : company && !buying.label_at && !buying.pack_at
         ? "Pack it, then send us the parcel's size, weight and where it ships from in the deal chat. We buy the shipping label, so don't pay for shipping yourself."
@@ -125,7 +129,7 @@ function shopperHelp(d: Row, receipt: Row | undefined): Help[] {
   return [
     { q: "What do I do next?", a: onHold(d, "shopper") ?? next[d.stage as string] ?? "Open the deal chat to see its step." },
     ...(mine.length ? mine : early ? faq(SHOPPER_FAQ, "What counts as a receipt?") : []),
-    ...(shipped ? [] : faq(SHOPPER_FAQ, "Can I cancel a deal?")),
+    ...(shipped || d.tooLate ? [] : faq(SHOPPER_FAQ, "Can I cancel a deal?")),
     ...paid,
   ];
 }
@@ -173,6 +177,12 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
       ? supabase.from("deal_receipts").select("deal_id, status, note").in("deal_id", ids).order("created_at", { ascending: false })
       : null,
   ]);
+  // sent, and our team looks at the shipping receipt before it shows as Shipped
+  await Promise.all(
+    rows.filter((d) => d.status === "active" && d.stage === "checked").map(async (d) => {
+      d.tooLate = !!(await supabase.rpc("too_late_to_cancel", { p_deal: d.id })).data;
+    }),
+  );
   const broken = messages?.error ?? reports?.error ?? receipts?.error;
   if (broken) throw new Error(broken.message);
   const list = ((messages?.data ?? []) as SupportMessage[]).reverse(); // oldest first

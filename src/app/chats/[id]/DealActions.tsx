@@ -129,7 +129,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
       confirm: "Cancel deal",
       run: (reason) => supabase.rpc("cancel_deal", { p_deal: chat.id, p_reason: reason }),
     };
-  } else if (!shipped && isClient && !waiting && !reviewing && !chat.requestedThisStage && !chat.newPrice) {
+  } else if (!shipped && isClient && !waiting && !reviewing && !chat.requestedThisStage && !chat.newPrice && !chat.tooLate) {
     openLabel = "Request cancel";
     open = {
       title: "Ask to cancel?",
@@ -142,7 +142,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
       confirm: "Send request",
       run: (reason) => supabase.rpc("request_cancel", { p_deal: chat.id, p_reason: reason }),
     };
-  } else if (!shipped && !isClient && !waiting && !reviewing) {
+  } else if (!shipped && !isClient && !waiting && !reviewing && !chat.tooLate) {
     openLabel = "Can't complete this deal";
     open = {
       title: "End this deal?",
@@ -156,17 +156,19 @@ export function DealActions({ chat }: { chat: DealChat }) {
 
   // not bought as far as we know: "already bought" is the receipt link below, not a reason here
   const canProve = chat.stage === 1 && chat.buyer === "shopper" && !chat.bought;
+  // only what the app has a record of; anything else goes in the note
+  const reasons = DECLINE_REASONS.filter((c) => c.id === "other" || (c.id === "already_bought" ? chat.bought : chat.stage === 2));
   const decline: Sheet = {
     title: "Decline the cancel request?",
     intro: "Tell the client why. The deal carries on.",
-    choices: canProve ? DECLINE_REASONS.filter((c) => c.id === "other") : DECLINE_REASONS,
+    choices: reasons,
     confirm: "Decline",
-    note: { placeholder: canProve ? "Your client sees this" : "A short note for the client (optional)", max: 300 },
+    note: { placeholder: reasons.length === 1 ? "Your client sees this" : "A short note for the client (optional)", max: 300 },
     run: (reason, note) =>
       supabase.rpc("answer_cancel", { p_deal: chat.id, p_accept: false, p_reason: reason, p_note: note }),
   };
 
-  const canEscalate = isClient && !shipped && chat.declined && !waiting && chat.review === "none";
+  const canEscalate = isClient && !shipped && !chat.tooLate && chat.declined && !waiting && chat.review === "none";
 
   return (
     <>

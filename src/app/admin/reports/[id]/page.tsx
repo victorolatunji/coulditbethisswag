@@ -66,7 +66,7 @@ async function Report({ params, searchParams }: Pick<PageProps<"/admin/reports/[
       </div>
       <CaseChats key={`${r.id} ${start}`} id={r.id} open={open} chats={c.chats} name={c.name} start={start} />
       {open ? (
-        <ReportDecision key={`${c.back?.state} ${r.before}`} id={r.id} currency={r.currency} kind={r.kind} c={c} before={r.before} />
+        <ReportDecision key={`${c.back?.state} ${r.before}`} id={r.id} currency={r.currency} kind={r.kind} c={c} before={r.before} first={r.before && `${OUTCOME[r.before as keyof typeof OUTCOME]}${r.before === "part_refunded" && r.refund ? ` · ${cad(r.refund)}` : ""}`} />
       ) : (
         <div className="mt-2 flex items-center justify-between gap-3 bg-card p-3.5 text-[11px] text-card-text">
           <p className="min-w-0 [overflow-wrap:anywhere]">
@@ -89,9 +89,9 @@ async function Report({ params, searchParams }: Pick<PageProps<"/admin/reports/[
         </div>
       )}
       {/* a false report, or a shopper who broke the rules */}
-      <div className="mt-3 space-y-2">
-        {r.clientId && !suspended("client", r.clientId) && <GiveStrike on="page" userId={r.clientId} side="client" who={r.client} dealId={r.dealId} />}
-        {r.shopperId && !suspended("shopper", r.shopperId) && <GiveStrike on="page" userId={r.shopperId} side="shopper" who={r.shopper} dealId={r.dealId} />}
+      <div className="mt-2 grid grid-cols-2 gap-2 bg-card p-3.5 text-card-text empty:hidden">
+        {r.clientId && !suspended("client", r.clientId) && <GiveStrike on="case" userId={r.clientId} side="client" who={r.client} dealId={r.dealId} />}
+        {r.shopperId && !suspended("shopper", r.shopperId) && <GiveStrike on="case" userId={r.shopperId} side="shopper" who={r.shopper} dealId={r.dealId} />}
       </div>
     </>
   );
