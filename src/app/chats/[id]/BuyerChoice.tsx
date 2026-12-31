@@ -12,8 +12,9 @@ const CHOICES = [
 ] as const;
 
 // The shopper's first step after Accept: who pays, once for the whole deal.
-// The client never sees it.
-export function BuyerChoice({ chat }: { chat: DealChat }) {
+// The client never sees it. `onStart`: the same tap moves the deal to
+// Sourcing (not given while a luxury payment is still being confirmed).
+export function BuyerChoice({ chat, onStart }: { chat: DealChat; onStart?: () => Promise<void> }) {
   const router = useRouter();
   const [pick, setPick] = useState<(typeof CHOICES)[number]["id"] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,8 +25,13 @@ export function BuyerChoice({ chat }: { chat: DealChat }) {
     setBusy(true);
     setError("");
     const { error } = await createClient().rpc("pick_buyer", { p_deal: chat.id, p_buyer: pick });
+    if (error) {
+      setBusy(false);
+      return setError(error.message);
+    }
+    // if starting fails, the choice is kept and Mark as Sourcing is there to try again
+    await onStart?.();
     setBusy(false);
-    if (error) return setError(error.message);
     router.refresh();
   }
 
@@ -52,9 +58,9 @@ export function BuyerChoice({ chat }: { chat: DealChat }) {
         </p>
       )}
       <button type="button" disabled={!pick || busy} onClick={save} className="mt-2 h-8 w-full bg-card-accent text-[11px] font-semibold text-card-accent-text disabled:opacity-60">
-        {busy ? "One moment…" : "Confirm"}
+        {busy ? "One moment…" : onStart ? "Start sourcing" : "Confirm"}
       </button>
-      <p className="mt-1 text-center text-[10px] text-card-muted">You can&apos;t change this later.</p>
+      <p className="mt-1 text-center text-[10px] text-card-muted">You can&apos;t change who pays later.</p>
     </fieldset>
   );
 }

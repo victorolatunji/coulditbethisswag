@@ -53,6 +53,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       { q: "How do you know a piece is real?", a: "Your shopper checks the actual piece against known details for that brand and release before it ships. If it still turns out to be fake, you get a full refund once it's sent back." },
       { q: "How do I follow my order?", a: "Each step shows in Orders and in your deal chat. When it ships, you get the courier and tracking number there and by email." },
+      { q: "Do you deliver to my country?", a: "Yes, to nearly anywhere in the world, with tracking. Once payments open, everyone pays in Canadian dollars, and your bank converts it to your currency." },
       { q: "Will I pay customs or import duties?", a: "That depends on your country." },
       { q: "Who sees my address?", a: "Only our team, until your piece is ready to ship. Then your shopper sees it so they can send it. Once it's delivered, they only see your city." },
       { q: "What happens after my piece is delivered?", a: "Check it, then tap 'Confirm delivery and rate shopper' in your deal chat, or 'Has it arrived? Confirm delivery' if it still says Shipped. You need to pick a rating to finish. We remind you by alert and email. Once payments are open, that's also when your shopper gets paid. If you forget, the deal finishes by itself after 3 days (7 for pieces of CA$1,000 or more), unless you've reported a problem." },

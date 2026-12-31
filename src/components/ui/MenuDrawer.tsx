@@ -114,7 +114,7 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                 </ul>
 
                 {/* follow us */}
-                <p className="pb-2 pt-5 text-[10px] font-medium uppercase text-white/50">Follow us</p>
+                {SOCIALS.length > 0 && <p className="pb-2 pt-5 text-[10px] font-medium uppercase text-white/50">Follow us</p>}
                 <ul className="grid grid-cols-4 gap-2">
                   {SOCIALS.map((s) => (
                     <li key={s.label}>
@@ -132,7 +132,7 @@ export function MenuDrawer({ className = "" }: { className?: string }) {
                     </li>
                   ))}
                 </ul>
-                <p className="pt-2 text-[10px] text-white/45">@coulditbethis.com</p>
+                {SOCIALS.length > 0 && <p className="pt-2 text-[10px] text-white/45">@coulditbethis.com</p>}
 
                 {/* the small print */}
                 <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-5 text-[11px] text-white/55">

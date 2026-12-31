@@ -1,7 +1,7 @@
 import { DEAL_STAGES, STAGE_KEYS } from "@/lib/chats";
 import { trackingUrl } from "@/lib/couriers";
 import { PAY_IN_CAD } from "@/lib/pay-words";
-import { SITE_URL } from "@/lib/site";
+import { LIVE_SOCIALS, SITE_URL } from "@/lib/site";
 
 // The words and the look of the emails the app sends by itself. Same look as
 // the account emails in supabase/templates. When each one goes is decided in
@@ -306,7 +306,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         title: "One receipt missing",
         subject: `Send your shipping receipt: ${item}`,
         lines: [`The deal for ${item} is finished, but we don't have an approved shipping receipt from you.`, "Send it in the deal chat, so we can pay you."],
-        button: chat,
+        button: { label: "Send your shipping receipt", href: `${chat.href}?receipt=ship` },
       };
     case "slow_check":
       return {
@@ -475,12 +475,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const FONT = "font-family:Inter,Helvetica,Arial,sans-serif;";
-const SOCIAL: [string, string, string][] = [
-  ["instagram", "IG", "https://instagram.com/coulditbethis.com"],
-  ["tiktok", "TT", "https://tiktok.com/@coulditbethis.com"],
-  ["x", "X", "https://x.com/coulditbethis"],
-  ["pinterest", "PIN", "https://pinterest.com/coulditbethis_com"],
-];
+const SHORT = { instagram: "IG", tiktok: "TT", x: "X", pinterest: "PIN" }; // when pictures are off
 
 export function writeEmail(job: EmailJob): { subject: string; text: string; html: string } {
   const w = words(job);
@@ -533,10 +528,10 @@ export function writeEmail(job: EmailJob): { subject: string; text: string; html
       </td></tr>
       <tr><td style="padding:28px 4px 0;${FONT}">
         <p style="margin:0;font-size:12px;font-weight:600;color:#FFFFFF;">You name the <span style="color:#A7AEBB;">SWAG</span>, we find it.</p>
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;"><tr>${SOCIAL.map(
-          ([name, alt, href]) =>
-            `<td style="padding-right:12px;"><a href="${href}"><img src="${SITE_URL}/email/${name}.png" width="24" height="24" alt="${alt}" style="display:block;width:24px;height:24px;border:0;color:#A7AEBB;font-family:Arial,sans-serif;font-size:9px;font-weight:700;line-height:24px;text-align:center;"></a></td>`,
-        ).join("")}</tr></table>
+        ${LIVE_SOCIALS.length ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0;"><tr>${LIVE_SOCIALS.map(
+          (s) =>
+            `<td style="padding-right:12px;"><a href="${s.href}"><img src="${SITE_URL}/email/${s.id}.png" width="24" height="24" alt="${SHORT[s.id]}" style="display:block;width:24px;height:24px;border:0;color:#A7AEBB;font-family:Arial,sans-serif;font-size:9px;font-weight:700;line-height:24px;text-align:center;"></a></td>`,
+        ).join("")}</tr></table>` : ""}
         <p style="margin:16px 0 0;font-size:11px;line-height:1.7;color:#A7AEBB;">CouldItBeThis &middot; <a href="${SITE_URL}" style="color:#A7AEBB;">coulditbethis.com</a> &middot; <a href="mailto:hello@coulditbethis.com" style="color:#A7AEBB;">hello@coulditbethis.com</a><br>Sent because of ${job.side === "admin" ? "your admin account" : w.label.toLowerCase()}.</p>
       </td></tr>
     </table>

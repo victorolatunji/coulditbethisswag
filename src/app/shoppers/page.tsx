@@ -6,7 +6,7 @@ import { getShoppers } from "@/lib/requests";
 
 export const metadata: Metadata = {
   title: "Shoppers",
-  description: "Personal shoppers in cities worldwide, rated by clients. Pick one, or let the best match take your request.",
+  description: "Pick a personal shopper by city, worlds and ratings, or send your request to all of them. Worldwide.",
 };
 
 export default function Page() {

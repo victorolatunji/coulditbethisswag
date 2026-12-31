@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useRef, useState } from "react";
 import { refreshBadges } from "@/lib/badges";
 import type { DealChat } from "@/lib/chats";
-import { COURIERS } from "@/lib/couriers";
+import { COURIERS, guessCourier } from "@/lib/couriers";
 import { createClient } from "@/lib/supabase/client";
 import { SendParcel } from "./SendParcel";
 import { ShipProof, useShipProof } from "./ShipReceipt";
@@ -17,7 +17,8 @@ const field =
 // tracking number (the client gets both by email). While it's on its way,
 // the same box adds or corrects them.
 export function ShipDeal({ chat }: { chat: DealChat }) {
-  const [open, setOpen] = useState(false);
+  const asked = useSearchParams().get("receipt") === "ship" && chat.stage < 3 && chat.shipReceipt?.status === "again"; // from our team's alert
+  const [open, setOpen] = useState(asked);
   const shipped = chat.stage >= 3;
   if (chat.buying?.needsParcel || chat.buying?.needsLabel) return <SendParcel chat={chat} />;
   const label = shipped ? null : chat.buying?.label;
@@ -80,7 +81,10 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
   const label = shipped ? null : (chat.buying?.label ?? null); // ours, already filled in
   const now = chat.tracking ?? label ?? chat.shipReceipt?.sent ?? null;
   const listed = !now || COURIERS.includes(now.courier);
-  const [courier, setCourier] = useState(now ? (listed ? now.courier : OTHER) : "");
+  const before = now ? (listed ? now.courier : OTHER) : "";
+  const [courier, setCourier] = useState(before);
+  const [guessed, setGuessed] = useState(false); // from the number, until they pick one themselves
+  const picked = useRef(false);
   const [other, setOther] = useState(listed ? "" : now!.courier);
   const [number, setNumber] = useState(now?.number ?? "");
   const [busy, setBusy] = useState(false);
@@ -90,10 +94,19 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
   const waits = !shipped && !!chat.shipReceipt && chat.shipReceipt.status !== "approved"; // our team looks first
   const proof = useShipProof(chat);
 
+  // the number usually says whose it is; what they pick themselves always wins
+  function typeNumber(value: string) {
+    setNumber(value);
+    if (picked.current) return;
+    const guess = guessCourier(value);
+    if (guess || guessed) setCourier(guess ?? before);
+    setGuessed(!!guess);
+  }
+
   async function save() {
     const name = courier === OTHER ? other.trim() : courier;
-    if (!name) return setError("Pick the courier.");
     if (!number.trim()) return setError("Add the tracking number.");
+    if (!name) return setError("Pick the courier.");
     const missing = asks && proof.missing();
     if (missing) return setError(missing);
     setBusy(true);
@@ -135,27 +148,10 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
         ) : (
           <>
             <label className="mt-3 block text-[10px] font-medium uppercase text-card-muted">
-              Courier
-              <select value={courier} onChange={(e) => setCourier(e.target.value)} className={field}>
-                <option value="" disabled>
-                  Pick one
-                </option>
-                {[...COURIERS, OTHER].map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
-            {courier === OTHER && (
-              <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
-                Courier&apos;s name
-                <input value={other} onChange={(e) => setOther(e.target.value)} maxLength={30} className={field} />
-              </label>
-            )}
-            <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
               Tracking number
               <input
                 value={number}
-                onChange={(e) => setNumber(e.target.value)}
+                onChange={(e) => typeNumber(e.target.value)}
                 maxLength={50}
                 autoCapitalize="characters"
                 autoComplete="off"
@@ -164,6 +160,36 @@ function ShipSheet({ chat, shipped, onClose }: { chat: DealChat; shipped: boolea
                 className={field}
               />
             </label>
+            <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
+              Courier
+              <select
+                value={courier}
+                onChange={(e) => {
+                  picked.current = true;
+                  setGuessed(false);
+                  setCourier(e.target.value);
+                }}
+                className={field}
+              >
+                <option value="" disabled>
+                  Pick one
+                </option>
+                {[...COURIERS, OTHER].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            {guessed && (
+              <p role="status" className="pt-1 text-[10px] text-card-muted">
+                Filled in from the number. Change it if it&apos;s wrong.
+              </p>
+            )}
+            {courier === OTHER && (
+              <label className="mt-2 block text-[10px] font-medium uppercase text-card-muted">
+                Courier&apos;s name
+                <input value={other} onChange={(e) => setOther(e.target.value)} maxLength={30} className={field} />
+              </label>
+            )}
           </>
         )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { refreshBadges } from "@/lib/badges";
 import type { DealChat } from "@/lib/chats";
@@ -87,7 +87,7 @@ export function ShipProof({ proof, disabled }: { proof: ReturnType<typeof useShi
 export function SendShipReceipt({ chat }: { chat: DealChat }) {
   const router = useRouter();
   const proof = useShipProof(chat);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(useSearchParams().get("receipt") === "ship"); // from our team's alert
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 

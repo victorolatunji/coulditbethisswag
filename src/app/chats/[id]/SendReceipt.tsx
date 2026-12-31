@@ -19,9 +19,10 @@ const tile =
 // The shopper's step at Sourcing: send the receipt, which marks the deal as
 // Checked. Later on, only if our team asked for another one.
 export function SendReceipt({ chat }: { chat: DealChat }) {
-  const [open, setOpen] = useState(false);
   const status = chat.receipt?.status;
   const again = status === "again" || status === "strike"; // not accepted, but the deal carries on
+  const asked = useSearchParams().get("receipt") === "1" && again; // from our team's alert
+  const [open, setOpen] = useState(asked);
   return (
     <div className="border-t border-card-muted/15 p-2">
       {again && (

@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { CONDITIONS, getUserId, money } from "@/lib/deals";
 import { getItemsById } from "@/lib/items-server";
 import { kindLine, needByLine } from "@/lib/kinds";
-import type { EditRequest } from "@/app/request/RequestForm";
+import { TEST_SHOPPERS } from "@/lib/site";
+import type { EditRequest, LastAnswers } from "@/app/request/RequestForm";
 
 // Requests and quotes, read on the server. The database's rules decide
 // what each person can see: clients their own requests and the quotes on
@@ -141,7 +142,7 @@ async function publicCards(): Promise<ShopperCard[]> {
 export async function getShoppers() {
   const me = await getUserId(); // (waits for a real visit too)
   const cards = await publicCards().catch(() => []);
-  return cards.filter((s) => s.id !== me);
+  return cards.filter((s) => s.id !== me && (me || !TEST_SHOPPERS.includes(s.handle)));
 }
 
 // how the client's quotes are ordered: waiting, then expired, then withdrawn
@@ -238,6 +239,16 @@ export async function getRequestToEdit(id: string): Promise<EditRequest | null> 
   };
 }
 
+// the fit and city of my last request, to fill in the next one
+export async function getLastAnswers(): Promise<LastAnswers> {
+  const me = await getUserId();
+  if (!me) return { fit: null, city: "" };
+  const supabase = await createClient();
+  // the newest few: not every piece has a fit
+  const { data } = await supabase.from("requests").select("fit, ship_to").eq("client_id", me).order("created_at", { ascending: false }).limit(10);
+  return { fit: data?.find((r) => r.fit)?.fit ?? null, city: data?.find((r) => r.ship_to)?.ship_to ?? "" };
+}
+
 // ------------------------------------------------------------------
 // Shoppers
 // ------------------------------------------------------------------
@@ -270,6 +281,7 @@ export const getMyShopper = cache(async () => {
 // a shopper's public profile, by handle (null if there isn't one)
 export const getPublicShopper = cache(async (handle: string) => {
   if (!/^[a-z0-9_]{2,30}$/.test(handle)) return null;
+  if (TEST_SHOPPERS.includes(handle) && !(await getUserId())) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("shoppers").select(`${CARD}, bio, shopping_since, portfolio`).eq("handle", handle).eq("suspended", false).maybeSingle();
   if (!data) return null;

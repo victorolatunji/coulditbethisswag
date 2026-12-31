@@ -297,7 +297,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
           {chat.shipReceipt && !typing && (chat.shipReceipt.status === "none" || chat.shipReceipt.status === "again") && chat.stage >= 3 && (active || chat.status === "completed") && (
             <SendShipReceipt chat={chat} />
           )}
-          {canMove && chat.buyer === "ask" && !typing && <BuyerChoice chat={chat} />}
+          {canMove && chat.buyer === "ask" && !typing && <BuyerChoice chat={chat} onStart={startsIn(chat) ? undefined : nextStage} />}
           {canMove && ((chat.stage === 0 && !startsIn(chat) && chat.buyer !== "ask") || chat.stage === 3) && !typing && (
             <div className="border-t border-card-muted/15 p-2">
               <button

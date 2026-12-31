@@ -162,6 +162,8 @@ export async function clearSeen(side: Side, all: boolean, keep?: string) {
     const { side: whose, url } = (n.data ?? {}) as { side?: Side; url?: string };
     if (whose !== side) continue;
     const path = url && new URL(url, location.origin).pathname;
-    if ((all && !(keep && path === keep)) || path === location.pathname) n.close();
+    // an alert about one of that page's items (/shopper/requests/...) goes with the page
+    const kept = !!keep && (path === keep || path?.startsWith(`${keep}/`));
+    if ((all && !kept) || path === location.pathname || (kept && location.pathname === keep)) n.close();
   }
 }

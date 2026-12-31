@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/worlds/[world]">)
   const { world: id } = await params;
   const world = WORLDS.find((w) => w.id === id);
   return world
-    ? { title: world.label, description: `${world.label}: ${world.mood} Request a piece and a personal shopper finds it, checks it's real and delivers it.` }
+    ? { title: world.label, description: `${world.label}: ${world.mood} Request a piece and a personal shopper finds it, checks it and delivers it, worldwide.` }
     : { title: "World" };
 }
 

@@ -77,7 +77,7 @@ export function CityField({
   // look the town up as you type (after a short pause)
   useEffect(() => {
     const q = value.trim();
-    if (q.length < 2 || picked?.label === value) return;
+    if (!open || q.length < 2 || picked?.label === value) return; // not for a city that was filled in for you
     const ctrl = new AbortController();
     const t = setTimeout(() => {
       lookupCities(q, ctrl.signal)
@@ -88,7 +88,7 @@ export function CityField({
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [value, picked]);
+  }, [value, picked, open]);
 
   // typed "Pasadena, CA" and didn't pick: California or Canada? Look the town up.
   // Found in that state only: that's it. In both: they pick the country.

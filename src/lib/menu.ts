@@ -1,4 +1,5 @@
 import { siInstagram, siPinterest, siTiktok, siX } from "simple-icons";
+import { LIVE_SOCIALS } from "@/lib/site";
 
 // The hamburger menu: only things that aren't reachable anywhere else
 // (no Home, Heat, Request, Shoppers or Profile here), plus the short info
@@ -11,6 +12,7 @@ export type InfoPage = {
   title: string;
   intro: string;
   points: string[];
+  story?: string[]; // told in paragraphs instead of numbered points, ending on the motto
   emails?: { label: string; address: string }[];
 };
 
@@ -102,10 +104,15 @@ export const INFO_PAGES: InfoPage[] = [
   {
     slug: "about",
     title: "About us",
-    intro: "Could it be this? A personal shopping marketplace for luxury, streetwear, rare collabs, sports and every world in between.",
-    points: [
-      "Vetted shoppers around the world source what you can't find.",
-      "No listed prices: every piece is quoted for you.",
+    intro: "The personal shopping marketplace for luxury, streetwear, rare collabs, sports and every world in between, wherever you are.",
+    points: [],
+    story: [
+      "It started in Toronto, with a pair of Chrome Hearts UGGs we couldn't get.",
+      "Sold out here. Wrong size there. Triple the price everywhere else. If you love SWAG, you know the feeling.",
+      "We've got friends in London and France, and it hit us: the thing you want is probably sitting in a shop in somebody else's city. You just need the right person there.",
+      "So we built a way to reach them. Tell us what you're after, and personal shoppers send you quotes. You pick one, they track it down, and it shows up at your door.",
+      "Sneakers, watches, match-day shirts, vintage, art, cosplay. Whatever you're into, no judgement. If it matters to you, it's worth the hunt.",
+      "Made for the whole world.",
     ],
   },
   {
@@ -155,11 +162,7 @@ export const MENU_SMALL: MenuLink[] = [
   { href: "/info/cookies", label: "Cookies" },
 ];
 
-// Social handles, with each app's own icon (Simple Icons, free to use).
-// Placeholders: swap in the real profile links once the accounts are claimed.
-export const SOCIALS: { label: string; href: string; icon: string }[] = [
-  { label: "Instagram", href: "https://instagram.com/coulditbethis.com", icon: siInstagram.path },
-  { label: "TikTok", href: "https://tiktok.com/@coulditbethis.com", icon: siTiktok.path },
-  { label: "X", href: "https://x.com/coulditbethis", icon: siX.path },
-  { label: "Pinterest", href: "https://pinterest.com/coulditbethis_com", icon: siPinterest.path },
-];
+// The social pages we've made (lib/site.ts), with each app's own icon
+// (Simple Icons, free to use).
+const ICONS = { instagram: siInstagram.path, tiktok: siTiktok.path, x: siX.path, pinterest: siPinterest.path };
+export const SOCIALS = LIVE_SOCIALS.map((s) => ({ label: s.label, href: s.href, icon: ICONS[s.id] }));

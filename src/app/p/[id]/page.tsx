@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promis
   return item
     ? {
         title: `${item.name}, ${item.brand}`,
-        description: `Request the ${fullName(item)}. A personal shopper finds it, checks it's real and delivers it to you.`,
+        description: `Request the ${fullName(item)}. A personal shopper finds it, checks it and delivers it to you, worldwide.`,
         openGraph: { images: [item.photos[0]] },
       }
     : { title: "Piece" };
@@ -151,7 +151,7 @@ async function ProductDetail({ params }: { params: PageProps<"/p/[id]">["params"
 
           <ul className="mt-4 space-y-0.5 text-[11px] text-text">
             <li>✓ {note.body}</li>
-            <li>✓ Authenticated by your shopper before it ships</li>
+            <li>✓ Checked by your shopper before it ships</li>
             <li>✓ Price comes in your personal quote, no surprises</li>
             <li>✓ Tracked delivery worldwide</li>
           </ul>

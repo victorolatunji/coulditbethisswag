@@ -59,6 +59,11 @@ export function MyRequests({ requests, payments }: { requests: MyRequest[]; paym
   const [accepting, setAccepting] = useState<{ request: MyRequest; quote: Quote } | null>(null);
   useOnLeave(() => setAccepting(null));
   const params = useSearchParams();
+  // a quote's alert opens its own request (?request=): straight to it on the page
+  const wanted = params.get("request");
+  useEffect(() => {
+    if (wanted) document.getElementById(`request-${wanted}`)?.scrollIntoView({ block: "start" });
+  }, [wanted]);
   // the address says which tab, so links to one and going back both land right
   const tab = params.get("tab") === "orders" ? "orders" : "requests";
 
@@ -191,7 +196,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
   }
 
   return (
-    <li className="bg-card text-card-text">
+    <li id={`request-${r.id}`} className="scroll-mt-16 bg-card text-card-text">
       {/* no quote accepted for 2 weeks: keep it, or it closes */}
       {open && r.closesAt && (
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
@@ -281,7 +286,7 @@ function RequestCard({ request: r, asRequest, onAccept }: { request: MyRequest; 
         {r.deal &&
           (r.deal.status === "active" && r.deal.stage === "delivered" && !asRequest ? (
             // delivered: the client's last step, in plain sight
-            <Link href={`/chats/${r.deal.id}`} className={solid}>
+            <Link href={`/chats/${r.deal.id}?confirm=1`} className={solid}>
               Confirm delivery and rate shopper
             </Link>
           ) : r.deal.status === "active" ? (

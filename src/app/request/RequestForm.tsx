@@ -100,6 +100,9 @@ export type Draft = {
   shopper: string | null;
 };
 
+// what you answered last time, filled in for you
+export type LastAnswers = { fit: Fit | null; city: string };
+
 // a request that waits for our team, opened again to change it
 export type EditRequest = Omit<Draft, "savedAt"> & { id: string; photos: string[] };
 
@@ -107,16 +110,18 @@ export type EditRequest = Omit<Draft, "savedAt"> & { id: string; photos: string[
 // Anyone can fill it in; sending needs an account. If you're signed out,
 // what you typed is kept while you sign in, then you send it.
 // `edit`: change one that was already sent, while our team looks at it.
-export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = null }: { shoppers: ShopperCard[]; fromItem: Item | null; myWorlds: string[]; myCurrency: string; edit?: EditRequest | null }) {
+export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = null, last }: { shoppers: ShopperCard[]; fromItem: Item | null; myWorlds: string[]; myCurrency: string; edit?: EditRequest | null; last: LastAnswers }) {
   const params = useSearchParams();
   const router = useRouter();
   const fromParam = params.get("shopper");
+  // fit and city from your last request; an old one with no country is asked again
+  const [mine, setMine] = useState<LastAnswers>({ fit: last.fit, city: hasCountry(last.city) ? cityCountry(last.city) : "" });
   // started from a piece in the app: fill in what we know (all still editable)
   const [item, setItem] = useState<Piece | null>(edit ? (edit.item ?? null) : fromItem);
   const [piece, setPiece] = useState(edit ? edit.piece : fromItem ? fromItem.name : (params.get("q") ?? ""));
   const [world, setWorld] = useState<World | null>(edit ? edit.world : ((fromItem?.world as World | undefined) ?? null));
   const [kind, setKindRaw] = useState<Kind | null>(edit ? (edit.kind ?? null) : (fromItem?.kind ?? null)); // asked only when starting from scratch
-  const [fit, setFit] = useState<Fit | null>(edit ? (edit.fit ?? null) : fromItem ? guessFit(fromItem.name) : null);
+  const [fit, setFit] = useState<Fit | null>(edit ? (edit.fit ?? null) : ((fromItem && guessFit(fromItem.name)) ?? mine.fit));
   const [needBy, setNeedBy] = useState<string | null>(edit?.needBy ?? null); // null = no rush
   const [speed, setSpeed] = useState<Speed | null>(edit?.speed ?? null);
   const [brand, setBrand] = useState(edit ? edit.brand : (fromItem?.brand ?? ""));
@@ -126,7 +131,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
   const [currency, setCurrency] = useState(edit?.currency ?? myCurrency);
   const [link, setLink] = useState(edit?.link ?? "");
   const [notes, setNotes] = useState(edit?.notes ?? "");
-  const [city, setCity] = useState(edit?.city ?? "");
+  const [city, setCity] = useState(edit ? edit.city : mine.city);
   const [cityKey, setCityKey] = useState(0); // remounts the city box when a draft is restored
   const [shopper, setShopper] = useState<string | null>(
     edit ? edit.shopper : (shoppers.find((s) => s.handle === fromParam || s.id === fromParam)?.id ?? null),
@@ -195,7 +200,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
       setPiece(d.piece);
       setWorld(d.world);
       setKindRaw(d.kind ?? (d.item ? pieceKind(d.item) : null));
-      setFit(d.fit ?? null);
+      setFit((f) => d.fit ?? f); // or what was filled in from last time
       setNeedBy(d.needBy && d.needBy >= today() ? d.needBy : null);
       setSpeed(d.speed ?? null);
       setBrand(d.brand);
@@ -205,7 +210,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
       setCurrency(d.currency);
       setLink(d.link);
       setNotes(d.notes);
-      setCity(d.city);
+      setCity((c) => d.city || c);
       setCityKey((k) => k + 1);
       setShopper(d.shopper);
       setRestored(true);
@@ -242,7 +247,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     setPiece("");
     setWorld(null);
     setKindRaw(null);
-    setFit(null);
+    setFit(mine.fit);
     setNeedBy(null);
     setSpeed(null);
     setBrand("");
@@ -252,7 +257,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     setBudget(BUDGETS[0].id);
     setLink("");
     setNotes("");
-    setCity("");
+    setCity(mine.city);
     setCityKey((k) => k + 1);
     setShopper(null);
     setPhotos([]);
@@ -349,6 +354,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
     }
 
     if (!edit) localStorage.removeItem(DRAFT_KEY);
+    setMine((m) => ({ fit: fields.fit ?? m.fit, city: fields.ship_to ?? m.city }));
     setLostPhotos(lost);
     setInReview(request.status === "review");
     setSentId(request.id);
@@ -404,7 +410,7 @@ export function RequestForm({ shoppers, fromItem, myWorlds, myCurrency, edit = n
               setItem(null);
               setPiece("");
               setKindRaw(null);
-              setFit(null);
+              setFit(mine.fit);
               setNeedBy(null);
               setSpeed(null);
               setBrand("");

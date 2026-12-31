@@ -3,7 +3,7 @@ import { Anton, Inter } from "next/font/google";
 import { Motto } from "@/components/brand/Motto";
 import { WordmarkHorizontal } from "@/components/brand/Wordmark";
 import { MOTTOS } from "@/lib/motto";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { LIVE_SOCIALS, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const anton = Anton({
@@ -22,12 +22,12 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "CouldItBeThis · You name the SWAG, we find it",
+    default: `${SITE_NAME} · ${SITE_TAGLINE}`,
     template: "%s · CouldItBeThis",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: ["personal shopper", "sourcing", "sneakers", "streetwear", "luxury", "rare collabs", "authenticated", "worldwide delivery"],
+  keywords: ["personal shopper", "sourcing", "sneakers", "streetwear", "luxury", "rare collabs", "worldwide delivery"],
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en", description: SITE_DESCRIPTION },
   twitter: { card: "summary_large_image" },
   // the "?" logo (lib/logo.ts). ?blue is there so browsers fetch the new one
@@ -52,9 +52,11 @@ const STRUCTURED_DATA = {
       name: SITE_NAME,
       url: SITE_URL,
       logo: `${SITE_URL}/icon.svg`,
-      slogan: "SWAG?",
+      slogan: MOTTOS.client[0],
+      description: `${SITE_TAGLINE}. ${SITE_DESCRIPTION}`,
+      areaServed: "Worldwide",
       email: "hello@coulditbethis.com",
-      sameAs: ["https://instagram.com/coulditbethis.com", "https://tiktok.com/@coulditbethis.com", "https://x.com/coulditbethis", "https://pinterest.com/coulditbethis_com"],
+      ...(LIVE_SOCIALS.length > 0 && { sameAs: LIVE_SOCIALS.map((s) => s.href) }),
     },
     { "@type": "WebSite", name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION },
   ],

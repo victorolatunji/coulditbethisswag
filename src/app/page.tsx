@@ -14,6 +14,7 @@ import { getHeat } from "@/lib/heat";
 import { getMyProfile } from "@/lib/profile";
 import { getRadar } from "@/lib/radar";
 import { getMyRequests, getShoppers } from "@/lib/requests";
+import { SITE_TAGLINE } from "@/lib/site";
 
 const HOME_MAX = 8;
 const HEAT_MAX = 11;
@@ -29,12 +30,13 @@ export default function Home() {
           </Suspense>
 
           {/* greeting */}
-          <p className="px-4 pt-3 text-[12px] font-medium text-heading md:pt-5">
+          <div className="px-4 pt-3 text-[12px] font-medium text-heading md:pt-5">
             <Suspense fallback="Hey">
               <Hey />
             </Suspense>
-            <span className="block text-[11px] font-normal text-text"><WeeklyMotto side="client" /></span>
-          </p>
+            <h1 className="text-[11px] font-medium text-heading">{SITE_TAGLINE}, worldwide</h1>
+            <p className="text-[11px] font-normal text-text"><WeeklyMotto side="client" /></p>
+          </div>
 
           {/* your live order, then a request waiting on quotes */}
           <Suspense>

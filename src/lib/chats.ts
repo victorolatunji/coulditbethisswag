@@ -212,7 +212,7 @@ export function ruleLine(
     const when = `Sourcing opens in ${n === 1 ? "1 day" : `${n} days`}, once the payment is confirmed.`;
     return chat.myRole === "shopper" ? `Don't buy yet. ${when}` : `${when} Luxury pieces take longer.`;
   }
-  if (chat.stage === 0 && chat.buyer === "ask") return "Pick who pays first. Then you can start sourcing.";
+  if (chat.stage === 0 && chat.buyer === "ask") return "Pick who pays, then start sourcing.";
   if (chat.stage === 0 && chat.luxury) {
     return chat.myRole === "shopper" ? "Payment confirmed. You can start sourcing." : "You can cancel until Sourcing starts, minus the card fee.";
   }
