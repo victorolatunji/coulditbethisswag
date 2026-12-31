@@ -9,6 +9,7 @@ import { getMyProfile } from "@/lib/profile";
 import { STAGE_KEYS, type ChatMessage } from "@/lib/chats";
 import { writeEmail } from "@/lib/emails";
 import { gap, type Bought } from "@/lib/receipts";
+import { CASE_COLUMNS } from "@/lib/cases";
 import { MESSAGE_COLUMNS, type SupportMessage, type SupportSide } from "@/lib/support";
 
 // Reading for the admin side. The database only lets admins see all of
@@ -188,8 +189,10 @@ export async function getReviews() {
   }));
 }
 
+// a case: one report, with our two chats about it
 export type AdminReport = {
   id: string;
+  no: number;
   dealId: string;
   title: string;
   client: string;
@@ -205,6 +208,11 @@ export type AdminReport = {
   total: string | null;
   currency: string;
   at: string;
+  before: string | null; // reopened: what we decided the first time
+  returning: boolean; // waiting for the piece to come back
+  answerBy: string | null; // the client's next update is due (open, and nothing to wait for)
+  late: boolean;
+  wrote: { client: boolean; shopper: boolean }; // waiting for our answer
 };
 
 // Reports: problems after Shipped. One report, with its photos, when `id` is given.
@@ -226,6 +234,16 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
 
   // only our team can open these
   const { data: notes } = await supabase.from("report_notes").select("report_id, note").in("report_id", rows.map((r) => r.id));
+  const { data: chats } = await supabase.from("case_chats").select("id, report_id, side, waiting_since").in("report_id", rows.filter((r) => r.status === "open").map((r) => r.id));
+  // our newest answer to each client, for when the next one is due
+  const { data: answers } = await supabase
+    .from("case_messages")
+    .select("chat_id, created_at")
+    .eq("from_team", true)
+    .eq("kind", "user")
+    .in("chat_id", (chats ?? []).filter((c) => c.side === "client").map((c) => c.id))
+    .order("id", { ascending: false })
+    .limit(1000);
 
   return Promise.all(
     rows.map(async (r) => {
@@ -235,8 +253,19 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
         const { data } = await supabase.storage.from("report-photos").createSignedUrls(r.photos, 3600);
         photos = (data ?? []).map((p) => p.signedUrl).filter(Boolean) as string[];
       }
+      const [mine, theirs] = ["client", "shopper"].map((side) => (chats ?? []).find((c) => c.report_id === r.id && c.side === side));
+      const returning = r.status === "open" && r.return_state === "waiting";
+      const from = r.reopened_at ?? r.created_at;
+      const answered = (answers ?? []).find((a) => a.chat_id === mine?.id && a.created_at > from)?.created_at; // the same times as case_nudges in the database
+      const due = r.status === "open" && !returning ? Date.parse(answered ?? from) + (answered ? 48 : 24) * 36e5 : null;
       return {
         id: r.id,
+        no: Number(r.case_no),
+        before: r.before ?? null,
+        returning,
+        answerBy: due === null ? null : new Date(due).toISOString(),
+        late: due !== null && due < Date.now(),
+        wrote: { client: !!mine?.waiting_since, shopper: !!theirs?.waiting_since },
         dealId: r.deal_id,
         title: d?.title ?? "Deal",
         client: d?.client ?? "Client",
@@ -255,6 +284,72 @@ export async function getReports(id?: string): Promise<AdminReport[]> {
       };
     }),
   );
+}
+
+export type CaseChat = { id: string; userId: string; name: string; photo: string | null; waiting: boolean; readId: number; messages: SupportMessage[] };
+export type AdminCase = {
+  name: string; // ours, in every case
+  chats: Partial<Record<SupportSide, CaseChat>>;
+  cover: { shopper: boolean; has: number; company: boolean; owes: number };
+  back: { state: "waiting" | "back" | "skipped"; to: "us" | "shopper"; courier: string | null; tracking: string | null; label: string | null } | null;
+  canReopen: boolean;
+  fraud: boolean;
+  debt: Debt | null;
+};
+
+// what only one case's own page needs, next to getReports(id)
+export async function getAdminCase(id: string): Promise<AdminCase | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await createClient();
+  const [{ data: r }, { data: chats }, { data: cover }, { data: settings }, debts] = await Promise.all([
+    supabase.from("deal_reports").select("*, deal:deals(status)").eq("id", id).maybeSingle(),
+    supabase.from("case_chats").select("*").eq("report_id", id),
+    supabase.rpc("case_cover", { p_report: id }),
+    supabase.from("team_settings").select("case_name").maybeSingle(),
+    getDebts(id),
+  ]);
+  if (!r) return null;
+  const who = (side: SupportSide) => (chats ?? []).find((c) => c.side === side);
+  const [lists, { data: client }, { data: shopper }, { data: label }, { data: open }] = await Promise.all([
+    Promise.all((chats ?? []).map((c) => supabase.from("case_messages").select(CASE_COLUMNS).eq("chat_id", c.id).order("id", { ascending: false }).limit(500))),
+    supabase.from("profiles").select("display_name, avatar_url").eq("id", who("client")?.user_id).maybeSingle(),
+    supabase.from("shoppers").select("name, photo_url").eq("id", who("shopper")?.user_id).maybeSingle(),
+    r.return_label ? supabase.storage.from("case-labels").createSignedUrl(r.return_label, 3600) : { data: null },
+    supabase.from("deal_reports").select("id").eq("deal_id", r.deal_id).eq("status", "open"),
+  ]);
+  const chat = (side: SupportSide, name: string, photo: string | null): CaseChat | undefined => {
+    const i = (chats ?? []).findIndex((c) => c.side === side);
+    if (i < 0) return undefined;
+    const c = chats![i];
+    return { id: c.id, userId: c.user_id, name, photo, waiting: !!c.waiting_since, readId: Number(c.team_read_id), messages: ((lists[i].data ?? []) as unknown as SupportMessage[]).reverse() };
+  };
+  const deal = r.deal as { status: string } | null;
+  return {
+    name: settings?.case_name ?? "",
+    chats: { client: chat("client", client?.display_name ?? "Client", client?.avatar_url ?? null), shopper: chat("shopper", shopper?.name ?? "Shopper", shopper?.photo_url ?? null) },
+    cover: { shopper: !!cover?.shopper, has: Number(cover?.has ?? 0), company: !!cover?.company, owes: Number(cover?.owes ?? 0) },
+    back: r.return_state ? { state: r.return_state, to: r.return_to, courier: r.return_courier, tracking: r.return_tracking, label: label?.signedUrl ?? null } : null,
+    canReopen: ["rejected", "part_refunded"].includes(r.status) && ["active", "completed"].includes(deal?.status ?? "") && !open?.length,
+    fraud: !!r.fraud,
+    debt: debts[0] ?? null,
+  };
+}
+
+// What shoppers still owe us after fraud
+export type Debt = { id: string; shopper: string; amount: number; reportId: string | null; caseNo: number | null; at: string };
+export async function getDebts(reportId?: string): Promise<Debt[]> {
+  const supabase = await createClient();
+  let query = supabase.from("shopper_debts").select("id, amount, report_id, created_at, shopper:shoppers(name), report:deal_reports(case_no)").is("settled_at", null).order("created_at");
+  if (reportId) query = query.eq("report_id", reportId);
+  const { data } = await query;
+  return (data ?? []).map((d) => ({
+    id: d.id,
+    amount: Number(d.amount),
+    reportId: d.report_id,
+    at: d.created_at,
+    shopper: (d.shopper as unknown as { name: string } | null)?.name ?? "Shopper",
+    caseNo: Number((d.report as unknown as { case_no: number } | null)?.case_no) || null,
+  }));
 }
 
 // The money on a deal: what went out or still has to (deal_money in the database)

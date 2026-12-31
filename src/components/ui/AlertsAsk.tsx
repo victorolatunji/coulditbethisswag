@@ -38,7 +38,7 @@ export function AlertsAsk({ side }: { side: MainSide }) {
       <div className="flex items-center gap-2.5">
         <AppIcon side={side} />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-display text-[12px] leading-tight text-card-heading">{TITLE[side]}</h2>
+          <h2 className="truncate font-display text-[12px] leading-tight text-card-heading">{pathname.includes("/cases/") ? "Know when we answer" : TITLE[side]}</h2>
           <p className="truncate text-[10px] text-card-muted">Alerts on {touch ? "your phone" : "this computer"}</p>
         </div>
         <button type="button" onClick={() => turnOn(side)} className="h-8 flex-none bg-card-accent px-3 text-[11px] font-semibold text-card-accent-text">

@@ -5,15 +5,15 @@ import Link from "next/link";
 // send box each have their place, so nothing jumps when they arrive.
 // (The sizes match ChatRoom. It has no menu bars, because those need the
 // page's address, which isn't known yet when this is built.)
-export function ChatLoading({ side }: { side: "client" | "shopper" }) {
+export function ChatLoading({ side, to }: { side: "client" | "shopper"; to?: string }) {
   const shopper = side === "shopper";
   return (
     <div className="fixed inset-0 z-30 flex flex-col bg-bg md:static md:z-auto md:mx-auto md:mt-[57px] md:h-[calc(100dvh-65px)] md:max-w-[720px]">
       <div className="flex-none border-b border-line px-4 pb-3 pt-[calc(14px+var(--safe-top))] md:pt-5">
         <div className="flex items-center gap-3">
           <Link
-            href={shopper ? "/shopper/deals" : "/orders?tab=orders"}
-            aria-label={shopper ? "Back to deals" : "Back to Orders"}
+            href={to ?? (shopper ? "/shopper/deals" : "/orders?tab=orders")}
+            aria-label={to ? "Back to Profile" : shopper ? "Back to deals" : "Back to Orders"}
             className="-ml-2 grid size-8 flex-none place-items-center text-[14px] text-heading"
           >
             ‹

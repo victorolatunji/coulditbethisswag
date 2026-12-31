@@ -8,14 +8,14 @@ import { createClient } from "@/lib/supabase/client";
 // Red number badges: what needs your attention. One small database call
 // (badge_counts), refreshed when the page changes, when you come back to
 // the app, when a chat message or quote arrives, and every minute.
-export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails" | "live" | "team" | "team_shop" | "me" | "me_shop" | "support", number>>;
+export type Counts = Partial<Record<"orders" | "requests" | "deals" | "for_me" | "reports" | "reviews" | "accounts" | "stuck" | "emails" | "live" | "team" | "team_shop" | "me" | "me_shop" | "support" | "cases" | "cases_shop", number>>;
 
 // which menu link shows which count
 export const BADGE_FOR: Record<string, keyof Counts> = {
   "/orders": "orders",
   "/shopper/requests": "requests",
   "/shopper/deals": "live", // deals still running, until they end
-  "/me": "me", // replies from our team, and a strike to look at
+  "/me": "me", // replies from our team, cases, and a strike to look at
   "/shopper/profile": "me_shop",
 };
 // what adds up to the number on the phone's app icon: only what needs you
@@ -126,6 +126,10 @@ export function useBadgeRefresher(side: BadgeSide, own?: { count: keyof Counts |
       .channel("badges-team")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "support_messages" }, soon)
       .subscribe();
+    const cases = supabase
+      .channel("badges-cases")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "case_messages" }, soon)
+      .subscribe();
     return () => {
       clearTimeout(t);
       clearTimeout(seen);
@@ -133,6 +137,7 @@ export function useBadgeRefresher(side: BadgeSide, own?: { count: keyof Counts |
       document.removeEventListener("visibilitychange", onShow);
       supabase.removeChannel(channel);
       supabase.removeChannel(team);
+      supabase.removeChannel(cases);
     };
   }, [side]);
 

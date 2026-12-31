@@ -7,6 +7,7 @@ import { NotificationToggles } from "@/app/me/NotificationToggles";
 import { SignOutButton } from "@/app/me/SignOutButton";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
+import { YourCases } from "@/components/cases/YourCases";
 import { StrikesCard } from "@/components/profile/StrikesCard";
 import { MessageTeam } from "@/components/support/MessageTeam";
 import { NewBadge, VettedBadge } from "@/components/ui/VettedBadge";
@@ -61,6 +62,7 @@ async function Profile() {
       <Suspense>
         <PayoutCard shopperId={me.id} suspended={me.suspended} />
       </Suspense>
+      <YourCases side="shopper" className="mt-3" />
       <MessageTeam side="shopper" className="mt-3" />
       <AddToHomeRow side="shopper" className="mt-3" />
       <Link href="/shopper/faq" className="mt-2 inline-block text-[11px] font-semibold text-heading underline underline-offset-2">

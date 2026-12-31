@@ -45,8 +45,8 @@ const isHeld = (d: Record<string, unknown>, side: "client" | "shopper") =>
   !!d.frozen_at && (side === "shopper" ? d.status === "active" || d.status === "completed" : d.status === "active" && d.stage !== "shipped" && d.stage !== "delivered");
 
 // a short status that matters more than the latest message, if any
-function holdLabel(d: Record<string, unknown>, side: "client" | "shopper") {
-  if (d.payout_hold) return "On hold · Problem reported";
+function holdLabel(d: Record<string, unknown>, side: "client" | "shopper", caseNo?: number) {
+  if (d.payout_hold) return caseNo ? `On hold · Case ${caseNo}` : "On hold · Problem reported";
   if (isHeld(d, side)) return side === "client" ? "Our team is checking it. Your money is safe." : "On hold · Our team is checking";
   if (d.escalated_at && !d.escalation_done_at) return "Paused · Our team is reviewing";
   if (d.cancel_requested_at) return "Paused · Cancel requested";
@@ -96,10 +96,12 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
   if (!deals?.length) return [];
 
   // everything else at once: each trip to the database takes time
-  const [{ data: glances }, pictures, others] = await Promise.all([
+  const onHold = ended ? [] : deals.filter((d) => d.payout_hold).map((d) => d.id as string);
+  const [{ data: glances }, pictures, others, { data: cases }] = await Promise.all([
     supabase.rpc("deal_glances", { p_deals: deals.map((d) => d.id) }),
     ended ? new Map<string, Picture>() : orderPictures(supabase, deals.map((d) => d.request as PictureRequest | null)),
     Promise.all(deals.map((d) => otherPerson(supabase, me, d))),
+    onHold.length ? supabase.from("deal_reports").select("deal_id, case_no").eq("status", "open").in("deal_id", onHold) : { data: null },
   ]);
 
   const chats = deals.map((d, i) => {
@@ -110,7 +112,7 @@ export async function getOpenChats(side: "client" | "shopper", ended = false) {
       title: d.title as string,
       other: others[i],
       last: g?.last_at ? { body: g.last_body ?? "", at: g.last_at } : null,
-      hold: ended ? null : holdLabel(d, side),
+      hold: ended ? null : holdLabel(d, side, cases?.find((c) => c.deal_id === d.id)?.case_no),
       stage: Math.max(0, STAGE_KEYS.indexOf(d.stage)),
       off: side === "shopper" && !!d.frozen_at && isHeld(d, "client"), // on hold before it ships: greyed out
       reviewing: !!d.reviewing,
@@ -136,7 +138,7 @@ export async function getReceiptsNeeded() {
 }
 
 // the piece's picture: from our items, or else the client's first photo
-async function dealPicture(supabase: Awaited<ReturnType<typeof createClient>>, request: PictureRequest | null): Promise<DealChat["picture"]> {
+export async function dealPicture(supabase: Awaited<ReturnType<typeof createClient>>, request: PictureRequest | null): Promise<DealChat["picture"]> {
   if (request?.product_id) {
     const { data: item } = await supabase.from("items").select("photos").eq("id", request.product_id).eq("state", "published").maybeSingle();
     if (item?.photos?.[0]) return { src: item.photos[0], cutOut: true };
@@ -202,7 +204,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
 
   // the deal with its request and quote, and all that hangs off it, at once
   // (the database only hands over rows from a deal I'm on)
-  const [{ data: deal }, { data: messages }, { data: rating }, { data: report }, { data: receipts }, { data: address }, { data: charged }, { data: buying }, { data: moves }, { data: shipping }, { data: ask }, { data: proof }] = await Promise.all([
+  const [{ data: deal }, { data: messages }, { data: rating }, { data: reports }, { data: receipts }, { data: address }, { data: charged }, { data: buying }, { data: moves }, { data: shipping }, { data: ask }, { data: proof }] = await Promise.all([
     supabase
       .from("deals")
       .select("*, request:requests(*), quote:quotes(*)") // all columns, so a missing newer column can't break the page
@@ -210,7 +212,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
       .maybeSingle(),
     supabase.from("messages").select("id, sender_id, kind, body, created_at").eq("deal_id", id).order("id", { ascending: false }).limit(1000), // the newest ones; the chat sorts them
     supabase.from("ratings").select("deal_id").eq("deal_id", id).maybeSingle(),
-    supabase.from("deal_reports").select("*").eq("deal_id", id).maybeSingle(),
+    supabase.from("deal_reports").select("id, case_no, kind, status, resolved_at").eq("deal_id", id).order("case_no"), // its cases
     supabase.from("deal_receipts").select("status, note").eq("deal_id", id).eq("shopper_id", me).order("created_at", { ascending: false }).limit(1), // only the shopper's own
     supabase.rpc("deal_address", { p_deal: id }), // from the pay page; the database decides who sees it and when
     supabase.rpc("my_payment", { p_deal: id }), // what they paid in all, only for the client
@@ -304,7 +306,7 @@ export async function getDealChat(id: string): Promise<DealChat | null> {
     receipt: receipts?.[0] ? { status: receipts[0].status, note: receipts[0].note ?? null } : null,
     quoteCurrency: quote?.currency ?? DEFAULT_CURRENCY,
     quotedItem: quote ? Number(quote.item_price) : null,
-    report: report ? { kind: report.kind, status: report.status, photos: report.photos ?? [] } : null,
+    cases: (reports ?? []).map((r) => ({ id: r.id, no: Number(r.case_no), kind: r.kind, status: r.status, decidedAt: r.resolved_at ?? null })),
     payState: deal.pay_state ?? null,
     luxury: deal.luxury ?? false,
     startFrom: deal.start_from ?? null,

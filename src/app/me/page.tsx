@@ -10,6 +10,7 @@ import { getMyRequests } from "@/lib/requests";
 import { AddToHomeRow } from "@/components/ui/AddToHome";
 import { AllowAlerts } from "@/components/ui/AllowAlerts";
 import { MessageTeam } from "@/components/support/MessageTeam";
+import { YourCases } from "@/components/cases/YourCases";
 import { StrikesCard } from "@/components/profile/StrikesCard";
 import { SavedSearches } from "./SavedSearches";
 import { ShareWishlist } from "./ShareWishlist";
@@ -317,6 +318,9 @@ export default function Page() {
           </Card>
 
           <div className="px-4 pt-6">
+            <Suspense fallback={null}>
+              <YourCases side="client" className="mb-2" />
+            </Suspense>
             <MessageTeam side="client" />
           </div>
 

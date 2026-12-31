@@ -7,6 +7,7 @@ import { initials } from "@/lib/chats";
 import { useComingBack } from "@/lib/fresh";
 import { newId } from "@/lib/new-id";
 import { PHOTO_MAX_MB, PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
+import { CASE_COLUMNS, teamName } from "@/lib/cases";
 import { createClient } from "@/lib/supabase/client";
 import { MESSAGE_COLUMNS, type SupportMessage, type SupportSide } from "@/lib/support";
 
@@ -14,7 +15,8 @@ import { MESSAGE_COLUMNS, type SupportMessage, type SupportSide } from "@/lib/su
 // how they look, and the box to write in.
 
 // what came with the page, plus what arrives live, once each, oldest first
-export function useMessages(chatId: string | null, loaded: SupportMessage[]) {
+// `table`: a case has its own messages (see lib/cases)
+export function useMessages(chatId: string | null, loaded: SupportMessage[], table: "support_messages" | "case_messages" = "support_messages") {
   const supabase = useMemo(() => createClient(), []);
   const [live, setLive] = useState<SupportMessage[]>([]);
   const messages = useMemo(() => {
@@ -33,21 +35,21 @@ export function useMessages(chatId: string | null, loaded: SupportMessage[]) {
   // new ones, also those sent while the phone had the app frozen or offline
   const catchUp = useCallback(async () => {
     if (!chatId) return;
-    const { data } = await supabase.from("support_messages").select(MESSAGE_COLUMNS).eq("chat_id", chatId).order("id", { ascending: false }).limit(50);
-    add((data ?? []) as SupportMessage[]);
-  }, [supabase, chatId, add]);
+    const { data } = await supabase.from(table).select(table === "case_messages" ? CASE_COLUMNS : MESSAGE_COLUMNS).eq("chat_id", chatId).order("id", { ascending: false }).limit(50);
+    add((data ?? []) as unknown as SupportMessage[]);
+  }, [supabase, chatId, add, table]);
   useComingBack(() => void catchUp());
 
   useEffect(() => {
     if (!chatId) return;
     const channel = supabase
-      .channel(`team:${chatId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "support_messages", filter: `chat_id=eq.${chatId}` }, () => void catchUp())
+      .channel(`${table}:${chatId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table, filter: `chat_id=eq.${chatId}` }, () => void catchUp())
       .subscribe((status) => status === "SUBSCRIBED" && void catchUp());
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [supabase, chatId, catchUp]);
+  }, [supabase, chatId, catchUp, table]);
 
   return { messages, add };
 }
@@ -99,7 +101,7 @@ export function Messages({
           );
         }
         const mine = m.from_team === !!them;
-        const first = !prev || prev.kind === "system" || prev.from_team !== m.from_team;
+        const first = !prev || prev.kind === "system" || prev.from_team !== m.from_team || (m.from_team && !them && prev.name !== m.name);
         const tag = [about, m.topic].filter(Boolean).join(" · ");
         return (
           <li key={m.id} className={`relative flex flex-col ${mine ? "items-end" : "items-start pl-[30px]"} ${first && i > 0 ? "pt-1.5" : ""}`}>
@@ -115,7 +117,7 @@ export function Messages({
                 )}
               </span>
             )}
-            {first && !mine && <span className="pb-0.5 text-[10px] font-semibold text-card-muted">{them?.name ?? "CouldItBeThis"}</span>}
+            {first && !mine && <span className="pb-0.5 text-[10px] font-semibold text-card-muted">{them?.name ?? (m.name ? teamName(m.name) : "CouldItBeThis")}</span>}
             {tag && <span className="max-w-[85%] truncate pb-0.5 text-[10px] text-card-muted">{tag}</span>}
             <div className={`max-w-[85%] px-2.5 py-1.5 text-[11px] leading-snug ${mine ? "bg-card-accent text-card-accent-text" : BUBBLE}`}>
               {m.photos.length > 0 && <Photos paths={m.photos} />}

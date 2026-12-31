@@ -6,6 +6,7 @@ import { chatTime } from "@/lib/chats";
 const LOOKS = {
   chat: chatTime, // "10:05" today, "Mon 10:05" this week, "28 Nov" before that
   date: (iso: string) => new Date(iso).toLocaleDateString(),
+  time: (iso: string) => `${new Date(iso).toLocaleDateString("en-GB", { weekday: "short" })} ${new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`, // "Tue 10:05"
   day: (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
 };
 

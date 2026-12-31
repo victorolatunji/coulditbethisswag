@@ -13,6 +13,7 @@ export type SupportMessage = {
   body: string;
   photos: string[];
   created_at: string;
+  name?: string | null; // in a case: who from our team wrote it
 };
 export const MESSAGE_COLUMNS = "id, chat_id, from_team, kind, deal_id, topic, body, photos, created_at";
 
@@ -25,7 +26,9 @@ export type SupportDeal = {
   status: string; // "Sourcing", "Finished"...
   active: boolean;
   paused: boolean; // already on hold or waiting for an answer
-  canReport: boolean; // a client's real report: shipped, and none sent yet
+  canReport: boolean; // a client's real report: shipped, and no case open
+  tried: string[]; // problems we already decided on this deal
+  case: { id: string; no: number } | null; // the one that's open
   help: Help[];
 };
 

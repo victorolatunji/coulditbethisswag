@@ -5,8 +5,9 @@ import { PROBLEM_KINDS, type Choice } from "@/lib/chats";
 import { newId } from "@/lib/new-id";
 import { PIECE_SIZE, shrinkPhoto } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
+import { useFit } from "./useFit";
 
-export type Result = PromiseLike<{ error: { message: string } | null }>;
+export type Result = PromiseLike<{ data?: unknown; error: { message: string } | null }>;
 
 export type Sheet = {
   title: string;
@@ -21,12 +22,13 @@ export type Sheet = {
 const MAX_PHOTOS = 5;
 const MAX_PHOTO_MB = 10;
 
-// A client's problem after shipping: puts the deal on hold until our team
-// decides. The chat with our team opens this one (components/support).
-export const reportSheet = (dealId: string): Sheet => ({
+// A client's problem after shipping: opens a case and puts the deal on hold
+// until our team decides. It gives back the case's id.
+// `tried`: problems we decided on already (that case can be reopened instead).
+export const reportSheet = (dealId: string, tried: string[] = []): Sheet => ({
   title: "Report a problem",
   intro: "Tell us what's wrong. The deal is on hold until we decide.",
-  choices: PROBLEM_KINDS,
+  choices: PROBLEM_KINDS.filter((k) => !tried.includes(k.id)),
   confirm: "Send report",
   note: { placeholder: "What happened? (optional)", max: 1000 },
   photos: true,
@@ -40,12 +42,15 @@ export function ReasonSheet({
   dealId,
   onClose,
   onDone,
+  link,
 }: {
   sheet: Sheet;
   dealId: string;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (data?: unknown) => void;
+  link?: { label: string; go: () => void }; // a small way out, under the buttons
 }) {
+  const { box } = useFit(); // phone: the box sits on the keyboard
   const only = sheet.choices.length === 1; // nothing to pick: the note says it
   const [reason, setReason] = useState(only ? sheet.choices[0].id : "");
   const [note, setNote] = useState("");
@@ -104,16 +109,16 @@ export function ReasonSheet({
       }
     }
 
-    const { error } = await sheet.run(reason, note.trim(), paths);
+    const { data, error } = await sheet.run(reason, note.trim(), paths);
     setBusy(false);
     if (error) return setError(error.message);
-    onDone();
+    onDone(data);
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" role="dialog" aria-modal="true" aria-label={sheet.title}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" role="dialog" aria-modal="true" aria-label={sheet.title} style={box ? { top: box.top, height: box.height, bottom: "auto" } : undefined}>
       <div
-        className="max-h-[90dvh] w-full max-w-[440px] overflow-y-auto bg-card p-4 text-card-text"
+        className="max-h-[90%] w-full max-w-[440px] overflow-y-auto bg-card p-4 text-card-text"
         style={{ paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
       >
         <h2 className="text-[13px] font-semibold text-card-heading">{sheet.title}</h2>
@@ -214,6 +219,11 @@ export function ReasonSheet({
             {busy ? "One moment…" : sheet.confirm}
           </button>
         </div>
+        {link && (
+          <button type="button" disabled={busy} onClick={link.go} className="mt-2 block h-7 w-full text-[11px] font-semibold text-card-muted underline underline-offset-2">
+            {link.label}
+          </button>
+        )}
       </div>
     </div>
   );

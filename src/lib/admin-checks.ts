@@ -215,7 +215,7 @@ export async function getSuspended() {
   const supabase = await createClient();
   const [{ data: clients }, { data: shoppers }] = await Promise.all([
     supabase.from("client_limits").select("user_id").eq("suspended", true).limit(1000),
-    supabase.rpc("admin_shoppers").select("id").eq("suspended", true),
+    supabase.rpc("admin_shoppers").select("id, suspended").eq("suspended", true),
   ]);
   const ids = new Set([...(clients ?? []).map((c) => `client-${c.user_id}`), ...((shoppers ?? []) as Row[]).map((s) => `shopper-${s.id}`)]);
   return (side: StrikeSide, userId: string | null) => ids.has(`${side}-${userId}`);

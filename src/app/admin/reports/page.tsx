@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getStrikes, type AdminStrike, type Limited } from "@/lib/admin-checks";
-import { getFlags, getHeldDeals, getReports, type AdminFlag, type HeldDeal } from "@/lib/admin";
+import { getDebts, getFlags, getHeldDeals, getReports, type AdminFlag, type Debt, type HeldDeal } from "@/lib/admin";
+import { cad } from "@/lib/pay-words";
 import { AdminPage, Badge, day, Empty, More, Section, Title } from "../shared";
 import { AppealDecision, LiftSuspension, RemoveStrike } from "./StrikeDecision";
+import { DebtPaid } from "./CaseButtons";
 import { FlagDecision } from "./FlagDecision";
 import { HeldDecision } from "./HeldDecision";
 import { ReportRows } from "./ReportRows";
@@ -29,7 +31,7 @@ export default function Page({ searchParams }: PageProps<"/admin/reports">) {
 async function Reports({ searchParams }: { searchParams: PageProps<"/admin/reports">["searchParams"] }) {
   const sp = await searchParams;
   const tab = TABS.find((t) => t.id === sp.tab) ?? TABS[0];
-  const [reports, flags, strikes, held] = await Promise.all([getReports(), getFlags(), getStrikes(), getHeldDeals()]);
+  const [reports, flags, strikes, held, debts] = await Promise.all([getReports(), getFlags(), getStrikes(), getHeldDeals(), getDebts()]);
   const suspended = new Set(strikes.limited.filter((l) => l.suspended).map((l) => `${l.side}-${l.userId}`));
   const waiting = flags.filter((f) => f.status === "open");
   const counts = { problems: reports.filter((r) => r.status === "open").length, flags: waiting.length, strikes: strikes.strikes.filter((s) => s.status === "active").length };
@@ -49,17 +51,39 @@ async function Reports({ searchParams }: { searchParams: PageProps<"/admin/repor
           </Link>
         ))}
       </nav>
-      {tab.id === "problems" ? <Problems reports={reports} /> : tab.id === "flags" ? <Flags flags={flags} waiting={waiting} suspended={suspended} /> : <Strikes {...strikes} held={held} />}
+      {tab.id === "problems" ? <Problems reports={reports} debts={debts} /> : tab.id === "flags" ? <Flags flags={flags} waiting={waiting} suspended={suspended} /> : <Strikes {...strikes} held={held} />}
     </>
   );
 }
 
-function Problems({ reports }: { reports: Awaited<ReturnType<typeof getReports>> }) {
+function Problems({ reports, debts }: { reports: Awaited<ReturnType<typeof getReports>>; debts: Debt[] }) {
   const open = reports.filter((r) => r.status === "open");
   const done = reports.filter((r) => r.status !== "open");
   return (
     <>
-      <ReportRows reports={open} empty="No open reports." />
+      <ReportRows reports={open} empty="No open cases." />
+      {debts.length > 0 && (
+        <>
+          <Section>Owed to us ({debts.length})</Section>
+          <ul className="mt-3 space-y-2">
+            {debts.map((d) => (
+              <li key={d.id} className="flex items-center justify-between gap-3 bg-card p-3.5 text-[11px] text-card-text">
+                <span className="min-w-0">
+                  <b className="block truncate text-[12px]">
+                    {d.shopper} · {cad(d.amount)}
+                  </b>
+                  {d.reportId && (
+                    <Link href={`/admin/reports/${d.reportId}`} className="text-card-muted underline underline-offset-2">
+                      Case {d.caseNo}
+                    </Link>
+                  )}
+                </span>
+                <DebtPaid id={d.id} who={d.shopper} amount={cad(d.amount)} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {done.length > 0 && (
         <>
           <Section>Decided ({done.length})</Section>

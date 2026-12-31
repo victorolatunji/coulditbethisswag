@@ -40,8 +40,35 @@ function words({ side, kind, deal, data }: EmailJob): Words {
   const confirm = { label: "Confirm delivery", href: `${chat.href}?confirm=1` };
   const soPaid = data.paid ? " so your shopper gets paid" : ""; // only when the payment ran through us
   const label = side === "client" ? "Your order" : "Your deal";
+  // a decision is in the case, not in the deal chat
+  const inCase = text("case") ? { label: "Open your case", href: `${SITE_URL}${side === "shopper" ? "/shopper" : ""}/cases/${text("case")}` } : null;
+  const no = data.no ? `Case ${data.no}` : "Your case";
 
   switch (kind) {
+    case "case_return":
+      return {
+        label: no,
+        title: "Send it back",
+        subject: `Send it back: ${item}`,
+        lines: [`Send ${item} back with our label. It's paid for. Your refund goes out once it's back.`],
+        button: { ...(inCase ?? chat), label: "Get the return label" },
+      };
+    case "case_closed":
+      return {
+        label: no,
+        title: "Your case is decided",
+        subject: `No refund: ${item}`,
+        lines: [`Our team reviewed the problem you reported on ${item}. You don't get a refund this time.`, ...(data.again ? ["Did we miss something? You can reopen the case once, within 48 hours."] : [])],
+        button: inCase ?? chat,
+      };
+    case "case_reply":
+      return {
+        label: no,
+        title: "Our team is waiting for you",
+        subject: `${no}: new message about ${item}`,
+        lines: [side === "shopper" ? `There's something new in the case about ${item}, and you haven't opened it yet.` : `Our team wrote to you about ${item}, and you haven't opened it yet.`],
+        button: inCase ?? chat,
+      };
     case "start_last":
       return {
         label,
@@ -234,14 +261,14 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         subject: `Finished: ${item}`,
         lines: [
           data.reviewed
-            ? `Our team reviewed the problem reported on ${item}, and the deal is finished. The decision is in your deal chat.`
+            ? `Our team reviewed the problem reported on ${item}, and the deal is finished. The decision is in your ${inCase ? "case" : "deal chat"}.`
             : side === "client"
               ? `Your deal with ${who} for ${item} is finished. Thanks for using CouldItBeThis.`
               : data.by === "client"
                 ? `${who} confirmed that ${item} arrived, so the deal is finished.`
                 : `Your deal with ${who} for ${item} is finished.`,
         ],
-        button: { ...chat, label: "Read the chat" },
+        button: inCase ?? { ...chat, label: "Read the chat" },
       };
     case "refund":
       return {
@@ -325,7 +352,7 @@ function words({ side, kind, deal, data }: EmailJob): Words {
         title: data.reviewed ? "Deal closed" : "Deal cancelled",
         subject: `${data.reviewed ? "Closed" : "Cancelled"}: ${item}`,
         lines: [side === "client" ? `${line} ${data.fee ? MINUS_FEE : REFUND}` : line],
-        button: { ...chat, label: "Read the chat" },
+        button: inCase ?? { ...chat, label: "Read the chat" },
       };
     }
     case "request_ask":

@@ -168,7 +168,7 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
 
   const [messages, reports, receipts] = await Promise.all([
     chatId ? supabase.from("support_messages").select(MESSAGE_COLUMNS).eq("chat_id", chatId).order("id", { ascending: false }).limit(200) : null,
-    side === "client" && ids.length ? supabase.from("deal_reports").select("deal_id").in("deal_id", ids) : null,
+    ids.length ? supabase.from("deal_reports").select("id, deal_id, case_no, kind, status").in("deal_id", ids) : null,
     side === "shopper" && ids.length
       ? supabase.from("deal_receipts").select("deal_id, status, note").in("deal_id", ids).order("created_at", { ascending: false })
       : null,
@@ -176,7 +176,7 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
   const broken = messages?.error ?? reports?.error ?? receipts?.error;
   if (broken) throw new Error(broken.message);
   const list = ((messages?.data ?? []) as SupportMessage[]).reverse(); // oldest first
-  const reported = new Set((reports?.data ?? []).map((r) => r.deal_id as string));
+  const cases = reports?.data ?? [];
   const sent = (receipts?.data ?? []) as Row[]; // newest first
 
   const label = (d: Row): [string, TopicLabel] => [d.id, { title: d.title, stage: stageOf(d) }];
@@ -195,13 +195,16 @@ export async function getSupportStart(side: SupportSide, about: string | null): 
     deals: rows.map((d) => {
       const active = d.status === "active";
       const shipped = d.stage === "shipped" || d.stage === "delivered";
+      const open = cases.find((r) => r.deal_id === d.id && r.status === "open");
       return {
         id: d.id,
         title: d.title,
         status: stageOf(d),
         active,
         paused: !!onHold(d, side),
-        canReport: side === "client" && active && shipped && !reported.has(d.id),
+        canReport: side === "client" && active && shipped && !open,
+        tried: cases.filter((r) => r.deal_id === d.id).map((r) => r.kind as string),
+        case: open ? { id: open.id, no: Number(open.case_no) } : null,
         help: side === "client" ? clientHelp(d) : shopperHelp(d, sent.find((r) => r.deal_id === d.id)),
       };
     }),

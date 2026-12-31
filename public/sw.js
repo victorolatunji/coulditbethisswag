@@ -22,7 +22,7 @@ async function show(data) {
   if (/Android/.test(self.navigator.userAgent)) {
     const pages = await self.clients.matchAll({ type: "window" });
     const path = new URL(url, self.location.origin).pathname;
-    if ((side === "own" || path.includes("/chats/")) && pages.some((p) => p.focused && p.visibilityState === "visible" && new URL(p.url).pathname === path)) return;
+    if ((side === "own" || /\/(chats|cases)\//.test(path)) && pages.some((p) => p.focused && p.visibilityState === "visible" && new URL(p.url).pathname === path)) return;
   }
   await self.registration.showNotification(n.title || "CouldItBeThis", {
     body: n.body || "",

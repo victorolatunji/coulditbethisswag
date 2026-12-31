@@ -1,21 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ANSWER_HOURS,
   CLIENT_CANCEL_REASONS,
   DECLINE_REASONS,
-  END_LABELS,
   SHOPPER_CANCEL_REASONS,
   timeLeft,
   type DealChat,
 } from "@/lib/chats";
+import { CASE_OUTCOME, casePath } from "@/lib/cases";
 import { createClient } from "@/lib/supabase/client";
 import { tidyMoney } from "@/lib/tidy";
 import { TeamChat } from "@/components/support/TeamChat";
 import { AlreadyBought } from "./SendReceipt";
-import { ReasonSheet, type Result, type Sheet } from "./ReasonSheet";
+import { ReasonSheet, reportSheet, type Result, type Sheet } from "./ReasonSheet";
 
 // a clearly-a-button outline button, full width, in its own padded strip
 const outline =
@@ -23,7 +24,7 @@ const outline =
 const line = "border-t border-card-muted/15 px-3 py-2 text-[11px]";
 
 // Everything about ending a deal early, under the pinned deal, and Report a
-// problem, which opens the chat with our team. Which options show depends on
+// problem, which opens a case (or the chat with our team, when it can't). Which options show depends on
 // who you are and the stage; nobody can cancel once a deal has shipped. Each
 // cancel opens a box that says exactly what happens and asks for a reason
 // before anything is done.
@@ -43,18 +44,47 @@ export function DealActions({ chat }: { chat: DealChat }) {
   const isClient = chat.myRole === "client";
   // a client's problem after shipping is the main thing here; any other time
   // it's a small link, so it doesn't crowd the deal
-  const canReport = chat.status === "active" && shipped && isClient && !chat.report;
+  const openCase = chat.cases.find((c) => c.status === "open");
+  const tried = chat.cases.map((c) => c.kind);
+  const report = reportSheet(chat.id, tried);
+  const canReport = chat.status === "active" && shipped && isClient && !openCase && report.choices.length > 0;
+  const [reporting, setReporting] = useState(false);
   const team = (
     <>
+      {/* a case has its own chat with our team; here it's one line */}
+      {chat.cases.map((c) => (
+        <Link key={c.id} href={casePath(chat.myRole, c.id)} className={`${line} flex items-center justify-between gap-3 font-semibold text-card-heading`}>
+          <span className="min-w-0 truncate">
+            {c.status === "open" ? "On hold · " : ""}Case {c.no}
+            {c.status !== "open" && ` · ${CASE_OUTCOME[c.status]}`}
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      ))}
       <div className="border-t border-card-muted/15 p-2 text-center">
         <button
           type="button"
-          onClick={() => setHelp(true)}
+          onClick={() => (canReport ? setReporting(true) : setHelp(true))}
           className={canReport ? outline : "h-7 px-3 text-[11px] font-semibold text-card-muted underline underline-offset-2"}
         >
-          Report a problem
+          {chat.cases.length && !canReport ? "Ask something else" : "Report a problem"}
         </button>
       </div>
+      {reporting && (
+        <ReasonSheet
+          sheet={report}
+          dealId={chat.id}
+          onClose={() => setReporting(false)}
+          onDone={(id) => router.push(casePath("client", String(id)))}
+          link={{
+            label: "Ask something else",
+            go: () => {
+              setReporting(false);
+              setHelp(true);
+            },
+          }}
+        />
+      )}
       {help && <TeamChat side={chat.myRole} deal={chat.id} onClose={() => setHelp(false)} />}
     </>
   );
@@ -230,9 +260,6 @@ export function DealActions({ chat }: { chat: DealChat }) {
         <p className={`${line} text-card-muted`}>Cancel already asked at this stage.</p>
       )}
 
-      {/* the report and its photos */}
-      {chat.report && <ReportBox chat={chat} />}
-
       {error && <p className={`${line} text-card-down`}>{error}</p>}
 
       {team}
@@ -250,52 +277,5 @@ export function DealActions({ chat }: { chat: DealChat }) {
         />
       )}
     </>
-  );
-}
-
-// The problem report: what it is, where it's at, and its photos.
-function ReportBox({ chat }: { chat: DealChat }) {
-  const report = chat.report!;
-  const [urls, setUrls] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (!report.photos.length) return;
-    let live = true;
-    createClient()
-      .storage.from("report-photos")
-      .createSignedUrls(report.photos, 3600)
-      .then(({ data }) => {
-        if (live && data) setUrls(data.map((d) => d.signedUrl).filter(Boolean) as string[]);
-      });
-    return () => {
-      live = false;
-    };
-  }, [report.photos]);
-
-  const status =
-    report.status === "open"
-      ? "Being reviewed"
-      : report.status === "refunded"
-        ? "Full refund"
-        : report.status === "part_refunded"
-          ? "Part refund"
-          : "No refund";
-
-  return (
-    <div className={line}>
-      <p className="font-semibold">
-        Problem: {END_LABELS[report.kind] ?? "Other"} · <span className="text-card-muted">{status}</span>
-      </p>
-      {urls.length > 0 && (
-        <div className="mt-1.5 flex gap-1.5">
-          {urls.map((u) => (
-            <a key={u} href={u} target="_blank" rel="noreferrer" className="size-10 flex-none overflow-hidden bg-card-muted/15">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={u} alt="Report photo" className="size-full object-cover" />
-            </a>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

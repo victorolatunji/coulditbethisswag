@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ReasonSheet, reportSheet } from "@/app/chats/[id]/ReasonSheet";
 import { refreshBadges } from "@/lib/badges";
+import { casePath } from "@/lib/cases";
 import { askForAlerts } from "@/lib/push";
 import { createClient } from "@/lib/supabase/client";
 import { byTopic, GENERAL, REPLY_TIME, topicOf, WRONG, type Help, type SupportMessage, type SupportSide, type SupportStart } from "@/lib/support";
@@ -85,7 +86,7 @@ export function TeamChat({ side, deal, onClose }: { side: SupportSide; deal?: st
           </button>
         </header>
         {start ? (
-          <Chat side={side} preset={deal} start={start} reload={load} onSent={() => setSent(true)} />
+          <Chat side={side} preset={deal} start={start} onSent={() => setSent(true)} />
         ) : failed ? (
           <div className="flex-1 px-4 py-4">
             <p className="text-[11px]">This didn&apos;t load. Check your connection.</p>
@@ -113,7 +114,7 @@ export function TeamChat({ side, deal, onClose }: { side: SupportSide; deal?: st
   );
 }
 
-function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; preset?: string; start: SupportStart; reload: () => Promise<void>; onSent: () => void }) {
+function Chat({ side, preset, start, onSent }: { side: SupportSide; preset?: string; start: SupportStart; onSent: () => void }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [newChat, setNewChat] = useState<string | null>(null); // made by the first message
@@ -244,8 +245,8 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
         {about && !writing && (
           <div className="mt-3 space-y-1.5">
             {deal && (
-              <button type="button" onClick={() => (deal.canReport ? setReporting(true) : write(WRONG))} className={`${option} text-card-heading`}>
-                {WRONG} <span aria-hidden="true">›</span>
+              <button type="button" onClick={() => (deal.case ? router.push(casePath(side, deal.case.id)) : deal.canReport ? setReporting(true) : write(WRONG))} className={`${option} text-card-heading`}>
+                {deal.case ? `Case ${deal.case.no}` : WRONG} <span aria-hidden="true">›</span>
               </button>
             )}
             {help
@@ -310,16 +311,10 @@ function Chat({ side, preset, start, reload, onSent }: { side: SupportSide; pres
           }}
         >
           <ReasonSheet
-            sheet={reportSheet(deal.id)}
+            sheet={reportSheet(deal.id, deal.tried)}
             dealId={deal.id}
             onClose={() => setReporting(false)}
-            onDone={() => {
-              setReporting(false);
-              setAsked([]);
-              onSent();
-              void reload();
-              router.refresh(); // the deal behind it is on hold now
-            }}
+            onDone={(id) => router.push(casePath("client", String(id)))}
           />
         </div>
       )}

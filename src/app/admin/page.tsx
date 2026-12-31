@@ -37,7 +37,7 @@ async function Home() {
   const stuck = deals.open.filter((d) => d.flag?.startsWith("No movement"));
   const tiles = [
     { href: "/admin/messages", n: n.messages, label: "Messages" },
-    { href: "/admin/reports", n: n.reports, label: "Open reports" },
+    { href: "/admin/reports", n: n.reports, label: "Open cases" },
     { href: "/admin/reports?tab=flags", n: n.flags, label: "Chat flags" },
     { href: "/admin/reviews", n: n.requests, label: "Requests to check" },
     { href: "/admin/reviews?tab=cancels", n: n.reviews, label: "Cancel reviews" },
@@ -118,7 +118,7 @@ async function Home() {
       )}
       {open.length > 0 && (
         <>
-          <Section>Open reports</Section>
+          <Section>Open cases</Section>
           <ReportRows reports={open.slice(0, 3)} />
         </>
       )}

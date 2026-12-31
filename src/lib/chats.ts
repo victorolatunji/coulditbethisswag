@@ -50,7 +50,8 @@ export type DealChat = {
   receipt: { status: "waiting" | "approved" | "again" | "strike"; note: string | null } | null;
   quoteCurrency: string;
   quotedItem: number | null; // the item price on the accepted quote
-  report: { kind: string; status: string; photos: string[] } | null; // a problem report, after Shipped
+  // problems reported after Shipped, oldest first. One can be open at a time; they have their own pages (/cases).
+  cases: { id: string; no: number; kind: string; status: "open" | "refunded" | "part_refunded" | "rejected"; decidedAt: string | null }[];
   payState: "held" | "paid" | null; // the client's card; null: a deal from before payments
   luxury: boolean; // charged at Accept, with its own timings
   startFrom: string | null; // Sourcing opens then
@@ -168,25 +169,23 @@ export function startsIn(chat: Pick<DealChat, "startFrom">) {
 
 // the one rule line under the stage bar, for where the deal is now
 export const autoFinishDays = (luxury: boolean) => (luxury ? 7 : 3);
+export const REOPEN_HOURS = 48; // to reopen a case we decided
 export const PRICE_DAYS = 3; // to answer a new price (luxury: no limit)
 export const START_DAYS = 3; // to move an accepted deal to Sourcing
 
 export function ruleLine(
-  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "report" | "deliveredAt" | "movedAt" | "review" | "payState" | "luxury" | "startFrom" | "charged" | "reviewing" | "slow" | "held" | "receipt" | "buyer" | "buying" | "newPrice">,
+  chat: Pick<DealChat, "stage" | "status" | "myRole" | "cancelRequest" | "cases" | "deliveredAt" | "movedAt" | "review" | "payState" | "luxury" | "startFrom" | "charged" | "reviewing" | "slow" | "held" | "receipt" | "buyer" | "buying" | "newPrice">,
 ) {
   if (chat.status !== "active") return chat.held ? "Your pay is on hold until our team is done checking." : "";
   if (chat.review === "waiting") return "Paused: our team is reviewing the cancel request.";
-  if (chat.report?.status === "open") {
-    return chat.myRole === "client"
-      ? "On hold: our team is reviewing your report."
-      : "On hold: the client reported a problem.";
-  }
+  if (chat.cases.some((c) => c.status === "open")) return "On hold while our team looks at the case.";
   if (chat.held) {
     if (chat.myRole === "client") return "Our team is checking it. Your money is safe.";
     return chat.stage >= 3 ? "Our team is checking this deal. Your pay waits until they're done." : "On hold: our team is checking this deal. Don't buy or ship anything.";
   }
   if (chat.stage === 4 && chat.deliveredAt) {
-    const end = new Date(new Date(chat.deliveredAt).getTime() + autoFinishDays(chat.luxury) * 864e5);
+    // after a case, there are always 48 hours to reopen it
+    const end = new Date(Math.max(new Date(chat.deliveredAt).getTime() + autoFinishDays(chat.luxury) * 864e5, ...chat.cases.map((c) => (c.decidedAt ? new Date(c.decidedAt).getTime() + REOPEN_HOURS * 36e5 : 0))));
     const left = Math.max(0, Math.ceil((end.getTime() - Date.now()) / 864e5));
     const when = left <= 0 ? "within the hour" : left === 1 ? "in 1 day" : `in ${left} days`;
     return chat.myRole === "client"

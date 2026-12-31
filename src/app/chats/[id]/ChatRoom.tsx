@@ -17,6 +17,7 @@ import { AskPrice, NewPrice } from "./NewPrice";
 import { SendReceipt } from "./SendReceipt";
 import { ShipDeal } from "./ShipDeal";
 import { SendShipReceipt } from "./ShipReceipt";
+import { useFit } from "./useFit";
 
 // The chat itself, laid out in three stacked parts so nothing overlaps:
 // the deal (who, what, progress) at the top, the messages scrolling in
@@ -34,7 +35,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   const [acting, setActing] = useState(false);
   const [finishedHere, setFinishedHere] = useState(false);
   const [open, setOpen] = useState(chat.status !== "active"); // an ended deal opens on its details
-  const [box, setBox] = useState<{ top: number; height: number } | null>(null);
+  const { box, keyboardDown } = useFit(); // phone: the send box sits on the keyboard
   const [typing, setTyping] = useState(false); // keyboard up: the deal folds to one line
   const listRef = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true); // reading the newest message, not further up
@@ -117,38 +118,6 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
     if (el && atEnd.current) el.scrollTop = el.scrollHeight;
   }, [messages, box, open]);
 
-  // phone: follow the visible screen, so the send box sits on the keyboard
-  useEffect(() => {
-    const vv = window.visualViewport;
-    const mq = window.matchMedia("(min-width: 768px)");
-    const fit = () => setBox(vv && !mq.matches ? { top: vv.offsetTop, height: vv.height } : null);
-    fit();
-    vv?.addEventListener("resize", fit);
-    vv?.addEventListener("scroll", fit);
-    mq.addEventListener("change", fit);
-    // the page behind the chat never scrolls: iPhones can leave it shifted
-    // after the keyboard closes (the big empty space)
-    const root = document.documentElement;
-    const before = root.style.overflow;
-    if (!mq.matches) root.style.overflow = "hidden";
-    return () => {
-      root.style.overflow = before;
-      vv?.removeEventListener("resize", fit);
-      vv?.removeEventListener("scroll", fit);
-      mq.removeEventListener("change", fit);
-    };
-  }, []);
-
-  // keyboard closed: put the page back where it belongs
-  function keyboardDown() {
-    setTyping(false);
-    setTimeout(() => {
-      window.scrollTo(0, 0);
-      const vv = window.visualViewport;
-      if (vv && !window.matchMedia("(min-width: 768px)").matches) setBox({ top: vv.offsetTop, height: vv.height });
-    }, 120);
-  }
-
   async function send() {
     const body = text.trim();
     if (!body || sending) return;
@@ -197,7 +166,7 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
   const held = chat.held && active; // our team stopped it
   const step = stageName(chat.stage, chat.reviewing, held && chat.myRole === "client");
   const delivered = chat.stage === DEAL_STAGES.length - 1;
-  const reportOpen = chat.report?.status === "open";
+  const reportOpen = chat.cases.some((c) => c.status === "open");
   // paused while a cancel request waits for the shopper's answer, a report for ours, or a new price for the client's
   const canMove = active && chat.myRole === "shopper" && !delivered && !chat.cancelRequest && chat.review !== "waiting" && !reportOpen && !chat.newPrice && (!held || chat.stage >= 3);
   const canFinish = active && chat.myRole === "client" && chat.stage >= 3 && !reportOpen; // at Shipped it asks "Has it arrived?"
@@ -437,7 +406,10 @@ export function ChatRoom({ chat }: { chat: DealChat }) {
               enterKeyHint="send"
               maxLength={2000}
               onFocus={() => setTyping(true)}
-              onBlur={keyboardDown}
+              onBlur={() => {
+                setTyping(false);
+                keyboardDown();
+              }}
               className="h-8 min-w-0 flex-1 border border-line bg-transparent px-2.5 text-[12px] md:text-[11px] text-heading outline-none placeholder:text-text/60 focus:border-heading"
             />
             <button
