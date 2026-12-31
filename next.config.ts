@@ -6,9 +6,19 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // this version of the app (Vercel gives each one an id), see src/lib/fresh.ts
   env: { APP_VERSION: process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "local" },
-  // the emails' pictures: mail apps may keep them, so they show at once
-  headers: async () =>
-    ["/email-logo.png", "/email/:file"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] })),
+  headers: async () => [
+    // no other website can show our pages inside its own
+    {
+      source: "/:path*",
+      headers: [
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+      ],
+    },
+    // the emails' pictures: mail apps may keep them, so they show at once
+    ...["/email-logo.png", "/email/:file"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] })),
+  ],
   // the old info page: the form is on the shopper side now
   redirects: async () => [
     { source: "/info/become-a-shopper", destination: "/shopper/apply?from=app", permanent: true },

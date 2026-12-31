@@ -218,13 +218,13 @@ export type AdminReport = {
 // Reports: problems after Shipped. One report, with its photos, when `id` is given.
 export async function getReports(id?: string): Promise<AdminReport[]> {
   const supabase = await createClient();
-  let query = supabase.from("deal_reports").select("*").order("created_at", { ascending: false }).limit(300);
+  let query = supabase.rpc("admin_reports").select("*").order("created_at", { ascending: false }).limit(300);
   if (id) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return [];
     query = query.eq("id", id);
   }
   const { data: reports } = await query;
-  const rows = reports ?? [];
+  const rows = (reports ?? []) as Row[];
   if (!rows.length) return [];
   const { data: dealRows } = await supabase.from("deals").select("*").in("id", rows.map((r) => r.deal_id));
   const deals = new Map((await toDeals(supabase, dealRows ?? [])).map((d) => [d.id, d]));
@@ -301,14 +301,15 @@ export type AdminCase = {
 export async function getAdminCase(id: string): Promise<AdminCase | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const [{ data: r }, { data: chats }, { data: cover }, { data: settings }, debts] = await Promise.all([
-    supabase.from("deal_reports").select("*, deal:deals(status)").eq("id", id).maybeSingle(),
+  const [{ data: report }, { data: chats }, { data: cover }, { data: settings }, debts] = await Promise.all([
+    supabase.rpc("admin_reports").select("*, deal:deals(status)").eq("id", id).maybeSingle(),
     supabase.from("case_chats").select("*").eq("report_id", id),
     supabase.rpc("case_cover", { p_report: id }),
     supabase.from("team_settings").select("case_name").maybeSingle(),
     getDebts(id),
   ]);
-  if (!r) return null;
+  if (!report) return null;
+  const r = report as Row;
   const who = (side: SupportSide) => (chats ?? []).find((c) => c.side === side);
   const [lists, { data: client }, { data: shopper }, { data: label }, { data: open }] = await Promise.all([
     Promise.all((chats ?? []).map((c) => supabase.from("case_messages").select(CASE_COLUMNS).eq("chat_id", c.id).order("id", { ascending: false }).limit(500))),

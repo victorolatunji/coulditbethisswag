@@ -96,6 +96,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
   const paid = chat.payState === "paid" && !chat.held; // we stopped it: they get everything back
   const noAnswer = chat.bought ? "or our team decides" : "or it cancels automatically";
   const reviewing = chat.review === "waiting";
+  const wePaid = !!chat.buying?.paid; // our money is in it: only our team ends the deal
   const left = chat.cancelRequestedAt ? timeLeft(chat.cancelRequestedAt, ANSWER_HOURS) : "";
 
   // a one-tap action with a plain confirm first
@@ -145,11 +146,11 @@ export function DealActions({ chat }: { chat: DealChat }) {
   } else if (!shipped && !isClient && !waiting && !reviewing && !chat.tooLate) {
     openLabel = "Can't complete this deal";
     open = {
-      title: "End this deal?",
-      intro: "The deal ends. The client gets a full refund.",
+      title: wePaid ? "Ask to end this deal?" : "End this deal?",
+      intro: wePaid ? "We already paid the store, so our team decides." : "The deal ends. The client gets a full refund.",
       // no mark when we couldn't pay for it
-      choices: chat.buying?.canBuy ? SHOPPER_CANCEL_REASONS.map((c) => (c.id === "cant_get" ? { ...c, outcome: NO_MARK } : c)) : SHOPPER_CANCEL_REASONS,
-      confirm: "End deal",
+      choices: wePaid ? SHOPPER_CANCEL_REASONS.map((c) => ({ ...c, outcome: "" })) : chat.buying?.canBuy ? SHOPPER_CANCEL_REASONS.map((c) => (c.id === "cant_get" ? { ...c, outcome: NO_MARK } : c)) : SHOPPER_CANCEL_REASONS,
+      confirm: wePaid ? "Send to our team" : "End deal",
       run: (reason) => supabase.rpc("cancel_deal", { p_deal: chat.id, p_reason: reason }),
     };
   }
@@ -184,7 +185,7 @@ export function DealActions({ chat }: { chat: DealChat }) {
               type="button"
               disabled={busy}
               onClick={() =>
-                act("Agree to cancel? The deal ends and the client is refunded.", () =>
+                act(wePaid ? "Agree to cancel? We already paid the store, so our team decides." : "Agree to cancel? The deal ends and the client is refunded.", () =>
                   supabase.rpc("answer_cancel", { p_deal: chat.id, p_accept: true }),
                 )
               }

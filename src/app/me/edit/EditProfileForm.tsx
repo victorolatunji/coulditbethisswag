@@ -49,7 +49,8 @@ export function EditProfileForm(p: Props) {
       .eq("id", p.userId);
     if (error) {
       setBusy(false);
-      return setError("Couldn't save. Try again.");
+      // P0001: the database says why, like contact details in a name
+      return setError(error.code === "P0001" ? error.message : "Couldn't save. Try again.");
     }
     if (photo !== p.photo) await clearOldAvatars(supabase, p.userId, photo);
     setBusy(false);

@@ -35,11 +35,13 @@ export async function getCase(id: string, side: SupportSide): Promise<Case | nul
   const me = await getUserId();
   if (!me || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const [{ data: chat }, { data: r }] = await Promise.all([
+  const [{ data: chat }, { data: row }, { data: own }] = await Promise.all([
     supabase.from("case_chats").select("id").eq("report_id", id).eq("user_id", me).eq("side", side).maybeSingle(),
-    supabase.from("deal_reports").select("*").eq("id", id).maybeSingle(),
+    supabase.from("deal_reports").select("id, deal_id, case_no, kind, photos, status, return_state, client_reopened, resolved_at").eq("id", id).maybeSingle(),
+    supabase.rpc("my_case", { p_report: id }), // what only this side may see
   ]);
-  if (!chat || !r) return null;
+  if (!chat || !row || !own) return null;
+  const r = { ...row, ...(own as { refund_amount: number | null; return_to: "us" | "shopper"; return_label: string | null; return_courier: string | null; return_tracking: string | null }) };
   const client = side === "client";
   const [{ data: messages }, { data: deal }, { data: paid }, { data: photos }, { data: label }, { data: others }, { data: settings }] = await Promise.all([
     supabase.from("case_messages").select(CASE_COLUMNS).eq("chat_id", chat.id).order("id", { ascending: false }).limit(500),
